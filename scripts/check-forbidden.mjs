@@ -405,6 +405,38 @@ const BUILD_RULES = [
   { id: "image-optimisation", re: /\/_next\/image\b/g, why: "No /_next/image references (0 image transforms)." },
 ];
 
+// Studio route outputs in .next/server/app (the (studio) group and its /studio prerender).
+const isStudioOutput = (relToApp) => /^(?:\(studio\)|studio)(?:\/|\.|$)/.test(relToApp);
+const CHUNK_REF = /static\/chunks\/[\w.-]+\.(?:js|css)/g;
+
+/**
+ * Chunks reachable only from the Studio route. Sanity's own Studio code ships vendor help text
+ * that names SANITY_API_TOKEN; those chunks never load on public pages, so only the token-name
+ * rule is skipped for them. Every other build rule still applies to Studio chunks.
+ */
+function studioOnlyChunks(nextDir, appFiles) {
+  const reach = (seeds) => {
+    const seen = new Set();
+    const queue = [...seeds];
+    while (queue.length) {
+      const ref = queue.pop();
+      if (seen.has(ref)) continue;
+      seen.add(ref);
+      const abs = join(nextDir, ref);
+      if (ref.endsWith(".js") && existsSync(abs)) for (const m of readFileSync(abs, "utf8").matchAll(CHUNK_REF)) queue.push(m[0]);
+    }
+    return seen;
+  };
+  const seeds = { studio: new Set(), public: new Set() };
+  for (const abs of appFiles) {
+    const relToApp = toPosix(relative(join(nextDir, "server", "app"), abs));
+    const bucket = isStudioOutput(relToApp) ? seeds.studio : seeds.public;
+    for (const m of readFileSync(abs, "utf8").matchAll(CHUNK_REF)) bucket.add(m[0]);
+  }
+  const pub = reach(seeds.public);
+  return new Set([...reach(seeds.studio)].filter((c) => !pub.has(c)).map((c) => toPosix(join(".next", c))));
+}
+
 function runBuild() {
   const nextDir = join(ROOT, ".next");
   if (!existsSync(join(nextDir, "BUILD_ID"))) {
@@ -414,16 +446,28 @@ function runBuild() {
   const business = loadBusinessPhone(walk(join(ROOT, "src")));
   assertBusinessNotPersonal(business);
 
-  const files = [...walk(join(nextDir, "static"), { skip: new Set() }), ...walk(join(nextDir, "server", "app"), { skip: new Set() })]
-    .filter((abs) => isTextFile(abs) && !abs.endsWith(".map") && !abs.endsWith(".nft.json"));
+  const keep = (abs) => isTextFile(abs) && !abs.endsWith(".map") && !abs.endsWith(".nft.json");
+  const appFiles = walk(join(nextDir, "server", "app"), { skip: new Set() }).filter(keep);
+  const files = [...walk(join(nextDir, "static"), { skip: new Set() }).filter(keep), ...appFiles];
+  const studioOnly = studioOnlyChunks(nextDir, appFiles);
+  let skippedStudioTokenNames = 0;
 
   for (const abs of files) {
     const f = rel(abs);
     const text = readFileSync(abs, "utf8");
     for (const rule of BUILD_RULES) {
-      for (const m of text.matchAll(rule.re)) report(f, text, m.index, rule.id, rule.why);
+      for (const m of text.matchAll(rule.re)) {
+        if (rule.id === "sanity-token" && studioOnly.has(f)) {
+          skippedStudioTokenNames++;
+          continue;
+        }
+        report(f, text, m.index, rule.id, rule.why);
+      }
     }
     scanMobile(f, text, { business, allowBusinessHere: true });
+  }
+  if (skippedStudioTokenNames > 0) {
+    notices.push(`${skippedStudioTokenNames} SANITY_API_* name(s) in ${studioOnly.size} Studio-only chunks ignored (Sanity vendor text; never loaded by public pages).`);
   }
 
   for (const name of ["middleware.js", "proxy.js", "edge-runtime-webpack.js"]) {

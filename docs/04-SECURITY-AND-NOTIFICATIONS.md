@@ -156,12 +156,14 @@ images: { unoptimized: true },     // 0 Vercel image-optimisation transforms (te
 headers: async () => [
   { source: '/:path*', headers: common },
   { source: '/((?!studio).*)', headers: [{ key: 'Content-Security-Policy', value: publicCsp }] },
+  // Studio host: noindex on every path. Placed BEFORE the /studio rule so that /studio keeps the
+  // stricter 'noindex, nofollow, noarchive' (last match wins for the same key).
+  { source: '/:path*', has: [{ type: 'host', value: STUDIO_HOST }], headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
   { source: '/studio/:path*', headers: [
       { key: 'Content-Security-Policy', value: studioCsp },
       { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
       { key: 'Cache-Control', value: 'private, no-store' } ] },
   { source: '/api/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }, { key: 'Cache-Control', value: 'no-store' }] },
-  { source: '/:path*', has: [{ type: 'host', value: STUDIO_HOST }], headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
 ],
 
 redirects: async () => [
@@ -371,7 +373,7 @@ Cloud API numbers deliver customer replies **only** to a webhook. Without one, "
 | Item | Spec |
 |---|---|
 | Loader | `src/components/analytics/analytics.tsx` in the `(site)` root layout only (never in `(studio)` or `global-not-found`). Renders nothing unless `NEXT_PUBLIC_GA_MEASUREMENT_ID` is set (Production scope only) |
-| Consent default (cookieless) | An inline `next/script` with `id="ga-consent-default"`, `strategy="beforeInteractive"`, placed **directly in `src/app/(site)/layout.tsx`** (Next requires `beforeInteractive` scripts in a root layout) and rendered only when the measurement ID is set. It runs **before** gtag: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}` then `gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'})` then `gtag('set',{allow_google_signals:false,allow_ad_personalization_signals:false})`. With storage denied, GA4 sends cookieless pings and sets no `_ga` cookie |
+| Consent default (cookieless) | An inline `next/script` with `id="ga-consent-default"`, `strategy="beforeInteractive"`, placed in the Server Component **`src/components/analytics/ga-consent-default.tsx`**, which `src/app/(site)/layout.tsx` renders. Next requires `beforeInteractive` scripts to be rendered by a root layout; rendering the component from the root layout satisfies this (the `@next/next/no-before-interactive-script-outside-document` lint rule does not fire under `app/`). Keeping the script in `src/components/analytics/*` keeps every `gtag(` call inside the analytics choke point (tech.md §6), so the forbidden-pattern rule stays strict. The component renders nothing unless the measurement ID is set. It runs **before** gtag: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}` then `gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'})` then `gtag('set',{allow_google_signals:false,allow_ad_personalization_signals:false})`. With storage denied, GA4 sends cookieless pings and sets no `_ga` cookie |
 | Tag | `<GoogleAnalytics gaId={id} />` from `@next/third-parties/google` (loads `gtag.js` `afterInteractive`) |
 | Events | Only through `src/lib/analytics/track.ts` → `sendGAEvent('event', name, params)` with this catalogue: `enquiry_started {service}`, `enquiry_submitted {service}`, `enquiry_failed {service, state ∈ not_delivered\|throttled\|forbidden\|invalid\|network}`, `bci_acknowledged {service}`, `meeseva_checklist_completed {department}`, `catalogue_search {kind}` (**no search term**), `web_vitals {metric, value, rating}` via `useReportWebVitals` |
 | Never sent | Names, phones, emails, refs, free text, search terms, catalogue item titles typed by users, form field values |

@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens (docs/02 §1.3). Tailwind's default palette is removed so that only the
+ * WCAG-checked colours in docs/02 §1.2 exist as utilities. No dark mode in Phase 1.
+ */
+@theme {
+  --color-*: initial;
+
+  /* brand */
+  --color-navy-950: #0a1c2e;
+  --color-navy-900: #0f2942; /* brand navy */
+  --color-navy-800: #173a5e;
+  --color-navy-100: #e6edf5;
+  --color-navy-50: #f1f5fa;
+  --color-teal-brand: #0d9488; /* decorative + large text only */
+  --color-teal-700: #0f766e; /* CTA bg, links (white on it: 5.47) */
+  --color-teal-800: #115e59; /* CTA hover */
+  --color-teal-300: #2dd4bf; /* links/focus on navy */
+  --color-teal-50: #f0fdfa;
+  --color-amber-brand: #d97706; /* borders/icons only */
+  --color-amber-800: #92400e; /* notice text (on amber-50: 6.84) */
+  --color-amber-50: #fffbeb; /* notice surface */
+  --color-seal: #b91c1c; /* logo only */
+  --color-white: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f8fafc;
+
+  /* semantic */
+  --color-text: #0f2942;
+  --color-text-secondary: #334155;
+  --color-text-muted: #475569;
+  --color-border-control: #64748b;
+  --color-border-subtle: #e2e8f0; /* decorative dividers only, never control boundaries */
+  --color-danger: #b42318;
+  --color-danger-surface: #fef3f2;
+  --color-success: #15803d;
+  --color-success-surface: #f0fdf4;
+  --color-focus: #0f766e;
+
+  /* breakpoints (docs/02 §4): sm 480 · md 768 · lg 1024 · xl 1280 */
+  --breakpoint-sm: 30rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+
+  /* fluid type scale (docs/02 §2); body never below 16 px */
+  --text-display: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+  --text-display--line-height: 1.15;
+  --text-h1: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+  --text-h1--line-height: 1.2;
+  --text-h2: clamp(1.375rem, 1.1rem + 1vw, 1.875rem);
+  --text-h2--line-height: 1.25;
+  --text-h3: 1.25rem;
+  --text-h3--line-height: 1.3;
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.6;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+
+  /* radius + shadow */
+  --radius-control: 0.375rem; /* 6px */
+  --radius-card: 0.75rem; /* 12px */
+  --shadow-card: 0 1px 2px rgb(15 41 66 / 0.06), 0 4px 12px rgb(15 41 66 / 0.06);
+}
+
+/* Font families point at the next/font CSS variables set on <html> (src/app/fonts.ts). */
+@theme inline {
+  --font-display: var(--font-roboto-slab), ui-serif, Georgia, serif;
+  --font-sans: var(--font-noto-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    /* Sticky header (64 px) + breathing room for in-page anchors such as #request. */
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  /* WCAG 1.4.11 / 2.4.7: 3 px focus ring, 2 px offset. On navy surfaces it switches to teal-300. */
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  [data-surface="dark"] :focus-visible {
+    outline-color: var(--color-teal-300);
+  }
+
+  /* <main id="main" tabindex="-1"> receives focus from the skip link; no ring on the region itself. */
+  main:focus {
+    outline: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

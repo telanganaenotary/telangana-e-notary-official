@@ -139,7 +139,7 @@ Lab gate (Lighthouse CI, mobile preset, throttled; runs on `/`, `/services/e-bon
 | Metric | Budget |
 |---|---|
 | Performance / Accessibility / Best Practices / SEO | ≥ 95 / 100 / ≥ 95 / 100 in CI (GA4 off, because `NEXT_PUBLIC_GA_MEASUREMENT_ID` is unset outside Production). Production spot-check with GA4 on: Performance ≥ 90 |
-| Shared first-load JS (framework) | ≤ 110 KB gzip (measure the baseline on Day 1 and freeze it as +5 %) |
+| Shared first-load JS (framework) | Frozen at the Day 1 baseline: **133.7 KB gzip** (Next 16.5.2 / React 19.3.1 empty shell, `scripts/budgets.baseline.json`). CI limit = baseline + 5 % = **140.3 KB gzip**. The original 110 KB target predates Next 16.5 / React 19.3 and was retired on Day 2 (owner decision). Re-freeze with `npm run budgets:record-baseline` only for an agreed reason, such as a framework upgrade |
 | Route JS, content-only pages | ≤ +15 KB gzip |
 | Route JS, form pages | ≤ +80 KB gzip. The form island (react-hook-form, Zod, libphonenumber `min`) loads with `next/dynamic` when `#request` is within 600 px of the viewport. The server-rendered form shell avoids layout shift |
 | CSS | ≤ 25 KB gzip |

@@ -17,7 +17,8 @@ const RECORD = process.argv.includes("--record-baseline");
 
 const KB = 1024;
 const BUDGET = {
-  sharedFirstLoadJsGzip: 110 * KB, // docs/06 §6, frozen at baseline +5 % once recorded
+  // Shared first-load JS: frozen baseline (scripts/budgets.baseline.json) +5 %. docs/06 §6:
+  // 133.7 KB baseline (Next 16.5 / React 19.3), CI limit 140.3 KB. The old 110 KB target is retired.
   baselineTolerance: 1.05,
   contentRouteJsGzip: 15 * KB, // route JS on top of the shared JS
   formRouteJsGzip: 80 * KB,
@@ -30,6 +31,10 @@ const EXPECTED_MAX_DURATION = { "/api/enquiry": 60, "/api/revalidate": 15, "/api
 const HOBBY_MAX_DURATION = 300;
 // Error fallbacks are prerendered but are not navigation targets; they are reported, not budgeted.
 const NOT_BUDGETED = new Set(["/_global-error"]);
+// Non-public routes whose single prerendered shell is complete and static, so any path under them
+// is served without a function call. The Studio reads no params and routes client-side.
+// Public dynamic routes must instead return every param and redirect the rest (docs/06 §4.1).
+const STATIC_SHELL_ROUTES = new Set(["/studio/[[...tool]]"]);
 
 /** @type {string[]} */
 const failures = [];
@@ -89,6 +94,14 @@ const routeTable = [];
     if (route.includes("[")) {
       const dyn = prerender.dynamicRoutes?.[route];
       const concrete = Object.values(prerender.routes).filter((r) => r.srcRoute === route).length;
+      if (dyn && STATIC_SHELL_ROUTES.has(route)) {
+        // One complete static shell serves every path (no request-time compute).
+        if (dyn.response !== "complete" || dyn.compute !== "static") {
+          fail(`${route}: shell must be complete and static (got response ${dyn.response}, compute ${dyn.compute}).`);
+        }
+        routeTable.push({ route, kind: "static shell (all paths)" });
+        continue;
+      }
       if (!dyn) fail(`${route}: dynamic page is not prerendered (missing generateStaticParams?).`);
       else if (dyn.fallback !== false) fail(`${route}: unknown params can render on demand (fallback ${JSON.stringify(dyn.fallback)}).`);
       else if (concrete === 0) fail(`${route}: generateStaticParams returned no params.`);
@@ -177,24 +190,19 @@ const sharedSet = new Set(shared);
 const sharedBytes = shared.reduce((n, s) => n + gz(s), 0);
 
 const baseline = existsSync(BASELINE_FILE) ? readJson(BASELINE_FILE) : null;
-/** @type {string[]} */
-const warnings = [];
-// docs/06 §6: "≤ 110 KB gzip (measure the baseline on Day 1 and freeze it as +5 %)".
-// Once a baseline is frozen, baseline +5 % is the enforced limit. If the framework alone
-// already exceeds the 110 KB target, that is reported as a warning for an owner decision.
-let sharedLimit;
+// The frozen baseline +5 % is the only shared-JS limit (docs/06 §6). Without a baseline the check
+// fails, because an unfrozen limit would silently accept any growth.
+/** @type {number | null} */
+let sharedLimit = null;
 if (RECORD) {
   sharedLimit = Math.round(sharedBytes * BUDGET.baselineTolerance);
 } else if (baseline) {
   sharedLimit = Math.round(baseline.sharedFirstLoadJsGzipBytes * BUDGET.baselineTolerance);
-  if (baseline.sharedFirstLoadJsGzipBytes > BUDGET.sharedFirstLoadJsGzip) {
-    warnings.push(`Frozen baseline ${fmt(baseline.sharedFirstLoadJsGzipBytes)} is above the docs/06 §6 target of ${fmt(BUDGET.sharedFirstLoadJsGzip)} (framework JS of the empty shell).`);
-  }
 } else {
-  sharedLimit = BUDGET.sharedFirstLoadJsGzip;
+  fail("No frozen baseline in scripts/budgets.baseline.json. Run `npm run budgets:record-baseline` once, with an agreed reason.");
 }
-if (sharedBytes > sharedLimit) {
-  fail(`Shared first-load JS ${fmt(sharedBytes)} gzip exceeds ${fmt(sharedLimit)}${baseline ? " (frozen baseline +5 %)" : ""}.`);
+if (sharedLimit !== null && sharedBytes > sharedLimit) {
+  fail(`Shared first-load JS ${fmt(sharedBytes)} gzip exceeds ${fmt(sharedLimit)} (frozen baseline +5 %).`);
 }
 
 const perRoute = pages.map((p) => {
@@ -221,13 +229,12 @@ const report = {
   routes: perRoute,
   routeTable,
   maxDurations,
-  warnings,
   failures,
 };
 writeFileSync(join(NEXT, "budgets-report.json"), JSON.stringify(report, null, 2) + "\n");
 
 console.log(`check-budgets (next ${nextVersion})`);
-console.log(`  shared first-load JS: ${fmt(sharedBytes)} gzip (limit ${fmt(sharedLimit)}${baseline ? `, baseline ${fmt(baseline.sharedFirstLoadJsGzipBytes)}` : ", no baseline yet"})`);
+console.log(`  shared first-load JS: ${fmt(sharedBytes)} gzip (limit ${sharedLimit === null ? "none" : fmt(sharedLimit)}${baseline ? `, baseline ${fmt(baseline.sharedFirstLoadJsGzipBytes)}` : ", no baseline yet"})`);
 for (const r of perRoute) {
   console.log(`  ${r.route.padEnd(28)} first-load ${fmt(r.firstLoadJsGzip).padStart(9)}  route +${fmt(r.routeJsGzip).padStart(8)}  css ${fmt(r.cssGzip).padStart(8)}  ${r.budgeted ? r.type : "not budgeted"}`);
 }
@@ -244,14 +251,9 @@ if (RECORD) {
       method: "gzip level 9 of /_next/ <script src> chunks shared by every budgeted prerendered route; noModule polyfills excluded",
     };
     writeFileSync(BASELINE_FILE, JSON.stringify(data, null, 2) + "\n");
-    console.log(`  baseline recorded → scripts/budgets.baseline.json (${fmt(sharedBytes)}; limit becomes ${fmt(sharedLimit)})`);
-    if (sharedBytes > BUDGET.sharedFirstLoadJsGzip) {
-      warnings.push(`Recorded baseline ${fmt(sharedBytes)} is above the docs/06 §6 target of ${fmt(BUDGET.sharedFirstLoadJsGzip)}.`);
-    }
+    console.log(`  baseline recorded → scripts/budgets.baseline.json (${fmt(sharedBytes)}; limit becomes ${fmt(sharedLimit ?? 0)})`);
   }
 }
-
-for (const w of warnings) console.warn(`warning: ${w}`);
 
 if (failures.length > 0) {
   console.error(`\ncheck-budgets: ${failures.length} failure(s)`);

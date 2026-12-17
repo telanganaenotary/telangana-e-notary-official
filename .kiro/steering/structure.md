@@ -29,7 +29,8 @@ telangana-e-notary/
 │  ├─ app/
 │  │  ├─ (site)/                    ROOT LAYOUT #1: public site, ensureStatic='navigation'
 │  │  │  ├─ layout.tsx              <html lang="en">, fonts, SkipLink, NonAffiliationStrip, Header, Footer,
-│  │  │  │                          GA4 consent-default <Script beforeInteractive> + <Analytics /> (production only)
+│  │  │  │                          <GaConsentDefault /> (consent-default <Script beforeInteractive>) +
+│  │  │  │                          <Analytics /> (production only)
 │  │  │  ├─ globals.css             Tailwind v4 @import + @theme tokens (docs/02)
 │  │  │  ├─ page.tsx                /
 │  │  │  ├─ not-found.tsx · error.tsx
@@ -65,7 +66,9 @@ telangana-e-notary/
 │  │  ├─ catalogue/                 CatalogueSearch (client), CategoryList, ItemRow
 │  │  ├─ meeseva/                   DepartmentGrid, ChecklistInteractive (client)
 │  │  ├─ compliance/                BciAcknowledgementGate (client), StatutoryNote, NotarisationNotice
-│  │  ├─ analytics/                 analytics.tsx (GoogleAnalytics, gated by
+│  │  ├─ analytics/                 ga-consent-default.tsx (Server Component: consent-default
+│  │  │                             <Script beforeInteractive>, rendered by the (site) root layout) ·
+│  │  │                             analytics.tsx (GoogleAnalytics, gated by
 │  │  │                             NEXT_PUBLIC_GA_MEASUREMENT_ID) · web-vitals.tsx (useReportWebVitals → GA4)
 │  │  └─ seo/                       json-ld.tsx (the only dangerouslySetInnerHTML), schema builders
 │  ├─ content/en/                   Typed dictionaries (all user-facing copy that is not in Sanity)

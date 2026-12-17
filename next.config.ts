@@ -1,8 +1,9 @@
 import type { NextConfig } from "next";
+import { unknownParamRedirects } from "./src/lib/seo/unknown-param-redirects";
 
 // Static headers and redirects only: no proxy.ts / middleware.ts (tech.md §8, Hobby budget).
 // Spec: docs/04 §5. For the same header key, the LAST matching rule wins, so Studio rules
-// come after the public rule.
+// come after the public rule, and the /studio rule comes after the studio-host rule.
 
 const isDev = process.env.NODE_ENV === "development";
 
@@ -64,6 +65,8 @@ const commonHeaders = [
 const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
+    // Two root layouts ((site) and (studio)) leave no shared 404 layout (docs/01 A14).
+    globalNotFound: true,
   },
   cacheComponents: true,
   partialPrefetching: true,
@@ -82,6 +85,13 @@ const nextConfig: NextConfig = {
   headers: async () => [
     { source: "/:path*", headers: commonHeaders },
     { source: "/((?!studio).*)", headers: [{ key: "Content-Security-Policy", value: publicCsp }] },
+    // Studio host: noindex on every path. Must precede the /studio rule below so that /studio keeps
+    // the stricter "noindex, nofollow, noarchive" (last match wins).
+    {
+      source: "/:path*",
+      has: [{ type: "host", value: STUDIO_HOST }],
+      headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+    },
     {
       source: "/studio/:path*",
       headers: [
@@ -96,11 +106,6 @@ const nextConfig: NextConfig = {
         { key: "X-Robots-Tag", value: "noindex, nofollow" },
         { key: "Cache-Control", value: "no-store" },
       ],
-    },
-    {
-      source: "/:path*",
-      has: [{ type: "host", value: STUDIO_HOST }],
-      headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
     },
   ],
 
@@ -131,7 +136,9 @@ const nextConfig: NextConfig = {
       destination: `https://${APEX_HOST}/:path*`,
       permanent: true,
     },
-    // Day 2: ...unknownParamRedirects() (docs/06 §4.1), generated from the shared constants.
+    // Unknown dynamic params never reach a function (docs/06 §4.1). Generated from the same
+    // constants as generateStaticParams: SERVICE_KEYS, catalogue kinds/categories, MeeSeva departments.
+    ...unknownParamRedirects(),
   ],
 };
 

@@ -89,7 +89,7 @@ Revision 2 (2026-12-16): Sanity Free with public datasets (8 `coreService` only)
 ### Day 10 · Sat 26 Dec: **legal freeze**, WhatsApp webhook, GA4
 - [ ] L · Counsel reviews docs/05 §2 and §6 copy, the legal pages, service statutory notes, the BCI gate, and the §10 questions (incl. Q6 Rule 8(3) and Q8 GA4 banner). O/D apply the changes the same day. Bump the policy versions.
 - [ ] D · `/api/whatsapp/webhook` (`maxDuration = 15`; verify, STOP opt-out, forward replies to `ADMIN_ALERT_EMAIL`).
-- [ ] D · GA4 (docs/04 §10.2): consent-default `<Script beforeInteractive>` (storage denied) directly in `src/app/(site)/layout.tsx`, then `analytics.tsx` (`GoogleAnalytics`), `track.ts` event allowlist, `web-vitals.tsx`, `enquiry_*` events in the forms.
+- [ ] D · GA4 (docs/04 §10.2): consent-default `<Script beforeInteractive>` (storage denied) in `src/components/analytics/ga-consent-default.tsx`, rendered by `src/app/(site)/layout.tsx`, then `analytics.tsx` (`GoogleAnalytics`), `track.ts` event allowlist, `web-vitals.tsx`, `enquiry_*` events in the forms.
 - [ ] O · GA4 property settings: 2-month retention, Signals off, no Ads link, site search and form interactions off, data redaction (emails, `q`, `item`), the `enquiry_failed` custom insight alert, Search Console link.
 - **Exit:** counsel sign-off recorded in `docs/05` (name, date). Copy freeze. GA4 DebugView shows only catalogue events.
 
