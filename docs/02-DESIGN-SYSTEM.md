@@ -1,0 +1,231 @@
+# 02 · Design System, Accessibility (WCAG 2.1 AA) and Conversion UX
+
+Brand is **locked**. This document turns it into tokens and rules that pass AA. Contrast ratios below were computed with the WCAG 2.1 relative-luminance formula.
+
+## 1. Colour tokens
+
+### 1.1 Brand palette (as supplied)
+
+| Role | Hex | Allowed use |
+|---|---|---|
+| Navy (trust) | `#0F2942` | Text, headings, header/hero/footer backgrounds |
+| Teal (brand) | `#0D9488` | Logo underline bar, decorative rules, icons, **large** display text (≥24 px regular or ≥18.66 px bold) |
+| White / Snow | `#FFFFFF` / `#F8FAFC` | Surfaces |
+| Amber (notices) | `#D97706` | Notice **borders, icons and left rules only**. Never body text on white |
+| Crimson (seal) | `#B91C1C` | Logo seal only. Never buttons, links or errors |
+
+### 1.2 Accessibility corrections (mandatory)
+
+| Pair | Ratio | AA normal text | Decision |
+|---|---|---|---|
+| White on `#0D9488` | 3.74 | ✗ | Not allowed for button labels |
+| White on **`#0F766E`** (Teal-700) | **5.47** | ✓ | **Primary CTA background** |
+| White on `#115E59` (Teal-800) | 7.58 | ✓ | CTA hover/active |
+| `#0D9488` on white | 3.74 | ✗ | Large text and graphics only (≥3:1 non-text) |
+| `#0F766E` on white / `#F8FAFC` | 5.47 / 5.23 | ✓ | Links and teal text |
+| `#D97706` on white | 3.19 | ✗ | Border/icon only (passes 3:1 non-text) |
+| `#92400E` on `#FFFBEB` | 6.84 | ✓ | Notice text on notice surface |
+| `#D97706` on navy | 4.65 | ✓ | Amber accent text on dark hero |
+| `#2DD4BF` on navy | 7.97 | ✓ | Links and focus ring on dark surfaces |
+| Navy on white / `#F8FAFC` | 14.83 / 14.17 | ✓ | Body text |
+| `#334155` on `#F8FAFC` | 9.90 | ✓ | Secondary text |
+| `#475569` on white | 7.58 | ✓ | Muted text (minimum for any text) |
+| `#64748B` on white | 4.76 | ✓ | **Form control borders** (≥3:1 non-text). `#CBD5E1` is 1.48 and fails |
+| `#B42318` on white / `#FEF3F2` | 6.57 / 6.05 | ✓ | Error text (a semantic red distinct from the seal crimson) |
+| `#15803D` on white | 5.02 | ✓ | Success text |
+
+### 1.3 Tailwind v4 tokens (`src/app/(site)/globals.css`)
+
+```css
+@import "tailwindcss";
+
+@theme {
+  /* brand */
+  --color-navy-950: #0A1C2E;
+  --color-navy-900: #0F2942;   /* brand navy */
+  --color-navy-800: #173A5E;
+  --color-navy-100: #E6EDF5;
+  --color-navy-50:  #F1F5FA;
+  --color-teal-brand: #0D9488; /* decorative + large text only */
+  --color-teal-700: #0F766E;   /* CTA bg, links */
+  --color-teal-800: #115E59;   /* CTA hover */
+  --color-teal-300: #2DD4BF;   /* links/focus on navy */
+  --color-teal-50:  #F0FDFA;
+  --color-amber-brand: #D97706;/* borders/icons only */
+  --color-amber-800: #92400E;  /* notice text */
+  --color-amber-50:  #FFFBEB;  /* notice surface */
+  --color-seal: #B91C1C;       /* logo only */
+  --color-surface: #FFFFFF;
+  --color-surface-alt: #F8FAFC;
+
+  /* semantic */
+  --color-text: #0F2942;
+  --color-text-secondary: #334155;
+  --color-text-muted: #475569;
+  --color-border-control: #64748B;
+  --color-border-subtle: #E2E8F0;   /* decorative dividers only, never control boundaries */
+  --color-danger: #B42318;
+  --color-danger-surface: #FEF3F2;
+  --color-success: #15803D;
+  --color-success-surface: #F0FDF4;
+  --color-focus: #0F766E;
+
+  /* type */
+  --font-display: var(--font-roboto-slab), ui-serif, Georgia, serif;
+  --font-sans: var(--font-noto-sans), ui-sans-serif, system-ui, sans-serif;
+
+  /* radius + shadow */
+  --radius-control: 0.375rem;  /* 6px */
+  --radius-card: 0.75rem;      /* 12px */
+  --shadow-card: 0 1px 2px rgb(15 41 66 / 0.06), 0 4px 12px rgb(15 41 66 / 0.06);
+}
+```
+
+No dark mode in Phase 1. Remove the `prefers-color-scheme: dark` block from the starter CSS. Dark mode doubles the contrast QA, and the audience does not need it for a lead-gen site.
+
+## 2. Typography
+
+| Role | Family | Weights | Loading |
+|---|---|---|---|
+| Display / headings / wordmark-adjacent | **Roboto Slab** (variable) | 600, 700, 800 | `next/font/google`, `subsets: ['latin']`, `display: 'swap'`, variable `--font-roboto-slab`, `preload: true` |
+| Body / UI / forms | **Noto Sans** (variable) | 400, 500, 600 | `next/font/google`, `subsets: ['latin','latin-ext','devanagari']`, `--font-noto-sans`, `preload: true` |
+| Phase 2 Telugu | **Noto Sans Telugu** | 400, 600 | Loaded only under `/te` |
+
+Roboto Slab echoes the slab-serif wordmark. Noto Sans has a Telugu sibling with matching metrics, so Phase 2 needs no re-layout. Both fonts are self-hosted by `next/font`, which keeps the CSP `font-src 'self'`.
+
+Fluid scale (rem at a 16 px root; body never below 16 px, because many users have low-end screens):
+
+| Token | Size | Line height | Use |
+|---|---|---|---|
+| `display` | `clamp(2rem, 1.4rem + 2.4vw, 3rem)` | 1.15 | Hero H1 (Roboto Slab 800) |
+| `h1` | `clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem)` | 1.2 | Page titles |
+| `h2` | `clamp(1.375rem, 1.1rem + 1vw, 1.875rem)` | 1.25 | Sections |
+| `h3` | `1.25rem` | 1.3 | Cards, groups |
+| `body-lg` | `1.125rem` | 1.6 | Lead paragraphs |
+| `body` | `1rem` | 1.6 | Default |
+| `small` | `0.875rem` | 1.5 | Hints, non-affiliation strip (minimum size) |
+
+Rules: one H1 per page. Headings never skip a level. Line length 60–75 characters (`max-w-prose`).
+
+## 3. Logo, favicon and imagery
+
+- **Assets required from the owner, as vector SVG**: (a) full lockup: crimson double-ring seal with the white pillar and scales, the `TELANGANA eNOTARY` navy slab wordmark, and the teal underline bar; (b) seal-only mark. They go in `public/brand/`.
+- Clear space equals the width of the seal's outer ring on all sides. Minimum width: full lockup 140 px, seal 24 px.
+- Header: full lockup at ≥ 360 px viewport width, seal plus a short wordmark below that.
+- Favicon (`src/app/icon.svg`): a **simplified** seal (crimson disc, white scales, no inner ring text), because the double ring is unreadable at 16 px. Add `apple-icon.png` (180 px) and manifest icons 192/512 (maskable, 20 % safe zone).
+- **Forbidden**: recolouring the seal gold or saffron, adding Ashoka Chakra or lion motifs, the Telangana state emblem or the Kakatiya arch, and placing the words "Government", "Official" or "Department" near the logo. These would breach the State Emblem of India (Prohibition of Improper Use) Act 2005 and the Emblems and Names Act 1950.
+- Imagery: no stock photos of judges, police or government buildings. Use inline SVG icons from `components/ui/icons.tsx` (no icon library, zero JS) and subtle navy patterns. No hero raster image, so LCP is text. **No `next/image` and no runtime image optimisation** (`images.unoptimized`, Vercel Hobby budget). Any raster asset is exported pre-optimised (WebP, or PNG for the OG and apple icons) at its display size, with explicit `width`/`height`.
+- OG image: static `opengraph-image.png` (1200×630, navy background, lockup, the tagline "Document preparation and service assistance · Sirpur Kagaznagar"). No phone number on it.
+
+## 4. Layout blueprints
+
+Breakpoints: `sm 480` · `md 768` · `lg 1024` · `xl 1280`. Container `max-w-[1200px]` with `px-4 md:px-6`. Spacing scale on a 4 px base. Section rhythm `py-12 md:py-20`.
+
+### 4.1 Global chrome (every public page)
+
+```text
+┌──────────────────────────────────────────────────────────────────────┐
+│ ⓘ Independent private service. Not a Government of Telangana website.│ ← NonAffiliationStrip (amber-50, amber-800, 14px, always visible, not dismissible)
+├──────────────────────────────────────────────────────────────────────┤
+│ [Seal] TELANGANA eNOTARY        Services  Documents  MeeSeva  NRI  ☰  │ ← Header (white, sticky, 64px). CTA "Start a request" (teal-700) at lg
+├──────────────────────────────────────────────────────────────────────┤
+│  …page…                                                              │
+├──────────────────────────────────────────────────────────────────────┤
+│ Footer (navy): services · documents · legal · grievance officer ·    │
+│ office address · hours · full disclaimer · © Shree Krishna Non       │
+│ Judicial Stamp                                                       │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+### 4.2 Homepage (order follows the layout proposal)
+
+1. **Hero** (navy): H1 "Documents, stamp paper and notary support in Sirpur Kagaznagar". Sub-line "Guided help for citizens across Telangana and NRIs abroad". CTAs: `Explore services` (primary) and `Check MeeSeva documents` (secondary, outline in `teal-300`). Right panel "Quick actions": Stamp paper request · Book notarisation · Find an affidavit.
+2. **Service grid**: the 8 cards in fixed order. 1 column below 480 px, 2 at `sm`, 3 at `md`, 4 at `lg`.
+3. **How it works**: 5 steps (Choose service → Share details → We call you back → Visit office or pay by secure link → Collect your document).
+4. **Trust facts**: verifiable facts only, such as stamp vendor licence number, office address, hours, and "Government charges shown separately". No testimonials, ratings or counts.
+5. **NRI band**: "Living abroad?" with a link to `/nri-services`.
+6. **Document finder teaser**: a search input that submits to `/documents?q=`.
+7. **FAQ** (5 items, static).
+8. **Disclaimer block** (static, docs/05 §2.1).
+
+### 4.3 Service page `/services/[slug]`
+
+```text
+Breadcrumbs › H1 (title) › StatutoryNote (static sub-label, amber notice)
+┌─────────────────────────────── lg: 2 columns (7/5) ───────────────────────────────┐
+│ Description (Portable Text)           │  Sticky panel: Turnaround · Fee guidance   │
+│ Required proofs (bring in person)     │  (Government charges | Service charge)     │
+│ FAQs (accordion)                      │  [Start request] → scrolls to #request     │
+├───────────────────────────────────────┴───────────────────────────────────────────┤
+│ #request  Enquiry form (BCI gate first for advocate services)                      │
+└────────────────────────────────────────────────────────────────────────────────────┘
+Mobile: the panel stacks under H1. A bottom action bar ("Start request") appears after scrolling
+past the panel and hides when the form is in view. Uses env(safe-area-inset-bottom), never covers form controls.
+```
+
+### 4.4 Catalogue `/documents`
+
+Search input (label "Search 470+ document titles"). Kind tabs (Affidavits · Deeds · Agreements · NRI) as links. Results list with the category badge and a "Request this document" link that pre-selects the item in the related service form (`/services/affidavit?item=<id>#request`; the query is read client-side only, so the page stays static).
+
+### 4.5 MeeSeva `/meeseva-checklist/[department]`
+
+Department header, a service list, and per-service checklist cards. Each document row has a radio pair `I have it` / `Need help`. A progress line reads "5 of 7 documents answered" (`aria-live=polite`). Then `Continue to request`, which opens the MeeSeva form with the answers prefilled.
+
+## 5. Component specs
+
+| Component | Key rules |
+|---|---|
+| **Button** | Variants: `primary` (teal-700 bg / white; hover teal-800), `secondary` (white bg, navy text, `border-control`), `on-dark` (transparent, teal-300 border/text). Min height 48 px, min width 44 px, `font-sans 600`. Loading state keeps the label and adds `aria-busy="true"` plus a spinner with `aria-hidden`. **Never `disabled` for validation**: submit stays enabled and validation shows an error summary |
+| **Field** | Label above the input (never placeholder-only). Hint text uses `aria-describedby`. Error text has an icon and text, `aria-invalid="true"`, and `#B42318`. Input height 48 px, border `#64748B` 1 px, radius 6 px, 16 px font (prevents iOS zoom) |
+| **PhoneField** | Country `<select>` (default `IN +91`; top: IN, AE, US, GB, SA, QA, KW, OM, AU, CA, SG), then a national-number input with `inputmode="tel"` and `autocomplete="tel-national"`. Live formatting with libphonenumber `AsYouType`. Stored as E.164. The error message names the expected format for the chosen country |
+| **Radio / Checkbox** | Native inputs, styled. 24 px control inside a 44 px hit area. Grouped in `<fieldset><legend>` |
+| **Stepper** (e-Bond form) | 5 steps matching the PDF flow: Purchase type → Applicant → Stamp details → Review → Submit. Steps are `<section>`s. A step change moves focus to the step heading. "Step 2 of 5" text, not colour alone. Back never loses data |
+| **ConsentBlock** | Required checkbox "I have read the Privacy Notice and agree…" (with a link). Optional checkbox, unticked: "Send me updates on WhatsApp about this request". A plain-language "Why we ask" summary is placed before the checkboxes. Exact copy is in docs/05 §6 |
+| **BciAcknowledgementGate** | Inline panel, not a modal (no focus trap). Shows the Rule 36 text with `I understand — continue` and `Go back` buttons. On accept, content renders and focus moves to its heading. Stored in `sessionStorage` only |
+| **NonAffiliationStrip** | `role="note"`. Present on every public page. 14 px minimum |
+| **StatutoryNote** | Amber notice: 4 px left border `#D97706`, `#FFFBEB` surface, `#92400E` text, info icon `aria-hidden`. Text comes from code only |
+| **Alert** | `info` (navy-50), `notice` (amber), `error` (danger-surface), `success`. Errors use `role="alert"`, the others `role="status"` |
+| **SubmitStatus** | `aria-live="polite"` region. Success view: large ref `TEN-…` with a Copy button, "What happens next" (3 bullets), office hours |
+| **FallbackSummaryDialog** | Native `<dialog>` with `showModal()`. Initial focus on the heading. Read-only `<textarea>` with the summary, `Copy summary`, `Email it to us` (`mailto:support@…` with subject and body prefilled), `Close`. Esc closes it. Focus returns to the submit button |
+| **CatalogueSearch** | `<input type="search">` with a visible label, debounced at 150 ms, results in a `<ul>`. Result count announced via `aria-live`. Diacritic- and case-insensitive. Synonyms map (rent→rental, POA→power of attorney, NOC→no objection) |
+| **ServiceCard** | Whole card is one link (`<a>` wraps the title, and the description is not a separate tab stop). Inline SVG icon. Title in Roboto Slab 700. A one-line statutory sub-label. "Paused" badge when inactive |
+| **Accordion (FAQ)** | Native `<details><summary>`, which needs no JS |
+
+## 6. Conversion UX rules
+
+1. **Primary action per page is a callback request**, not a phone link. There is no floating WhatsApp button, because `wa.me` is forbidden. Its replacement is a "Request a call back" button that scrolls to the form.
+2. **Minimal required fields**: name, phone and the service-specific essentials (docs/03 §5). Everything else is optional or asked on the call.
+3. **Progressive disclosure**: NRI fields appear only after "I live outside India". Organisation fields appear only for the organisation purchase type.
+4. **Explain each sensitive field inline** ("Why we ask: to call you back about this request"). This is DPDP notice and lifts completion.
+5. **Transparent fees**: every fee line states who receives the money (Government / Operator / Advocate / Notary). No "starting at ₹0" hooks.
+6. **No dark patterns** (CCPA Guidelines for Prevention and Regulation of Dark Patterns, 2023): no countdowns, fake scarcity, pre-ticked boxes, confirm-shaming or hidden costs.
+7. **Success screen** shows the ref, the next step and hours. The customer also gets an email (if given) and an opt-in WhatsApp acknowledgement.
+8. **Error recovery**: on any 5xx or timeout, the summary dialog opens. Field errors scroll to an error summary at the top of the form, which links to each field.
+9. **Performance as UX**: no carousels, no auto-playing media, and Turnstile loads only when the form scrolls into view.
+
+## 7. WCAG 2.1 AA checklist (definition of done for every page)
+
+| SC | Requirement in this project | How verified |
+|---|---|---|
+| 1.1.1 | Decorative SVGs `aria-hidden`. The logo has `alt="Telangana eNotary"`. CAPTCHA alternative: the failure message offers the email path | axe + manual |
+| 1.3.1 | Landmarks (`header`, `nav`, `main`, `footer`), fieldset/legend, lists for checklists, `th scope` in fee tables | axe |
+| 1.3.5 | `autocomplete` on name (`name`), email (`email`), phone (`tel-national`), address (`street-address`, `postal-code`) | lint rule + review |
+| 1.4.1 | Status and errors never conveyed by colour alone (icon and text) | manual |
+| 1.4.3 / 1.4.11 | Token table in §1.2. Control borders `#64748B`. Focus ring 3 px `#0F766E` (`#2DD4BF` on navy) with a 2 px offset | automated contrast test of tokens + axe |
+| 1.4.4 / 1.4.10 / 1.4.12 | 200 % zoom, reflow at 320 px, text-spacing override without loss | Playwright at 320 px + manual |
+| 1.4.13 | No hover-only content. Tooltips are not used | review |
+| 2.1.1 / 2.1.2 | Everything works by keyboard. No traps (the BCI gate is inline). The dialog closes with Esc | Playwright keyboard test |
+| 2.4.1 | "Skip to main content" link as the first focusable element | e2e |
+| 2.4.2 / 2.4.6 | Unique `<title>` per page (docs/06 templates). Descriptive headings | e2e snapshot |
+| 2.4.3 / 2.4.7 | Logical focus order. Visible focus everywhere (`:focus-visible`) | manual |
+| 2.5.3 | Visible label text is contained in the accessible name | axe |
+| 3.1.1 / 3.1.2 | `<html lang="en">`. Telugu snippets carry `lang="te"` | e2e |
+| 3.2.2 | No auto-submit. Changing the country select does not move focus | manual |
+| 3.3.1 / 3.3.3 | Text errors with fix instructions. Error summary linked to fields | e2e |
+| 3.3.2 | Labels and hints. Required fields marked with "(required)" text, not only `*` | review |
+| 3.3.4 | Review step before submit on the e-Bond and notice forms. Submission is reversible by contacting us (stated) | e2e |
+| 4.1.2 | Native controls first. Custom widgets carry correct roles and states | axe |
+| 4.1.3 | Submit status, search counts and checklist progress via `aria-live` | e2e |
+| (2.2 extra) | Target size ≥ 44×44 (exceeds 2.5.8) | Visual review |
+
+Automated gate: `@axe-core/playwright` runs on every route in the sitemap with zero violations at `serious` or `critical`. A manual screen-reader pass (NVDA + Chrome, TalkBack + Chrome Android) happens on Day 13 of the plan.

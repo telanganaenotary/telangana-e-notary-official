@@ -1,0 +1,261 @@
+#!/usr/bin/env node
+// Vercel Hobby budget + bundle budget assertions on the build output (tech.md §8, docs/06 §6).
+//
+//   node scripts/check-budgets.mjs                    assert budgets (run after `next build`)
+//   node scripts/check-budgets.mjs --record-baseline  also freeze the shared first-load JS baseline
+//
+// Writes .next/budgets-report.json. Exit code 1 on any violation.
+
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { join, posix, relative, sep } from "node:path";
+import { gzipSync } from "node:zlib";
+
+const ROOT = process.cwd();
+const NEXT = join(ROOT, ".next");
+const BASELINE_FILE = join(ROOT, "scripts", "budgets.baseline.json");
+const RECORD = process.argv.includes("--record-baseline");
+
+const KB = 1024;
+const BUDGET = {
+  sharedFirstLoadJsGzip: 110 * KB, // docs/06 §6, frozen at baseline +5 % once recorded
+  baselineTolerance: 1.05,
+  contentRouteJsGzip: 15 * KB, // route JS on top of the shared JS
+  formRouteJsGzip: 80 * KB,
+  cssGzip: 25 * KB,
+};
+// Pages that host an enquiry form island (docs/06 §6 "form pages").
+const FORM_ROUTE = /^\/services\/[^/]+$/;
+// Explicit maxDuration per route handler (tech.md §8). Any other handler must still export one.
+const EXPECTED_MAX_DURATION = { "/api/enquiry": 60, "/api/revalidate": 15, "/api/whatsapp/webhook": 15 };
+const HOBBY_MAX_DURATION = 300;
+// Error fallbacks are prerendered but are not navigation targets; they are reported, not budgeted.
+const NOT_BUDGETED = new Set(["/_global-error"]);
+
+/** @type {string[]} */
+const failures = [];
+const fail = (msg) => failures.push(msg);
+const toPosix = (p) => p.split(sep).join(posix.sep);
+const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
+const fmt = (bytes) => `${(bytes / KB).toFixed(1)} KB`;
+
+if (!existsSync(join(NEXT, "BUILD_ID"))) {
+  console.error("check-budgets: no .next/BUILD_ID. Run `npm run build` first.");
+  process.exit(2);
+}
+
+// 1. vercel.json is exactly { "regions": ["bom1"] } (single region, no crons).
+{
+  const p = join(ROOT, "vercel.json");
+  if (!existsSync(p)) fail("vercel.json is missing; it must be { \"regions\": [\"bom1\"] }.");
+  else {
+    const v = readJson(p);
+    const keys = Object.keys(v);
+    const ok = keys.length === 1 && Array.isArray(v.regions) && v.regions.length === 1 && v.regions[0] === "bom1";
+    if (!ok) fail(`vercel.json must be exactly { "regions": ["bom1"] } (got keys: ${keys.join(", ") || "none"}).`);
+  }
+}
+
+// 2. 0 Edge Middleware / Proxy.
+{
+  const mm = readJson(join(NEXT, "server", "middleware-manifest.json"));
+  if (Object.keys(mm.middleware ?? {}).length > 0) fail("middleware-manifest.json lists middleware/proxy entries.");
+  if (Object.keys(mm.functions ?? {}).length > 0) fail("middleware-manifest.json lists edge functions.");
+  for (const name of ["middleware.js", "proxy.js"]) {
+    if (existsSync(join(NEXT, "server", name))) fail(`.next/server/${name} exists.`);
+  }
+}
+
+// 3. 0 image-optimisation transforms.
+{
+  const cfg = readJson(join(NEXT, "required-server-files.json")).config;
+  if (cfg?.images?.unoptimized !== true) fail("next.config images.unoptimized must be true.");
+}
+
+// 4. Every page route is fully prerendered (no postponed/dynamic holes, no on-demand params).
+const prerender = readJson(join(NEXT, "prerender-manifest.json"));
+const appPaths = readJson(join(NEXT, "server", "app-paths-manifest.json"));
+/** @type {{route: string, kind: string}[]} */
+const routeTable = [];
+{
+  for (const key of Object.keys(appPaths)) {
+    if (key.endsWith("/route")) {
+      const route = key.slice(0, -"/route".length) || "/";
+      routeTable.push({ route, kind: "handler" });
+      continue;
+    }
+    if (!key.endsWith("/page")) continue;
+    const route = key.slice(0, -"/page".length).replace(/\/\([^/)]+\)/g, "") || "/";
+
+    if (route.includes("[")) {
+      const dyn = prerender.dynamicRoutes?.[route];
+      const concrete = Object.values(prerender.routes).filter((r) => r.srcRoute === route).length;
+      if (!dyn) fail(`${route}: dynamic page is not prerendered (missing generateStaticParams?).`);
+      else if (dyn.fallback !== false) fail(`${route}: unknown params can render on demand (fallback ${JSON.stringify(dyn.fallback)}).`);
+      else if (concrete === 0) fail(`${route}: generateStaticParams returned no params.`);
+      routeTable.push({ route, kind: `static ×${concrete}` });
+      continue;
+    }
+    if (!prerender.routes[route]) {
+      fail(`${route}: not prerendered (renders per request).`);
+      routeTable.push({ route, kind: "DYNAMIC" });
+      continue;
+    }
+    routeTable.push({ route, kind: "static" });
+  }
+  for (const route of Object.keys(prerender.routes)) {
+    const meta = join(NEXT, "server", "app", `${route === "/" ? "index" : route.slice(1)}.meta`);
+    if (existsSync(meta) && readJson(meta).postponed) fail(`${route}: prerender has postponed (request-time) holes.`);
+  }
+}
+
+// 5. Explicit maxDuration on every route handler (source of truth: src/app/api/**/route.ts).
+/** @type {Record<string, number | null>} */
+const maxDurations = {};
+{
+  const apiDir = join(ROOT, "src", "app", "api");
+  const walk = (dir) =>
+    existsSync(dir)
+      ? readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]))
+      : [];
+  for (const file of walk(apiDir).filter((f) => /[\\/]route\.[cm]?[jt]s$/.test(f))) {
+    const route = "/" + toPosix(relative(join(ROOT, "src", "app"), file)).replace(/\/route\.[cm]?[jt]s$/, "");
+    const m = /export\s+const\s+maxDuration\s*=\s*(\d+)\s*;/.exec(readFileSync(file, "utf8"));
+    const value = m ? Number(m[1]) : null;
+    maxDurations[route] = value;
+    if (value === null) fail(`${route}: missing \`export const maxDuration = <seconds>\`.`);
+    else if (value < 1 || value > HOBBY_MAX_DURATION) fail(`${route}: maxDuration ${value} outside 1–${HOBBY_MAX_DURATION} s.`);
+    const expected = EXPECTED_MAX_DURATION[route];
+    if (expected !== undefined && value !== expected) fail(`${route}: maxDuration must be ${expected} (got ${value}).`);
+  }
+  const fcm = join(NEXT, "server", "functions-config-manifest.json");
+  if (existsSync(fcm)) {
+    for (const [fn, conf] of Object.entries(readJson(fcm).functions ?? {})) {
+      const route = fn.replace(/\/route$/, "");
+      if (route in maxDurations && conf?.maxDuration !== maxDurations[route]) {
+        fail(`${route}: built maxDuration ${conf?.maxDuration} differs from source ${maxDurations[route]}.`);
+      }
+    }
+  }
+}
+
+// 6. First-load JS and CSS (gzip, level 9) per prerendered HTML route.
+/** @type {Map<string, number>} */
+const gzCache = new Map();
+const gz = (assetPath) => {
+  if (!gzCache.has(assetPath)) {
+    const abs = join(NEXT, assetPath.replace(/^\/_next\//, "").split("?")[0] ?? "");
+    gzCache.set(assetPath, existsSync(abs) ? gzipSync(readFileSync(abs), { level: 9 }).length : 0);
+  }
+  return gzCache.get(assetPath) ?? 0;
+};
+
+/** @type {{route: string, js: Set<string>, css: Set<string>}[]} */
+const pages = [];
+for (const route of Object.keys(prerender.routes)) {
+  const html = join(NEXT, "server", "app", `${route === "/" ? "index" : route.slice(1)}.html`);
+  if (!existsSync(html)) continue;
+  const text = readFileSync(html, "utf8");
+  const js = new Set();
+  const css = new Set();
+  for (const m of text.matchAll(/<script\b([^>]*)>/g)) {
+    const attrs = m[1] ?? "";
+    const src = /\bsrc="([^"]+)"/.exec(attrs)?.[1];
+    // noModule polyfills are skipped by every browser that supports ES modules.
+    if (src?.startsWith("/_next/") && !/\bnoModule\b/i.test(attrs)) js.add(src);
+  }
+  for (const m of text.matchAll(/<link\b[^>]*\brel="stylesheet"[^>]*\bhref="([^"]+)"/g)) {
+    if (m[1]?.startsWith("/_next/")) css.add(m[1]);
+  }
+  pages.push({ route, js, css });
+}
+
+const budgeted = pages.filter((p) => !NOT_BUDGETED.has(p.route));
+const shared = budgeted.length
+  ? [...(budgeted[0]?.js ?? [])].filter((src) => budgeted.every((p) => p.js.has(src)))
+  : [];
+const sharedSet = new Set(shared);
+const sharedBytes = shared.reduce((n, s) => n + gz(s), 0);
+
+const baseline = existsSync(BASELINE_FILE) ? readJson(BASELINE_FILE) : null;
+/** @type {string[]} */
+const warnings = [];
+// docs/06 §6: "≤ 110 KB gzip (measure the baseline on Day 1 and freeze it as +5 %)".
+// Once a baseline is frozen, baseline +5 % is the enforced limit. If the framework alone
+// already exceeds the 110 KB target, that is reported as a warning for an owner decision.
+let sharedLimit;
+if (RECORD) {
+  sharedLimit = Math.round(sharedBytes * BUDGET.baselineTolerance);
+} else if (baseline) {
+  sharedLimit = Math.round(baseline.sharedFirstLoadJsGzipBytes * BUDGET.baselineTolerance);
+  if (baseline.sharedFirstLoadJsGzipBytes > BUDGET.sharedFirstLoadJsGzip) {
+    warnings.push(`Frozen baseline ${fmt(baseline.sharedFirstLoadJsGzipBytes)} is above the docs/06 §6 target of ${fmt(BUDGET.sharedFirstLoadJsGzip)} (framework JS of the empty shell).`);
+  }
+} else {
+  sharedLimit = BUDGET.sharedFirstLoadJsGzip;
+}
+if (sharedBytes > sharedLimit) {
+  fail(`Shared first-load JS ${fmt(sharedBytes)} gzip exceeds ${fmt(sharedLimit)}${baseline ? " (frozen baseline +5 %)" : ""}.`);
+}
+
+const perRoute = pages.map((p) => {
+  const routeJs = [...p.js].filter((s) => !sharedSet.has(s)).reduce((n, s) => n + gz(s), 0);
+  const css = [...p.css].reduce((n, s) => n + gz(s), 0);
+  const isForm = FORM_ROUTE.test(p.route);
+  const limit = isForm ? BUDGET.formRouteJsGzip : BUDGET.contentRouteJsGzip;
+  if (!NOT_BUDGETED.has(p.route)) {
+    if (routeJs > limit) fail(`${p.route}: route JS ${fmt(routeJs)} gzip exceeds +${fmt(limit)} (${isForm ? "form" : "content"} page).`);
+    if (css > BUDGET.cssGzip) fail(`${p.route}: CSS ${fmt(css)} gzip exceeds ${fmt(BUDGET.cssGzip)}.`);
+  }
+  return { route: p.route, type: isForm ? "form" : "content", firstLoadJsGzip: sharedBytes + routeJs, routeJsGzip: routeJs, cssGzip: css, budgeted: !NOT_BUDGETED.has(p.route) };
+});
+
+// ---------------------------------------------------------------------------
+
+const nextVersion = readJson(join(ROOT, "node_modules", "next", "package.json")).version;
+const report = {
+  generatedAt: new Date().toISOString(),
+  next: nextVersion,
+  sharedFirstLoadJsGzipBytes: sharedBytes,
+  sharedLimitBytes: sharedLimit,
+  sharedChunks: shared.map((s) => ({ file: s, gzipBytes: gz(s) })),
+  routes: perRoute,
+  routeTable,
+  maxDurations,
+  warnings,
+  failures,
+};
+writeFileSync(join(NEXT, "budgets-report.json"), JSON.stringify(report, null, 2) + "\n");
+
+console.log(`check-budgets (next ${nextVersion})`);
+console.log(`  shared first-load JS: ${fmt(sharedBytes)} gzip (limit ${fmt(sharedLimit)}${baseline ? `, baseline ${fmt(baseline.sharedFirstLoadJsGzipBytes)}` : ", no baseline yet"})`);
+for (const r of perRoute) {
+  console.log(`  ${r.route.padEnd(28)} first-load ${fmt(r.firstLoadJsGzip).padStart(9)}  route +${fmt(r.routeJsGzip).padStart(8)}  css ${fmt(r.cssGzip).padStart(8)}  ${r.budgeted ? r.type : "not budgeted"}`);
+}
+for (const r of routeTable) console.log(`  route ${r.route} → ${r.kind}`);
+
+if (RECORD) {
+  if (failures.length > 0) {
+    console.error("check-budgets: refusing to record a baseline while budgets fail.");
+  } else {
+    const data = {
+      sharedFirstLoadJsGzipBytes: sharedBytes,
+      recordedAt: report.generatedAt,
+      next: nextVersion,
+      method: "gzip level 9 of /_next/ <script src> chunks shared by every budgeted prerendered route; noModule polyfills excluded",
+    };
+    writeFileSync(BASELINE_FILE, JSON.stringify(data, null, 2) + "\n");
+    console.log(`  baseline recorded → scripts/budgets.baseline.json (${fmt(sharedBytes)}; limit becomes ${fmt(sharedLimit)})`);
+    if (sharedBytes > BUDGET.sharedFirstLoadJsGzip) {
+      warnings.push(`Recorded baseline ${fmt(sharedBytes)} is above the docs/06 §6 target of ${fmt(BUDGET.sharedFirstLoadJsGzip)}.`);
+    }
+  }
+}
+
+for (const w of warnings) console.warn(`warning: ${w}`);
+
+if (failures.length > 0) {
+  console.error(`\ncheck-budgets: ${failures.length} failure(s)`);
+  for (const f of failures) console.error(`  - ${f}`);
+  process.exit(1);
+}
+console.log("check-budgets: OK");

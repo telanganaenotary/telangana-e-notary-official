@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# test and budget reports
+/test-results/
+/playwright-report/
+/.lighthouseci/
+

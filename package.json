@@ -2,25 +2,53 @@
   "name": "telangana-e-notary",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22.21"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "eslint . --max-warnings=0",
+    "check:forbidden": "node scripts/check-forbidden.mjs",
+    "check:forbidden:build": "node scripts/check-forbidden.mjs --build",
+    "check:budgets": "node scripts/check-budgets.mjs",
+    "budgets:record-baseline": "node scripts/check-budgets.mjs --record-baseline",
+    "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@hookform/resolvers": "7.0.21",
+    "@marsidev/react-turnstile": "1.7.0",
+    "@next/third-parties": "16.5.2",
+    "@react-email/components": "1.0.12",
+    "@sanity/vision": "7.1.0",
+    "@upstash/ratelimit": "2.2.4",
+    "@upstash/redis": "1.41.1",
+    "libphonenumber-js": "1.13.18",
     "next": "16.5.2",
+    "next-sanity": "13.5.2",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-hook-form": "7.93.0",
+    "resend": "6.45.1",
+    "sanity": "7.1.0",
+    "server-only": "0.0.1",
+    "styled-components": "6.7.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@lhci/cli": "0.17.0",
+    "@playwright/test": "1.66.0",
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^10",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.17.0",
     "eslint-config-next": "16.5.2",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
   }
 }

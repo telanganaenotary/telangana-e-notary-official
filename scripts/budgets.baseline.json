@@ -1,0 +1,6 @@
+{
+  "sharedFirstLoadJsGzipBytes": 136863,
+  "recordedAt": "2026-12-17T04:55:15.351Z",
+  "next": "16.5.2",
+  "method": "gzip level 9 of /_next/ <script src> chunks shared by every budgeted prerendered route; noModule polyfills excluded"
+}
