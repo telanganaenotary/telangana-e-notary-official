@@ -86,4 +86,33 @@ export const servicesStatic = {
 
   proofsReminder: "Bring originals to the office. Do not send copies online.",
   identityReminder: "Bring it to the office. Do not send it online.",
+
+  ui: {
+    card: { pausedBadge: "Paused" },
+    hero: { turnaroundLabel: "Typical turnaround", cta: "Request a call back" },
+    fees: {
+      heading: "Fees",
+      caption: "Fee guidance for this service",
+      columns: { item: "Item", paidTo: "Paid to", amount: "Amount" },
+      payableTo: {
+        government: "The government department",
+        operator: "Telangana eNotary",
+        notary: "The Notary",
+        advocate: "The advocate",
+      },
+      amount: {
+        fixed: "{amount}",
+        from: "From {amount}",
+        range: "{min} to {max}",
+        actuals: "At actuals",
+        onRequest: "Shared when we call you back",
+      },
+    },
+    proofs: { heading: "What to bring", usually: "Usually needed", ifApplicable: "If applicable" },
+    faqHeading: "Frequently asked questions",
+    paused: {
+      title: "This service is paused",
+      defaultMessage: "We are not taking new requests for this service right now. Please check back soon or contact us.",
+    },
+  },
 } as const satisfies ServicesStaticDictionary;

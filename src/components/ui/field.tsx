@@ -57,10 +57,11 @@ export function Field({ id, label, hint, error, requiredLabel, className, childr
   );
 }
 
-const CONTROL =
+/** Shared control chrome (docs/02 §5): 48 px, 16 px text, #64748B border, 2 px danger border when invalid. */
+export const CONTROL_CLASS =
   "block min-h-12 w-full rounded-control border border-border-control bg-white px-3 text-body text-text aria-invalid:border-2 aria-invalid:border-danger";
 
 /** Text input styled for Field: 48 px high, 16 px text (no iOS zoom), #64748B border. */
 export function TextInput({ className, type = "text", ...props }: ComponentPropsWithoutRef<"input">) {
-  return <input type={type} className={[CONTROL, className].filter(Boolean).join(" ")} {...props} />;
+  return <input type={type} className={[CONTROL_CLASS, className].filter(Boolean).join(" ")} {...props} />;
 }

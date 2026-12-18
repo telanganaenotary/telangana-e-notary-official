@@ -76,6 +76,14 @@ export function CloseIcon(props: IconProps) {
   );
 }
 
+export function ChevronDownIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="m6 9 6 6 6-6" />
+    </Icon>
+  );
+}
+
 export function SpinnerIcon({ className = "size-5 animate-spin", ...props }: IconProps) {
   return (
     <Icon className={className} {...props}>

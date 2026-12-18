@@ -200,6 +200,22 @@ export interface ServicesStaticDictionary {
   proofsReminder: string;
   /** "Bring it to the office. Do not send it online." for identity documents. */
   identityReminder: string;
+  /** Labels for the shared service-page components (T8.17 to T8.23). Code-sourced, not CMS-editable. */
+  ui: {
+    card: { pausedBadge: string };
+    hero: { turnaroundLabel: string; cta: string };
+    fees: {
+      heading: string;
+      caption: string;
+      columns: { item: string; paidTo: string; amount: string };
+      payableTo: Readonly<Record<"government" | "operator" | "notary" | "advocate", string>>;
+      /** Templates use `{amount}`, or `{min}` and `{max}`. */
+      amount: { fixed: string; from: string; range: string; actuals: string; onRequest: string };
+    };
+    proofs: { heading: string; usually: string; ifApplicable: string };
+    faqHeading: string;
+    paused: { title: string; defaultMessage: string };
+  };
 }
 
 // ---------------------------------------------------------------------------
