@@ -1,0 +1,89 @@
+import type { ServicesStaticDictionary } from "@/lib/i18n/types";
+
+// Static per-service copy (docs/05 2.3 to 2.6; sub-labels from product.md). Code only: the CMS
+// cannot edit or remove it. Statutory notes are rendered by StatutoryNote under each H1.
+
+export const servicesStatic = {
+  index: {
+    meta: {
+      title: "Our services",
+      description:
+        "Stamp paper, in-person notarisation, document drafting, affidavits, MeeSeva paperwork and independent advocate requests from Sirpur Kagaznagar.",
+    },
+    title: "Our services",
+    intro:
+      "Choose the service you need. Each page explains what we do, what to bring and how fees work. We call you back to confirm the details before any payment.",
+  },
+
+  services: {
+    "e-bond-paper": {
+      subLabel: "Request non-judicial stamp paper from a licensed stamp vendor. Not generated online.",
+      statutoryNote:
+        "Non-judicial stamp paper is sold at its government face value by a licensed stamp vendor and must be collected in person or by your authorised representative. We do not generate or print stamp paper online. The correct stamp value depends on your document and the applicable Telangana stamp law. If you are unsure, choose \u201cHelp me decide\u201d.",
+    },
+    "notarise-now": {
+      subLabel: "Book in-person notarisation. No online notarisation.",
+      statutoryNote:
+        "Notarisation happens in person before a Notary appointed under the Notaries Act, 1952, who verifies your identity and records the act in the notarial register. This website only books an appointment. No document is notarised online.",
+    },
+    "document-drafting": {
+      subLabel: "Draft preparation for 150+ deeds and agreements plus 20 NRI titles",
+      statutoryNote:
+        "We prepare drafts based on the details you give us. Some documents must be executed on stamp paper, signed by hand and registered at the Sub-Registrar office. Electronic signatures are not valid for powers of attorney, wills, trusts or property sale and conveyance documents. For complex matters, please consult an advocate.",
+    },
+    affidavit: {
+      subLabel: "300+ India and NRI affidavit titles in 14 categories",
+      statutoryNote:
+        "An affidavit is a sworn statement of facts. It does not by itself create legal rights and is not a substitute for a certificate or court order. The receiving authority decides the format it accepts. Making a false statement on oath is an offence.",
+    },
+    "meeseva-application": {
+      subLabel: "Paperwork help for 9 departments. Applications are filed through official MeeSeva channels.",
+      statutoryNote:
+        "We help you prepare documents for MeeSeva services. Applications are filed through official MeeSeva channels, and the department concerned decides the outcome. Government fees are paid at actuals. Requirements can change; the live MeeSeva screen is final.",
+    },
+    "legal-suggestion": {
+      subLabel: "Request a consultation with an independent advocate. Not legal advice.",
+      statutoryNote:
+        "This is a request to consult an independent advocate. It is not legal advice from Telangana eNotary. Any advice is given by the advocate after they accept your request.",
+    },
+    "hire-an-advocate": {
+      subLabel: "Connect with an independent advocate. No ratings or rankings.",
+      statutoryNote:
+        "We pass your request to an independent advocate enrolled with a State Bar Council. The advocate decides whether to accept it and agrees fees directly with you. We do not rank or recommend advocates.",
+    },
+    "advocate-notice": {
+      subLabel: "Legal or public notice drafted and issued only by an advocate after their review",
+      statutoryNote:
+        "A legal or public notice is drafted, signed and issued only by an advocate after reviewing your facts and documents, and only after you approve the final text. Statutory time limits may apply; the advocate will confirm them.",
+    },
+  },
+
+  // docs/05 2.3: replaces the first sentence of the MeeSeva note when the operator is an
+  // authorised MeeSeva centre (SITE.meesevaAuthorisedCentreId is set).
+  meesevaAuthorisedSentence: "We are an authorised MeeSeva centre, ID {centreId}.",
+
+  // docs/05 2.4
+  bciGate: {
+    heading: "Before you continue: Bar Council of India Rules",
+    intro:
+      "The Bar Council of India does not permit advocates to solicit work or advertise. By selecting \u201cI agree\u201d, you confirm that:",
+    confirmations: [
+      "you are seeking information about independent advocates on your own initiative, and no one has solicited or induced you through this website;",
+      "the information here is general and is not legal advice, and using this website does not create an advocate\u2013client relationship;",
+      "Telangana eNotary (Shree Krishna Non Judicial Stamp) is not a law firm and does not provide legal services. It only passes your request to an independent advocate, who decides whether to accept it and agrees fees directly with you.",
+    ],
+    agree: "I agree, continue",
+    back: "Go back",
+  },
+
+  // docs/05 2.5. Reworded to "as far as I know": the spec wording contains a word the copy rules ban.
+  eBondDeclaration:
+    "I confirm that the information I have provided is true and correct as far as I know. I understand that stamp paper is sold at its government face value by a licensed stamp vendor, that it must be collected in person or by my authorised representative, and that the correct stamp value depends on the document and the applicable law.",
+
+  // docs/05 2.6
+  feeNote:
+    "Government charges (stamp value, MeeSeva or department fees, registration fees) are paid at actuals and are not our income. Our service charges are shown separately and confirmed with you before any payment. We never take payment on this website. If a fee applies, we send a secure Razorpay payment link after speaking with you.",
+
+  proofsReminder: "Bring originals to the office. Do not send copies online.",
+  identityReminder: "Bring it to the office. Do not send it online.",
+} as const satisfies ServicesStaticDictionary;
