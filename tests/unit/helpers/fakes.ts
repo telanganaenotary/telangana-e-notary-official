@@ -62,11 +62,11 @@ export class FakeKv implements KeyValueStore {
   /** Force `incr` to return this value (for cap tests). */
   forceIncr: number | undefined;
 
-  async setIfAbsent(key: string, value: string, ttlS: number): Promise<boolean | 'degraded'> {
+  async setIfAbsent(key: string, value: string, ttlS?: number): Promise<boolean | 'degraded'> {
     if (this.degradeSet) return 'degraded';
     if (this.data.has(key)) return false;
     this.data.set(key, value);
-    this.ttls.set(key, ttlS);
+    if (ttlS !== undefined) this.ttls.set(key, ttlS);
     return true;
   }
   async get(key: string): Promise<string | null> {
@@ -77,7 +77,7 @@ export class FakeKv implements KeyValueStore {
     if (this.degradeIncr) return 'degraded';
     const next = this.forceIncr ?? (this.counters.get(key) ?? 0) + 1;
     this.counters.set(key, next);
-    this.ttls.set(key, ttlS);
+    if (ttlS !== undefined) this.ttls.set(key, ttlS);
     return next;
   }
 }

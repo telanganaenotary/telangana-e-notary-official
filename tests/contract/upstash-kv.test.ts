@@ -23,10 +23,10 @@ class FakeRedis implements KvClient {
     }
     return entry;
   }
-  async set(key: string, value: string, options: { nx: true; ex: number }) {
-    this.calls.push(`set ${key} nx ex=${options.ex}`);
+  async set(key: string, value: string, options: { nx: true; ex: number } | { nx: true }) {
+    this.calls.push(`set ${key} nx ex=${'ex' in options ? options.ex : 'none'}`);
     if (this.live(key)) return null;
-    this.data.set(key, { value, expiresAt: this.now + options.ex * 1000 });
+    this.data.set(key, { value, expiresAt: 'ex' in options ? this.now + options.ex * 1000 : null });
     return 'OK';
   }
   async get(key: string): Promise<unknown> {
@@ -83,6 +83,13 @@ const brokenClient = (mode: 'reject' | 'hang'): KvClient => {
 };
 
 describe('UpstashKeyValueStore', () => {
+  it('sends SET NX without EX when no TTL is given (permanent key)', async () => {
+    const redis = new FakeRedis();
+    const store = new UpstashKeyValueStore({ redis });
+    expect(await store.setIfAbsent('wa:optout:x', '1')).toBe(true);
+    expect(redis.calls).toEqual(['set wa:optout:x nx ex=none']);
+  });
+
   it('maps a rejecting client to "degraded" (null for get) and logs the operation only', async () => {
     const store = new UpstashKeyValueStore({ redis: brokenClient('reject') });
     expect(await store.setIfAbsent('wa:cust:ph:abc', 'v', 60)).toBe('degraded');

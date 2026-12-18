@@ -1,7 +1,7 @@
 import { createHash, createHmac } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetServerEnvForTests } from '@/lib/env/server';
-import { canonicalJson, hmacHex, sha256Hex, timingSafeEqualHex } from '@/lib/hash';
+import { canonicalJson, hmacHex, hmacSha256Hex, sha256Hex, timingSafeEqualHex } from '@/lib/hash';
 
 beforeEach(() => {
   resetServerEnvForTests();
@@ -85,5 +85,13 @@ describe('timingSafeEqualHex', () => {
     expect(timingSafeEqualHex('abc', 'abc')).toBe(false);
     expect(timingSafeEqualHex('zz', 'zz')).toBe(false);
     expect(timingSafeEqualHex('', '')).toBe(true);
+  });
+});
+
+describe('hmacSha256Hex', () => {
+  it('matches node:crypto for a caller-supplied key and does not use LOG_HASH_SECRET', () => {
+    const bytes = new TextEncoder().encode('payload');
+    expect(hmacSha256Hex('vendor-key', bytes)).toBe(createHmac('sha256', 'vendor-key').update('payload').digest('hex'));
+    expect(hmacSha256Hex('vendor-key', bytes)).not.toBe(hmacHex('payload'));
   });
 });

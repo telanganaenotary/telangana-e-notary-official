@@ -12,7 +12,7 @@ import { UPSTASH_MS } from "@/lib/timeouts";
 
 /** The Redis commands this adapter uses. `Redis` from @upstash/redis satisfies it; tests pass a fake. */
 export interface KvClient {
-  set(key: string, value: string, options: { nx: true; ex: number }): Promise<unknown>;
+  set(key: string, value: string, options: { nx: true; ex: number } | { nx: true }): Promise<unknown>;
   get(key: string): Promise<unknown>;
   incr(key: string): Promise<number>;
   expire(key: string, seconds: number): Promise<unknown>;
@@ -35,10 +35,11 @@ export class UpstashKeyValueStore implements KeyValueStore {
     this.timeoutMs = options.timeoutMs ?? UPSTASH_MS;
   }
 
-  async setIfAbsent(key: string, value: string, ttlS: number): Promise<boolean | "degraded"> {
-    if (!validTtl(ttlS)) return "degraded";
+  async setIfAbsent(key: string, value: string, ttlS?: number): Promise<boolean | "degraded"> {
+    if (ttlS !== undefined && !validTtl(ttlS)) return "degraded";
     const result = await this.attempt("set", async () => {
-      const reply = await this.redis.set(key, value, { nx: true, ex: Math.ceil(ttlS) });
+      // No `ex` for a permanent key.
+      const reply = await this.redis.set(key, value, ttlS === undefined ? { nx: true } : { nx: true, ex: Math.ceil(ttlS) });
       return reply === "OK";
     });
     return result === DEGRADED ? "degraded" : result;

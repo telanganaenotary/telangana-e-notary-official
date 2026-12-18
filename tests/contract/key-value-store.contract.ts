@@ -52,6 +52,15 @@ export function describeKeyValueStore(name: string, makeStore: MakeStore, option
       expect(await store.get(key)).toBe('again');
     });
 
+    it('setIfAbsent without a TTL creates a permanent key that is still there after time passes', async () => {
+      const store = await makeStore();
+      const key = uniqueKey();
+      expect(await store.setIfAbsent(key, 'forever')).toBe(true);
+      expect(await store.setIfAbsent(key, 'other')).toBe(false);
+      await advance(2);
+      expect(await store.get(key)).toBe('forever');
+    });
+
     it('incr counts 1, 2, 3 and counts keys independently', async () => {
       const store = await makeStore();
       const a = uniqueKey();

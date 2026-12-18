@@ -17,6 +17,14 @@ export function hmacHex(value: string): string {
 }
 
 /**
+ * HMAC-SHA-256 as lowercase hex with a caller-supplied key and a byte payload. For verifying a vendor's
+ * signature over a raw request body (Meta `X-Hub-Signature-256`), where the key is the vendor's secret
+ * and not LOG_HASH_SECRET.
+ */
+export function hmacSha256Hex(key: string, payload: Uint8Array): string {
+  return createHmac("sha256", key).update(payload).digest("hex");
+}
+/**
  * Deterministic JSON: object keys sorted, `undefined` properties omitted, arrays in order, so the
  * same data always hashes the same. Throws on values JSON cannot represent (NaN, Infinity, bigint,
  * function, symbol) and on cycles, because a silent difference would break a hash comparison.

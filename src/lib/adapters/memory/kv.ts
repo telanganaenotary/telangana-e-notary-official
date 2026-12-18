@@ -7,7 +7,7 @@ import type { KeyValueStore } from "@/lib/ports/key-value-store";
 
 interface Entry {
   value: string;
-  /** Epoch milliseconds. */
+  /** Epoch milliseconds. `Infinity` for a permanent key. */
   expiresAt: number;
 }
 
@@ -29,10 +29,10 @@ export class MemoryKeyValueStore implements KeyValueStore {
     this.now = options.now ?? (() => Date.now());
   }
 
-  async setIfAbsent(key: string, value: string, ttlS: number): Promise<boolean | "degraded"> {
-    if (!validTtl(ttlS)) return "degraded";
+  async setIfAbsent(key: string, value: string, ttlS?: number): Promise<boolean | "degraded"> {
+    if (ttlS !== undefined && !validTtl(ttlS)) return "degraded";
     if (this.live(key)) return false;
-    this.entries.set(key, { value, expiresAt: this.now() + ttlS * 1000 });
+    this.entries.set(key, { value, expiresAt: ttlS === undefined ? Number.POSITIVE_INFINITY : this.now() + ttlS * 1000 });
     return true;
   }
 
