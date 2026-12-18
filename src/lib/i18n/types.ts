@@ -1,4 +1,5 @@
 import type { CatalogueKind, ExecutionHint } from "@/data/catalogue/types";
+import type { ErrorKey } from "@/lib/domain/enquiry/error-keys";
 import type { ServiceKey } from "@/lib/domain/services/keys";
 
 // Dictionary shapes (structure.md Â§4). `en` is the source of truth; Phase 2 `te` must match.
@@ -270,4 +271,263 @@ export interface DocumentsDictionary {
     verifyNote: string;
     itemCountTemplate: string;
   };
+}
+
+// ---------------------------------------------------------------------------
+// Validation messages (docs/03 5, tech.md A4). Keyed by the domain's `ErrorKey`, so a key added to
+// error-keys.ts without text here, or the reverse, fails to compile.
+// ---------------------------------------------------------------------------
+
+export type ErrorsDictionary = Readonly<Record<ErrorKey, string>>;
+
+// ---------------------------------------------------------------------------
+// Enquiry forms (docs/02 6, docs/04 4, docs/05 6)
+// ---------------------------------------------------------------------------
+
+/** Label, optional hint under the field, and an optional "Why we ask" line (DPDP notice at the field). */
+export interface FieldCopy {
+  label: string;
+  hint?: string;
+  why?: string;
+  placeholder?: string;
+}
+
+type Fields<K extends string> = Readonly<Record<K, FieldCopy>>;
+type Options<K extends string> = Readonly<Record<K, string>>;
+
+/** A run of the short notice. `href` makes it a link, `strong` makes it bold. */
+export interface NoticeSegment {
+  text: string;
+  strong?: boolean;
+  href?: string;
+}
+
+export interface FormsDictionary {
+  common: {
+    requiredMark: string;
+    optionalMark: string;
+    whyWeAsk: string;
+    submit: string;
+    submitting: string;
+    next: string;
+    back: string;
+    review: string;
+    /** Template with `{current}` and `{total}`. */
+    stepOfTemplate: string;
+    errorSummaryHeading: string;
+    sensitiveDataWarning: string;
+    selectPlaceholder: string;
+    outsideTelangana: string;
+  };
+
+  contact: {
+    heading: string;
+    intro: string;
+    fields: Fields<
+      | "fullName"
+      | "phoneCountry"
+      | "phone"
+      | "email"
+      | "preferredContact"
+      | "preferredLanguage"
+      | "residencyKind"
+      | "district"
+      | "country"
+      | "timeZone"
+      | "callbackWindow"
+    >;
+    preferredContact: Options<"call" | "whatsapp" | "email">;
+    preferredLanguage: Options<"en" | "te" | "hi" | "ur">;
+    residencyKind: Options<"india" | "abroad">;
+    callbackWindow: Options<"07-10" | "10-13" | "13-16" | "16-19" | "19-22">;
+  };
+
+  consent: {
+    heading: string;
+    /** Plain-language summary placed before the notice. */
+    whyWeAskSummary: string;
+    /** docs/05 6.2, word for word. The segments joined with "" are the text that is hashed. */
+    shortNotice: readonly NoticeSegment[];
+    /** docs/05 6.3: required. */
+    privacyLabel: string;
+    /** docs/05 6.3: optional, unticked. */
+    whatsappLabel: string;
+    fullNoticeLink: NavLink;
+  };
+
+  eBond: {
+    steps: readonly [string, string, string, string, string];
+    fields: Fields<
+      | "purchaseFor"
+      | "whomName"
+      | "whomAddress"
+      | "organisationName"
+      | "representativeName"
+      | "representativeDesignation"
+      | "organisationAddress"
+      | "gender"
+      | "relation"
+      | "relativeName"
+      | "addressLine1"
+      | "villageTown"
+      | "mandal"
+      | "addressDistrict"
+      | "addressState"
+      | "pin"
+      | "stampCategory"
+      | "denomination"
+      | "otherAmount"
+      | "quantity"
+      | "documentType"
+      | "purpose"
+      | "placeState"
+      | "placeDistrict"
+      | "collection"
+    >;
+    purchaseFor: Options<"self" | "another_individual" | "organisation">;
+    denominationKind: Options<"preset" | "other" | "help_me_decide">;
+    collection: Options<"in_person_office" | "authorised_person">;
+    reviewHeading: string;
+    reviewIntro: string;
+    /** Template with `{amount}` and `{quantity}`. */
+    stampValueTemplate: string;
+  };
+
+  notarise: {
+    fields: Fields<"documentKind" | "documentStatus" | "signatories" | "preferredDate" | "preferredSlot" | "notes">;
+    documentKind: Options<
+      "affidavit" | "agreement" | "declaration" | "true_copy_attestation" | "power_of_attorney" | "other"
+    >;
+    documentStatus: Options<"ready_printed" | "need_drafting" | "need_stamp_paper">;
+    preferredSlot: Options<"10-12" | "12-14" | "14-16" | "16-19">;
+    abroadNote: string;
+    inPersonNote: string;
+  };
+
+  drafting: {
+    fields: Fields<
+      | "catalogueItem"
+      | "customTitle"
+      | "partiesCount"
+      | "involvesImmovableProperty"
+      | "propertyDistrict"
+      | "briefFacts"
+      | "needs"
+    >;
+    needs: Options<"stampPaper" | "notarisation" | "registrationGuidance">;
+  };
+
+  affidavit: {
+    fields: Fields<
+      "catalogueItem" | "customTitle" | "receivingAuthority" | "purpose" | "deponentIsApplicant" | "executionPlace" | "needStampPaper"
+    >;
+    executionPlace: Options<"office_india" | "abroad_consulate" | "abroad_notary_apostille" | "not_sure">;
+  };
+
+  meeseva: {
+    fields: Fields<"department" | "service" | "checklist" | "preferredVisit" | "notes">;
+    checklistAnswer: Options<"have" | "need_help">;
+    preferredVisit: Options<"visit_office" | "callback_first">;
+    incompleteNote: string;
+  };
+
+  advocate: {
+    fields: Fields<
+      | "issueArea"
+      | "briefFacts"
+      | "urgency"
+      | "deadlineDate"
+      | "consultationMode"
+      | "practiceArea"
+      | "matterStage"
+      | "forum"
+      | "courtLocation"
+      | "caseNumber"
+      | "languages"
+      | "noticeKind"
+      | "noticeTopic"
+      | "recipientType"
+      | "recipientCity"
+      | "eventDate"
+      | "bankReturnMemoDate"
+      | "amount"
+      | "publication"
+      | "publicNoticeDistrict"
+    >;
+    bciAcknowledged: string;
+    advocateReviewAcknowledged: string;
+    issueArea: Options<
+      | "property_land"
+      | "family_matrimonial"
+      | "tenancy_rent"
+      | "money_recovery_cheque"
+      | "consumer"
+      | "employment_service"
+      | "documents_registration"
+      | "succession_inheritance"
+      | "criminal_procedure_info"
+      | "nri_matters"
+      | "other"
+    >;
+    urgency: Options<"routine" | "within_week" | "deadline_soon">;
+    consultationMode: Options<"in_person" | "phone" | "video">;
+    matterStage: Options<"pre_litigation" | "case_filed" | "appeal" | "documentation_only">;
+    forum: Options<
+      "district_court" | "high_court_telangana" | "consumer_commission" | "revenue_authority" | "tribunal" | "not_sure"
+    >;
+    noticeKind: Options<"legal_notice" | "public_notice">;
+    legalNoticeTopic: Options<
+      | "money_recovery"
+      | "cheque_dishonour"
+      | "tenancy_eviction"
+      | "consumer_complaint"
+      | "breach_of_contract"
+      | "property_dispute"
+      | "other"
+    >;
+    publicNoticeTopic: Options<"name_change" | "lost_document" | "property_title_objection" | "partnership_change" | "other">;
+    recipientType: Options<"individual" | "business" | "government_body">;
+    publication: Options<"telugu_daily" | "english_daily" | "both" | "advise_me">;
+  };
+
+  /** Shown after a 200. `{ref}` is the reference. */
+  success: {
+    heading: string;
+    bodyTemplate: string;
+    duplicateTemplate: string;
+    nextSteps: string;
+    keepRef: string;
+    newRequest: string;
+  };
+
+  /** Non-2xx and network failures (docs/01 A5, A6). */
+  failure: {
+    /** 429. Template with `{minutes}`. */
+    throttledTemplate: string;
+    /** 403 from Turnstile: reset the widget. */
+    turnstile: string;
+    /** 403 from the origin check. */
+    forbidden: string;
+    /** 422 with no field to point at. */
+    invalid: string;
+    network: string;
+    outdatedPage: string;
+  };
+
+  /** The dialog shown on a 503, a 429 or any timeout (docs/02 FallbackSummaryDialog). */
+  fallbackDialog: {
+    heading: string;
+    /** Template with `{email}` and `{ref}`. */
+    body: string;
+    bodyNoRef: string;
+    summaryLabel: string;
+    copy: string;
+    copied: string;
+    emailIt: string;
+    /** Template with `{ref}`. */
+    mailSubjectTemplate: string;
+    close: string;
+  };
+
+  turnstile: { label: string; failed: string; retry: string };
 }

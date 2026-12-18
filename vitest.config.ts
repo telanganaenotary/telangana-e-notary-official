@@ -17,5 +17,11 @@ export default defineConfig({
       'tests/contract/**/*.test.ts',
       'scripts/check-catalogue.ts',
     ],
+    // Coverage gate for the domain layer (docs/08 Day 6): run with 'npx vitest run --coverage'.
+    coverage: {
+      provider: 'v8',
+      include: ['src/lib/domain/**'],
+      thresholds: { lines: 90 },
+    },
   },
 });

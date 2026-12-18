@@ -526,6 +526,41 @@ describe('notarise-now', () => {
     expect(parse(withDetails('notarise-now', { notes: 'Bring two witnesses.' })).success).toBe(true);
   });
 
+  describe('date and slot by residency', () => {
+    const abroad = (details: Json): Json => {
+      const base = payload('notarise-now', details);
+      base.contact = {
+        ...(base.contact as Json),
+        phone: { country: 'AE', national: '050 123 4567' },
+        residency: { kind: 'abroad', country: 'AE', timeZone: 'Asia/Dubai', callbackWindowIst: '16-19' },
+      };
+      return base;
+    };
+    const { preferredDate: _d, preferredSlot: _s, ...noSlot } = DETAILS['notarise-now']() as Json;
+    void _d;
+    void _s;
+
+    it('requires a date and a slot for a person in India', () => {
+      const result = parse(payload('notarise-now', noSlot));
+      expect(result.success).toBe(false);
+      expect(issuePaths(payload('notarise-now', noSlot))).toEqual(['details.preferredDate', 'details.preferredSlot']);
+      expect(messages(payload('notarise-now', noSlot))).toEqual(['errors.field.required', 'errors.field.required']);
+    });
+
+    it('allows an NRI to leave both out', () => {
+      expect(parse(abroad(noSlot)).success).toBe(true);
+    });
+
+    it('still validates a date an NRI does give, and asks for the matching slot', () => {
+      expect(messages(abroad({ ...noSlot, preferredDate: istDate(2), preferredSlot: '10-12' }))).toContain(
+        'errors.date.workingDay',
+      );
+      expect(issuePaths(abroad({ ...noSlot, preferredDate: istDate(1) }))).toEqual(['details.preferredSlot']);
+      expect(issuePaths(abroad({ ...noSlot, preferredSlot: '10-12' }))).toEqual(['details.preferredDate']);
+      expect(parse(abroad({ ...noSlot, preferredDate: istDate(1), preferredSlot: '10-12' })).success).toBe(true);
+    });
+  });
+
   describe('isWorkingDayWithin60DaysIST', () => {
     it('counts days on the India calendar, not UTC', () => {
       // 2026-12-17 20:00 UTC is already Friday 18 Dec 01:30 in India.

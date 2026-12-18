@@ -250,8 +250,11 @@ export const NotariseDetails = obj({
   documentKind: oneOf(["affidavit", "agreement", "declaration", "true_copy_attestation", "power_of_attorney", "other"]),
   documentStatus: oneOf(["ready_printed", "need_drafting", "need_stamp_paper"]),
   signatories: integer(1, 10),
-  preferredDate: isoDate().refine((date) => isWorkingDayWithin60DaysIST(date), msg("errors.date.workingDay")),
-  preferredSlot: oneOf(["10-12", "12-14", "14-16", "16-19"]),
+  // Required for a person in India, optional for an NRI (who is called back in their IST window).
+  // The residency rule lives on the `notarise-now` member of `EnquiryRequest`, which sees `contact`.
+  // A date and a slot always come as a pair.
+  preferredDate: isoDate().refine((date) => isWorkingDayWithin60DaysIST(date), msg("errors.date.workingDay")).optional(),
+  preferredSlot: oneOf(["10-12", "12-14", "14-16", "16-19"]).optional(),
   notes: Text(0, 500, { multiline: true }).optional(),
 });
 
@@ -404,6 +407,24 @@ export const AdvocateNoticeDetails = obj({
   ),
 });
 
+/**
+ * `notarise-now` is in person only. A person in India must pick a date and a slot. A person abroad
+ * may leave both out (the office calls back in the chosen IST window), but if one is given the other
+ * is required too.
+ */
+function requireNotariseSlotUnlessAbroad(
+  request: { contact: { residency: { kind: "india" | "abroad" } }; details: { preferredDate?: string | undefined; preferredSlot?: string | undefined } },
+  ctx: z.RefinementCtx,
+): void {
+  const { preferredDate, preferredSlot } = request.details;
+  const required = request.contact.residency.kind === "india";
+  const missing = (field: "preferredDate" | "preferredSlot") =>
+    ctx.addIssue({ code: "custom", path: ["details", field], message: "errors.field.required" satisfies ErrorKey });
+
+  if (preferredDate === undefined && (required || preferredSlot !== undefined)) missing("preferredDate");
+  if (preferredSlot === undefined && (required || preferredDate !== undefined)) missing("preferredSlot");
+}
+
 // ---------------------------------------------------------------------------------------------
 // Request union and response (docs/03 A5.2, A5.4)
 // ---------------------------------------------------------------------------------------------
@@ -412,7 +433,9 @@ export const EnquiryRequest = z.discriminatedUnion(
   "service",
   [
     obj({ service: z.literal("e-bond-paper"), ...envelope, details: EBondDetails }),
-    obj({ service: z.literal("notarise-now"), ...envelope, details: NotariseDetails }),
+    obj({ service: z.literal("notarise-now"), ...envelope, details: NotariseDetails }).superRefine(
+      requireNotariseSlotUnlessAbroad,
+    ),
     obj({ service: z.literal("document-drafting"), ...envelope, details: DraftingDetails }),
     obj({ service: z.literal("affidavit"), ...envelope, details: AffidavitDetails }),
     obj({ service: z.literal("meeseva-application"), ...envelope, details: MeeSevaDetails }),

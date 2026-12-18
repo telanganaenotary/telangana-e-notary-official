@@ -2,6 +2,8 @@ import { about } from "@/content/en/about";
 import { common } from "@/content/en/common";
 import { contact } from "@/content/en/contact";
 import { documents } from "@/content/en/documents";
+import { errors } from "@/content/en/errors";
+import { forms } from "@/content/en/forms";
 import { home } from "@/content/en/home";
 import { disclaimer } from "@/content/en/legal/disclaimer";
 import { grievance } from "@/content/en/legal/grievance";
@@ -24,6 +26,8 @@ const en = {
   meeseva,
   documents,
   servicesStatic,
+  errors,
+  forms,
   legal: { disclaimer, privacy, terms, refund, serviceDelivery, grievance },
 } as const;
 
