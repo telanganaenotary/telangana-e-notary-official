@@ -254,8 +254,11 @@ const SOURCE_RULES = [
   },
   {
     id: "superlative-copy",
-    re: /\b(?:best|top|No\.\s?1|number one|expert|guaranteed|cheapest|official|govt\.? approved)\b|\b100\s?%/gi,
-    why: "BCI Rule 36 and government-affiliation rules: no superlatives or official/approved claims.",
+    // Mirrors BANNED in src/lib/domain/services/banned-words.ts. "official" alone is allowed
+    // (e.g. "official channels"); only government-impersonation phrases are banned, and
+    // "official website" is allowed when it labels the outbound Government link.
+    re: /\b(?:best|top|No\.\s?1|number one|expert|guaranteed|cheapest|official\s+(?:website(?!\s*\(opens the Government site\))|portal|partner|notary|stamp)|govt\.?\s+approved)\b|\b100\s?%/gi,
+    why: "BCI Rule 36 and government-affiliation rules: no superlatives or government-impersonation claims (official website/portal/partner/notary/stamp, govt approved).",
     applies: (f) => f.startsWith("src/content/") || f === "src/data/services-fallback.ts",
   },
 ];

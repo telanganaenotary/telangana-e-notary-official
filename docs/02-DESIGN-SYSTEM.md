@@ -87,9 +87,11 @@ No dark mode in Phase 1. Remove the `prefers-color-scheme: dark` block from the 
 
 | Role | Family | Weights | Loading |
 |---|---|---|---|
-| Display / headings / wordmark-adjacent | **Roboto Slab** (variable) | 600, 700, 800 | `next/font/google`, `subsets: ['latin']`, `display: 'swap'`, variable `--font-roboto-slab`, `preload: true` |
-| Body / UI / forms | **Noto Sans** (variable) | 400, 500, 600 | `next/font/google`, `subsets: ['latin','latin-ext','devanagari']`, `--font-noto-sans`, `preload: true` |
+| Display / headings / wordmark-adjacent | **Roboto Slab** (variable) | Full variable weight axis loaded; design uses 600, 700, 800 | `next/font/google`, `subsets: ['latin']`, `display: 'swap'`, variable `--font-roboto-slab`, `preload: true` |
+| Body / UI / forms | **Noto Sans** (variable) | Full variable weight axis loaded; design uses 400, 500, 600 | `next/font/google`, `subsets: ['latin']`, `display: 'swap'`, variable `--font-noto-sans`, `preload: true` |
 | Phase 2 Telugu | **Noto Sans Telugu** | 400, 600 | Loaded only under `/te` |
+
+Only the `latin` subset of each family is preloaded: 2 WOFF2 files, 68.4 KB in total, within the docs/06 §6 font budget (≤ 120 KB). `latin-ext` and `devanagari` are not preloaded; the browser fetches them on demand through `unicode-range` when a page contains those characters. `next/font/google` accepts only discrete weights or the whole variable axis, not a range such as `600 800`, so each family loads its full axis. Source of truth: `src/app/fonts.ts`.
 
 Roboto Slab echoes the slab-serif wordmark. Noto Sans has a Telugu sibling with matching metrics, so Phase 2 needs no re-layout. Both fonts are self-hosted by `next/font`, which keeps the CSP `font-src 'self'`.
 

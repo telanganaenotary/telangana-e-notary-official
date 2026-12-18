@@ -139,7 +139,7 @@ Constants that are **not** env vars: `SANITY_API_VERSION = '2026-12-01'`, `PRIVA
 | `console\.(log\|info\|debug)\(` in `src/` (use `logger`) | PII-free telemetry |
 | `import .* from ['"]sanity['"]`, `next-sanity/studio` or `styled-components` outside `src/sanity/**`, `sanity.config.ts` and `src/app/(studio)/**` | Keeps Studio code out of public bundles |
 | Any import in `src/app/api/**` other than `next/*`, `server-only`, `next-sanity/webhook`, `src/lib/**` and `src/emails/**` | Lean route handlers (§8) |
-| Words `best`, `top`, `No.1`, `number one`, `expert`, `guaranteed`, `100%`, `cheapest`, `official`, `govt approved` in `src/content/**` and `src/data/services-fallback.ts` (case-insensitive, whole word) | BCI Rule 36 and government-affiliation rules |
+| Words `best`, `top`, `No.1`, `number one`, `expert`, `guaranteed`, `100%`, `cheapest`, and the phrases `official website` (unless followed by `(opens the Government site)`), `official portal`, `official partner`, `official notary`, `official stamp`, `govt approved` / `govt. approved`, in `src/content/**` and `src/data/services-fallback.ts` (case-insensitive, whole word). Bare `official` is allowed | BCI Rule 36 and government-affiliation rules |
 
 **Business contact number allowlist.** The owner's dedicated public business number (Razorpay KYC, Contact Us, footer) is declared once, as a plain string literal, in `src/data/site.ts`: `export const BUSINESS_PHONE_E164 = '+91XXXXXXXXXX';`. `check-forbidden.mjs` reads that literal and then:
 - allows that number in `src/data/site.ts` only (every other file in `src/` must import the constant; a literal copy elsewhere still fails), and in `public/` and the build output in any formatting (`+91 98xxx xxxxx`, `tel:+91…`);

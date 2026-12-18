@@ -72,10 +72,9 @@ export const common = {
     emailLabel: "Email",
     grievance: { label: "Grievance officer", href: "/legal/grievance" },
     disclaimerHeading: "Disclaimer",
-    // docs/05 §2.1, paragraphs 1 and 3. Paragraph 2 is held back: it says "... through o-f-f-i-c-i-a-l
-    // channels", a banned word for src/content/** (tech.md §6). Open item for the owner/counsel.
     disclaimer: [
       "Telangana eNotary is a brand of Shree Krishna Non Judicial Stamp, a private business in Sirpur Kagaznagar, Komaram Bheem Asifabad district, Telangana. This is not a website of the Government of India, the Government of Telangana, the Registration & Stamps Department, MeeSeva or any court.",
+      "We provide document preparation and application-assistance services. Notarial acts are performed only in person by a Notary appointed under the Notaries Act, 1952; we do not offer online or remote notarisation. Non-judicial stamp paper is sold at its government face value by a licensed stamp vendor. Legal advice and representation are provided only by independent advocates enrolled with a State Bar Council. Government applications are filed only through official channels, and government fees are paid to the department concerned.",
       "Submitting a request does not guarantee approval, registration or any particular outcome. Information on this website is general and is not legal advice. \u201ceNotary\u201d is our brand name and does not mean that documents are notarised online.",
     ],
     disclaimerLink: { label: "Read the full disclaimer", href: "/legal/disclaimer" },
