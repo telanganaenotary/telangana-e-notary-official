@@ -17,6 +17,9 @@ export const documents = {
     resultsCountTemplate: "{count} results",
     noResults: "No titles match your search. Try a shorter word, or request a custom document from the service page.",
     kindsHeading: "Browse by type",
+    loading: "Loading titles\u2026",
+    loadFailed: "The titles could not load. Please reload the page and try again.",
+    moreResultsTemplate: "Showing the first {shown} of {count}. Type more words to narrow the list.",
   },
 
   kinds: {

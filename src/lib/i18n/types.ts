@@ -268,6 +268,11 @@ export interface DocumentsDictionary {
     resultsCountTemplate: string;
     noResults: string;
     kindsHeading: string;
+    /** Shown while a kind's titles load on first focus. */
+    loading: string;
+    loadFailed: string;
+    /** Template with {shown} and {count}. */
+    moreResultsTemplate: string;
   };
   kinds: Readonly<
     Record<
@@ -358,8 +363,19 @@ export interface FormsDictionary {
     callbackWindow: Options<"07-10" | "10-13" | "13-16" | "16-19" | "19-22">;
   };
 
+  honeypot: { label: string };
+
+  phone: {
+    /** India: names the exact format. */
+    errorIndia: string;
+    /** Other countries. Template with {country} and {code}. */
+    errorTemplate: string;
+  };
+
   consent: {
     heading: string;
+    /** Screen-reader text after a link that opens a new tab. */
+    opensInNewTab: string;
     /** Plain-language summary placed before the notice. */
     whyWeAskSummary: string;
     /** docs/05 6.2, word for word. The segments joined with "" are the text that is hashed. */
@@ -514,6 +530,14 @@ export interface FormsDictionary {
     nextSteps: string;
     keepRef: string;
     newRequest: string;
+    refLabel: string;
+    copyRef: string;
+    copiedRef: string;
+    whatNextHeading: string;
+    /** Exactly three bullets. */
+    whatNext: readonly [string, string, string];
+    officeHoursLabel: string;
+    officeHours: string;
   };
 
   /** Non-2xx and network failures (docs/01 A5, A6). */
@@ -543,7 +567,10 @@ export interface FormsDictionary {
     /** Template with `{ref}`. */
     mailSubjectTemplate: string;
     close: string;
+    /** Banner after a reload when an unsent summary is still stored for this tab. */
+    restoredNote: string;
+    restoredShow: string;
   };
 
-  turnstile: { label: string; failed: string; retry: string };
+  turnstile: { label: string; failed: string; retry: string; pending: string };
 }

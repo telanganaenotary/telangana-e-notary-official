@@ -44,6 +44,25 @@ describe('logger.event', () => {
     expect(sanitizeLogFields({ ref: 'TEN-261217-AB12C', code: '131056' })).toEqual({ ref: 'TEN-261217-AB12C', code: '131056' });
   });
 
+  it('keeps a valid reference whose suffix starts with digits (TEN-261218-634TW)', () => {
+    expect(sanitizeLogFields({ ref: 'TEN-261218-634TW' })).toEqual({ ref: 'TEN-261218-634TW' });
+    expect(sanitizeLogFields({ reason: 'failed TEN-261218-634TW twice' })).toEqual({ reason: 'failed TEN-261218-634TW twice' });
+    logger.event('enquiry.outcome', { ref: 'TEN-261218-634TW' });
+    expect(lastLine(warn).ref).toBe('TEN-261218-634TW');
+  });
+
+  it('still redacts phone numbers next to a reference and in invalid references', () => {
+    const near = String(sanitizeLogFields({ reason: 'TEN-261218-634TW from 9876543210' }).reason);
+    expect(near).toBe('TEN-261218-634TW from [redacted]');
+    expect(String(sanitizeLogFields({ reason: '9876543210 TEN-261218-634TW' }).reason)).toBe('[redacted] TEN-261218-634TW');
+    // a reference glued to digits has no boundary, so it is treated as untrusted and redacted
+    expect(String(sanitizeLogFields({ reason: '9876543210TEN-261218-634TW' }).reason)).not.toMatch(/\d{6}/);
+    // month 13 is not a valid reference, so the phone redactor applies
+    expect(String(sanitizeLogFields({ ref: 'TEN-261318-634TW' }).ref)).toContain('[redacted]');
+    // a phone number disguised as a reference suffix is still too short to matter, but a long one is redacted
+    expect(String(sanitizeLogFields({ ref: 'TEN-261218-9876543210' }).ref)).toContain('[redacted]');
+  });
+
   it('caps long strings', () => {
     const out = sanitizeLogFields({ reason: 'x'.repeat(5000) });
     expect(String(out.reason).length).toBeLessThanOrEqual(MAX_LOG_VALUE_LENGTH + 3);

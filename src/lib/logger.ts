@@ -4,6 +4,8 @@
 // phone-number patterns, then length-capped. Output is one JSON line through console.warn or
 // console.error (console.log/info/debug are banned in src/ by scripts/check-forbidden.mjs).
 
+import { isEnquiryRef } from "@/lib/domain/enquiry/reference";
+
 export const LOG_FIELD_KEYS = [
   "ref",
   "service",
@@ -35,8 +37,21 @@ const ALLOWED: ReadonlySet<string> = new Set(LOG_FIELD_KEYS);
 // `String.replace` with a global regex always starts from index 0, so there is no lastIndex state.
 const PHONE_PATTERN = /\+?\d(?:[\s().-]{0,2}\d){8,}/g;
 
+// A reference `TEN-YYMMDD-XXXXX` can have a suffix that starts with digits (`TEN-261218-634TW`), which the
+// phone pattern would mangle. Matching a reference-shaped token first, in the same pass, lets a valid
+// reference through untouched while every other run of digits is still redacted. A token that has the
+// shape but fails `isEnquiryRef` (for example month 13) is redacted like any other value.
+const REF_SHAPE = /(?<![A-Za-z0-9])TEN-\d{6}-[0-9A-HJKMNP-TV-Z]{5}(?![A-Za-z0-9])/;
+const REDACT_PATTERN = new RegExp(`${REF_SHAPE.source}|${PHONE_PATTERN.source}`, "g");
+
+function redactPhones(value: string): string {
+  return value.replace(REDACT_PATTERN, (match) =>
+    isEnquiryRef(match) ? match : match.replace(PHONE_PATTERN, REDACTED),
+  );
+}
+
 function cleanString(value: string): string {
-  const redacted = value.replace(PHONE_PATTERN, REDACTED);
+  const redacted = redactPhones(value);
   return redacted.length > MAX_LOG_VALUE_LENGTH ? `${redacted.slice(0, MAX_LOG_VALUE_LENGTH)}...` : redacted;
 }
 

@@ -52,7 +52,7 @@ export const forms = {
     },
     preferredContact: { call: "Phone call", whatsapp: "WhatsApp", email: "Email" },
     preferredLanguage: { en: "English", te: "Telugu", hi: "Hindi", ur: "Urdu" },
-    residencyKind: { india: "In India", abroad: "Outside India" },
+    residencyKind: { india: "I live in India", abroad: "I live outside India" },
     callbackWindow: {
       "07-10": "7 AM to 10 AM IST",
       "10-13": "10 AM to 1 PM IST",
@@ -62,8 +62,16 @@ export const forms = {
     },
   },
 
+  honeypot: { label: "Leave this empty" },
+
+  phone: {
+    errorIndia: "Enter a 10-digit Indian mobile number that starts with 6, 7, 8 or 9.",
+    errorTemplate: "Enter a valid mobile number for {country} (country code +{code}), without the country code.",
+  },
+
   consent: {
     heading: "Consent",
+    opensInNewTab: "(opens in a new tab)",
     whyWeAskSummary:
       "Why we ask: we need your details to call you back and to handle this request. We keep them only for that, and for records the law requires. You can withdraw consent at any time.",
     // docs/05 A6.2, word for word.
@@ -287,6 +295,17 @@ export const forms = {
       "We will call you during office hours (Monday to Saturday, 10 AM to 7 PM IST). We never take payment on this website. If a fee applies, we send a secure payment link after speaking with you.",
     keepRef: "Keep this reference number for any follow-up.",
     newRequest: "Send another request",
+    refLabel: "Your reference number",
+    copyRef: "Copy reference",
+    copiedRef: "Copied",
+    whatNextHeading: "What happens next",
+    whatNext: [
+      "We check your request and note the details you gave.",
+      "We call you during office hours to confirm the details and the fee, if any.",
+      "We prepare your documents or book your visit. You pay only after we speak with you.",
+    ],
+    officeHoursLabel: "Office hours",
+    officeHours: "Monday to Saturday, 10 AM to 7 PM IST",
   },
 
   failure: {
@@ -308,11 +327,14 @@ export const forms = {
     emailIt: "Email it to us",
     mailSubjectTemplate: "My request {ref}",
     close: "Close",
+    restoredNote: "Your last request was not sent. Your summary is still saved in this tab.",
+    restoredShow: "Show my summary",
   },
 
   turnstile: {
     label: "Security check",
     failed: "The security check could not load.",
     retry: "Try again",
+    pending: "The security check is still running. Please wait a moment and send again.",
   },
 } as const satisfies FormsDictionary;
