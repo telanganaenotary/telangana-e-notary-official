@@ -1,0 +1,85 @@
+// Telangana's 33 districts plus an "outside Telangana" option (docs/03 A5.1, Contact.residency).
+// IDs are permanent kebab-case slugs. Labels are display names. Alphabetical, "outside" last.
+
+export const TELANGANA_DISTRICT_OPTIONS = [
+  { id: "adilabad", label: "Adilabad" },
+  { id: "bhadradri-kothagudem", label: "Bhadradri Kothagudem" },
+  { id: "hanumakonda", label: "Hanumakonda" },
+  { id: "hyderabad", label: "Hyderabad" },
+  { id: "jagtial", label: "Jagtial" },
+  { id: "jangaon", label: "Jangaon" },
+  { id: "jayashankar-bhupalpally", label: "Jayashankar Bhupalpally" },
+  { id: "jogulamba-gadwal", label: "Jogulamba Gadwal" },
+  { id: "kamareddy", label: "Kamareddy" },
+  { id: "karimnagar", label: "Karimnagar" },
+  { id: "khammam", label: "Khammam" },
+  { id: "komaram-bheem-asifabad", label: "Komaram Bheem Asifabad" },
+  { id: "mahabubabad", label: "Mahabubabad" },
+  { id: "mahabubnagar", label: "Mahabubnagar" },
+  { id: "mancherial", label: "Mancherial" },
+  { id: "medak", label: "Medak" },
+  { id: "medchal-malkajgiri", label: "Medchal-Malkajgiri" },
+  { id: "mulugu", label: "Mulugu" },
+  { id: "nagarkurnool", label: "Nagarkurnool" },
+  { id: "nalgonda", label: "Nalgonda" },
+  { id: "narayanpet", label: "Narayanpet" },
+  { id: "nirmal", label: "Nirmal" },
+  { id: "nizamabad", label: "Nizamabad" },
+  { id: "peddapalli", label: "Peddapalli" },
+  { id: "rajanna-sircilla", label: "Rajanna Sircilla" },
+  { id: "rangareddy", label: "Rangareddy" },
+  { id: "sangareddy", label: "Sangareddy" },
+  { id: "siddipet", label: "Siddipet" },
+  { id: "suryapet", label: "Suryapet" },
+  { id: "vikarabad", label: "Vikarabad" },
+  { id: "wanaparthy", label: "Wanaparthy" },
+  { id: "warangal", label: "Warangal" },
+  { id: "yadadri-bhuvanagiri", label: "Yadadri Bhuvanagiri" },
+  { id: "outside_telangana", label: "Outside Telangana" },
+] as const satisfies readonly { id: string; label: string }[];
+
+export type TelanganaDistrictOption = (typeof TELANGANA_DISTRICT_OPTIONS)[number];
+export type TelanganaDistrictId = TelanganaDistrictOption["id"];
+
+/** The IDs as a tuple, for `z.enum(...)`: 33 districts, then `outside_telangana`. */
+export const TELANGANA_DISTRICTS_PLUS_OTHER = [
+  "adilabad",
+  "bhadradri-kothagudem",
+  "hanumakonda",
+  "hyderabad",
+  "jagtial",
+  "jangaon",
+  "jayashankar-bhupalpally",
+  "jogulamba-gadwal",
+  "kamareddy",
+  "karimnagar",
+  "khammam",
+  "komaram-bheem-asifabad",
+  "mahabubabad",
+  "mahabubnagar",
+  "mancherial",
+  "medak",
+  "medchal-malkajgiri",
+  "mulugu",
+  "nagarkurnool",
+  "nalgonda",
+  "narayanpet",
+  "nirmal",
+  "nizamabad",
+  "peddapalli",
+  "rajanna-sircilla",
+  "rangareddy",
+  "sangareddy",
+  "siddipet",
+  "suryapet",
+  "vikarabad",
+  "wanaparthy",
+  "warangal",
+  "yadadri-bhuvanagiri",
+  "outside_telangana",
+] as const satisfies readonly TelanganaDistrictId[];
+
+/** Display label by ID. */
+export const TELANGANA_DISTRICT_LABELS: Readonly<Record<TelanganaDistrictId, string>> = Object.fromEntries(
+  TELANGANA_DISTRICT_OPTIONS.map((o) => [o.id, o.label]),
+) as Record<TelanganaDistrictId, string>;
