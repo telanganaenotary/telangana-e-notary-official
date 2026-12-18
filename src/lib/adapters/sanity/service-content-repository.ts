@@ -4,6 +4,7 @@ import { SERVICES_FALLBACK } from "@/data/services-fallback";
 import type { CoreServiceContent } from "@/lib/domain/services/content-schema";
 import { SERVICE_KEYS, type ServiceKey } from "@/lib/domain/services/keys";
 import { mergeServiceContent } from "@/lib/domain/services/merge";
+import { CORE_SERVICES_TAG, coreServiceTag } from "@/lib/domain/services/revalidate-payload";
 import { logger } from "@/lib/logger";
 import type { ServiceContentRepository } from "@/lib/ports/service-content-repository";
 import { isSanityConfigured } from "@/sanity/env";
@@ -19,9 +20,6 @@ export const CORE_SERVICES_QUERY = /* groq */ `*[_type == "coreService" && !(_id
   isActive, pausedMessage, displayOrder, seo{title, description}, _updatedAt
 }`;
 
-/** Tags every cache entry: the revalidate webhook expires `core-services` and `core-service:<key>`. */
-export const CORE_SERVICES_TAG = "core-services";
-export const coreServiceTag = (key: ServiceKey) => `core-service:${key}` as const;
 
 const FETCH_TIMEOUT_MS = 5000;
 

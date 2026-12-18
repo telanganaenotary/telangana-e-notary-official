@@ -47,6 +47,13 @@ jobs:
       - name: Unit tests
         run: npm run test
 
+      - name: Public content
+        # Anonymous check that both Sanity datasets hold only coreService documents (docs/03 A2.5).
+        # Skips with a notice, and passes, while the repository variable is unset (T4.21).
+        run: npm run check:public-content
+        env:
+          NEXT_PUBLIC_SANITY_PROJECT_ID: ${{ vars.NEXT_PUBLIC_SANITY_PROJECT_ID }}
+
       - name: Build
         run: npm run build
 

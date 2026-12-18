@@ -111,7 +111,7 @@ function restrict(...sets) {
 }
 
 const CODE = "**/*.{js,mjs,cjs,ts,mts,tsx,jsx}";
-const STUDIO_FILES = ["src/sanity/**", "src/app/(studio)/**", "sanity.config.ts", "sanity.cli.ts"];
+const STUDIO_FILES = ["src/sanity/**", "src/app/(studio)/**", "sanity.config.ts", "sanity.cli.ts", "scripts/seed-core-services.ts"];
 
 const eslintConfig = defineConfig([
   ...nextVitals,

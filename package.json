@@ -14,6 +14,7 @@
     "check:forbidden": "node scripts/check-forbidden.mjs",
     "check:forbidden:build": "node scripts/check-forbidden.mjs --build",
     "check:catalogue": "vitest run scripts/check-catalogue.ts",
+    "check:public-content": "node scripts/check-public-content.mjs",
     "check:budgets": "node scripts/check-budgets.mjs",
     "budgets:record-baseline": "node scripts/check-budgets.mjs --record-baseline",
     "test": "vitest run --passWithNoTests"
