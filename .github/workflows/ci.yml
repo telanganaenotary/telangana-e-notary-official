@@ -41,6 +41,9 @@ jobs:
           # Optional secret. When set, asserts BUSINESS_PHONE_E164 != the owner's personal number (tech.md §6).
           WHATSAPP_ADMIN_RECIPIENT: ${{ secrets.WHATSAPP_ADMIN_RECIPIENT }}
 
+      - name: Catalogue
+        run: npm run check:catalogue
+
       - name: Unit tests
         run: npm run test
 

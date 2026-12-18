@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200" role="img" aria-label="Telangana eNotary">
+  <g>
+    <circle cx="100" cy="100" r="96" fill="#B91C1C" />
+    <circle cx="100" cy="100" r="85" fill="none" stroke="#FFFFFF" stroke-width="3.5" />
+    <circle cx="100" cy="100" r="78" fill="none" stroke="#FFFFFF" stroke-width="2" />
+    <path d="M100 38 C102.5 44 105 48 104 53 L100 56 L96 53 C95 48 97.5 44 100 38 Z" fill="#FFFFFF" />
+    <path d="M51 64 C66 64 78 55 100 55 C122 55 134 64 149 64" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" />
+    <circle cx="100" cy="60" r="4.5" fill="#FFFFFF" />
+    <path d="M53 66 L35 113 M53 66 L53 113 M53 66 L71 113" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" />
+    <path d="M32 113 H74 C72 123 63 128 53 128 C43 128 34 123 32 113 Z" fill="#FFFFFF" />
+    <path d="M147 66 L129 113 M147 66 L147 113 M147 66 L165 113" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" />
+    <path d="M126 113 H168 C166 123 157 128 147 128 C137 128 128 123 126 113 Z" fill="#FFFFFF" />
+    <rect x="76" y="66" width="48" height="6" rx="2" fill="#FFFFFF" />
+    <rect x="81" y="74" width="38" height="4.5" rx="1.5" fill="#FFFFFF" />
+    <rect x="83" y="81" width="5.5" height="60.5" rx="1.5" fill="#FFFFFF" />
+    <rect x="92.5" y="81" width="5.5" height="60.5" rx="1.5" fill="#FFFFFF" />
+    <rect x="102" y="81" width="5.5" height="60.5" rx="1.5" fill="#FFFFFF" />
+    <rect x="111.5" y="81" width="5.5" height="60.5" rx="1.5" fill="#FFFFFF" />
+    <rect x="81" y="144" width="38" height="4.5" rx="1.5" fill="#FFFFFF" />
+    <rect x="76" y="150.5" width="48" height="5" rx="2" fill="#FFFFFF" />
+    <rect x="70" y="157.5" width="60" height="5.5" rx="2" fill="#FFFFFF" />
+  </g>
+  <text x="228" y="96" fill="#0F2942" font-family="&#39;Roboto Slab&#39;, Rockwell, Georgia, serif" font-size="50" font-weight="700" letter-spacing="1.5">TELANGANA</text>
+  <text x="228" y="156" fill="#0F2942" font-family="&#39;Roboto Slab&#39;, Rockwell, Georgia, serif" font-size="68" font-weight="800" letter-spacing="1">eNOTARY</text>
+  <rect x="228" y="170" width="386" height="9" rx="1" fill="#0F766E" />
+</svg>

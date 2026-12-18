@@ -443,7 +443,7 @@ The 5-day cadence holds only if the catalogue and MeeSeva data entry (T2.6–T2.
   - Connects: `./sanitize`, `./error-keys`, `@/lib/phone`, `@/data/geo/*`, `@/data/catalogue`, `@/content/en/legal/versions`.
   - Verify: `npm run lint`
 - [ ] **T5.13** `[CODE]` `src/lib/domain/enquiry/schema.ts` (step 2: e-Bond)
-  - Purpose: `Relation`, `PostalAddress`, `PurchaseFor`, `EBondDetails` (docs/03 §5.3 #1).
+  - Purpose: `Relation`, `PostalAddress`, `PurchaseFor`, `EBondDetails` (docs/03 §5.3 #1). `stamp.denomination` is a discriminated union: `preset` (`DENOMINATION_IDS`, 6 values), `other` (manual `amountInr`, int 10 to 500000) or `help_me_decide` (docs/03 §5.3 #1).
   - Connects: `@/data/stamp/*`.
   - Verify: `npm run lint`
 - [ ] **T5.14** `[CODE]` `src/lib/domain/enquiry/schema.ts` (step 3: notarise, drafting, affidavit)
@@ -858,7 +858,7 @@ All components receive copy via props or `getDictionary()`. Lint enforces: no `@
   - Connects: `@/data/stamp/relations`, `@/data/geo/indian-states`.
   - Verify: `npm run lint`
 - [ ] **T8.42** `[CODE]` `src/components/forms/e-bond/stamp-step.tsx` *(new path)*
-  - Purpose: Step 3: category, denomination or "Help me decide", quantity, document type (`?item=` prefill), purpose, place of use, collection; shows "Government stamp value = denomination × quantity".
+  - Purpose: Step 3: category, denomination or "Help me decide", quantity, document type (`?item=` prefill), purpose, place of use, collection; shows "Government stamp value = denomination × quantity". The denomination control offers the 6 presets, "Other" (reveals a manual whole-rupee amount input, 10 to 500000; value = amount x quantity) and "Help me decide".
   - Connects: `@/data/stamp/*`, `@/data/catalogue`.
   - Verify: `npm run lint`
 - [ ] **T8.43** `[CODE]` `src/components/forms/e-bond/review-step.tsx` *(new path)*

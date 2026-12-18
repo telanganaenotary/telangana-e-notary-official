@@ -328,8 +328,12 @@ export const EBondDetails = z.strictObject({
   purchaseFor: PurchaseFor,
   applicant: z.strictObject({ gender: z.enum(['male', 'female', 'other']), relation: Relation, relativeName: PersonName, address: PostalAddress }),
   stamp: z.strictObject({
-    category: z.enum(STAMP_CATEGORY_IDS),                       // copied verbatim from the portal dropdown (Day 2)
-    denomination: z.union([z.enum(DENOMINATION_IDS), z.literal('help_me_decide')]),   // e.g. 'inr-100'
+    category: z.enum(STAMP_CATEGORY_IDS),                       // 'non-judicial' | 'judicial' | 'special-adhesive' (labels: Non-Judicial Stamp / Judicial Stamp / Special Adhesive Stamp)
+    denomination: z.discriminatedUnion('kind', [                // owner-confirmed portal options (T2.1)
+      z.strictObject({ kind: z.literal('preset'), id: z.enum(DENOMINATION_IDS) }),               // 6 presets: inr-10, 20, 50, 100, 500, 1000
+      z.strictObject({ kind: z.literal('other'), amountInr: z.number().int().min(10).max(500_000) }), // portal "Other": manual amount
+      z.strictObject({ kind: z.literal('help_me_decide') }),
+    ]),
     quantity: z.number().int().min(1).max(10),
     documentType: z.strictObject({ catalogueId: CatalogueIdSchema.optional(), label: Text(2, 80) }),
     purpose: Text(10, 500),
@@ -524,7 +528,7 @@ Source: a photo of `registration.telangana.gov.in` → "Sale of Stamps (New Chan
 | Portal field (vendor screen) | Required on portal | Website field (`EBondDetails` / `Contact`) | Notes |
 |---|---|---|---|
 | Applicant Name | ✓ | `contact.fullName` | |
-| Gender | ✓ | `applicant.gender` (Male / Female / Other) | Mirrors portal options. Confirm exact labels on Day 2 |
+| Gender | ✓ | `applicant.gender` (Male / Female / Other) | Mirrors portal options |
 | Relation | ✓ | `applicant.relation` | S/o, D/o, W/o, H/o, C/o |
 | Father/Husband Name | ✓ | `applicant.relativeName` | |
 | Mobile Number | ✓ | `contact.phone` → E.164 | Portal expects a 10-digit Indian number. NRIs are re-keyed by the vendor |
@@ -533,13 +537,13 @@ Source: a photo of `registration.telangana.gov.in` → "Sale of Stamps (New Chan
 | For Whom | ✓ | `purchaseFor.kind` | Self / Another individual / Organisation |
 | Whom Name | ✓ | self → `contact.fullName`; other → `whomName`; organisation → `organisationName` | Auto-filled for "self" |
 | Whom Address | ✓ | self → applicant address; other → `whomAddress`; organisation → `organisationAddress` | |
-| Category | ✓ | `stamp.category` | Values copied verbatim from the portal dropdown |
-| Denomination | ✓ | `stamp.denomination` | Or "Help me decide" |
+| Category | ✓ | `stamp.category` | Owner-confirmed labels: Non-Judicial Stamp, Judicial Stamp, Special Adhesive Stamp |
+| Denomination | ✓ | `stamp.denomination` | Presets ₹10, ₹20, ₹50, ₹100, ₹500, ₹1,000 (`DENOMINATION_IDS`). "Other" shows a manual amount input (`amountInr`, whole rupees, ₹10 to ₹5,00,000). Or "Help me decide" |
 | Series | ✓ | — **vendor only** | Assigned from vendor stock |
 | Quantity | ✓ | `stamp.quantity` (1–10) | |
 | From / To Sl. No. | auto | — vendor only | The portal note says serials are auto-assigned from stock order |
 | Bundles / Sheets / Labels | auto | — vendor only | |
-| Amount (INR) | auto | Shown as "Government stamp value = denomination × quantity" | Face value. No mark-up (docs/05 §4) |
+| Amount (INR) | auto | Shown as "Government stamp value = denomination × quantity" | Face value (preset face value, or `amountInr` for "Other") x quantity. No mark-up (docs/05 §4) |
 | — | — | `stamp.documentType`, `stamp.purpose`, `stamp.placeOfUse` | From the form guide. Needed to choose the correct stamp |
 | — | — | `collection`, `declarationAccepted` | Collection in person. Declaration text in docs/05 |
 
