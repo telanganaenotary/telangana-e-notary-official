@@ -143,13 +143,13 @@ describe('compliance notes', () => {
 describe('service components', () => {
   it('ServiceCard is one link; paused services show a badge', () => {
     const active = html(
-      <ServiceCard serviceKey="affidavit" title="Affidavit" subLabel="Sworn statement" isActive pausedLabel="Paused" />,
+      <ServiceCard serviceKey="affidavit" title="Affidavit" subLabel="Sworn statement" isActive pausedLabel="Paused" ctaLabel="Start request" />,
     );
     expect(active.match(/<a /g)).toHaveLength(1);
     expect(active).toContain('href="/services/affidavit"');
     expect(active).not.toContain('Paused');
     const paused = html(
-      <ServiceCard serviceKey="affidavit" title="Affidavit" subLabel="Sworn statement" isActive={false} pausedLabel="Paused" />,
+      <ServiceCard serviceKey="affidavit" title="Affidavit" subLabel="Sworn statement" isActive={false} pausedLabel="Paused" ctaLabel="Start request" />,
     );
     expect(paused).toContain('Paused');
     expect(paused.match(/<a /g)).toHaveLength(1);

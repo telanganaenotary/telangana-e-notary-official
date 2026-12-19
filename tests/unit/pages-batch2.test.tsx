@@ -3,9 +3,10 @@ import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { home } from '@/content/en/home';
+import { HOME_PHOTOS } from '@/data/home-media';
 import { SITE, SITE_ADDRESS_LINES } from '@/data/site';
 import { ALL_CATALOGUE_ITEMS, itemsByCategoryId } from '@/data/catalogue';
-import { CATALOGUE_CATEGORIES, CATALOGUE_KINDS } from '@/data/catalogue/categories';
+import { CATALOGUE_CATEGORIES, CATALOGUE_KIND_SEGMENTS, CATALOGUE_KINDS } from '@/data/catalogue/categories';
 import { MEESEVA_DEPARTMENTS } from '@/data/meeseva/departments';
 import { StaticServiceContentRepository } from '@/lib/adapters/fallback/static-service-content-repository';
 import { SERVICE_KEYS } from '@/lib/domain/services/keys';
@@ -49,48 +50,99 @@ const service = (key: (typeof SERVICE_KEYS)[number]): CoreServiceContent => {
   return found;
 };
 
-describe('home (T9.22 to T9.24)', () => {
+describe('home (T9.22 to T9.24, docs/11 Amendment A2)', () => {
   const out = html(renderHome({ lang, services }));
+  const visible = out.replace(/<script[^>]*>.*?<\/script>/gs, '');
 
-  it('has one H1, the two hero CTAs and the quick actions', () => {
+  it('has one H1, the two hero CTAs and the six section headings', () => {
     expect(count(out, /<h1[ >]/g)).toBe(1);
-    expect(out).toContain(esc(home.hero.title));
+    expect(out).toContain(esc(home.hero.titleHighlight));
     expect(out).toContain(`href="${home.hero.primaryCta.href}"`);
     expect(out).toContain(`href="${home.hero.secondaryCta.href}"`);
-    for (const item of home.hero.quickActions.items) expect(out).toContain(`href="${item.href}"`);
+    for (const id of ['home-hero', 'home-services', 'home-how', 'home-audiences', 'home-library', 'home-meeseva', 'home-faq']) {
+      expect(count(out, `id="${id}"`), id).toBe(1);
+    }
   });
 
-  it('shows the 8 service cards in fixed order, each linking to its page', () => {
-    expect(count(out, '<article')).toBe(8);
+  it('shows the 8 service cards in fixed order, each with its own icon and link', () => {
+    expect(count(out, '<article')).toBe(8 + 2); // 8 service cards + 2 audience cards
     const positions = SERVICE_KEYS.map((key) => out.indexOf(`href="/services/${key}"`));
     expect(positions.every((p) => p > 0)).toBe(true);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+    const icons = SERVICE_KEYS.map((key) => out.indexOf(`data-icon="${key}"`, out.indexOf('id="home-services"')));
+    expect(icons.every((p) => p > 0)).toBe(true);
+    expect([...icons].sort((a, b) => a - b)).toEqual(icons);
+    expect(count(out, esc(dict.servicesStatic.ui.card.cta))).toBe(8);
   });
 
-  it('has the 5 how-it-works steps, the NRI band and 6 native FAQ items', () => {
-    expect(count(out, /<ol[ >]/g)).toBe(1);
+  it('uses no template numerals: no 01/02 serials and no numbered step badges', () => {
+    expect(visible).not.toMatch(/>\s*0[1-9]\s*</);
+    expect(visible).not.toMatch(/>\s*[1-5]\s*<\/span>/);
+  });
+
+  it('has the lifecycle list, the 5 process stations and 6 native FAQ items', () => {
+    expect(count(out, /<ol[ >]/g)).toBe(2);
     expect(home.howItWorks.steps).toHaveLength(5);
     for (const step of home.howItWorks.steps) expect(out).toContain(esc(step.title));
-    expect(out).toContain(`href="${home.nriBand.cta.href}"`);
+    expect(count(out, 'class="process-step ')).toBe(5);
+    for (const item of home.howItWorks.highlights) expect(out).toContain(esc(item.label));
     expect(count(out, '<details')).toBe(6);
     expect(home.faq.items).toHaveLength(6);
   });
 
-  it('has a GET search form that opens /documents?q=', () => {
-    expect(out).toMatch(/<form[^>]*role="search"[^>]*action="\/documents"[^>]*method="get"/);
+  it('has a GET search form that opens /documents?q= with a visible label', () => {
+    expect(out).toMatch(/<form role="search"[^>]*action="\/documents" method="get"/);
     expect(out).toContain('name="q"');
+    expect(out).toContain('<label for="home-finder-q"');
     expect(out).toContain('type="submit"');
+  });
+
+  it('links every shortcut, library kind and department to a real page with live counts', () => {
+    const categoryPaths = new Set(CATALOGUE_CATEGORIES.map((c) => `/documents/${CATALOGUE_KIND_SEGMENTS[c.kind]}/${c.slug}`));
+    const departmentPaths = new Set(MEESEVA_DEPARTMENTS.map((d) => `/meeseva-checklist/${d.id}`));
+    for (const s of home.finder.shortcuts) {
+      expect(categoryPaths.has(s.href) || departmentPaths.has(s.href), s.href).toBe(true);
+      expect(out).toContain(`href="${s.href}"`);
+    }
+    for (const kind of CATALOGUE_KINDS) {
+      const total = ALL_CATALOGUE_ITEMS.filter((i) => i.kind === kind).length;
+      expect(out).toContain(`href="/documents/${CATALOGUE_KIND_SEGMENTS[kind]}"`);
+      expect(out).toContain(`${total} titles`);
+    }
+    for (const d of home.meesevaHub.departments) expect(departmentPaths.has(`/meeseva-checklist/${d.id}`), d.id).toBe(true);
+    expect(out).toContain(`href="${home.audiences.nri.cta.href}"`);
+    expect(out).toContain(`href="${home.meesevaHub.cta.href}"`);
+  });
+
+  it('renders photos when present, otherwise the SVG scenes, without layout shift', () => {
+    const photos = Object.values(HOME_PHOTOS).filter(Boolean).length;
+    expect(count(out, 'data-media="photo"')).toBe(photos);
+    expect(count(out, 'data-media="scene"')).toBe(3 - photos);
+    for (const tag of out.match(/<img[^>]*>/g) ?? []) {
+      expect(tag).toMatch(/alt="[^"]+"/);
+      expect(tag).toMatch(/loading="lazy"/);
+      expect(tag).toMatch(/width="\d+" height="\d+"/);
+    }
+  });
+
+  it('marks every SVG decorative and keeps crimson off controls and text', () => {
+    const svgs = out.match(/<svg[^>]*>/g) ?? [];
+    expect(svgs.length).toBeGreaterThan(40);
+    for (const tag of svgs) expect(tag).toContain('aria-hidden="true"');
+    for (const tag of out.match(/<(?:a|button|input)\b[^>]*>/g) ?? []) expect(tag).not.toMatch(/\b(?:bg|text|border)-seal\b/);
+    expect(out).not.toMatch(/\btext-seal\b/);
   });
 
   it('carries no trust-facts block, no disclaimer block, no legal name and no street address (docs/11 positioning note)', () => {
     expect('trust' in home).toBe(false);
     expect('disclaimer' in home).toBe(false);
     expect(out).not.toContain('Facts you can check');
+    expect(out).not.toContain('Shree Krishna Non Judicial Stamp');
     expect(out).not.toContain('id="home-disclaimer"');
     for (const paragraph of dict.common.footer.disclaimer) expect(out).not.toContain(esc(paragraph));
     for (const s of [SITE.legalName, SITE.address.streetAddress, SITE_ADDRESS_LINES[0]]) expect(out).not.toContain(s);
     // The visible copy is not framed around one town (JSON-LD keeps the locality for local search).
-    expect(out.replace(/<script[^>]*>.*?<\/script>/gs, '')).not.toContain(SITE.address.locality);
+    expect(visible).not.toContain(SITE.address.locality);
   });
 
   it('describes the remote flow: call-back, Razorpay link and Speed Post or courier delivery', () => {
@@ -99,6 +151,13 @@ describe('home (T9.22 to T9.24)', () => {
     expect(text).not.toMatch(/never take payment|no payment is taken|Visit the office|walk-in/i);
     expect(out).toContain('Telangana e-Notary');
     expect(out).not.toMatch(/eNotary/);
+  });
+
+  it('says notarisation is in person wherever the home copy mentions it', () => {
+    const blocks = [home.howItWorks.intro, ...home.faq.items.map((i) => `${i.question} ${i.answer}`)];
+    for (const block of blocks.filter((b) => /notari[sz]/i.test(b) && !/online\?$/.test(b))) {
+      expect(block, block).toMatch(/in person/i);
+    }
   });
 
   it('emits ProfessionalService and WebSite JSON-LD only, and no phone number', () => {

@@ -89,7 +89,7 @@ export const servicesStatic = {
   identityReminder: "Share it securely with our team after your call-back. Do not enter ID numbers in this form.",
 
   ui: {
-    card: { pausedBadge: "Paused" },
+    card: { pausedBadge: "Paused", cta: "Start request" },
     hero: { turnaroundLabel: "Typical turnaround", cta: "Request a call back" },
     fees: {
       heading: "Fees",

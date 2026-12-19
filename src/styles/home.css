@@ -1,0 +1,186 @@
+/*
+ * Home page set-pieces (docs/11 Amendment A2). Imported by src/app/(site)/globals.css after motion.css.
+ *
+ * The resting styles are the finished page: every node visible, every connector and rail drawn.
+ * Motion is added only under `prefers-reduced-motion: no-preference`:
+ * - Hero lifecycle diagram: plays once on load in every browser (no animation-timeline needed):
+ *   nodes rise in, connectors draw, arrow tips fade in, the delivery seal lands. The H1 column
+ *   beside it never animates, so the H1 text stays the LCP element.
+ * - Process rail: grows with the scroll, only where `animation-timeline: view()` is supported.
+ * Only transform, opacity and stroke-dashoffset animate. No SVG filters. Nothing loops.
+ */
+
+@keyframes node-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--dist-sm));
+  }
+}
+
+@keyframes seal-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@layer components {
+  /* Hero stage: fine architectural grid, navy at 4 %. */
+  .blueprint-grid {
+    background-image:
+      linear-gradient(to right, rgb(15 41 66 / 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(15 41 66 / 0.04) 1px, transparent 1px);
+    background-size: 24px 24px;
+    background-position: -1px -1px;
+  }
+  /* Crimson ribbon bookmark hanging from the stage's top edge (notched tail). */
+  .stage-bookmark {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+  }
+  /* Connector strokes carry pathLength="1": drawn by default. */
+  .flow-draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+
+  /* Process showcase (navy): soft teal light and a crimson-to-teal top edge. */
+  .process-glow {
+    background:
+      radial-gradient(55% 65% at 88% 0%, rgb(13 148 136 / 0.3), transparent 70%),
+      radial-gradient(40% 50% at 0% 100%, rgb(45 212 191 / 0.08), transparent 70%);
+  }
+  .process-edge {
+    background: linear-gradient(to right, var(--color-seal) 0 10%, var(--color-teal-brand) 38%, var(--color-teal-300));
+  }
+  .rail-fill-x {
+    transform-origin: left center;
+  }
+  .rail-fill-y {
+    transform-origin: center top;
+  }
+
+  /* NRI card: deep navy with teal light rising from the lower right. White text stays >= 12:1. */
+  .nri-card {
+    background:
+      radial-gradient(80% 60% at 100% 100%, rgb(15 118 110 / 0.5), transparent 70%),
+      linear-gradient(160deg, var(--color-navy-900), var(--color-navy-950));
+  }
+
+  /* Below-the-fold sections skip rendering while offscreen (docs/11 §7.9). Never on the sticky
+     services and FAQ sections. `auto` remembers the real size after the first render. */
+  .home-cv {
+    content-visibility: auto;
+    contain-intrinsic-size: auto var(--cv-h, 1800px);
+  }
+  /* Placeholder heights measured at 320-390 / 768 / 1024+ px (screens/05-home-editorial/measure.mjs). */
+  .home-cv-process {
+    --cv-h: 1900px;
+  }
+  .home-cv-audiences {
+    --cv-h: 1700px;
+  }
+  .home-cv-library {
+    --cv-h: 1950px;
+  }
+  @media (min-width: 48rem) {
+    .home-cv-process {
+      --cv-h: 1270px;
+    }
+    .home-cv-audiences {
+      --cv-h: 1790px;
+    }
+    .home-cv-library {
+      --cv-h: 1690px;
+    }
+  }
+  @media (min-width: 64rem) {
+    .home-cv-process {
+      --cv-h: 900px;
+    }
+    .home-cv-audiences {
+      --cv-h: 950px;
+    }
+    .home-cv-library {
+      --cv-h: 1000px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flow-node {
+    animation: node-in var(--dur-slow) var(--ease-out) var(--node-d, 0ms) both;
+  }
+  .flow-node:nth-child(1) {
+    --node-d: 80ms;
+    --link-d: 320ms;
+  }
+  .flow-node:nth-child(2) {
+    --node-d: 480ms;
+    --link-d: 720ms;
+  }
+  .flow-node:nth-child(3) {
+    --node-d: 880ms;
+    --link-d: 1120ms;
+  }
+  .flow-node:nth-child(4) {
+    --node-d: 1280ms;
+  }
+  .flow-draw {
+    stroke-dashoffset: 1;
+    animation: draw 420ms var(--ease-in-out) var(--link-d, 0ms) both;
+  }
+  .flow-tip {
+    animation: fade-in var(--dur-fast) var(--ease-out) calc(var(--link-d, 0ms) + 380ms) both;
+  }
+  .flow-seal {
+    animation: seal-pop var(--dur-base) var(--ease-spring) 1650ms both;
+  }
+
+  @supports (animation-timeline: view()) {
+    .rail-fill-x {
+      animation: grow-x linear both;
+      animation-timeline: view();
+      animation-range: cover calc(15% + var(--i, 0) * 7%) cover calc(30% + var(--i, 0) * 7%);
+    }
+    .rail-fill-y {
+      animation: grow-y linear both;
+      animation-timeline: view();
+      animation-range: cover 10% cover 45%;
+    }
+    .rail-tip {
+      animation: fade-in linear both;
+      animation-timeline: view();
+      animation-range: cover 30% cover 40%;
+    }
+    .process-step {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry calc(5% + var(--i, 0) * 4%) cover calc(25% + var(--i, 0) * 4%);
+    }
+  }
+}
+
+@media print {
+  .flow-node,
+  .flow-draw,
+  .flow-tip,
+  .flow-seal,
+  .rail-fill-x,
+  .rail-fill-y,
+  .rail-tip,
+  .process-step {
+    animation: none !important;
+  }
+  .flow-draw {
+    stroke-dashoffset: 0;
+  }
+}

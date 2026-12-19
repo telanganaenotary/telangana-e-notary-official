@@ -118,33 +118,112 @@ export interface FaqEntry {
 // Home (docs/02 4.2)
 // ---------------------------------------------------------------------------
 
+/**
+ * Names of the dual-tone home icons (src/components/home/home-icons.tsx). The dictionary picks an
+ * icon per item, so copy and its pictogram stay together; the component owns the drawing.
+ */
+export type HomeIconName =
+  | "enquiry"
+  | "callback"
+  | "payment"
+  | "handling"
+  | "delivery"
+  | "soft-copy"
+  | "rental"
+  | "power-of-attorney"
+  | "name-change"
+  | "property"
+  | "land-records"
+  | "globe"
+  | "affidavit"
+  | "deed"
+  | "agreement"
+  | "ration"
+  | "municipal"
+  | "registration"
+  | "clock"
+  | "mail";
+
+export interface HomeIconLink extends NavLink {
+  icon: HomeIconName;
+}
+
+/** One audience card in the home showcase (section 4). */
+export interface HomeAudienceCard {
+  eyebrow: string;
+  heading: string;
+  body: string;
+  points: readonly string[];
+  cta: NavLink;
+  /** Alt text for the editorial photo, used only once a photo file is dropped in (src/data/home-media.ts). */
+  photoAlt: string;
+}
+
 export interface HomeDictionary {
   meta: PageMeta;
   hero: {
+    eyebrow: string;
     title: string;
+    /** A phrase inside `title` that is set in teal. Must be an exact substring of `title`. */
+    titleHighlight: string;
     subline: string;
     primaryCta: NavLink;
     secondaryCta: NavLink;
-    quickActions: { heading: string; items: readonly NavLink[] };
-    /**
-     * Words inside the decorative hero illustration (aria-hidden). Generic document-type labels and
-     * the ink-stamp text only: never a business name, address, serial number or approval claim.
-     */
-    art: { affidavitTitle: string; agreementTitle: string; stampText: string };
+    assurances: readonly { icon: HomeIconName; label: string }[];
+    /** The request-lifecycle diagram beside the H1. Real HTML text; the connectors are decorative. */
+    lifecycle: {
+      label: string;
+      caption: string;
+      nodes: readonly { icon: HomeIconName; title: string; detail: string }[];
+      stampChip: { label: string; value: string };
+      nriChip: { label: string; value: string };
+    };
   };
   services: { heading: string; intro: string; viewAll: NavLink };
-  howItWorks: { heading: string; steps: readonly { title: string; body: string }[] };
-  nriBand: { heading: string; body: string; cta: NavLink };
   finder: {
     heading: string;
     body: string;
     inputLabel: string;
+    placeholder: string;
     submitLabel: string;
     /** Form action and query parameter: submits to `/documents?q=`. */
     action: string;
     queryParam: string;
+    shortcutsLabel: string;
+    shortcuts: readonly HomeIconLink[];
   };
-  faq: { heading: string; items: readonly FaqEntry[] };
+  howItWorks: {
+    eyebrow: string;
+    heading: string;
+    intro: string;
+    steps: readonly { icon: HomeIconName; title: string; body: string }[];
+    highlights: readonly { icon: HomeIconName; label: string }[];
+  };
+  audiences: {
+    heading: string;
+    professionals: HomeAudienceCard;
+    /** `sceneLabels` are the words inside the decorative meridian illustration (aria-hidden). */
+    nri: HomeAudienceCard & { sceneLabels: { origin: string; cities: readonly [string, string, string] } };
+  };
+  library: {
+    heading: string;
+    body: string;
+    /** `{count}` is the live number of titles of that kind in the catalogue. */
+    countTemplate: string;
+    kinds: readonly { kind: CatalogueKind; icon: HomeIconName; label: string; detail: string }[];
+    cta: NavLink;
+    photoAlt: string;
+  };
+  meesevaHub: {
+    heading: string;
+    body: string;
+    demo: { caption: string; helpNote: string; items: readonly { label: string; answer: "have" | "help" }[] };
+    departmentsLabel: string;
+    /** `id` is a MeeSeva department id (src/data/meeseva/departments.ts). */
+    departments: readonly { id: string; icon: HomeIconName; label: string }[];
+    cta: NavLink;
+  };
+  faq: { heading: string; intro: string; emailLabel: string; cta: NavLink; items: readonly FaqEntry[] };
 }
 
 // ---------------------------------------------------------------------------
@@ -220,7 +299,7 @@ export interface ServicesStaticDictionary {
   identityReminder: string;
   /** Labels for the shared service-page components (T8.17 to T8.23). Code-sourced, not CMS-editable. */
   ui: {
-    card: { pausedBadge: string };
+    card: { pausedBadge: string; cta: string };
     hero: { turnaroundLabel: string; cta: string };
     fees: {
       heading: string;

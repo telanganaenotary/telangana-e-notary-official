@@ -1,32 +1,52 @@
 import Link from "next/link";
+import { ARROW_LINK, ARROW_NUDGE, H2 } from "@/components/home/classes";
+import { DocumentFinder } from "@/components/home/document-finder";
+import { AudienceShowcase } from "@/components/home/audience-showcase";
 import { HomeHero } from "@/components/home/hero";
+import { HomeFaq } from "@/components/home/home-faq";
+import { LibraryHub, type LibraryKindLink } from "@/components/home/library-hub";
+import { ProcessFlow } from "@/components/home/process-flow";
+import { SealRule } from "@/components/home/seal-rule";
 import { Container } from "@/components/layout/container";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ServiceCard } from "@/components/services/service-card";
-import { Accordion } from "@/components/ui/accordion";
-import { Button, ButtonLink } from "@/components/ui/button";
-import { Field, TextInput } from "@/components/ui/field";
+import { ArrowRightIcon } from "@/components/ui/icons";
+import { staggerIndex } from "@/components/ui/reveal";
+import { ALL_CATALOGUE_ITEMS } from "@/data/catalogue";
+import { CATALOGUE_KIND_SEGMENTS } from "@/data/catalogue/categories";
+import { SITE } from "@/data/site";
 import { SERVICE_KEYS } from "@/lib/domain/services/keys";
 import type { CoreServiceContent } from "@/lib/domain/services/content-schema";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/i18n/locales";
 import { buildProfessionalServiceJsonLd, buildWebSiteJsonLd } from "@/lib/seo/jsonld";
 
-// Home page body (docs/02 4.2): the hero with quick actions (docs/11 §6 item 00, src/components/home),
-// the 8 service cards in fixed order, how it works, NRI band, document finder and FAQ. All copy comes
-// from the dictionary. The cards show the CMS title and the static statutory sub-label. The trust
-// facts live on /about and the full disclaimer on /legal/disclaimer (linked from the footer), so the
-// home page carries no legal business name or street address (docs/11 positioning note).
-
-const SECTION = "py-12 md:py-16";
+// Home page body (docs/11 Amendment A2): an editorial legal portal in six sections.
+//   1 Hero: editorial split with the request-lifecycle diagram (src/components/home/hero.tsx)
+//   2 Services: sticky document finder beside the 8 service cards in fixed order
+//   3 How it works: the navy process showcase with its rail
+//   4 Two audience worlds: Telangana professionals and NRIs abroad
+//   5 Document library and MeeSeva checklists
+//   6 FAQ split
+// All copy comes from the dictionary; the cards show the CMS title and the static statutory
+// sub-label. Server Components only: the page adds no client JS of its own. The trust facts live
+// on /about and the full disclaimer on /legal/disclaimer (linked from the footer), so the home page
+// carries no legal business name or street address (docs/11 positioning note).
 
 export function renderHome({ lang, services }: { lang: Locale; services: readonly CoreServiceContent[] }) {
-  const { home, servicesStatic } = getDictionary(lang);
+  const { home, servicesStatic, meeseva, common } = getDictionary(lang);
   const byKey = new Map(services.map((service) => [service.key, service]));
   const cards = SERVICE_KEYS.flatMap((key) => {
     const service = byKey.get(key);
     return service ? [{ key, service }] : [];
   });
+  const kinds: LibraryKindLink[] = home.library.kinds.map((k) => ({
+    href: `/documents/${CATALOGUE_KIND_SEGMENTS[k.kind]}`,
+    count: ALL_CATALOGUE_ITEMS.filter((item) => item.kind === k.kind).length,
+    icon: k.icon,
+    label: k.label,
+    detail: k.detail,
+  }));
 
   return (
     <>
@@ -34,97 +54,50 @@ export function renderHome({ lang, services }: { lang: Locale; services: readonl
 
       <HomeHero hero={home.hero} />
 
-      <section aria-labelledby="home-services" className={SECTION}>
-        <Container className="flex flex-col gap-6">
-          <div className="flex flex-col gap-2">
-            <h2 id="home-services" className="text-h2 font-bold text-text">
-              {home.services.heading}
-            </h2>
-            <p className="max-w-prose text-text-secondary">{home.services.intro}</p>
+      <section aria-labelledby="home-services" className="border-y border-border-subtle bg-surface-alt py-16 md:py-24">
+        <Container className="grid gap-10 lg:grid-cols-12 lg:gap-10">
+          <div className="flex flex-col gap-6 lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
+            <div>
+              <SealRule className="mb-3" />
+              <h2 id="home-services" className={`${H2} text-navy-900`}>
+                {home.services.heading}
+              </h2>
+              <p className="mt-3 max-w-prose text-text-secondary">{home.services.intro}</p>
+            </div>
+            <DocumentFinder finder={home.finder} />
+            <p>
+              <Link href={home.services.viewAll.href} className={ARROW_LINK}>
+                {home.services.viewAll.label}
+                <ArrowRightIcon className={ARROW_NUDGE} />
+              </Link>
+            </p>
           </div>
-          <ul className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-            {cards.map(({ key, service }) => (
-              <li key={key} className="flex">
+
+          <ul className="reveal-stagger grid content-start gap-4 sm:grid-cols-2 lg:col-span-8">
+            {cards.map(({ key, service }, index) => (
+              <li key={key} className="flex" style={staggerIndex(index % 2)}>
                 <ServiceCard
                   serviceKey={key}
                   title={service.title}
                   subLabel={servicesStatic.services[key].subLabel}
                   isActive={service.isActive}
                   pausedLabel={servicesStatic.ui.card.pausedBadge}
+                  ctaLabel={servicesStatic.ui.card.cta}
                   className="w-full"
                 />
               </li>
             ))}
           </ul>
-          <p>
-            <Link href={home.services.viewAll.href} className="inline-flex min-h-11 items-center font-semibold text-teal-700 underline underline-offset-4 hover:text-teal-800">
-              {home.services.viewAll.label}
-            </Link>
-          </p>
         </Container>
       </section>
 
-      <section aria-labelledby="home-how" className={`${SECTION} bg-surface-alt`}>
-        <Container className="flex flex-col gap-6">
-          <h2 id="home-how" className="text-h2 font-bold text-text">
-            {home.howItWorks.heading}
-          </h2>
-          <ol className="grid gap-4 md:grid-cols-5">
-            {home.howItWorks.steps.map((step, index) => (
-              <li key={step.title} className="flex flex-col gap-2 rounded-card border border-border-subtle bg-white p-4">
-                <span aria-hidden="true" className="flex size-8 items-center justify-center rounded-full bg-navy-900 font-bold text-white">
-                  {index + 1}
-                </span>
-                <h3 className="text-body font-bold text-text">{step.title}</h3>
-                <p className="text-small text-text-secondary">{step.body}</p>
-              </li>
-            ))}
-          </ol>
-        </Container>
-      </section>
+      <ProcessFlow how={home.howItWorks} />
 
-      <section aria-labelledby="home-nri" className="bg-teal-50 py-10 md:py-12">
-        <Container className="flex flex-col items-start gap-4">
-          <h2 id="home-nri" className="text-h2 font-bold text-text">
-            {home.nriBand.heading}
-          </h2>
-          <p className="max-w-prose text-text-secondary">{home.nriBand.body}</p>
-          <ButtonLink href={home.nriBand.cta.href} variant="secondary">
-            {home.nriBand.cta.label}
-          </ButtonLink>
-        </Container>
-      </section>
+      <AudienceShowcase audiences={home.audiences} />
 
-      <section aria-labelledby="home-finder" className={SECTION}>
-        <Container className="flex flex-col gap-4">
-          <h2 id="home-finder" className="text-h2 font-bold text-text">
-            {home.finder.heading}
-          </h2>
-          <p className="max-w-prose text-text-secondary">{home.finder.body}</p>
-          {/* A plain GET form: it opens /documents?q=..., and the catalogue search reads q in the browser. */}
-          <form action={home.finder.action} method="get" role="search" className="flex max-w-xl flex-col gap-3 sm:flex-row sm:items-end">
-            <Field id="home-finder-q" label={home.finder.inputLabel} className="flex-1">
-              {(control) => <TextInput {...control} type="search" name={home.finder.queryParam} autoComplete="off" enterKeyHint="search" />}
-            </Field>
-            <Button type="submit">{home.finder.submitLabel}</Button>
-          </form>
-        </Container>
-      </section>
+      <LibraryHub library={home.library} kinds={kinds} meesevaHub={home.meesevaHub} checklist={meeseva.checklist} />
 
-      <section aria-labelledby="home-faq" className={`${SECTION} bg-surface-alt`}>
-        <Container className="flex max-w-3xl flex-col gap-4">
-          <h2 id="home-faq" className="text-h2 font-bold text-text">
-            {home.faq.heading}
-          </h2>
-          <div className="border-t border-border-subtle">
-            {home.faq.items.map((item) => (
-              <Accordion key={item.question} summary={item.question}>
-                <p className="max-w-prose">{item.answer}</p>
-              </Accordion>
-            ))}
-          </div>
-        </Container>
-      </section>
+      <HomeFaq faq={home.faq} hours={{ label: common.footer.hoursLabel, value: common.footer.hoursValue }} email={SITE.email.support} />
     </>
   );
 }

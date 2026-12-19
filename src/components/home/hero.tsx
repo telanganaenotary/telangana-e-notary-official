@@ -1,50 +1,72 @@
+import Link from "next/link";
 import { Container } from "@/components/layout/container";
-import { PleadingMargin } from "@/components/layout/pleading-margin";
-import { ButtonLink } from "@/components/ui/button";
-import { GuillocheDivider } from "@/components/ui/guilloche";
-import { PointerTilt } from "@/components/ui/pointer-tilt";
+import { ArrowRightIcon } from "@/components/ui/icons";
 import type { HomeDictionary } from "@/lib/i18n/types";
-import { PaperStack } from "./paper-stack";
-import { QuickActionsCard } from "./quick-actions-card";
+import { CTA_PRIMARY, CTA_SECONDARY, EYEBROW } from "./classes";
+import { HomeIcon } from "./home-icons";
+import { RemoteLifecycleDiagram } from "./remote-lifecycle-diagram";
 
-// Home hero, § 00 (docs/11 §6 item 00, D1, D4). White canvas, 7/5 split at lg, one column below.
-// The H1, sub-line and CTAs are static: they never animate, so the H1 text stays the LCP element.
-// Only the decorative paper stack moves (after first paint), and the right column tilts with a fine
-// pointer on desktop. Branding is "Telangana e-Notary" only: no business legal name or street
-// address appears in the hero (owner rule).
+// Home hero, section 1 (docs/11 Amendment A2). Editorial 6/6 split at lg, one column below.
+// Left: eyebrow with a 6 px crimson square, the H1 (Roboto Slab 800, teal highlight phrase), the
+// sub-line, two 48 px CTAs and the assurance bar. The whole left column is static: no animation,
+// no inline style, so the H1 text stays the LCP element. Right: the request-lifecycle diagram, the
+// only part that moves (after first paint). Branding is "Telangana e-Notary" only: no business
+// legal name or street address appears in the hero (owner rule).
 
 type Hero = HomeDictionary["hero"];
 
+/** Splits the title around its highlight phrase. A missing phrase renders the plain title. */
+export function splitTitle(title: string, highlight: string): readonly [string, string, string] {
+  const at = highlight ? title.indexOf(highlight) : -1;
+  if (at < 0) return [title, "", ""];
+  return [title.slice(0, at), highlight, title.slice(at + highlight.length)];
+}
+
 export function HomeHero({ hero }: { hero: Hero }) {
+  const [before, highlight, after] = splitTitle(hero.title, hero.titleHighlight);
+
   return (
-    <PleadingMargin as="section" aria-labelledby="home-hero" className="overflow-clip bg-white">
-      <Container className="grid gap-10 pt-8 pb-14 md:pt-14 md:pb-20 lg:grid-cols-12 lg:items-center lg:gap-8 lg:pt-16 lg:pb-24">
-        <div className="flex flex-col gap-5 lg:col-span-7 lg:pr-6">
-          <h1 id="home-hero" className="text-display font-extrabold text-navy-900">
-            {hero.title}
+    <section aria-labelledby="home-hero" className="overflow-clip bg-white">
+      <Container className="grid gap-12 pt-10 pb-16 md:pt-14 md:pb-20 lg:grid-cols-12 lg:items-center lg:gap-10 lg:pt-16 lg:pb-24">
+        <div className="flex min-w-0 flex-col lg:col-span-6 lg:pr-4">
+          <p className={`${EYEBROW} flex items-center gap-3 text-navy-800`}>
+            <span aria-hidden="true" className="size-1.5 shrink-0 bg-seal" />
+            <span aria-hidden="true" className="h-px w-8 shrink-0 bg-navy-900/30" />
+            <span>{hero.eyebrow}</span>
+          </p>
+
+          <h1 id="home-hero" className="mt-6 text-[clamp(2.125rem,1.3rem+3.4vw,3.625rem)] leading-[1.08] font-extrabold tracking-[-0.025em] text-navy-900">
+            {before}
+            {highlight ? <span className="text-teal-700">{highlight}</span> : null}
+            {after}
           </h1>
-          <p className="max-w-prose text-body-lg text-text-secondary">{hero.subline}</p>
-          <div className="mt-1 flex flex-wrap gap-3">
-            <ButtonLink href={hero.primaryCta.href} className="btn-ink">
+
+          <p className="mt-5 max-w-[34rem] text-body-lg text-text-secondary">{hero.subline}</p>
+
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href={hero.primaryCta.href} className={`${CTA_PRIMARY} group`}>
               {hero.primaryCta.label}
-            </ButtonLink>
-            <ButtonLink href={hero.secondaryCta.href} variant="secondary">
+              <ArrowRightIcon className="size-5 transition-transform duration-300 motion-safe:group-hover:translate-x-1" />
+            </Link>
+            <Link href={hero.secondaryCta.href} className={CTA_SECONDARY}>
               {hero.secondaryCta.label}
-            </ButtonLink>
+            </Link>
           </div>
+
+          <ul className="mt-7 grid gap-3 border-t border-border-subtle pt-5 sm:grid-cols-3 sm:gap-4">
+            {hero.assurances.map((item) => (
+              <li key={item.label} className="flex items-center gap-2.5 text-small leading-snug font-semibold text-navy-900">
+                <HomeIcon name={item.icon} className="size-7" />
+                <span>{item.label}</span>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <div className="lg:col-span-5">
-          <PointerTilt className="mx-auto flex max-w-[30rem] flex-col">
-            <PaperStack art={hero.art} />
-            <QuickActionsCard
-              quickActions={hero.quickActions}
-              className="relative z-10 mx-2 -mt-12 sm:mx-8 lg:mr-10 lg:-ml-8 lg:-mt-24"
-            />
-          </PointerTilt>
+        <div className="min-w-0 lg:col-span-6">
+          <RemoteLifecycleDiagram lifecycle={hero.lifecycle} />
         </div>
       </Container>
-      <GuillocheDivider />
-    </PleadingMargin>
+    </section>
   );
 }

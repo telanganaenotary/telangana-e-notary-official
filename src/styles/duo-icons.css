@@ -1,0 +1,32 @@
+/*
+ * Dual-tone icon colours (docs/11 Amendment A2). Used by src/components/ui/duo-icon.tsx on the
+ * home page and /services. Light surfaces: teal back shape at 15 %, navy-900 strokes, teal-700
+ * accents. Inside `.duo-on-dark`: white strokes and teal-300 accents. Crimson is a micro dot only.
+ */
+@layer components {
+  .duo {
+    --duo-back: rgb(13 148 136 / 0.15);
+    --duo-line: var(--color-navy-900);
+    --duo-accent: var(--color-teal-700);
+    --duo-dot: var(--color-seal);
+  }
+  .duo-on-dark .duo {
+    --duo-back: rgb(45 212 191 / 0.16);
+    --duo-line: var(--color-white);
+    --duo-accent: var(--color-teal-300);
+  }
+  .duo .duo-b {
+    fill: var(--duo-back);
+    stroke: none;
+  }
+  .duo .duo-l {
+    stroke: var(--duo-line);
+  }
+  .duo .duo-a {
+    stroke: var(--duo-accent);
+  }
+  .duo .duo-d {
+    fill: var(--duo-dot);
+    stroke: none;
+  }
+}

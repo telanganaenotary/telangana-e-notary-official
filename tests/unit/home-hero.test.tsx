@@ -1,132 +1,228 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
-import { HomeHero } from '@/components/home/hero';
-import { PaperStack } from '@/components/home/paper-stack';
-import { QuickActionsCard } from '@/components/home/quick-actions-card';
-import { InkStamp } from '@/components/ui/ink-stamp';
-import { PointerTilt } from '@/components/ui/pointer-tilt';
+import { describe, expect, it, vi } from 'vitest';
+import { DeskScene, DispatchScene, MeridianScene } from '@/components/home/editorial-scenes';
+import { HomeHero, splitTitle } from '@/components/home/hero';
+import { HomeIcon } from '@/components/home/home-icons';
+import { MediaFrame } from '@/components/home/media-frame';
+import { RemoteLifecycleDiagram } from '@/components/home/remote-lifecycle-diagram';
+import { ServiceIcon } from '@/components/services/service-icon';
 import { home } from '@/content/en/home';
+import { HOME_PHOTOS } from '@/data/home-media';
 import { SITE } from '@/data/site';
+import { SERVICE_KEYS } from '@/lib/domain/services/keys';
+import type { HomeIconName } from '@/lib/i18n/types';
+
+vi.mock('next/link', () => ({
+  default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
 
 const html = renderToStaticMarkup;
 const read = (file: string) => readFileSync(join(process.cwd(), file), 'utf8');
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
 const hero = home.hero;
 const out = html(<HomeHero hero={hero} />);
+const svgTags = (markup: string) => markup.match(/<svg[^>]*>/g) ?? [];
 
-describe('home hero copy (docs/11 §6 item 00)', () => {
-  it('renders the H1, sub-line and both CTAs from home.ts', () => {
+describe('home hero (docs/11 Amendment A2, section 1)', () => {
+  it('renders one H1 with the teal highlight phrase from home.ts', () => {
     expect(out.match(/<h1[ >]/g)).toHaveLength(1);
-    expect(out).toContain(`<h1 id="home-hero" class="text-display font-extrabold text-navy-900">${esc(hero.title)}</h1>`);
+    expect(hero.title).toContain(hero.titleHighlight);
+    const [before, highlight, after] = splitTitle(hero.title, hero.titleHighlight);
+    expect(`${before}${highlight}${after}`).toBe(hero.title);
+    expect(out).toMatch(new RegExp(`<h1 id="home-hero" class="[^"]*font-extrabold[^"]*tracking-\\[-0\\.025em\\][^"]*text-navy-900">`));
+    expect(out).toContain(`<span class="text-teal-700">${esc(hero.titleHighlight)}</span>`);
+  });
+
+  it('falls back to the plain title when the highlight is missing', () => {
+    expect(splitTitle('Plain title', 'absent')).toEqual(['Plain title', '', '']);
+    expect(splitTitle('Plain title', '')).toEqual(['Plain title', '', '']);
+  });
+
+  it('has the crimson eyebrow mark, the sub-line and two 48 px CTAs', () => {
+    expect(out).toContain(esc(hero.eyebrow));
+    expect(out).toContain('<span aria-hidden="true" class="size-1.5 shrink-0 bg-seal"></span>');
     expect(out).toContain(esc(hero.subline));
     for (const cta of [hero.primaryCta, hero.secondaryCta]) {
-      expect(out).toContain(`href="${cta.href}"`);
-      expect(out).toContain(`>${esc(cta.label)}</a>`);
+      expect(out).toMatch(new RegExp(`<a href="${cta.href}" class="[^"]*min-h-12[^"]*rounded-xl`));
+      expect(out).toContain(esc(cta.label));
     }
-    expect(out).toMatch(/class="[^"]*min-h-12[^"]*btn-ink"[^>]*href="\/services"|href="\/services"[^>]*class="[^"]*btn-ink/);
+    expect(out).toMatch(/<a href="\/services" class="[^"]*bg-teal-700[^"]*"/);
+    expect(out).toMatch(/<a href="\/documents" class="[^"]*border-navy-900\/20[^"]*"/);
   });
 
-  it('renders all three quick actions as 48 px rows inside a labelled nav', () => {
-    expect(out).toContain('<nav aria-labelledby="home-quick-actions"');
-    expect(out).toContain(`id="home-quick-actions"`);
-    expect(hero.quickActions.items).toHaveLength(3);
-    for (const item of hero.quickActions.items) {
-      expect(out).toMatch(new RegExp(`<a class="qa-row[^"]*min-h-12[^"]*" href="${item.href}">`));
+  it('shows the three assurances with dual-tone icons', () => {
+    expect(hero.assurances).toHaveLength(3);
+    for (const item of hero.assurances) {
       expect(out).toContain(esc(item.label));
+      expect(out).toContain(`data-icon="${item.icon}"`);
     }
   });
 
-  it('keeps the H1, sub-line and CTAs free of motion classes (LCP stays static text)', () => {
-    const text = out.slice(0, out.indexOf('pointer-tilt'));
-    const classes = [...text.matchAll(/class="([^"]*)"/g)].map((m) => m[1]).join(' ');
-    expect(classes).not.toMatch(/\b(?:reveal|reveal-stagger|stamp|ink-line|sheet)\b/);
-    expect(text).not.toMatch(/style="/);
+  it('keeps the H1 column free of motion classes and inline styles (LCP stays static text)', () => {
+    const left = out.slice(0, out.indexOf('blueprint-grid'));
+    expect(left).toContain('<h1');
+    const classes = [...left.matchAll(/class="([^"]*)"/g)].map((m) => m[1]).join(' ');
+    expect(classes).not.toMatch(/\b(?:reveal|reveal-stagger|flow-node|flow-draw|flow-tip|flow-seal|stamp)\b/);
+    expect(left).not.toMatch(/style="/);
   });
 
-  it('never shows the business legal name or the street address', () => {
-    for (const s of [SITE.legalName, SITE.address.streetAddress, 'Rajiv Nagar', 'Forest Office']) {
-      expect(out).not.toContain(s);
-    }
+  it('never shows the business legal name, the street address or the old spelling', () => {
+    for (const s of [SITE.legalName, SITE.address.streetAddress, 'Rajiv Nagar', 'Forest Office']) expect(out).not.toContain(s);
     expect(JSON.stringify(hero)).not.toContain(SITE.legalName);
+    expect(out).not.toMatch(/eNotary/);
+  });
+
+  it('does not imply online notarisation anywhere in the hero', () => {
+    expect(JSON.stringify(hero)).not.toMatch(/notari[sz]/i);
   });
 });
 
-describe('hero illustration honesty (docs/11 §10)', () => {
-  const art = html(<PaperStack art={hero.art} />);
+describe('remote lifecycle diagram', () => {
+  const diagram = html(<RemoteLifecycleDiagram lifecycle={hero.lifecycle} />);
 
-  it('is decorative: the stack root and every SVG are aria-hidden', () => {
-    expect(art.startsWith('<div aria-hidden="true" class="paper-stack"')).toBe(true);
-    const stamp = html(<InkStamp id="t" text={hero.art.stampText} />);
-    expect(stamp).toMatch(/^<svg[^>]*aria-hidden="true"/);
-    const card = html(<QuickActionsCard quickActions={hero.quickActions} />);
-    expect(card.match(/<svg[^>]*>/g)?.every((tag) => tag.includes('aria-hidden="true"'))).toBe(true);
+  it('is an ordered list of the 4 stages, in DOM order, labelled by its caption', () => {
+    expect(diagram).toContain(`<ol aria-label="${esc(hero.lifecycle.caption)}"`);
+    expect(hero.lifecycle.nodes).toHaveLength(4);
+    const positions = hero.lifecycle.nodes.map((n) => diagram.indexOf(esc(n.title)));
+    expect(positions.every((p) => p > 0)).toBe(true);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+    expect(diagram.match(/class="flow-node relative/g)).toHaveLength(4);
   });
 
-  it('uses only the approved stamp text and generic sheet titles', () => {
-    expect(hero.art.stampText).toBe('READY FOR NOTARY'); // TODO(owner): confirm (docs/11 §10.3)
-    expect(art).toContain('READY FOR NOTARY');
-    const words = `${hero.art.affidavitTitle} ${hero.art.agreementTitle} ${hero.art.stampText}`;
-    expect(words).not.toMatch(/NOTARISED|APPROVED|VERIFIED|OFFICIAL|CERTIFIED|GOVERNMENT|DEPARTMENT/i);
+  it('draws connectors between stages only (3 on mobile, 3 from sm), all decorative', () => {
+    expect(diagram.match(/class="flow-link /g)).toHaveLength(6);
+    expect(diagram.match(/class="flow-draw /g)).toHaveLength(6);
+    expect(diagram.match(/pathLength="1"/g)).toHaveLength(6);
+    expect(svgTags(diagram).every((tag) => tag.includes('aria-hidden="true"'))).toBe(true);
   });
 
-  it('carries no serial numbers, codes, emblems, images or filters', () => {
-    const texts = [...art.matchAll(/<text[^>]*>([^<]*)</g), ...art.matchAll(/<textPath[^>]*>([^<]*)</g)].map((m) => m[1]);
-    expect(texts.join(' ')).not.toMatch(/\d{3,}/);
-    expect(art).not.toMatch(/<image|<img|<filter|feTurbulence|feDisplacementMap|qr/i);
-    expect(art).not.toMatch(/fill-seal|#b91c1c/i);
+  it('places the sm+ loop with grid lines so reading order never changes', () => {
+    expect(diagram).toContain('sm:col-start-2 sm:row-start-2');
+    expect(diagram).toContain('sm:col-start-1 sm:row-start-2');
   });
 
-  it('keeps unique ids for the stamp mask and arc', () => {
-    expect(art).toContain('id="hero-stamp-arc"');
-    expect(art).toContain('mask="url(#hero-stamp-wear)"');
-  });
-});
-
-describe('PointerTilt island (docs/11 §8)', () => {
-  const source = read('src/components/ui/pointer-tilt.tsx');
-
-  it('is a client component that imports only react', () => {
-    expect(source.startsWith('"use client";')).toBe(true);
-    const imports = [...source.matchAll(/from\s+['"]([^'"]+)['"]/g)].map((m) => m[1]);
-    expect(imports).toEqual(['react']);
-  });
-
-  it('runs only for a fine hovering pointer without reduced motion, and writes transform only', () => {
-    expect(source).toContain('(hover: hover) and (pointer: fine)');
-    expect(source).toContain('(prefers-reduced-motion: reduce)');
-    expect(source).toContain('requestAnimationFrame');
-    const writes = [...source.matchAll(/\.style\.(\w+)\s*=/g)].map((m) => m[1]);
-    expect(new Set(writes)).toEqual(new Set(['transform']));
-    expect(source).not.toMatch(/localStorage|sessionStorage|fetch\(|document\.cookie|sendGAEvent|gtag/);
-  });
-
-  it('server-renders a plain wrapper around its children', () => {
-    expect(html(<PointerTilt className="x">child</PointerTilt>)).toBe('<div class="pointer-tilt x">child</div>');
+  it('shows the e-Bond and NRI micro cards', () => {
+    for (const s of [hero.lifecycle.stampChip.label, hero.lifecycle.stampChip.value, hero.lifecycle.nriChip.label, hero.lifecycle.nriChip.value]) {
+      expect(diagram).toContain(esc(s));
+    }
+    expect(diagram).toContain('data-icon="e-bond-paper"');
   });
 });
 
-describe('hero.css gating (docs/11 §4, §5)', () => {
-  const css = read('src/styles/hero.css').replace(/\/\*[\s\S]*?\*\//g, '');
+describe('dual-tone icons', () => {
+  it('gives each of the 8 services its own decorative glyph', () => {
+    const glyphs = SERVICE_KEYS.map((key) => html(<ServiceIcon serviceKey={key} />));
+    for (const [i, markup] of glyphs.entries()) {
+      expect(markup).toMatch(new RegExp(`^<svg[^>]*aria-hidden="true"[^>]*data-icon="${SERVICE_KEYS[i]}"`));
+      expect(markup).toContain('class="duo-b"');
+      expect(markup).toMatch(/class="duo-(?:l|a)"/);
+    }
+    const bodies = glyphs.map((m) => m.replace(/^<svg[^>]*>/, ''));
+    expect(new Set(bodies).size).toBe(SERVICE_KEYS.length);
+  });
 
-  it('is imported by globals.css after motion.css', () => {
+  it('renders every home icon named in the dictionary', () => {
+    const json = JSON.stringify(home);
+    const names = [...new Set([...json.matchAll(/"icon":"([a-z-]+)"/g)].map((m) => m[1] as HomeIconName))];
+    expect(names.length).toBeGreaterThan(10);
+    for (const name of names) {
+      const markup = html(<HomeIcon name={name} />);
+      expect(markup, name).toMatch(/^<svg[^>]*aria-hidden="true"/);
+      expect(markup, name).toContain('class="duo-b"');
+    }
+  });
+});
+
+describe('editorial photos and scenes (docs/11 Amendment A2, §10.7)', () => {
+  const scenes = [
+    html(<DeskScene />),
+    html(<MeridianScene origin={home.audiences.nri.sceneLabels.origin} cities={home.audiences.nri.sceneLabels.cities} />),
+    html(<DispatchScene />),
+  ];
+
+  it('are decorative SVG with no raster, filter, emblem or serial-like numbers', () => {
+    for (const scene of scenes) {
+      expect(scene).toMatch(/^<svg[^>]*aria-hidden="true"/);
+      expect(scene).not.toMatch(/<image|<img|<filter|feTurbulence|qr/i);
+      const texts = [...scene.matchAll(/<text[^>]*>([^<]*)</g)].map((m) => m[1]).join(' ');
+      expect(texts).not.toMatch(/\d{3,}/);
+      expect(texts).not.toMatch(/official|government|department|notarised|certified|approved/i);
+    }
+  });
+
+  it('use unique gradient ids', () => {
+    const ids = scenes.flatMap((s) => [...s.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('MediaFrame shows the scene until a photo is set, then a lazy local img with alt text', () => {
+    const scene = html(
+      <MediaFrame photo={null} alt="ignored">
+        <DeskScene />
+      </MediaFrame>,
+    );
+    expect(scene).toContain('data-media="scene"');
+    expect(scene).not.toContain('<img');
+    const photo = html(
+      <MediaFrame photo={{ src: '/media/legal-desk-signing.webp', width: 1600, height: 900 }} alt="A person signing at a desk">
+        <DeskScene />
+      </MediaFrame>,
+    );
+    expect(photo).toContain('data-media="photo"');
+    expect(photo).toMatch(/<img src="\/media\/legal-desk-signing\.webp" width="1600" height="900" alt="A person signing at a desk" loading="lazy" decoding="async"/);
+    expect(photo).not.toContain('<svg');
+  });
+
+  it('only references photos that exist in public/media as local WebP files', () => {
+    for (const photo of Object.values(HOME_PHOTOS)) {
+      if (!photo) continue;
+      expect(photo.src).toMatch(/^\/media\/[a-z0-9-]+\.webp$/);
+      expect(existsSync(join(process.cwd(), 'public', photo.src))).toBe(true);
+      expect(photo.width / photo.height).toBeCloseTo(16 / 9, 1);
+    }
+  });
+});
+
+describe('home.css gating (docs/11 §4, §5, Amendment A2)', () => {
+  const css = read('src/styles/home.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const motion = css.indexOf('@media (prefers-reduced-motion: no-preference)');
+
+  it('is imported by globals.css after motion.css, with the icon colours', () => {
     const globals = read('src/app/(site)/globals.css');
-    expect(globals.indexOf('styles/hero.css')).toBeGreaterThan(globals.indexOf('styles/motion.css'));
+    expect(globals.indexOf('styles/home.css')).toBeGreaterThan(globals.indexOf('styles/motion.css'));
+    expect(globals).toContain('styles/duo-icons.css');
+    expect(globals).not.toContain('styles/hero.css');
   });
 
-  it('animates only inside no-preference + animation-timeline support', () => {
-    const motion = css.indexOf('@media (prefers-reduced-motion: no-preference)');
+  it('animates only inside no-preference; the scroll rail also needs animation-timeline support', () => {
     expect(motion).toBeGreaterThan(0);
     expect(css.slice(0, motion)).not.toMatch(/\banimation\s*:/);
-    expect(css.slice(motion)).toContain('@supports (animation-timeline: view())');
+    const supports = css.indexOf('@supports (animation-timeline: view())');
+    expect(supports).toBeGreaterThan(motion);
+    expect(css.slice(supports)).toContain('.rail-fill-x');
+    // The hero diagram plays on load in every browser: its rules sit before the @supports block.
+    expect(css.slice(motion, supports)).toMatch(/\.flow-node \{\s*animation:/);
   });
 
-  it('uses no SVG filters and never animates layout properties', () => {
+  it('uses no filters and animates only transform, opacity and stroke-dashoffset', () => {
     expect(css).not.toMatch(/filter\s*:/);
     const keyframes = [...css.matchAll(/@keyframes [\w-]+ \{([\s\S]*?)\n\}/g)].map((m) => m[1] ?? '');
+    expect(keyframes.length).toBeGreaterThan(0);
     for (const body of keyframes) {
       for (const [, prop] of body.matchAll(/([a-z-]+)\s*:/g)) expect(['transform', 'opacity', 'stroke-dashoffset']).toContain(prop);
     }
+  });
+
+  it('keeps content-visibility off the sticky sections', () => {
+    const view = read('src/views/home.tsx');
+    const services = view.slice(view.indexOf('aria-labelledby="home-services"'));
+    expect(services.slice(0, services.indexOf('>'))).not.toContain('home-cv');
+    expect(read('src/components/home/home-faq.tsx')).not.toContain('home-cv');
   });
 });

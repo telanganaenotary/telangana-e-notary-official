@@ -42,6 +42,7 @@ export function renderServicesIndex({ lang, services }: { lang: Locale; services
                   subLabel={servicesStatic.services[key].subLabel}
                   isActive={service.isActive}
                   pausedLabel={servicesStatic.ui.card.pausedBadge}
+                  ctaLabel={servicesStatic.ui.card.cta}
                   className="w-full"
                 />
               </li>,

@@ -1,10 +1,12 @@
 import type { HomeDictionary } from "@/lib/i18n/types";
 
-// Home page copy (docs/02 4.2, business positioning amendment in docs/11). Remote-assisted model:
-// online enquiry, phone or WhatsApp call-back, a Razorpay payment link after the scope is confirmed,
-// then soft copy and India Speed Post or courier delivery. No testimonials, ratings, counts or
-// superlatives (BCI Rule 36). The home page carries no legal business name and no street address:
-// those live on /contact and /legal/* only. "Facts you can check" lives on /about.
+// Home page copy (docs/02 4.2, business positioning amendment and Amendment A2 in docs/11).
+// Remote-assisted model: online enquiry, phone or WhatsApp call-back, a Razorpay payment link after
+// the scope is confirmed, then soft copy and India Speed Post or courier delivery. No testimonials,
+// ratings, user counts or superlatives (BCI Rule 36). Wherever notarisation is mentioned, it is in
+// person before a Notary. The home page carries no legal business name and no street address: those
+// live on /contact and /legal/* only. "Facts you can check" lives on /about.
+// Icon names map to the dual-tone drawings in src/components/home/home-icons.tsx.
 
 export const home = {
   meta: {
@@ -14,76 +16,166 @@ export const home = {
   },
 
   hero: {
-    title: "Documents, stamp paper and notary support across Telangana",
-    subline: "Remote help for working professionals in every district and for NRIs abroad",
+    eyebrow: "Remote assistance \u00b7 across Telangana & NRIs worldwide",
+    title: "Telangana legal paperwork, handled remotely.",
+    titleHighlight: "handled remotely.",
+    subline:
+      "Stamp paper, affidavits, deeds and MeeSeva paperwork for busy professionals and NRIs who cannot visit an office. Enquire online, take our call-back, receive your documents.",
     primaryCta: { label: "Explore services", href: "/services" },
-    secondaryCta: { label: "Check MeeSeva documents", href: "/meeseva-checklist" },
-    quickActions: {
-      heading: "Quick actions",
-      items: [
-        { label: "Stamp paper request", href: "/services/e-bond-paper" },
-        { label: "Book notarisation", href: "/services/notarise-now" },
-        { label: "Find an affidavit", href: "/documents/affidavits" },
+    secondaryCta: { label: "Browse 650+ documents", href: "/documents" },
+    assurances: [
+      { icon: "callback", label: "Phone & WhatsApp call-back" },
+      { icon: "payment", label: "Secure Razorpay payment link" },
+      { icon: "delivery", label: "Soft copy & Speed Post delivery" },
+    ],
+    lifecycle: {
+      label: "Request lifecycle",
+      caption: "How one request travels from your enquiry to your door",
+      nodes: [
+        { icon: "enquiry", title: "Online enquiry", detail: "8 core services and 650+ document formats" },
+        { icon: "callback", title: "Team call-back", detail: "Scope, documents and quote confirmed" },
+        { icon: "payment", title: "Razorpay link", detail: "Sent to your email and mobile for secure payment" },
+        { icon: "delivery", title: "Delivered to you", detail: "Soft copy, plus India Speed Post or courier" },
       ],
-    },
-    // Decorative illustration text (docs/11 §10.3, §10.4). TODO(owner): confirm the stamp text.
-    art: {
-      affidavitTitle: "AFFIDAVIT",
-      agreementTitle: "AGREEMENT",
-      stampText: "READY FOR NOTARY",
+      stampChip: { label: "Non-judicial stamp paper", value: "\u20b910 \u2013 \u20b91,000 face value" },
+      nriChip: { label: "NRI desk", value: "USA \u00b7 UAE \u00b7 UK \u00b7 Canada" },
     },
   },
 
   services: {
-    heading: "What we can help with",
+    heading: "Services handled end-to-end",
     intro:
-      "Eight services, each with a plain explanation of what we do, which documents we need and how fees work.",
-    viewAll: { label: "See all services", href: "/services" },
-  },
-
-  howItWorks: {
-    heading: "How it works",
-    steps: [
-      {
-        title: "Send an enquiry",
-        body: "Choose a service, a document format or a MeeSeva checklist and send a short request. No uploads and no ID numbers.",
-      },
-      {
-        title: "We call you back",
-        body: "Our team or a legal professional calls you: a phone call in India, or a WhatsApp call or message if you live abroad.",
-      },
-      {
-        title: "Confirm and pay securely",
-        body: "We confirm the documents needed and the price, then send a secure Razorpay payment link to your email and mobile.",
-      },
-      {
-        title: "We handle the work",
-        body: "You share the required documents securely with our team. Our team and legal professionals take the work from there.",
-      },
-      {
-        title: "Receive your documents",
-        body: "Soft copy by email or WhatsApp, and hard copy by India Speed Post or courier to your address. Delivery charges are extra.",
-      },
-    ],
-  },
-
-  nriBand: {
-    heading: "Living abroad?",
-    body: "We call you on WhatsApp at a time that suits your time zone, and guide you on affidavits, powers of attorney and relinquishment deeds, and on signing before an Indian consular officer or a foreign notary.",
-    cta: { label: "NRI services", href: "/nri-services" },
+      "Eight services, each with a plain note on what we do, which papers we need and how fees work. Stamp duty is always shown at its government face value.",
+    viewAll: { label: "Compare all 8 services and fees", href: "/services" },
   },
 
   finder: {
     heading: "Find your document",
-    body: "Search affidavit, deed and agreement titles, then request the one you need.",
-    inputLabel: "Search 650+ document titles",
+    body: "Search 650+ affidavit, deed and agreement titles, then request the one you need.",
+    inputLabel: "Search document titles",
+    placeholder: "e.g. rent, POA",
     submitLabel: "Search",
     action: "/documents",
     queryParam: "q",
+    shortcutsLabel: "Quick starting points",
+    shortcuts: [
+      { icon: "rental", label: "Rental agreement", href: "/documents/agreements/rental-lease" },
+      { icon: "power-of-attorney", label: "Power of attorney", href: "/documents/deeds/power-of-attorney" },
+      { icon: "name-change", label: "Name change affidavit", href: "/documents/affidavits/identity-name-civil-status" },
+      { icon: "property", label: "Property deeds", href: "/documents/deeds/property-land" },
+      { icon: "land-records", label: "Revenue MeeSeva", href: "/meeseva-checklist/revenue" },
+      { icon: "globe", label: "NRI affidavits", href: "/documents/affidavits/nri-overseas-consular" },
+    ],
+  },
+
+  howItWorks: {
+    eyebrow: "How it works",
+    heading: "From online enquiry to doorstep delivery",
+    intro:
+      "You know the scope and the price before you pay. When a document needs notarisation, you sign in person before a Notary at a place and time we confirm with you.",
+    steps: [
+      {
+        icon: "enquiry",
+        title: "Send an enquiry",
+        body: "Pick a service, document or checklist and send a short request. No uploads, no ID numbers.",
+      },
+      {
+        icon: "callback",
+        title: "We call you back",
+        body: "A phone call in India, or a WhatsApp call or message if you live abroad.",
+      },
+      {
+        icon: "payment",
+        title: "Confirm and pay securely",
+        body: "We confirm documents and price, then send a Razorpay link to your email and mobile.",
+      },
+      {
+        icon: "handling",
+        title: "We handle the work",
+        body: "You share the documents securely. Our team and legal professionals take it from there.",
+      },
+      {
+        icon: "delivery",
+        title: "Receive your documents",
+        body: "Soft copy by email or WhatsApp. Hard copy by India Speed Post or courier, charges extra.",
+      },
+    ],
+    highlights: [
+      { icon: "payment", label: "Secure Razorpay payment link" },
+      { icon: "soft-copy", label: "Soft copy by email or WhatsApp" },
+      { icon: "delivery", label: "India Speed Post or courier dispatch, charges extra" },
+    ],
+  },
+
+  audiences: {
+    heading: "Who we work with",
+    professionals: {
+      eyebrow: "Hyderabad & across Telangana",
+      heading: "Built for busy workdays. Skip the office queue.",
+      body: "Tell us what you need between meetings. Our team calls you back, prepares the papers and sends them to you.",
+      points: [
+        "A short online enquiry, with no uploads",
+        "A call-back to confirm scope, documents and price",
+        "Soft copy by email, hard copy by Speed Post or courier",
+      ],
+      cta: { label: "Start a request", href: "/services" },
+      photoAlt: "A professional signing a document at a desk",
+    },
+    nri: {
+      eyebrow: "NRIs living abroad",
+      heading: "Telangana documentation without travelling to India",
+      body: "We call you on WhatsApp at a time that suits your time zone, prepare the papers here and guide you on signing before an Indian consular officer or a foreign notary.",
+      points: [
+        "WhatsApp call-back in your time zone",
+        "Affidavits, powers of attorney and relinquishment deeds",
+        "Razorpay payment link and courier delivery",
+      ],
+      cta: { label: "Explore NRI services", href: "/nri-services" },
+      photoAlt: "A person abroad on a video call about their documents",
+      sceneLabels: { origin: "Hyderabad \u00b7 IST", cities: ["New York", "London", "Dubai"] },
+    },
+  },
+
+  library: {
+    heading: "650+ legal document formats ready to prepare",
+    body: "Browse by type, open a category and request the title you need. The receiving office decides the format, so we check it with you first.",
+    countTemplate: "{count} titles",
+    kinds: [
+      { kind: "affidavit", icon: "affidavit", label: "Affidavits", detail: "14 categories, India and NRI" },
+      { kind: "deed", icon: "deed", label: "Deeds", detail: "Property, power of attorney, family" },
+      { kind: "agreement", icon: "agreement", label: "Agreements", detail: "Rental, business, loan" },
+      { kind: "nri", icon: "globe", label: "NRI formats", detail: "Deeds and agreements for NRIs" },
+    ],
+    cta: { label: "Open the document library", href: "/documents" },
+    photoAlt: "A document folder and a courier envelope ready for dispatch",
+  },
+
+  meesevaHub: {
+    heading: "9 MeeSeva document checklists",
+    body: "Tick off what you already have before you apply. For anything missing, choose \u201cNeed help\u201d and our team calls you back.",
+    demo: {
+      caption: "How the checklist works",
+      helpNote: "Need help? Our team calls you back",
+      items: [
+        { label: "Aadhaar card or identity proof", answer: "have" },
+        { label: "Address proof", answer: "help" },
+      ],
+    },
+    departmentsLabel: "Departments",
+    departments: [
+      { id: "revenue", icon: "land-records", label: "Revenue" },
+      { id: "civil-supplies", icon: "ration", label: "Civil Supplies" },
+      { id: "municipal-administration", icon: "municipal", label: "Municipal" },
+      { id: "registration-stamps", icon: "registration", label: "Registration & Stamps" },
+    ],
+    cta: { label: "Open all 9 checklists", href: "/meeseva-checklist" },
   },
 
   faq: {
     heading: "Common questions",
+    intro: "Still unsure? Write to us, or start a request and we will call you back.",
+    emailLabel: "Email",
+    cta: { label: "Start a request", href: "/services" },
     items: [
       {
         question: "Is this a government website?",
