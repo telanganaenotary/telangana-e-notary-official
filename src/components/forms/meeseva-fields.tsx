@@ -20,8 +20,12 @@ import type { FormsDictionary, MeeSevaDictionary } from "@/lib/i18n/types";
 //
 // `ChecklistInteractive` gets the department, so `meeseva_checklist_completed` fires once when the
 // last item is answered.
+//
+// No document is uploaded or numbered here: the checklist hint says documents are verified and shared
+// securely with our team after the call-back (forms.meeseva.fields.checklist.hint).
 
-const VISIT = ["visit_office", "callback_first"] as const;
+// Remote-first: the call-back option comes first (docs/11 positioning note). The enum is unchanged.
+const VISIT = ["callback_first", "visit_office"] as const;
 
 const checklistItemLabels = new Map<string, string>(
   MEESEVA_DEPARTMENTS.flatMap((department) => department.services.flatMap((service) => service.checklist.map((item) => [item.id, item.label] as const))),

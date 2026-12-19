@@ -8,7 +8,7 @@ import { parseLogLines } from '../unit/helpers/fakes';
 import { describeNotificationGateway } from './notification-gateway.contract';
 
 const FIXED = new Date('2026-12-18T05:00:00.000Z');
-const FROM = 'Telangana eNotary <noreply@mail.example.com>';
+const FROM = 'Telangana e-Notary <noreply@mail.example.com>';
 const REPLY_TO = 'support@example.com';
 
 interface Call {
@@ -103,7 +103,7 @@ describe('ResendEmailGateway', () => {
     expect(payload.to).toEqual(['customer@example.com']);
     expect(payload).not.toHaveProperty('bcc');
     expect(payload.replyTo).toBe(REPLY_TO);
-    expect(payload.subject).toBe(`We received your request ${record.ref} \u00B7 Telangana eNotary`);
+    expect(payload.subject).toBe(`We received your request ${record.ref} \u00B7 Telangana e-Notary`);
     expect(payload.text).toContain('Asha');
     expect(idempotencyKey).toBe(`${record.ref}:customer-ack`);
   });

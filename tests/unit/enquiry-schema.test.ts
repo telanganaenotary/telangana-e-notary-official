@@ -7,6 +7,7 @@ import { DENOMINATION_IDS } from '@/data/stamp/denominations';
 import { isErrorKey } from '@/lib/domain/enquiry/error-keys';
 import { newEnquiryRef } from '@/lib/domain/enquiry/reference';
 import {
+  COLLECTION_METHODS,
   EnquiryRequest,
   EnquiryResponse,
   isWorkingDayWithin60DaysIST,
@@ -202,6 +203,22 @@ describe('EnquiryRequest: happy path for each service', () => {
     const details = base.details as Json;
     ((details.applicant as Json).address as Json).mandal = 'Kagaznagar';
     expect(parse(base).success).toBe(true);
+  });
+
+  it('accepts every e-bond delivery option, with doorstep delivery listed first', () => {
+    expect(COLLECTION_METHODS).toEqual(['courier_speed_post', 'in_person_office', 'authorised_person']);
+    for (const collection of COLLECTION_METHODS) {
+      const base = payload('e-bond-paper');
+      (base.details as Json).collection = collection;
+      const result = parse(base);
+      expect(result.success, collection).toBe(true);
+      if (result.success && result.data.service === 'e-bond-paper') expect(result.data.details.collection).toBe(collection);
+    }
+  });
+
+  it('rejects an unknown e-bond delivery option', () => {
+    expect(messages(withDetails('e-bond-paper', { collection: 'drone' }))).toEqual(['errors.field.invalid']);
+    expect(issuePaths(withDetails('e-bond-paper', { collection: 'drone' }))).toEqual(['details.collection']);
   });
 });
 

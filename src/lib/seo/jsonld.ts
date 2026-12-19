@@ -9,6 +9,8 @@ import { absoluteUrl } from "./urls";
 // WebSite, Service and BreadcrumbList. Never Notary, LegalService, Attorney or GovernmentOrganization:
 // the business is a private document-assistance service and must not imply a legal or government
 // status (docs/05). `telephone` appears only when BUSINESS_PHONE_E164 is declared in src/data/site.ts.
+// The ProfessionalService block is emitted on the home page, so it carries neither the legal name nor
+// the street address (docs/11 positioning note): locality, region and country only.
 
 export type JsonLdObject = Record<string, unknown>;
 
@@ -30,7 +32,6 @@ export function buildProfessionalServiceJsonLd(options: { phone?: string | undef
     "@type": "ProfessionalService",
     "@id": businessId(),
     name: SITE.brand,
-    legalName: SITE.legalName,
     description: home.meta.description,
     url: absoluteUrl("/"),
     logo: absoluteUrl("/brand/logo.png"),
@@ -38,7 +39,6 @@ export function buildProfessionalServiceJsonLd(options: { phone?: string | undef
     ...(phone ? { telephone: phone } : {}),
     address: {
       "@type": "PostalAddress",
-      streetAddress: address.streetAddress,
       addressLocality: address.locality,
       addressRegion: address.region,
       addressCountry: address.country,

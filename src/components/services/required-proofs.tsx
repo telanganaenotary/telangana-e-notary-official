@@ -2,12 +2,13 @@ import type { ProofItem } from "@/lib/domain/services/content-schema";
 import type { ServicesStaticDictionary } from "@/lib/i18n/types";
 
 // RequiredProofs (docs/05 §2.6, docs/03 §3). Each proof states whether it is usually needed or
-// only if applicable, in words (not colour). The static reminder tells people to bring originals
-// to the office: no document is uploaded on this site (no file inputs in Phase 1).
+// only if applicable, in words (not colour). The static reminder says documents are verified and
+// shared securely with our team after the call-back: no document is uploaded on this site and no ID
+// number is entered (no file inputs in Phase 1).
 
 interface RequiredProofsProps {
   proofs: readonly ProofItem[];
-  /** Static reminder: "Bring originals to the office. Do not send copies online." */
+  /** Static reminder (servicesStatic.proofsReminder): documents are shared with the team after the call-back. */
   reminder: string;
   dict: ServicesStaticDictionary["ui"]["proofs"];
 }

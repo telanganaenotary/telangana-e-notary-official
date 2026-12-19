@@ -8,23 +8,23 @@ export const servicesStatic = {
     meta: {
       title: "Our services",
       description:
-        "Stamp paper, in-person notarisation, document drafting, affidavits, MeeSeva paperwork and independent advocate requests from Sirpur Kagaznagar.",
+        "Stamp paper, notary appointments, document drafting, affidavits, MeeSeva paperwork and independent advocate requests, handled remotely across Telangana and for NRIs.",
     },
     title: "Our services",
     intro:
-      "Choose the service you need. Each page explains what we do, what to bring and how fees work. We call you back to confirm the details before any payment.",
+      "Choose the service you need. Each page explains what we do, which documents we need and how fees work. We call you back to confirm the details and the price before you pay.",
   },
 
   services: {
     "e-bond-paper": {
       subLabel: "Request non-judicial stamp paper from a licensed stamp vendor. Not generated online.",
       statutoryNote:
-        "Non-judicial stamp paper is sold at its government face value by a licensed stamp vendor and must be collected in person or by your authorised representative. We do not generate or print stamp paper online. The correct stamp value depends on your document and the applicable Telangana stamp law. If you are unsure, choose \u201cHelp me decide\u201d.",
+        "Non-judicial stamp paper is a physical paper sold at its government face value by a licensed stamp vendor, in the purchaser\u2019s name. We dispatch it by India Speed Post or courier (delivery charges extra), or you or your authorised representative can collect it. We do not generate or print stamp paper online. The correct stamp value depends on your document and the applicable Telangana stamp law. If you are unsure, choose \u201cHelp me decide\u201d.",
     },
     "notarise-now": {
       subLabel: "Book in-person notarisation. No online notarisation.",
       statutoryNote:
-        "Notarisation happens in person before a Notary appointed under the Notaries Act, 1952, who verifies your identity and records the act in the notarial register. This website only books an appointment. No document is notarised online.",
+        "Notarisation happens in person before a Notary appointed under the Notaries Act, 1952, who verifies your identity and records the act in the notarial register. Every signatory must appear in person. We prepare the papers and confirm the place and time with you. No document is notarised online.",
     },
     "document-drafting": {
       subLabel: "Draft preparation for 150+ deeds and agreements plus 20 NRI titles",
@@ -44,7 +44,7 @@ export const servicesStatic = {
     "legal-suggestion": {
       subLabel: "Request a consultation with an independent advocate. Not legal advice.",
       statutoryNote:
-        "This is a request to consult an independent advocate. It is not legal advice from Telangana eNotary. Any advice is given by the advocate after they accept your request.",
+        "This is a request to consult an independent advocate. It is not legal advice from Telangana e-Notary. Any advice is given by the advocate after they accept your request.",
     },
     "hire-an-advocate": {
       subLabel: "Connect with an independent advocate. No ratings or rankings.",
@@ -70,7 +70,7 @@ export const servicesStatic = {
     confirmations: [
       "you are seeking information about independent advocates on your own initiative, and no one has solicited or induced you through this website;",
       "the information here is general and is not legal advice, and using this website does not create an advocate\u2013client relationship;",
-      "Telangana eNotary (Shree Krishna Non Judicial Stamp) is not a law firm and does not provide legal services. It only passes your request to an independent advocate, who decides whether to accept it and agrees fees directly with you.",
+      "Telangana e-Notary is not a law firm and does not provide legal services. It only passes your request to an independent advocate, who decides whether to accept it and agrees fees directly with you.",
     ],
     agree: "I agree, continue",
     back: "Go back",
@@ -78,14 +78,15 @@ export const servicesStatic = {
 
   // docs/05 2.5. Reworded to "as far as I know": the spec wording contains a word the copy rules ban.
   eBondDeclaration:
-    "I confirm that the information I have provided is true and correct as far as I know. I understand that stamp paper is sold at its government face value by a licensed stamp vendor, that it must be collected in person or by my authorised representative, and that the correct stamp value depends on the document and the applicable law.",
+    "I confirm that the information I have provided is true and correct as far as I know. I understand that stamp paper is sold at its government face value by a licensed stamp vendor, that it is a physical paper dispatched to me by India Speed Post or courier or collected in person or by my authorised representative, and that the correct stamp value depends on the document and the applicable law.",
 
   // docs/05 2.6
   feeNote:
-    "Government charges (stamp value, MeeSeva or department fees, registration fees) are paid at actuals and are not our income. Our service charges are shown separately and confirmed with you before any payment. We never take payment on this website. If a fee applies, we send a secure Razorpay payment link after speaking with you.",
+    "Government charges (stamp value, MeeSeva or department fees, registration fees) are paid at actuals and are not our income. Our service charges are shown separately. Secure online payment via Razorpay link sent after consultation and scope confirmation. Soft copy shared online; hard copy dispatched via India Speed Post or courier (delivery charges extra).",
 
-  proofsReminder: "Bring originals to the office. Do not send copies online.",
-  identityReminder: "Bring it to the office. Do not send it online.",
+  proofsReminder:
+    "Documents are verified and shared securely with our team after your callback \u2014 do not enter ID numbers or upload files in this enquiry form.",
+  identityReminder: "Share it securely with our team after your call-back. Do not enter ID numbers in this form.",
 
   ui: {
     card: { pausedBadge: "Paused" },
@@ -96,7 +97,7 @@ export const servicesStatic = {
       columns: { item: "Item", paidTo: "Paid to", amount: "Amount" },
       payableTo: {
         government: "The government department",
-        operator: "Telangana eNotary",
+        operator: "Telangana e-Notary",
         notary: "The Notary",
         advocate: "The advocate",
       },
@@ -108,12 +109,12 @@ export const servicesStatic = {
         onRequest: "Shared when we call you back",
       },
     },
-    proofs: { heading: "What to bring", usually: "Usually needed", ifApplicable: "If applicable" },
+    proofs: { heading: "Documents we may need", usually: "Usually needed", ifApplicable: "If applicable" },
     faqHeading: "Frequently asked questions",
     paused: {
       title: "This service is paused",
       defaultMessage: "We are not taking new requests for this service right now. Please check back soon or contact us.",
     },
-    meta: { titleTemplate: "{title} in Sirpur Kagaznagar" },
+    meta: { titleTemplate: "{title} across Telangana" },
   },
 } as const satisfies ServicesStaticDictionary;

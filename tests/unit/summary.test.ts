@@ -100,6 +100,13 @@ describe('summary lines', () => {
     it('help me decide', () => {
       expect(lineValue(eBondDetails({ denomination: { kind: 'help_me_decide' } }), 'Denomination')).toBe('Help me decide');
     });
+    it.each([
+      ['courier_speed_post', 'Doorstep delivery by India Speed Post or courier (delivery charges extra)'],
+      ['in_person_office', 'Collect at the office'],
+      ['authorised_person', 'Authorised representative collects'],
+    ])('delivery %s', (collection, label) => {
+      expect(lineValue({ ...eBondDetails(), collection }, 'Delivery')).toBe(label);
+    });
     it('another individual', () => {
       const d = { ...eBondDetails(), purchaseFor: { kind: 'another_individual', whomName: 'Ravi Kumar', whomAddress: '5-6-7 Station Road, Mancherial' } };
       expect(lineValue(d, 'Whom (name)')).toBe('Ravi Kumar');

@@ -5,11 +5,20 @@ import type { CustomerAckEmailData } from "@/lib/ports/notification-gateway";
 import { EMAIL_STYLES, EmailLayout, renderParts, type RenderedEmail } from "./shared/email-layout";
 
 // Customer acknowledgement (docs/04 A7), sent in Stage 2 after a 200. No marketing content and no
-// legal advice. No payment is requested here: a fee, if any, is agreed by phone first.
+// legal advice. No payment is requested here. The next steps follow the remote-assisted flow (docs/11
+// positioning note): call-back, requirements and quote, Razorpay link, soft copy and/or dispatch.
 //
 // The greeting name comes from the customer. It is rendered as escaped text and never linked.
 
 const PRIVACY_URL = `${SITE.origin}/legal/privacy`;
+
+/** The four steps after an enquiry, in order. No payment is requested in this email. */
+export const customerAckNextSteps = (hours: string): readonly string[] => [
+  `Our team calls you back during support hours (${hours}): a phone call in India, or a WhatsApp call or message if you live abroad.`,
+  "On the call we confirm your exact requirements, the supporting documents needed and the price.",
+  "Once you agree, we send a secure Razorpay payment link to your registered email and mobile number. Please share documents only through the channel we confirm on the call.",
+  "We deliver a soft copy by email or WhatsApp, and/or dispatch the hard copy to your address by India Speed Post or courier (delivery charges extra).",
+];
 
 export function customerAckSubject(data: Pick<CustomerAckEmailData, "ref">): string {
   return toEmailSubject(`We received your request ${data.ref} \u00B7 ${SITE.brand}`);
@@ -37,9 +46,9 @@ export default function CustomerAckEmail({ ref, serviceLabel, firstName }: Custo
       <Text style={EMAIL_STYLES.text}>{`We received your request for ${serviceLabel}.`}</Text>
       <Text style={EMAIL_STYLES.text}>{`Your reference: ${ref}`}</Text>
       <Text style={EMAIL_STYLES.heading}>What happens next</Text>
-      <Text style={EMAIL_STYLES.text}>
-        {`We will call you during office hours (${hours}). No payment is taken on this website. If a fee applies, we send a secure Razorpay payment link after speaking with you.`}
-      </Text>
+      {customerAckNextSteps(hours).map((step, index) => (
+        <Text key={step} style={EMAIL_STYLES.text}>{`${index + 1}. ${step}`}</Text>
+      ))}
     </EmailLayout>
   );
 }

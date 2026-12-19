@@ -7,8 +7,9 @@ import { SealRing } from "./seal-ring";
 import { SignatureStroke } from "./signature-stroke";
 import { FooterWordmark } from "./wordmark";
 
-// Footer (docs/02 §4.1, docs/11 §6): navy surface with services, documents, legal, office details,
-// grievance link, disclaimer and copyright. Service labels are static (tech.md §2).
+// Footer (docs/02 §4.1, docs/11 §6): navy surface with services, documents, legal, support hours and
+// email, grievance link, disclaimer and copyright. Service labels are static (tech.md §2). No legal
+// business name and no street address here (docs/11 positioning note): see /contact and /legal/*.
 // data-surface="dark" switches the focus ring to teal-300 (globals.css).
 //
 // Decorative layer (all aria-hidden, docs/11 §6): guilloche band on the top edge, the seal with a
@@ -19,9 +20,8 @@ import { FooterWordmark } from "./wordmark";
 interface FooterProps {
   dict: CommonDictionary["footer"];
   serviceLabels: CommonDictionary["serviceLabels"];
-  addressLines: readonly string[];
   email: string;
-  /** Text around the footer seal: business name and town (factual, from src/data/site.ts). */
+  /** Decorative text around the footer seal: brand and service area (common.footer.sealRingText). */
   sealRingText: string;
 }
 
@@ -46,7 +46,7 @@ function LinkList({ heading, links }: { heading: string; links: readonly NavLink
   );
 }
 
-export function Footer({ dict, serviceLabels, addressLines, email, sealRingText }: FooterProps) {
+export function Footer({ dict, serviceLabels, email, sealRingText }: FooterProps) {
   const services = SERVICE_KEYS.map((key) => ({ label: serviceLabels[key], href: serviceHref(key) }));
 
   return (
@@ -62,18 +62,6 @@ export function Footer({ dict, serviceLabels, addressLines, email, sealRingText 
             <div>
               <h2 className={HEADING}>{dict.contactHeading}</h2>
               <dl className="mt-3 flex flex-col gap-3">
-                <div>
-                  <dt className="font-semibold text-white">{dict.addressLabel}</dt>
-                  <dd>
-                    <address className="not-italic">
-                      {addressLines.map((line) => (
-                        <span key={line} className="block">
-                          {line}
-                        </span>
-                      ))}
-                    </address>
-                  </dd>
-                </div>
                 <div>
                   <dt className="font-semibold text-white">{dict.hoursLabel}</dt>
                   <dd>{dict.hoursValue}</dd>

@@ -11,8 +11,8 @@ import type { MeeSevaDictionary } from "@/lib/i18n/types";
 // ChecklistInteractive (docs/02 4.5, docs/03 A5.3 #5). Every document of a service is answered
 // "I have it" or "Need help". Controlled: the MeeSeva form owns `values` (its `details.checklist`)
 // and receives each change, so this component holds no state of its own. Progress is announced
-// through an aria-live region. An identity document shows "Bring it to the office. Do not send it
-// online." (we never collect identity documents on this site).
+// through an aria-live region. An identity document shows the identity reminder (share it with
+// our team after the call-back; no ID numbers in the form): this site never collects identity documents.
 
 export type ChecklistAnswer = "have" | "need_help";
 

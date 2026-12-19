@@ -285,6 +285,18 @@ describe('stampValueOf and StampStep (T8.42)', () => {
     expect(out).toContain('Special Adhesive Stamp');
   });
 
+  it('lists doorstep delivery by India Speed Post or courier first, with none pre-selected', () => {
+    const out = staticFields(<StampStep />, {});
+    const labels = [forms.eBond.collection.courier_speed_post, forms.eBond.collection.in_person_office, forms.eBond.collection.authorised_person];
+    expect(forms.eBond.collection.courier_speed_post).toBe('Doorstep Delivery via India Speed Post / Courier (extra charges apply)');
+    const positions = labels.map((label) => out.indexOf(label));
+    expect(positions.every((p) => p > 0)).toBe(true);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+    expect(out).toContain('value="courier_speed_post"');
+    expect(out).toContain(forms.eBond.fields.collection.hint ?? '');
+    expect(out.match(/name="details.collection"[^>]*checked/g)).toBeNull();
+  });
+
   it('shows the live government value as the person types, and drops the unused branch keys', () => {
     const form = mountForm('e-bond-paper', <StampStep />, { stepped: true });
     setField('details-stamp-denomination-id', 'inr-100');
@@ -328,6 +340,8 @@ describe('ReviewStep (T8.43)', () => {
     expect(flat[forms.eBond.fields.denomination.label]).toBe('\u20B9100');
     expect(flat[forms.eBond.stampValueLabel]).toBe('Rs. 200 (\u20B9100 \u00D7 2)');
     expect(flat[forms.eBond.fields.collection.label]).toBe(forms.eBond.collection.in_person_office);
+    const courier = buildReviewSections(forms, { ...details, collection: 'courier_speed_post' }).flatMap((s) => s.rows);
+    expect(courier.find((r) => r.label === forms.eBond.fields.collection.label)?.value).toBe(forms.eBond.collection.courier_speed_post);
   });
 
   it('covers the other branches and says "Not provided" for blanks', () => {

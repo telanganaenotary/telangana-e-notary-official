@@ -8,8 +8,8 @@ import type { NavLink, TextBlock } from "@/lib/i18n/types";
 import { buildBreadcrumbListJsonLd } from "@/lib/seo/jsonld";
 import { STATIC_PATHS } from "@/lib/seo/urls";
 
-// Body of /about (docs/05 7 seller identity). All copy comes from the dictionary; the business
-// details are built from SITE inside src/content/en/about.ts.
+// Body of /about (docs/05 7). All copy comes from the dictionary; the "Facts you can check" list
+// (moved here from the home page) is built from SITE inside src/content/en/about.ts.
 
 export function renderAbout({ lang }: { lang: Locale }) {
   const { common, about } = getDictionary(lang);
@@ -53,6 +53,7 @@ export function renderAbout({ lang }: { lang: Locale }) {
           <h2 id="about-facts" className="text-h2 font-bold text-text">
             {about.facts.heading}
           </h2>
+          <p className="max-w-prose text-text-secondary">{about.facts.intro}</p>
           <dl className="grid max-w-3xl gap-x-6 gap-y-3 rounded-card border border-border-subtle bg-surface-alt p-5 sm:grid-cols-[minmax(0,12rem)_1fr]">
             {about.facts.items.map((item) => (
               <div key={item.label} className="contents">

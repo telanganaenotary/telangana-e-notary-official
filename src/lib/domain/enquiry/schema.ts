@@ -204,6 +204,10 @@ export const StampDenomination = z.discriminatedUnion(
   INVALID,
 );
 
+/** How the stamp paper reaches the purchaser. `courier_speed_post` first: it is the default for remote customers. */
+export const COLLECTION_METHODS = ["courier_speed_post", "in_person_office", "authorised_person"] as const;
+export type CollectionMethod = (typeof COLLECTION_METHODS)[number];
+
 export const EBondDetails = obj({
   purchaseFor: PurchaseFor,
   applicant: obj({
@@ -220,7 +224,8 @@ export const EBondDetails = obj({
     purpose: Text(10, 500, { multiline: true }),
     placeOfUse: obj({ state: oneOf(INDIAN_STATES_AND_UTS), district: Text(2, 60) }),
   }),
-  collection: oneOf(["in_person_office", "authorised_person"]),
+  // Doorstep delivery is the primary option (docs/11 positioning note); collection stays available.
+  collection: oneOf(COLLECTION_METHODS),
   declarationAccepted: mustBeTrue("errors.declaration.required"),
 });
 

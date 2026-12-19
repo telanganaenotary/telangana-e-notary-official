@@ -5,7 +5,8 @@ import type { LegalDocument } from "@/lib/i18n/types";
 import { DISCLAIMER_VERSION } from "./versions";
 
 // Site-wide disclaimer (docs/05 2.1) and government-affiliation rules (docs/05 9).
-// The three opening paragraphs are the same strings the footer shows, so the two cannot drift.
+// The three footer paragraphs are reused here, so the two cannot drift. The legal-name attribution
+// is added here only: the footer, header and home page carry no legal name (docs/11 positioning note).
 // Draft copy: a Telangana-enrolled advocate must review it before launch (docs/05 header).
 
 const [who, services, outcome] = common.footer.disclaimer;
@@ -14,13 +15,18 @@ export const disclaimer = {
   version: DISCLAIMER_VERSION,
   title: "Disclaimer",
   metaDescription:
-    "Telangana eNotary is a private business in Sirpur Kagaznagar. It is not a government, MeeSeva or court website, and it offers no online notarisation.",
+    "Telangana e-Notary is an independent private service offering remote document support. It is not a government, MeeSeva or court website, and it offers no online notarisation.",
   updatedOn: "2026-12-31",
   sections: [
     {
       id: "who-we-are",
       heading: "Who we are",
-      paragraphs: [who, services, outcome],
+      paragraphs: [
+        who,
+        `${SITE.brand} is a trading name of ${SITE.legalName} (proprietor ${SITE.proprietor}).`,
+        services,
+        outcome,
+      ],
     },
     {
       id: "not-government",
@@ -35,14 +41,14 @@ export const disclaimer = {
       heading: "Stamp paper",
       paragraphs: [
         `${SITE.legalName} is a licensed non-judicial stamp vendor. Licence No. ${orPending(SITE.stampVendorLicenceNo)}.`,
-        "Stamp paper is sold at its government face value, and any service charge is shown separately. We do not generate, print or issue stamp paper online. It is collected in person, or by your authorised representative, at our office.",
+        "Stamp paper is sold at its government face value, and any service charge is shown separately. We do not generate, print or issue stamp paper online. The physical paper is dispatched by India Speed Post or courier (delivery charges extra), or collected in person by you or your authorised representative.",
       ],
     },
     {
       id: "notarisation",
       heading: "Notarisation",
       paragraphs: [
-        "Notarisation happens in person before a Notary appointed under the Notaries Act, 1952, who verifies your identity and records the act in the notarial register. This website only helps you book an appointment. No document is notarised online, and we show no notary seal or signature on this website.",
+        "Notarisation happens in person before a Notary appointed under the Notaries Act, 1952, who verifies your identity and records the act in the notarial register. We prepare the papers and help you book an appointment, and every signatory appears in person. No document is notarised online, and we show no notary seal or signature on this website.",
       ],
     },
     {

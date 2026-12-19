@@ -14,8 +14,10 @@ import type { FormsDictionary } from "@/lib/i18n/types";
 // NotariseFields (docs/03 A5.3 #2). Notarisation is in person only. A person in India picks a working
 // day (Monday to Saturday, within 60 days) and a slot. A person who lives abroad does not: the date
 // and slot pickers are not mounted (so they are not sent) and execution guidance is shown instead,
-// because the office calls back in the IST window chosen in the contact block. The residency choice
-// is read from `contact.residency.kind`.
+// because our team calls back (by WhatsApp for NRIs) in the IST window chosen in the contact block.
+// The residency choice is read from `contact.residency.kind`. `inPersonNote` says the Notary acts in
+// person at a place and time confirmed on the call; documents are shared with the team after the
+// call-back, never in this form.
 
 const DOCUMENT_KINDS = ["affidavit", "agreement", "declaration", "true_copy_attestation", "power_of_attorney", "other"] as const;
 const DOCUMENT_STATUSES = ["ready_printed", "need_drafting", "need_stamp_paper"] as const;

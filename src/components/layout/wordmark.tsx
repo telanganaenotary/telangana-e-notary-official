@@ -1,4 +1,4 @@
-// Brand wordmark `TELANGANA eNOTARY` (the one permitted hard-coded string, structure.md §4), drawn
+// Brand wordmark `TELANGANA e-NOTARY` (the one permitted hard-coded string, structure.md §4), drawn
 // with the geometry of the supplied lockup (public/brand/logo.svg: text from x 228, both lines and
 // the teal bar 386 units wide). SVG text uses the self-hosted Roboto Slab through `font-display`.
 // `textLength` pins every line to its box, so a font swap never changes the layout (CLS).
@@ -6,7 +6,7 @@
 
 const TEXT = "font-display";
 const BRAND = "TELANGANA";
-const PRODUCT = "eNOTARY";
+const PRODUCT = "e-NOTARY";
 
 /** Two-line header wordmark with the teal bar. Pair with <Seal> at the same height. */
 export function LockupWordmark({ className }: { className?: string }) {
@@ -23,7 +23,7 @@ export function LockupWordmark({ className }: { className?: string }) {
   );
 }
 
-/** Short header wordmark below 360 px: `eNOTARY` and the teal bar. */
+/** Short header wordmark below 360 px: `e-NOTARY` and the teal bar. */
 export function ShortWordmark({ className }: { className?: string }) {
   return (
     <svg viewBox="226 104 390 78" width="390" height="78" aria-hidden="true" focusable="false" className={className}>

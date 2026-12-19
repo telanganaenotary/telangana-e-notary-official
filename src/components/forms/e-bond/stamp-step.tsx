@@ -11,6 +11,7 @@ import { getItem } from "@/data/catalogue";
 import { INDIAN_STATE_OPTIONS } from "@/data/geo/indian-states";
 import { STAMP_CATEGORIES } from "@/data/stamp/categories";
 import { DENOMINATION_IDS, DENOMINATIONS, stampValueInr, type DenominationId } from "@/data/stamp/denominations";
+import { COLLECTION_METHODS } from "@/lib/domain/enquiry/schema";
 import { fieldId, fillTemplate, type EnquiryFormValues } from "@/lib/forms/helpers";
 import type { FormsDictionary } from "@/lib/i18n/types";
 
@@ -23,7 +24,9 @@ import type { FormsDictionary } from "@/lib/i18n/types";
 // no mark-up and no service charge are added here (docs/05 4).
 
 export const DENOMINATION_KINDS = ["preset", "other", "help_me_decide"] as const;
-export const COLLECTION_METHODS = ["in_person_office", "authorised_person"] as const;
+// Delivery options come from the shared schema, doorstep delivery first. None is pre-selected: the
+// customer chooses, because delivery carries an extra charge (no dark patterns, docs/05).
+export { COLLECTION_METHODS };
 
 const QUANTITY_MIN = 1;
 const QUANTITY_MAX = 10;
@@ -228,6 +231,7 @@ export function StampStep() {
         id={fieldId(collectionPath)}
         name={collectionPath}
         legend={f.collection.label}
+        hint={f.collection.hint}
         requiredLabel={required}
         error={fieldError(collectionPath)}
         options={COLLECTION_METHODS.map((option) => ({ value: option, label: forms.eBond.collection[option] }))}

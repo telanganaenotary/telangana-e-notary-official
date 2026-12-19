@@ -43,6 +43,20 @@ describe('legal pages (T9.4 to T9.10)', () => {
     expect(out).not.toMatch(INDIAN_MOBILE);
   });
 
+  it('keeps the legal-name attribution on the policy pages', () => {
+    for (const slug of ['disclaimer', 'privacy', 'terms', 'refund-policy', 'service-delivery'] as const) {
+      const out = html(renderLegalPage({ lang: DEFAULT_LOCALE, doc: legalDocumentFor(dict, slug), path: legalPath(slug) }));
+      expect(out, slug).toContain(SITE.legalName);
+    }
+  });
+
+  it('describes soft copy plus India Speed Post or courier delivery, billed separately', () => {
+    const doc = dict.legal.serviceDelivery;
+    const text = JSON.stringify(doc);
+    for (const s of ['Soft copy', 'India Speed Post', 'courier', 'billed separately', 'vary by location']) expect(text).toContain(s);
+    expect(text).not.toMatch(/No physical shipping/i);
+  });
+
   it('renders the privacy table with header cells and a keyboard-reachable scroll region', () => {
     const doc = dict.legal.privacy;
     const out = html(renderLegalPage({ lang: DEFAULT_LOCALE, doc, path: legalPath('privacy') }));
@@ -61,11 +75,16 @@ describe('legal pages (T9.4 to T9.10)', () => {
 describe('about page (T9.11)', () => {
   const out = html(renderAbout({ lang: DEFAULT_LOCALE }));
 
-  it('renders one H1, every section and the business details', () => {
+  it('renders one H1, every section and the facts you can check, without the legal name or street address', () => {
     expect(out.match(/<h1[ >]/g)).toHaveLength(1);
     for (const section of dict.about.sections) expect(out).toContain(section.heading);
+    expect(dict.about.facts.heading).toBe('Facts you can check');
     expect(out).toContain(dict.about.facts.heading);
-    expect(out).toContain(SITE.legalName);
+    expect(out).toContain(dict.about.facts.intro);
+    for (const item of dict.about.facts.items) expect(out).toContain(item.label);
+    expect(out).toContain(SITE.brand);
+    expect(out).not.toContain(SITE.legalName);
+    expect(out).not.toContain(SITE.address.streetAddress);
     expect(out).toContain(dict.about.cta.href);
     expect(jsonLdTypes(out)).toEqual(['BreadcrumbList']);
   });

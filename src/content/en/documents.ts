@@ -8,7 +8,7 @@ export const documents = {
     meta: {
       title: "Find your document: affidavits, deeds and agreements",
       description:
-        "Search affidavit, deed and agreement titles used in India and by NRIs, then request the one you need from Telangana eNotary.",
+        "Search affidavit, deed and agreement titles used in India and by NRIs, then request the one you need from Telangana e-Notary. We help remotely across Telangana.",
     },
     title: "Find your document",
     lead: "Search for the title you need, or browse by type. The receiving office decides the format it accepts, so check it before you draft.",
@@ -53,7 +53,7 @@ export const documents = {
           "Browse agreement titles in 10 categories, including property, rental and lease, loan, business, employment, family, education and digital agreements.",
       },
       title: "Agreements",
-      lead: "Agreements record the terms between parties. Pick the closest title, then tell us the facts and we prepare a draft.",
+      lead: "Agreements record the terms between parties. Pick the closest title, then tell us the facts on the call-back and we prepare a draft.",
       categoriesHeading: "Agreement categories",
     },
     nri: {
@@ -71,7 +71,7 @@ export const documents = {
 
   category: {
     metaTitleTemplate: "{category}",
-    metaDescriptionTemplate: "{category}: browse titles and request the one you need from Telangana eNotary.",
+    metaDescriptionTemplate: "{category}: browse titles and request the one you need from Telangana e-Notary, handled remotely.",
     itemsHeading: "Titles in this category",
     requestCta: "Request this document",
     caveatLabel: "Caveat",

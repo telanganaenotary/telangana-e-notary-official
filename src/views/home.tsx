@@ -13,9 +13,10 @@ import type { Locale } from "@/lib/i18n/locales";
 import { buildProfessionalServiceJsonLd, buildWebSiteJsonLd } from "@/lib/seo/jsonld";
 
 // Home page body (docs/02 4.2): the hero with quick actions (docs/11 §6 item 00, src/components/home),
-// the 8 service cards in fixed order, how it works, verifiable trust facts, NRI band, document
-// finder, FAQ and the disclaimer. All copy comes from the dictionary. The cards show the CMS title
-// and the static statutory sub-label.
+// the 8 service cards in fixed order, how it works, NRI band, document finder and FAQ. All copy comes
+// from the dictionary. The cards show the CMS title and the static statutory sub-label. The trust
+// facts live on /about and the full disclaimer on /legal/disclaimer (linked from the footer), so the
+// home page carries no legal business name or street address (docs/11 positioning note).
 
 const SECTION = "py-12 md:py-16";
 
@@ -82,23 +83,6 @@ export function renderHome({ lang, services }: { lang: Locale; services: readonl
         </Container>
       </section>
 
-      <section aria-labelledby="home-trust" className={SECTION}>
-        <Container className="flex flex-col gap-4">
-          <h2 id="home-trust" className="text-h2 font-bold text-text">
-            {home.trust.heading}
-          </h2>
-          <p className="max-w-prose text-text-secondary">{home.trust.intro}</p>
-          <dl className="grid max-w-4xl gap-x-6 gap-y-4 sm:grid-cols-[minmax(0,12rem)_1fr]">
-            {home.trust.items.map((item) => (
-              <div key={item.label} className="contents">
-                <dt className="font-semibold text-text">{item.label}</dt>
-                <dd className="text-text-secondary">{item.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </Container>
-      </section>
-
       <section aria-labelledby="home-nri" className="bg-teal-50 py-10 md:py-12">
         <Container className="flex flex-col items-start gap-4">
           <h2 id="home-nri" className="text-h2 font-bold text-text">
@@ -139,24 +123,6 @@ export function renderHome({ lang, services }: { lang: Locale; services: readonl
               </Accordion>
             ))}
           </div>
-        </Container>
-      </section>
-
-      <section aria-labelledby="home-disclaimer" className={SECTION}>
-        <Container className="flex max-w-4xl flex-col gap-3">
-          <h2 id="home-disclaimer" className="text-h3 font-bold text-text">
-            {home.disclaimer.heading}
-          </h2>
-          {home.disclaimer.paragraphs.map((paragraph) => (
-            <p key={paragraph} className="text-small text-text-secondary">
-              {paragraph}
-            </p>
-          ))}
-          <p>
-            <Link href={home.disclaimer.link.href} className="inline-flex min-h-11 items-center font-semibold text-teal-700 underline underline-offset-4 hover:text-teal-800">
-              {home.disclaimer.link.label}
-            </Link>
-          </p>
         </Container>
       </section>
     </>

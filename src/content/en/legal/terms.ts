@@ -10,7 +10,7 @@ export const terms = {
   version: TERMS_VERSION,
   title: "Terms of use",
   metaDescription:
-    "The terms for using Telangana eNotary: what our services cover, what we do not do, your responsibilities, fees, liability, and the law that applies.",
+    "The terms for using Telangana e-Notary: what our services cover, what we do not do, your responsibilities, fees, liability, and the law that applies.",
   updatedOn: "2026-12-31",
   sections: [
     {
@@ -25,7 +25,7 @@ export const terms = {
       heading: "What our services cover",
       paragraphs: [
         "We provide document preparation and application-assistance services, a catalogue of document titles, MeeSeva document checklists, a request to buy non-judicial stamp paper from a licensed stamp vendor, in-person notary appointment booking, and a way to send a request to independent advocates.",
-        "This website only collects your request. We contact you to confirm the details, and we confirm any service charge with you before you pay anything.",
+        "This website only collects your request. We call you back to confirm the details, the documents needed and the price before you pay anything. We deliver soft copies by email or WhatsApp and hard copies by India Speed Post or courier.",
       ],
     },
     {
@@ -56,7 +56,7 @@ export const terms = {
         "you are 18 or older;",
         "you will not enter Aadhaar, PAN, bank or health details in any form;",
         "you will check each document before you sign it, and you are responsible for what you sign; and",
-        "you will bring original documents to the office where we ask. Do not send copies online.",
+        "you will share documents with our team only through the channel we confirm on the call-back, and not through any website form.",
       ],
     },
     {
@@ -64,7 +64,8 @@ export const terms = {
       heading: "Fees and payments",
       paragraphs: [
         "Government charges, such as stamp value, MeeSeva or department fees and registration fees, are paid at actuals and are not our income. Stamp paper is sold at its government face value.",
-        "Our service charges are shown separately and confirmed with you before any payment. Advocate and notary fees are agreed and paid directly to them. We never take payment on this website. If a fee applies, we send a secure Razorpay payment link after speaking with you.",
+        "Our service charges are shown separately and confirmed with you before any payment. Advocate and notary fees are agreed and paid directly to them. Secure online payment via Razorpay link sent after consultation and scope confirmation, to your registered email and mobile number. There is no payment step on this website.",
+        "Soft copy shared online; hard copy dispatched via India Speed Post or courier (delivery charges extra). Delivery is covered in the Service delivery policy.",
         "Refunds and cancellations are covered in the Refund and cancellation policy.",
       ],
     },

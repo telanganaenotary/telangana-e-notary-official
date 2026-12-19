@@ -36,7 +36,6 @@ export interface CommonDictionary {
     documents: LinkGroup;
     legal: LinkGroup;
     contactHeading: string;
-    addressLabel: string;
     hoursLabel: string;
     hoursValue: string;
     emailLabel: string;
@@ -46,6 +45,8 @@ export interface CommonDictionary {
     disclaimer: readonly string[];
     disclaimerLink: NavLink;
     copyright: string;
+    /** Decorative text around the footer seal (aria-hidden): brand and service area only. */
+    sealRingText: string;
   };
   notFound: { title: string; body: string; links: readonly NavLink[] };
 }
@@ -133,7 +134,6 @@ export interface HomeDictionary {
   };
   services: { heading: string; intro: string; viewAll: NavLink };
   howItWorks: { heading: string; steps: readonly { title: string; body: string }[] };
-  trust: { heading: string; intro: string; items: readonly LabelledValue[] };
   nriBand: { heading: string; body: string; cta: NavLink };
   finder: {
     heading: string;
@@ -145,7 +145,6 @@ export interface HomeDictionary {
     queryParam: string;
   };
   faq: { heading: string; items: readonly FaqEntry[] };
-  disclaimer: { heading: string; paragraphs: readonly string[]; link: NavLink };
 }
 
 // ---------------------------------------------------------------------------
@@ -157,7 +156,8 @@ export interface AboutDictionary {
   title: string;
   lead: string;
   sections: readonly TextBlock[];
-  facts: { heading: string; items: readonly LabelledValue[] };
+  /** "Facts you can check" (moved from the home page): no legal name or street address here. */
+  facts: { heading: string; intro: string; items: readonly LabelledValue[] };
   cta: NavLink;
 }
 
@@ -214,9 +214,9 @@ export interface ServicesStaticDictionary {
   };
   eBondDeclaration: string;
   feeNote: string;
-  /** "Bring originals to the office. Do not send copies online." */
+  /** Reminder under "Documents we may need": documents are shared with the team after the call-back, never in the form. */
   proofsReminder: string;
-  /** "Bring it to the office. Do not send it online." for identity documents. */
+  /** Reminder for identity documents: shared with the team after the call-back, never in the form. */
   identityReminder: string;
   /** Labels for the shared service-page components (T8.17 to T8.23). Code-sourced, not CMS-editable. */
   ui: {
@@ -454,7 +454,7 @@ export interface FormsDictionary {
     >;
     purchaseFor: Options<"self" | "another_individual" | "organisation">;
     denominationKind: Options<"preset" | "other" | "help_me_decide">;
-    collection: Options<"in_person_office" | "authorised_person">;
+    collection: Options<"courier_speed_post" | "in_person_office" | "authorised_person">;
     reviewHeading: string;
     reviewIntro: string;
     /** Template with `{amount}` and `{quantity}`. */

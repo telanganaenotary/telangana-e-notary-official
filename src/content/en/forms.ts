@@ -54,12 +54,12 @@ export const forms = {
       preferredContact: { label: "How should we contact you?" },
       preferredLanguage: { label: "Preferred language" },
       residencyKind: { label: "Where do you live?" },
-      district: { label: "District", why: "To plan the visit or the call-back." },
+      district: { label: "District", why: "To plan the call-back and the delivery." },
       country: { label: "Country", why: "To choose a suitable call-back time." },
       timeZone: { label: "Time zone", hint: "For example Asia/Dubai.", why: "To call you at a sensible hour." },
       callbackWindow: {
         label: "When should we call you back? (India time)",
-        why: "Our office works Monday to Saturday, 10 AM to 7 PM IST.",
+        why: "Our support team works Monday to Saturday, 10 AM to 7 PM IST.",
       },
     },
     preferredContact: { call: "Phone call", whatsapp: "WhatsApp", email: "Email" },
@@ -90,7 +90,7 @@ export const forms = {
     shortNotice: [
       { text: "How we use your details.", strong: true },
       {
-        text: " We use your name, phone number, email (if given), location and the details you enter only to respond to this request: to call you back, prepare your documents, book a notary appointment, or pass your request to an independent advocate, and to keep records required by law. We share them only with our service providers: Resend (email), Meta WhatsApp (messages, only if you opt in), Cloudflare (spam protection), Upstash (abuse prevention) and Vercel (hosting). Google Analytics receives anonymous usage statistics only, never your form details. Some of these providers process data outside India. ",
+        text: " We use your name, phone number, email (if given), location and the details you enter only to respond to this request: to call you back, prepare and deliver your documents, book a notary appointment, or pass your request to an independent advocate, and to keep records required by law. We share them only with our service providers: Resend (email), Meta WhatsApp (messages, only if you opt in), Cloudflare (spam protection), Upstash (abuse prevention) and Vercel (hosting). If you go ahead, Razorpay (payment link) and India Post or a courier (delivery) receive only the details they need. Google Analytics receives anonymous usage statistics only, never your form details. Some of these providers process data outside India. ",
       },
       { text: "Please do not enter Aadhaar, PAN, bank or medical details.", strong: true },
       {
@@ -102,7 +102,7 @@ export const forms = {
     ],
     // docs/05 A6.3, exact labels.
     privacyLabel:
-      "I am 18 or older. I have read the Privacy Notice and consent to Shree Krishna Non Judicial Stamp (Telangana eNotary) processing the details above for this request.",
+      "I am 18 or older. I have read the Privacy Notice and consent to Telangana e-Notary processing the details above for this request.",
     whatsappLabel:
       "Send me updates about this request on WhatsApp at the number above. You can reply STOP at any time.",
     fullNoticeLink: { label: "Full Privacy Notice", href: "/legal/privacy" },
@@ -135,12 +135,19 @@ export const forms = {
       purpose: { label: "What will the stamp paper be used for?", why: "To check that the stamp value suits the document." },
       placeState: { label: "State where it will be used" },
       placeDistrict: { label: "District where it will be used" },
-      collection: { label: "How will it be collected?" },
+      collection: {
+        label: "How should we deliver it?",
+        hint: "We dispatch to the applicant address above unless you give us another address on the call.",
+      },
       declaration: { label: "Declaration" },
     },
     purchaseFor: { self: "Myself", another_individual: "Another person", organisation: "An organisation" },
     denominationKind: { preset: "A standard value", other: "Another amount", help_me_decide: "Help me decide" },
-    collection: { in_person_office: "I will collect it at the office", authorised_person: "My authorised representative will collect it" },
+    collection: {
+      courier_speed_post: "Doorstep Delivery via India Speed Post / Courier (extra charges apply)",
+      in_person_office: "I will collect it at the office",
+      authorised_person: "My authorised representative will collect it",
+    },
     reviewHeading: "Review your request",
     reviewIntro: "Check the details below. Use Back to change anything. Nothing is sent until you press Send request.",
     stampValueTemplate: "Government stamp value: Rs. {amount} for {quantity} stamp paper(s).",
@@ -156,7 +163,7 @@ export const forms = {
       signatories: { label: "Number of people signing", hint: "From 1 to 10." },
       preferredDate: {
         label: "Preferred date",
-        hint: "Monday to Saturday, within the next 60 days. We confirm the slot by phone.",
+        hint: "Monday to Saturday, within the next 60 days. We confirm the place and slot on the call.",
       },
       preferredSlot: { label: "Preferred time" },
       notes: { label: "Anything else we should know?", hint: "Optional." },
@@ -177,8 +184,9 @@ export const forms = {
     preferredSlot: { "10-12": "10 AM to 12 noon", "12-14": "12 noon to 2 PM", "14-16": "2 PM to 4 PM", "16-19": "4 PM to 7 PM" },
     abroadNote: "Living outside India? You can skip the date and time. We will call you back in the window you chose.",
     abroadExecutionGuidance:
-      "Living outside India? Documents are usually signed before an Indian Consulate, or before a local notary with an apostille. Tell us your country and call-back window and we will explain the steps. Stamp paper is arranged in India.",
-    inPersonNote: "Notarisation happens in person at our office. We do not notarise online.",
+      "Living outside India? Documents are usually signed before an Indian Consulate, or before a local notary with an apostille. Tell us your country and call-back window and we will explain the steps on a WhatsApp call. Stamp paper is arranged in India.",
+    inPersonNote:
+      "Notarisation happens in person before a Notary, at a place and time we confirm on the call. We do not notarise online.",
   },
 
   drafting: {
@@ -205,7 +213,7 @@ export const forms = {
       needStampPaper: { label: "Do you need stamp paper?" },
     },
     executionPlace: {
-      office_india: "At our office in India",
+      office_india: "In India, before a Notary we arrange",
       abroad_consulate: "At an Indian consulate abroad",
       abroad_notary_apostille: "Before a notary abroad, with apostille",
       not_sure: "I am not sure",
@@ -216,12 +224,15 @@ export const forms = {
     fields: {
       department: { label: "Department" },
       service: { label: "Service" },
-      checklist: { label: "Your documents", hint: "For each item, say whether you have it or need help." },
+      checklist: {
+        label: "Your documents",
+        hint: "For each item, say whether you have it or need help. Documents are verified and shared securely with our team after your callback \u2014 do not enter ID numbers or upload files in this enquiry form.",
+      },
       preferredVisit: { label: "What would you like next?" },
       notes: { label: "Anything else we should know?", hint: "Optional." },
     },
     checklistAnswer: { have: "I have it", need_help: "Need help" },
-    preferredVisit: { visit_office: "I will visit the office", callback_first: "Please call me first" },
+    preferredVisit: { visit_office: "I would rather visit the office", callback_first: "Please call me first (phone or WhatsApp)" },
     incompleteNote: "Answer every item in the checklist to continue.",
   },
 
@@ -310,7 +321,7 @@ export const forms = {
     bodyTemplate: "Your reference number is {ref}. Please keep it for any follow-up.",
     duplicateTemplate: "We already have this request. Your reference number is {ref}.",
     nextSteps:
-      "We will call you during office hours (Monday to Saturday, 10 AM to 7 PM IST). We never take payment on this website. If a fee applies, we send a secure payment link after speaking with you.",
+      "We will call you back during support hours (Monday to Saturday, 10 AM to 7 PM IST): a phone call in India, or a WhatsApp call or message if you live abroad. Secure online payment via Razorpay link sent after consultation and scope confirmation. Soft copy shared online; hard copy dispatched via India Speed Post or courier (delivery charges extra).",
     keepRef: "Keep this reference number for any follow-up.",
     newRequest: "Send another request",
     refLabel: "Your reference number",
@@ -319,10 +330,10 @@ export const forms = {
     whatNextHeading: "What happens next",
     whatNext: [
       "We check your request and note the details you gave.",
-      "We call you during office hours to confirm the details and the fee, if any.",
-      "We prepare your documents or book your visit. You pay only after we speak with you.",
+      "We call you back to confirm the documents needed and the price, then send a secure Razorpay payment link to your email and mobile.",
+      "Our team handles the work and delivers a soft copy by email or WhatsApp, and a hard copy by India Speed Post or courier.",
     ],
-    officeHoursLabel: "Office hours",
+    officeHoursLabel: "Support hours",
     officeHours: "Monday to Saturday, 10 AM to 7 PM IST",
   },
 

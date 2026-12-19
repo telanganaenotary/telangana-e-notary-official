@@ -1,7 +1,7 @@
 import { defineField, defineType } from "sanity";
 
-// proofItem (docs/03 §2.1). The site renders "Bring originals to the office. Do not send copies
-// online." with every list; no uploads exist in Phase 1.
+// proofItem (docs/03 §2.1). The site renders the static reminder (documents are shared with the team
+// after the call-back, never in the form) with every list; no uploads exist in Phase 1.
 
 export const proofItem = defineType({
   name: "proofItem",

@@ -10,7 +10,7 @@ import { CORE_SERVICE_TYPE } from "./constants";
 export const structure: StructureResolver = (S) =>
   S.list()
     .id("root")
-    .title("Telangana eNotary")
+    .title("Telangana e-Notary")
     .items([
       S.listItem()
         .id("core-services")

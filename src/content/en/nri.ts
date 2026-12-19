@@ -7,10 +7,10 @@ export const nri = {
   meta: {
     title: "NRI services: affidavits, power of attorney and deeds",
     description:
-      "Guidance for NRIs on affidavits, powers of attorney and relinquishment deeds for use in Telangana, including signing abroad, apostille and stamping in India.",
+      "Remote help for NRIs in the USA, Canada, the UAE, the UK and elsewhere with affidavits, powers of attorney and deeds for use in Telangana.",
   },
   title: "Services for NRIs and overseas Indians",
-  lead: "If you live abroad and need a document for use in India, we help you choose the right title, prepare the draft and understand how to sign it where you are. We call you back at a time that suits your time zone.",
+  lead: "If you live abroad and need a document for use in Telangana, we help you choose the right title, prepare the draft and understand how to sign it where you are. We call or message you on WhatsApp at a time that suits your time zone, send a secure Razorpay payment link once the scope and price are confirmed, and share the soft copy by email or WhatsApp.",
 
   documents: {
     heading: "Documents NRIs often ask for",
@@ -56,16 +56,16 @@ export const nri = {
   },
 
   courier: {
-    heading: "Sending signed originals",
+    heading: "Sending documents between India and abroad",
     paragraphs: [
-      "Original signed documents are sent to India by courier. Keep copies of the signed document, the notarial or consular certificate, any apostille, and the courier receipt.",
-      "Make sure names, passport details, dates and property schedules match your records exactly.",
+      "Drafts and soft copies reach you by email or WhatsApp. Within India, we dispatch hard copies by India Speed Post or courier (delivery charges extra). Signed originals from abroad are sent to India by international courier, which you arrange unless we agree otherwise.",
+      "Keep copies of the signed document, the notarial or consular certificate, any apostille, and the courier receipt. Make sure names, passport details, dates and property schedules match your records exactly.",
     ],
   },
 
   callback: {
     heading: "Call-back windows in IST",
-    body: "Choose the window that suits your time zone. All times are Indian Standard Time.",
+    body: "Choose the window that suits your time zone. All times are Indian Standard Time. We call or message you on WhatsApp.",
     windows: [
       { value: "07-10", label: "07:00 to 10:00 IST" },
       { value: "10-13", label: "10:00 to 13:00 IST" },
@@ -78,7 +78,7 @@ export const nri = {
   servicesHeading: "Services for NRIs",
   catalogue: {
     heading: "NRI-relevant document titles",
-    intro: "Titles from our catalogue that NRIs often need. Request the one you want and we confirm the details on a call.",
+    intro: "Titles from our catalogue that NRIs often need. Request the one you want and we confirm the details on a WhatsApp call.",
   },
   cta: { label: "Start a request", href: "/services/document-drafting" },
   caution:

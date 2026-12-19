@@ -8,7 +8,7 @@
 // When the answers arrive, replace the `null` values only. No other file needs to change.
 
 export const SITE = {
-  brand: "Telangana eNotary",
+  brand: "Telangana e-Notary",
   legalName: "Shree Krishna Non Judicial Stamp",
   proprietor: "Ranjeet Yadav",
   origin: "https://telanganaenotary.com",
@@ -51,7 +51,10 @@ export function orPending(value: string | null | undefined): string {
   return value && value.trim().length > 0 ? value : PENDING_NOTICE;
 }
 
-/** Office address as display lines (footer, contact, emails). */
+/**
+ * Office address as display lines. Shown only on /contact, /legal/* and in emails: never on the
+ * home page, header or footer (business positioning amendment, docs/11 header note).
+ */
 export const SITE_ADDRESS_LINES = [
   SITE.address.streetAddress,
   SITE.address.locality,

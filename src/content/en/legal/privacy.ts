@@ -15,7 +15,7 @@ export const privacy = {
   version: PRIVACY_POLICY_VERSION,
   title: "Privacy Notice",
   metaDescription:
-    "How Telangana eNotary uses the details you send in a request: what we collect, who processes it, how long we keep it, and your rights under the DPDP Act, 2023.",
+    "How Telangana e-Notary uses the details you send in a request: what we collect, who processes it, how long we keep it, and your rights under the DPDP Act, 2023.",
   updatedOn: "2026-12-31",
   sections: [
     {
@@ -67,6 +67,24 @@ export const privacy = {
             "Resend",
           ],
           [
+            "Copies of documents you choose to share with our team after the call-back",
+            "To verify details and prepare your document or application",
+            "Our business email or business WhatsApp chat, never this website",
+            "Meta WhatsApp, our email provider",
+          ],
+          [
+            "Name, email and mobile number for a payment link (only if you go ahead)",
+            "To send you a secure Razorpay payment link",
+            "Razorpay\u2019s systems, under its own privacy terms",
+            "Razorpay",
+          ],
+          [
+            "Name, delivery address and mobile number (only for hard-copy delivery)",
+            "To dispatch your documents",
+            "The shipping record of India Post or the courier",
+            "India Post or the courier we use",
+          ],
+          [
             "Consent record: time, notice version, a fingerprint of the notice text, and your choices",
             "To show that you consented (DPDP Act, section 6)",
             "Inside each alert email in the admin and archive mailboxes",
@@ -96,10 +114,10 @@ export const privacy = {
     {
       id: "not-collected",
       heading: "What we do not collect",
-      paragraphs: ["Please do not enter any of the following. Our forms block or screen them."],
+      paragraphs: ["Please do not enter any of the following in a website form. Our forms block or screen them."],
       bullets: [
         "Aadhaar, PAN, passport, voter ID or bank account numbers.",
-        "Scans or photos of identity documents. This website has no file uploads. You bring originals to the office.",
+        "Scans or photos of identity documents. This website has no file uploads. If your work needs copies of documents, we tell you on the call-back which ones and how to share them securely with our team. Where an Aadhaar copy is needed, please share a masked Aadhaar.",
         "Health information.",
         "Information about anyone under 18. This service is for adults.",
       ],
@@ -108,7 +126,7 @@ export const privacy = {
       id: "purposes",
       heading: "Why we use your data",
       paragraphs: [
-        "We use your details only to respond to your request. That means calling you back, preparing your documents, booking a notary appointment, helping with stamp paper, helping you prepare MeeSeva papers, or passing your request to an independent advocate you have asked to hear from. We also keep the records that the law requires.",
+        "We use your details only to respond to your request. That means calling you back, preparing and delivering your documents, booking a notary appointment, helping with stamp paper, helping you prepare MeeSeva papers, sending a payment link once you agree the scope and price, or passing your request to an independent advocate you have asked to hear from. We also keep the records that the law requires.",
         "We do not sell your data and we do not use it for advertising.",
       ],
     },
@@ -136,6 +154,8 @@ export const privacy = {
           ["Upstash", "Abuse prevention: short-lived hashes only, not your details"],
           ["Vercel", "Hosts this website"],
           ["Google Analytics", "Anonymous usage statistics only, never your form details"],
+          ["Razorpay", "Payment links and payments, only if you go ahead after the call-back"],
+          ["India Post or a courier", "Delivery of hard copies, only if you choose hard-copy delivery"],
         ],
       },
     },
@@ -150,7 +170,7 @@ export const privacy = {
       id: "retention",
       heading: "How long we keep your data",
       paragraphs: [
-        "We do not keep your details in a website database. They sit in the mailboxes and chat described above, and the owner clears them on a fixed schedule.",
+        "We do not keep your details in a website database. They sit in the mailboxes and chats described above, and the owner clears them on a fixed schedule. The same schedule applies to document copies you share with our team.",
       ],
       table: {
         caption: "Retention periods",

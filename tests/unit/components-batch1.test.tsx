@@ -223,7 +223,7 @@ describe('service components', () => {
   it('FeeGuidance with no lines still shows the static note and no table', () => {
     const out = html(<FeeGuidance lines={[]} feeNote={servicesStatic.feeNote} dict={ui.fees} />);
     expect(out).not.toContain('<table');
-    expect(out).toContain('We never take payment on this website');
+    expect(out).toContain('Secure online payment via Razorpay link sent after consultation and scope confirmation.');
   });
 
   it('formatFeeAmount covers every amount type', () => {
@@ -251,7 +251,7 @@ describe('service components', () => {
     );
     expect(out).toContain('Usually needed');
     expect(out).toContain('If applicable');
-    expect(out).toContain('Bring originals to the office. Do not send copies online.');
+    expect(out).toContain('Documents are verified and shared securely with our team after your callback \u2014 do not enter ID numbers or upload files in this enquiry form.');
     expect(html(<RequiredProofs proofs={[]} reminder="r" dict={ui.proofs} />)).toBe('');
   });
 

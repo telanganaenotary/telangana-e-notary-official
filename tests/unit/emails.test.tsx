@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { renderAdminEnquiryEmail, adminEnquirySubject, formatIst, ADMIN_FOOTER } from '@/emails/admin-enquiry';
-import { renderCustomerAckEmail, customerAckSubject } from '@/emails/customer-ack';
+import { customerAckNextSteps, renderCustomerAckEmail, customerAckSubject } from '@/emails/customer-ack';
 import { common } from '@/content/en/common';
 import { SITE, SITE_ADDRESS_LINES } from '@/data/site';
 import { buildEnquiryRecord } from '@/lib/domain/enquiry/record';
@@ -147,15 +147,19 @@ describe('customer-ack email', () => {
 
   it('greets by first name and has the ref, next steps, address, privacy link and withdrawal line', async () => {
     const { subject, html, text } = await renderCustomerAckEmail(data);
-    expect(subject).toBe(`We received your request ${data.ref} \u00B7 Telangana eNotary`);
+    expect(subject).toBe(`We received your request ${data.ref} \u00B7 Telangana e-Notary`);
     for (const part of [html, text]) {
       expect(part).toContain('Hello Asha,');
       expect(part).toContain(data.ref);
       expect(part).toContain('Affidavit');
       expect(part).toContain('What happens next');
       expect(part).toContain(`${SITE.hours.days}, ${SITE.hours.opens} to ${SITE.hours.closes} IST`);
-      expect(part).toContain('No payment is taken on this website');
-      expect(part).toContain('Razorpay');
+      // Remote flow (docs/11 positioning note): call-back, quote, Razorpay link, soft copy and/or dispatch.
+      for (const step of customerAckNextSteps(`${SITE.hours.days}, ${SITE.hours.opens} to ${SITE.hours.closes} IST`)) expect(part).toContain(step);
+      expect(part).toContain('WhatsApp call or message');
+      expect(part).toContain('secure Razorpay payment link to your registered email and mobile number');
+      expect(part).toContain('India Speed Post or courier (delivery charges extra)');
+      expect(part).not.toContain('No payment is taken on this website');
       expect(part).toContain(SITE_ADDRESS_LINES[0]);
       expect(part).toContain(SITE.address.locality);
       expect(part).toContain(common.nonAffiliation);

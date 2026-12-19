@@ -6,10 +6,10 @@ import type { CommonDictionary } from "@/lib/i18n/types";
 
 export const common = {
   meta: {
-    titleDefault: "Telangana eNotary · Stamp paper, affidavits & notary support, Sirpur Kagaznagar",
-    titleTemplate: "%s | Telangana eNotary",
-    applicationName: "Telangana eNotary",
-    shortName: "eNotary",
+    titleDefault: "Telangana e-Notary · Legal documents & notary support across Telangana and for NRIs",
+    titleTemplate: "%s | Telangana e-Notary",
+    applicationName: "Telangana e-Notary",
+    shortName: "e-Notary",
   },
 
   skipLink: "Skip to main content",
@@ -33,7 +33,7 @@ export const common = {
   },
 
   header: {
-    homeLabel: "Telangana eNotary home",
+    homeLabel: "Telangana e-Notary home",
     navLabel: "Main",
     nav: [
       { label: "Services", href: "/services" },
@@ -69,20 +69,21 @@ export const common = {
         { label: "Grievance redressal", href: "/legal/grievance" },
       ],
     },
-    contactHeading: "Office",
-    addressLabel: "Address",
-    hoursLabel: "Hours",
+    contactHeading: "Contact",
+    hoursLabel: "Support hours",
     hoursValue: "Monday to Saturday, 10:00 to 19:00 IST",
     emailLabel: "Email",
     grievance: { label: "Grievance officer", href: "/legal/grievance" },
     disclaimerHeading: "Disclaimer",
     disclaimer: [
-      "Telangana eNotary is a brand of Shree Krishna Non Judicial Stamp, a private business in Sirpur Kagaznagar, Komaram Bheem Asifabad district, Telangana. This is not a website of the Government of India, the Government of Telangana, the Registration & Stamps Department, MeeSeva or any court.",
-      "We provide document preparation and application-assistance services. Notarial acts are performed only in person by a Notary appointed under the Notaries Act, 1952; we do not offer online or remote notarisation. Non-judicial stamp paper is sold at its government face value by a licensed stamp vendor. Legal advice and representation are provided only by independent advocates enrolled with a State Bar Council. Government applications are filed only through official channels, and government fees are paid to the department concerned.",
-      "Submitting a request does not guarantee approval, registration or any particular outcome. Information on this website is general and is not legal advice. \u201ceNotary\u201d is our brand name and does not mean that documents are notarised online.",
+      "Telangana e-Notary is an independent private service that helps people across Telangana, and NRIs abroad, with legal documentation remotely. This is not a website of the Government of India, the Government of Telangana, the Registration & Stamps Department, MeeSeva or any court.",
+      "We provide remote document preparation and application-assistance services. Notarial acts are performed only in person by a Notary appointed under the Notaries Act, 1952; we do not offer online or remote notarisation. Non-judicial stamp paper is sold at its government face value by a licensed stamp vendor. Legal advice and representation are provided only by independent advocates enrolled with a State Bar Council. Government applications are filed only through official channels, and government fees are paid to the department concerned.",
+      "Submitting a request does not guarantee approval, registration or any particular outcome. Information on this website is general and is not legal advice. \u201ce-Notary\u201d is part of our brand name and does not mean that documents are notarised online.",
     ],
     disclaimerLink: { label: "Read the full disclaimer", href: "/legal/disclaimer" },
-    copyright: "\u00a9 2026 Shree Krishna Non Judicial Stamp",
+    copyright: "\u00a9 2026 Telangana e-Notary",
+    // Brand wordmark spelling (e-NOTARY) plus the service area. No legal name or address in the chrome.
+    sealRingText: "TELANGANA e-NOTARY \u00b7 DOCUMENT SUPPORT ACROSS TELANGANA \u00b7 ",
   },
 
   notFound: {

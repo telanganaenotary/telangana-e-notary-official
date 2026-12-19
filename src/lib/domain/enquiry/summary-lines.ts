@@ -7,7 +7,7 @@ import { DENOMINATIONS } from "@/data/stamp/denominations";
 import { GENDERS, RELATIONS } from "@/data/stamp/relations";
 import { assertNever } from "@/lib/assert-never";
 import { formatInternational } from "@/lib/phone";
-import type { EnquiryRequest } from "./schema";
+import type { CollectionMethod, EnquiryRequest } from "./schema";
 
 // Human-readable lines for an enquiry (docs/03 A4.1 `summary`). Used by the admin email, the
 // 429 and 503 summaries and the fallback dialog. Labels are English. Values are already sanitised
@@ -25,6 +25,13 @@ const humanise = (id: string): string => {
   const text = id.replaceAll("_", " ").replaceAll("-", " ");
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
+/** Admin-facing delivery labels: the courier option names the extra charge so the quote includes it. */
+const COLLECTION_LABELS: Readonly<Record<CollectionMethod, string>> = {
+  courier_speed_post: "Doorstep delivery by India Speed Post or courier (delivery charges extra)",
+  in_person_office: "Collect at the office",
+  authorised_person: "Authorised representative collects",
+};
+
 const district = (id: string): string => TELANGANA_DISTRICT_LABELS[id as TelanganaDistrictId] ?? id;
 const state = (id: string): string => INDIAN_STATE_LABELS[id as IndianStateId] ?? id;
 
@@ -120,7 +127,7 @@ function eBondLines(d: Extract<EnquiryRequest, { service: "e-bond-paper" }>["det
     { label: "Document type", value: s.documentType.label },
     { label: "Purpose", value: s.purpose },
     { label: "Place of use", value: `${s.placeOfUse.district}, ${state(s.placeOfUse.state)}` },
-    { label: "Collection", value: humanise(d.collection) },
+    { label: "Delivery", value: COLLECTION_LABELS[d.collection] },
     { label: "Declaration accepted", value: yesNo(d.declarationAccepted) },
   );
   return lines;

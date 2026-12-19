@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { home } from '@/content/en/home';
+import { SITE, SITE_ADDRESS_LINES } from '@/data/site';
 import { ALL_CATALOGUE_ITEMS, itemsByCategoryId } from '@/data/catalogue';
 import { CATALOGUE_CATEGORIES, CATALOGUE_KINDS } from '@/data/catalogue/categories';
 import { MEESEVA_DEPARTMENTS } from '@/data/meeseva/departments';
@@ -66,13 +67,13 @@ describe('home (T9.22 to T9.24)', () => {
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
   });
 
-  it('has the 5 how-it-works steps, the trust facts, the NRI band and 5 native FAQ items', () => {
+  it('has the 5 how-it-works steps, the NRI band and 6 native FAQ items', () => {
     expect(count(out, /<ol[ >]/g)).toBe(1);
+    expect(home.howItWorks.steps).toHaveLength(5);
     for (const step of home.howItWorks.steps) expect(out).toContain(esc(step.title));
-    for (const fact of home.trust.items) expect(out).toContain(esc(fact.label));
     expect(out).toContain(`href="${home.nriBand.cta.href}"`);
-    expect(count(out, '<details')).toBe(5);
-    expect(home.faq.items).toHaveLength(5);
+    expect(count(out, '<details')).toBe(6);
+    expect(home.faq.items).toHaveLength(6);
   });
 
   it('has a GET search form that opens /documents?q=', () => {
@@ -81,9 +82,23 @@ describe('home (T9.22 to T9.24)', () => {
     expect(out).toContain('type="submit"');
   });
 
-  it('shows the full disclaimer and links to it', () => {
-    for (const paragraph of home.disclaimer.paragraphs) expect(out).toContain(esc(paragraph));
-    expect(out).toContain(`href="${home.disclaimer.link.href}"`);
+  it('carries no trust-facts block, no disclaimer block, no legal name and no street address (docs/11 positioning note)', () => {
+    expect('trust' in home).toBe(false);
+    expect('disclaimer' in home).toBe(false);
+    expect(out).not.toContain('Facts you can check');
+    expect(out).not.toContain('id="home-disclaimer"');
+    for (const paragraph of dict.common.footer.disclaimer) expect(out).not.toContain(esc(paragraph));
+    for (const s of [SITE.legalName, SITE.address.streetAddress, SITE_ADDRESS_LINES[0]]) expect(out).not.toContain(s);
+    // The visible copy is not framed around one town (JSON-LD keeps the locality for local search).
+    expect(out.replace(/<script[^>]*>.*?<\/script>/gs, '')).not.toContain(SITE.address.locality);
+  });
+
+  it('describes the remote flow: call-back, Razorpay link and Speed Post or courier delivery', () => {
+    const text = JSON.stringify(home);
+    for (const s of ['Razorpay', 'India Speed Post', 'courier', 'WhatsApp']) expect(text).toContain(s);
+    expect(text).not.toMatch(/never take payment|no payment is taken|Visit the office|walk-in/i);
+    expect(out).toContain('Telangana e-Notary');
+    expect(out).not.toMatch(/eNotary/);
   });
 
   it('emits ProfessionalService and WebSite JSON-LD only, and no phone number', () => {

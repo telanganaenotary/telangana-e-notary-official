@@ -10,7 +10,7 @@ import { QuickActionsCard } from "./quick-actions-card";
 // Home hero, § 00 (docs/11 §6 item 00, D1, D4). White canvas, 7/5 split at lg, one column below.
 // The H1, sub-line and CTAs are static: they never animate, so the H1 text stays the LCP element.
 // Only the decorative paper stack moves (after first paint), and the right column tilts with a fine
-// pointer on desktop. Branding is "Telangana eNotary" only: no business legal name or street
+// pointer on desktop. Branding is "Telangana e-Notary" only: no business legal name or street
 // address appears in the hero (owner rule).
 
 type Hero = HomeDictionary["hero"];

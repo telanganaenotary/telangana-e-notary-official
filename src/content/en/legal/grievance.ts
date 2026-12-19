@@ -13,7 +13,7 @@ export const grievance = {
   version: GRIEVANCE_VERSION,
   title: "Grievance redressal",
   metaDescription:
-    "How to complain to Telangana eNotary: the Grievance Officer\u2019s contact details, our 48-hour acknowledgement, and our one-month resolution time.",
+    "How to complain to Telangana e-Notary: the Grievance Officer\u2019s contact details, our 48-hour acknowledgement, and our one-month resolution time.",
   updatedOn: "2026-12-31",
   sections: [
     {

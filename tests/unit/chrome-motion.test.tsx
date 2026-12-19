@@ -6,7 +6,6 @@ import { Footer } from '@/components/layout/footer';
 import { Header } from '@/components/layout/header';
 import { PleadingMargin } from '@/components/layout/pleading-margin';
 import { ScrollProgress } from '@/components/layout/scroll-progress';
-import { SEAL_RING_TEXT } from '@/components/layout/site-shell';
 import { GuillocheCorner, GuillocheDivider } from '@/components/ui/guilloche';
 import { Reveal, staggerIndex } from '@/components/ui/reveal';
 import { Seal } from '@/components/ui/seal';
@@ -35,9 +34,9 @@ describe('motion primitives (docs/11 §5)', () => {
 
   it('Seal is decorative by default and labelled on request', () => {
     expect(html(<Seal />)).toContain('aria-hidden="true"');
-    const labelled = html(<Seal label="Telangana eNotary" />);
+    const labelled = html(<Seal label="Telangana e-Notary" />);
     expect(labelled).toContain('role="img"');
-    expect(labelled).toContain('aria-label="Telangana eNotary"');
+    expect(labelled).toContain('aria-label="Telangana e-Notary"');
     expect(labelled).not.toContain('aria-hidden');
   });
 
@@ -130,15 +129,14 @@ describe('global chrome', () => {
     expect(out).not.toMatch(/Government|Official|Department/);
   });
 
-  it('footer keeps every legal string, link, address line and the email', () => {
+  it('footer keeps every legal string, link and the email, with no legal name or street address', () => {
     const out = unescape(
       html(
         <Footer
           dict={common.footer}
           serviceLabels={common.serviceLabels}
-          addressLines={SITE_ADDRESS_LINES}
           email={SITE.email.support}
-          sealRingText={SEAL_RING_TEXT}
+          sealRingText={common.footer.sealRingText}
         />,
       ),
     );
@@ -148,7 +146,6 @@ describe('global chrome', () => {
       f.documents.heading,
       f.legal.heading,
       f.contactHeading,
-      f.addressLabel,
       f.hoursLabel,
       f.hoursValue,
       f.emailLabel,
@@ -157,7 +154,6 @@ describe('global chrome', () => {
       f.disclaimerLink.label,
       f.copyright,
       ...f.disclaimer,
-      ...SITE_ADDRESS_LINES,
       ...Object.values(common.serviceLabels),
       ...f.documents.links.map((l) => l.label),
       ...f.legal.links.map((l) => l.label),
@@ -165,9 +161,16 @@ describe('global chrome', () => {
     for (const s of strings) expect(out).toContain(s);
     expect(out).toContain(`href="mailto:${SITE.email.support}"`);
     expect(out).toContain('data-surface="dark"');
+    // Business positioning amendment (docs/11): the chrome never names the legal entity or the street.
+    expect(out).not.toContain(SITE.legalName);
+    expect(out).not.toContain(SITE.address.streetAddress);
+    expect(out).not.toContain(SITE_ADDRESS_LINES[0]);
+    expect(out).not.toMatch(/eNotary|eNOTARY/);
+    expect(out).toContain('e-NOTARY');
   });
 
-  it('seal ring uses only the approved factual text', () => {
-    expect(SEAL_RING_TEXT).toBe('SHREE KRISHNA NON JUDICIAL STAMP · SIRPUR KAGAZNAGAR · ');
+  it('seal ring uses only the brand wordmark and the service area', () => {
+    expect(common.footer.sealRingText).toBe('TELANGANA e-NOTARY \u00b7 DOCUMENT SUPPORT ACROSS TELANGANA \u00b7 ');
+    expect(common.footer.sealRingText).not.toContain(SITE.legalName.toUpperCase());
   });
 });

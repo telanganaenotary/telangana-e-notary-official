@@ -59,7 +59,7 @@ export function createResendSender(apiKey: string): EmailSender {
 
 export interface ResendEmailGatewayOptions {
   readonly sender: EmailSender;
-  /** EMAIL_FROM, such as `Telangana eNotary <noreply@mail.example.com>`. */
+  /** EMAIL_FROM, such as `Telangana e-Notary <noreply@mail.example.com>`. */
   readonly from: string;
   /** EMAIL_REPLY_TO: the Reply-To of customer emails. */
   readonly replyTo: string;

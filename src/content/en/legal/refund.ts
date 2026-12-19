@@ -10,7 +10,7 @@ export const refund = {
   version: REFUND_POLICY_VERSION,
   title: "Refund and cancellation policy",
   metaDescription:
-    "When service charges are refundable at Telangana eNotary, how government charges and stamp paper are handled, and how long refunds take.",
+    "When service charges are refundable at Telangana e-Notary, how government charges and stamp paper are handled, and how long refunds take.",
   updatedOn: "2026-12-31",
   sections: [
     {
@@ -18,7 +18,7 @@ export const refund = {
       heading: "What this policy covers",
       paragraphs: [
         `This policy covers charges paid to ${SITE.legalName} for its own documentation and coordination services. Government charges, advocate fees and notary fees follow the rules below.`,
-        "We never take payment on this website. Any payment is made through a secure Razorpay payment link that we send after we speak with you.",
+        "Payments are made online through a secure Razorpay payment link that we send to your email and mobile number after we confirm the scope and price with you. There is no payment step on this website. India Speed Post or courier charges, if any, are billed separately.",
       ],
     },
     {

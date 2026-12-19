@@ -8,14 +8,14 @@ export const contact = {
   meta: {
     title: "Contact us",
     description:
-      "Visit or write to Telangana eNotary in Sirpur Kagaznagar, Komaram Bheem Asifabad. Office hours, support, privacy and grievance email addresses.",
+      "Contact Telangana e-Notary: request a call back, or write to our support, privacy and grievance email addresses. Remote help across Telangana and for NRIs.",
   },
   title: "Contact us",
-  lead: "Send a request and we call you back. You can also write to us or visit the office.",
+  lead: "Send a request and we call you back: a phone call in India, or a WhatsApp call or message if you live abroad. You can also write to us.",
   office: {
     heading: "Office",
     addressLabel: "Address",
-    hoursLabel: "Hours",
+    hoursLabel: "Support hours",
     hoursValue: "Monday to Saturday, 10:00 to 19:00 IST",
     pinLabel: "PIN code",
   },
@@ -29,14 +29,14 @@ export const contact = {
   },
   phone: {
     heading: "Phone",
-    configuredNote: "Call us during office hours.",
+    configuredNote: "Call us during support hours.",
     unavailableNote:
       "Our business phone number will be shown here once it is set up. Until then, send a request and we will call you back.",
   },
   callback: {
     heading: "Request a call back",
     paragraphs: [
-      "The quickest way to reach us is a service request. Choose a service, fill in the short form, and we call you back at a time that suits you. If you live abroad, tell us your time zone and we call within the window you choose.",
+      "The quickest way to reach us is a service request. Choose a service, fill in the short form, and we call you back at a time that suits you. If you live abroad, tell us your time zone and we call or message you on WhatsApp within the window you choose.",
     ],
   },
   cta: { label: "Start a request", href: "/services" },

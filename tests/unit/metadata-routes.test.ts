@@ -90,8 +90,8 @@ describe('manifest.ts and icon.svg (T9.43, T9.44)', async () => {
   const css = read('src/app/(site)/globals.css');
 
   it('names the app and uses the docs/02 brand colours', () => {
-    expect(result.name).toBe('Telangana eNotary');
-    expect(result.short_name).toBe('eNotary');
+    expect(result.name).toBe('Telangana e-Notary');
+    expect(result.short_name).toBe('e-Notary');
     expect(result.lang).toBe('en-IN');
     expect(result.theme_color).toBe(THEME_COLOR);
     expect(result.background_color).toBe(BACKGROUND_COLOR);
@@ -131,14 +131,14 @@ describe('dynamic routes: params, not-found and metadata (T9.28, T9.32, T9.34, T
     expect(JSON.stringify(meta)).not.toMatch(/\d{10}/);
   });
 
-  it('falls back to "<title> in Sirpur Kagaznagar" and the short description without CMS SEO fields', async () => {
+  it('falls back to "<title> across Telangana" and the short description without CMS SEO fields', async () => {
     const page = await import('@/app/(site)/services/[slug]/page');
     const base = await new StaticServiceContentRepository().listAll();
     const services = base.map((s) => (s.key === 'affidavit' ? { ...s, seo: {} } : s));
     repo.current = { listAll: async () => services, getByKey: async (key) => services.find((s) => s.key === key) };
     try {
       const meta = await page.generateMetadata(props<typeof page.generateMetadata>({ slug: 'affidavit' }));
-      expect(meta.title).toBe(`${SERVICES_FALLBACK.affidavit.title} in Sirpur Kagaznagar`);
+      expect(meta.title).toBe(`${SERVICES_FALLBACK.affidavit.title} across Telangana`);
       expect(meta.description).toBe(SERVICES_FALLBACK.affidavit.shortDescription);
     } finally {
       repo.current = new StaticServiceContentRepository();
