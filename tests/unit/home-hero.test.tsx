@@ -6,7 +6,7 @@ import { DeskScene, DispatchScene, MeridianScene } from '@/components/home/edito
 import { HomeHero, splitTitle } from '@/components/home/hero';
 import { HomeIcon } from '@/components/home/home-icons';
 import { MediaFrame } from '@/components/home/media-frame';
-import { RemoteLifecycleDiagram } from '@/components/home/remote-lifecycle-diagram';
+import { DocumentFacts, LivingDocument } from '@/components/home/living-document';
 import { ServiceIcon } from '@/components/services/service-icon';
 import { home } from '@/content/en/home';
 import { HOME_PHOTOS } from '@/data/home-media';
@@ -36,7 +36,7 @@ describe('home hero (docs/11 Amendment A2, section 1)', () => {
     const [before, highlight, after] = splitTitle(hero.title, hero.titleHighlight);
     expect(`${before}${highlight}${after}`).toBe(hero.title);
     expect(out).toMatch(new RegExp(`<h1 id="home-hero" class="[^"]*font-extrabold[^"]*tracking-\\[-0\\.025em\\][^"]*text-navy-900">`));
-    expect(out).toContain(`<span class="text-teal-700">${esc(hero.titleHighlight)}</span>`);
+    expect(out).toMatch(new RegExp(`<span class="text-teal-700 [^"]*box-decoration-break:clone[^"]*">${esc(hero.titleHighlight)}</span>`));
   });
 
   it('falls back to the plain title when the highlight is missing', () => {
@@ -65,10 +65,10 @@ describe('home hero (docs/11 Amendment A2, section 1)', () => {
   });
 
   it('keeps the H1 column free of motion classes and inline styles (LCP stays static text)', () => {
-    const left = out.slice(0, out.indexOf('blueprint-grid'));
+    const left = out.slice(0, out.indexOf('hero-stage'));
     expect(left).toContain('<h1');
     const classes = [...left.matchAll(/class="([^"]*)"/g)].map((m) => m[1]).join(' ');
-    expect(classes).not.toMatch(/\b(?:reveal|reveal-stagger|flow-node|flow-draw|flow-tip|flow-seal|stamp)\b/);
+    expect(classes).not.toMatch(/\b(?:reveal|reveal-stagger|doc-line|doc-sign|doc-tick|doc-sheet|doc-stamp|stamp)\b/);
     expect(left).not.toMatch(/style="/);
   });
 
@@ -83,38 +83,64 @@ describe('home hero (docs/11 Amendment A2, section 1)', () => {
   });
 });
 
-describe('remote lifecycle diagram', () => {
-  const diagram = html(<RemoteLifecycleDiagram lifecycle={hero.lifecycle} />);
+describe('living document (docs/11 Amendment A3)', () => {
+  const doc = html(<LivingDocument lifecycle={hero.lifecycle} />);
+  const art = doc.slice(0, doc.indexOf('doc-slip'));
+  const slip = doc.slice(doc.indexOf('doc-slip'));
 
-  it('is an ordered list of the 4 stages, in DOM order, labelled by its caption', () => {
-    expect(diagram).toContain(`<ol aria-label="${esc(hero.lifecycle.caption)}"`);
-    expect(hero.lifecycle.nodes).toHaveLength(4);
-    const positions = hero.lifecycle.nodes.map((n) => diagram.indexOf(esc(n.title)));
+  it('puts the 4 lifecycle steps on the slip as an ordered list, in DOM order, labelled by its caption', () => {
+    expect(hero.lifecycle.steps).toHaveLength(4);
+    expect(slip).toContain('<ol aria-labelledby="hero-slip-caption"');
+    expect(slip).toContain(`id="hero-slip-caption" class="`);
+    expect(slip).toContain(esc(hero.lifecycle.caption));
+    const positions = hero.lifecycle.steps.map((s) => slip.indexOf(`<span>${esc(s)}</span>`));
     expect(positions.every((p) => p > 0)).toBe(true);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
-    expect(diagram.match(/class="flow-node relative/g)).toHaveLength(4);
+    expect(slip.match(/class="doc-tick /g)).toHaveLength(4);
   });
 
-  it('draws connectors between stages only (3 on mobile, 3 from sm), all decorative', () => {
-    expect(diagram.match(/class="flow-link /g)).toHaveLength(6);
-    expect(diagram.match(/class="flow-draw /g)).toHaveLength(6);
-    expect(diagram.match(/pathLength="1"/g)).toHaveLength(6);
-    expect(svgTags(diagram).every((tag) => tag.includes('aria-hidden="true"'))).toBe(true);
+  it('keeps every SVG and the whole sheet decorative', () => {
+    expect(svgTags(slip).every((tag) => tag.includes('aria-hidden="true"'))).toBe(true);
+    expect(art.match(/<div aria-hidden="true"/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(art).toContain('class="doc-line"');
+    expect(art.match(/class="doc-line"/g)).toHaveLength(8);
+    expect(art).toContain('doc-sign');
+    expect(art).toContain(esc(hero.lifecycle.art.sheetTitle));
+    expect(art).toContain(esc(hero.lifecycle.art.stampText));
   });
 
-  it('places the sm+ loop with grid lines so reading order never changes', () => {
-    expect(diagram).toContain('sm:col-start-2 sm:row-start-2');
-    expect(diagram).toContain('sm:col-start-1 sm:row-start-2');
+  it('draws only generic art: no values, serials, emblems, filters or raster images', () => {
+    expect(art).not.toMatch(/<image|<img|<filter|feTurbulence|qr/i);
+    const texts = [...art.matchAll(/<text[^>]*>([^<]*)</g)].map((m) => m[1]).join(' ');
+    expect(texts).not.toMatch(/\d{2,}|₹/);
+    expect(texts).not.toMatch(/official|government|department|notarised|certified|approved|verified/i);
+    expect(hero.lifecycle.art.stampText).not.toMatch(/notari|approved|verified|official|certified/i);
   });
 
-  it('shows the e-Bond and NRI micro cards', () => {
-    for (const s of [hero.lifecycle.stampChip.label, hero.lifecycle.stampChip.value, hero.lifecycle.nriChip.label, hero.lifecycle.nriChip.value]) {
-      expect(diagram).toContain(esc(s));
+  it('uses unique ids so the stamp mask and band clip never collide', () => {
+    const ids = [...doc.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('shows the facts as a caption list, not chips', () => {
+    const facts = html(<DocumentFacts facts={hero.lifecycle.facts} />);
+    expect(facts).toMatch(/^<dl/);
+    for (const f of hero.lifecycle.facts) {
+      expect(facts).toContain(`>${esc(f.label)}</dt>`);
+      expect(facts).toContain(`>${esc(f.value)}</dd>`);
     }
-    expect(diagram).toContain('data-icon="e-bond-paper"');
+  });
+
+  it('wraps the art in the HeroStage island with a pause control that starts hidden', () => {
+    expect(out).toContain('class="hero-stage');
+    expect(out).toMatch(/<button type="button" class="hero-pause [^"]*" aria-label="Pause animation"/);
+    expect(out).not.toContain('data-live');
+    const island = read('src/components/home/hero-stage.tsx');
+    expect(island.startsWith('"use client";')).toBe(true);
+    expect(island).toContain('prefers-reduced-motion: reduce');
+    expect(island).toContain('IntersectionObserver');
   });
 });
-
 describe('dual-tone icons', () => {
   it('gives each of the 8 services its own decorative glyph', () => {
     const glyphs = SERVICE_KEYS.map((key) => html(<ServiceIcon serviceKey={key} />));
@@ -206,8 +232,8 @@ describe('home.css gating (docs/11 §4, §5, Amendment A2)', () => {
     const supports = css.indexOf('@supports (animation-timeline: view())');
     expect(supports).toBeGreaterThan(motion);
     expect(css.slice(supports)).toContain('.rail-fill-x');
-    // The hero diagram plays on load in every browser: its rules sit before the @supports block.
-    expect(css.slice(motion, supports)).toMatch(/\.flow-node \{\s*animation:/);
+    // The hero document plays on load in every browser: its rules sit before the @supports block.
+    expect(css.slice(motion, supports)).toMatch(/\.doc-line \{[^}]*animation:/);
   });
 
   it('uses no filters and animates only transform, opacity and stroke-dashoffset', () => {
@@ -217,6 +243,19 @@ describe('home.css gating (docs/11 §4, §5, Amendment A2)', () => {
     for (const body of keyframes) {
       for (const [, prop] of body.matchAll(/([a-z-]+)\s*:/g)) expect(['transform', 'opacity', 'stroke-dashoffset']).toContain(prop);
     }
+  });
+
+  it('starts the hero idle loop paused, runs it only when live, and lets pause and offscreen win', () => {
+    const block = css.slice(motion);
+    for (const sel of ['.doc-stamp .stamp', '.doc-sheet', '.doc-tick']) {
+      const rule = block.slice(block.indexOf(`${sel} {`));
+      expect(rule.slice(0, rule.indexOf('}')), sel).toMatch(/infinite;\s*animation-play-state: running, paused;/);
+    }
+    const live = block.indexOf('.hero-stage[data-live]');
+    const paused = block.indexOf('.hero-stage:is([data-paused], [data-offscreen])');
+    expect(live).toBeGreaterThan(0);
+    expect(paused).toBeGreaterThan(live);
+    expect(css.slice(0, motion)).toMatch(/\.hero-pause \{\s*visibility: hidden;/);
   });
 
   it('keeps content-visibility off the sticky sections', () => {

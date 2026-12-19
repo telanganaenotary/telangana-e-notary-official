@@ -6,7 +6,8 @@
  *   added only inside `prefers-reduced-motion: no-preference` and, for scroll-linked motion,
  *   `@supports (animation-timeline: …)`. A browser without the feature shows the finished state.
  * - Only transform, opacity and small clip-path / stroke changes animate. Never layout properties.
- * - Nothing loops. Scroll-linked motion follows the reader; it never plays by itself.
+ * - Nothing loops, except the home hero idle loop (docs/11 Amendment A3, src/styles/home.css), which
+ *   starts only with its pause control. Scroll-linked motion follows the reader; it never plays by itself.
  * - Pattern files are referenced by URL (CSS mask), never inlined, so they stay out of the CSS budget.
  */
 

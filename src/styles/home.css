@@ -1,21 +1,18 @@
 /*
- * Home page set-pieces (docs/11 Amendment A2). Imported by src/app/(site)/globals.css after motion.css.
+ * Home page set-pieces (docs/11 Amendment A2, A3). Imported by src/app/(site)/globals.css after motion.css.
  *
- * The resting styles are the finished page: every node visible, every connector and rail drawn.
- * Motion is added only under `prefers-reduced-motion: no-preference`:
- * - Hero lifecycle diagram: plays once on load in every browser (no animation-timeline needed):
- *   nodes rise in, connectors draw, arrow tips fade in, the delivery seal lands. The H1 column
- *   beside it never animates, so the H1 text stays the LCP element.
+ * The resting styles are the finished page: the hero document written, signed, stamped and ticked;
+ * every rail drawn. Motion is added only under `prefers-reduced-motion: no-preference`:
+ * - Hero living document: plays once on load in every browser. Lines are written, the signature is
+ *   drawn, the stamp is pressed (the paper gives 1.5 px at impact) and the slip is ticked in story
+ *   order. The H1 column beside it never animates, so the H1 text stays the LCP element.
+ * - Hero idle loop (Amendment A3): a 14 s cycle in which the slip is re-ticked and the stamp is
+ *   pressed again. It is declared paused and starts only when the HeroStage island sets
+ *   `data-live` (which it never does under reduced motion), so the loop always has a pause control.
+ *   `data-paused` (the control) and `data-offscreen` stop every hero animation.
  * - Process rail: grows with the scroll, only where `animation-timeline: view()` is supported.
- * Only transform, opacity and stroke-dashoffset animate. No SVG filters. Nothing loops.
+ * Only transform, opacity and stroke-dashoffset animate. No SVG filters. Only the hero loop repeats.
  */
-
-@keyframes node-in {
-  from {
-    opacity: 0;
-    transform: translateY(var(--dist-sm));
-  }
-}
 
 @keyframes seal-pop {
   from {
@@ -33,8 +30,80 @@
   }
 }
 
+/* The paper gives under the stamp. */
+@keyframes give {
+  40% {
+    transform: translateY(1.5px) scale(0.997);
+  }
+}
+
+/* Idle loop, 14 s. All three share the duration and the base delay, so they stay in step. */
+@keyframes retick {
+  0%,
+  62% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+  64% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+  65% {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  66% {
+    opacity: 1;
+    stroke-dashoffset: 1;
+  }
+  70%,
+  100% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes restamp {
+  0%,
+  58% {
+    opacity: 1;
+    transform: rotate(-8deg);
+  }
+  62% {
+    opacity: 0;
+    transform: scale(1.06) rotate(-10deg);
+  }
+  84% {
+    opacity: 0;
+    transform: scale(1.5) rotate(-14deg);
+  }
+  88% {
+    opacity: 1;
+    transform: scale(0.96) rotate(-8deg);
+  }
+  91%,
+  100% {
+    opacity: 1;
+    transform: rotate(-8deg);
+  }
+}
+
+@keyframes regive {
+  0%,
+  87.6% {
+    transform: none;
+  }
+  88.4% {
+    transform: translateY(1.5px) scale(0.997);
+  }
+  91%,
+  100% {
+    transform: none;
+  }
+}
+
 @layer components {
-  /* Hero stage: fine architectural grid, navy at 4 %. */
+  /* Drafting desk: fine architectural grid, navy at 4 %. */
   .blueprint-grid {
     background-image:
       linear-gradient(to right, rgb(15 41 66 / 0.04) 1px, transparent 1px),
@@ -42,16 +111,47 @@
     background-size: 24px 24px;
     background-position: -1px -1px;
   }
-  /* Crimson ribbon bookmark hanging from the stage's top edge (notched tail). */
+  /* Crimson ribbon bookmark (notched tail). One per stage (A2 2). */
   .stage-bookmark {
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
   }
-  /* Connector strokes carry pathLength="1": drawn by default. */
-  .flow-draw {
+
+  /* Hero living document. */
+  .doc-shadow {
+    box-shadow:
+      0 1px 2px rgb(15 41 66 / 0.08),
+      0 12px 20px -10px rgb(15 41 66 / 0.18),
+      0 36px 60px -26px rgb(15 41 66 / 0.32);
+    /* Pointer light (HeroStage): the cast shadow moves away from the pointer. */
+    transform: translate(calc(var(--lx, 0) * -10px), calc(var(--ly, 0) * -8px));
+    transition: transform 600ms var(--ease-out);
+  }
+  .doc-underpage {
+    transform: translate(7px, 6px) rotate(1.6deg);
+  }
+  .doc-slip {
+    transform: rotate(-2deg);
+    transform-origin: 70% 0;
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  .doc-line,
+  .doc-sign,
+  .doc-tick {
     stroke-dasharray: 1;
     stroke-dashoffset: 0;
   }
-
+  @media (hover: hover) {
+    .hero-stage:hover .doc-slip {
+      transform: rotate(-1.2deg) translateY(-2px);
+    }
+  }
+  /* The pause control exists only while the loop can run. `visibility` keeps its space (no CLS). */
+  .hero-pause {
+    visibility: hidden;
+  }
+  .hero-stage[data-live] .hero-pause {
+    visibility: visible;
+  }
   /* Process showcase (navy): soft teal light and a crimson-to-teal top edge. */
   .process-glow {
     background:
@@ -116,35 +216,42 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .flow-node {
-    animation: node-in var(--dur-slow) var(--ease-out) var(--node-d, 0ms) both;
-  }
-  .flow-node:nth-child(1) {
-    --node-d: 80ms;
-    --link-d: 320ms;
-  }
-  .flow-node:nth-child(2) {
-    --node-d: 480ms;
-    --link-d: 720ms;
-  }
-  .flow-node:nth-child(3) {
-    --node-d: 880ms;
-    --link-d: 1120ms;
-  }
-  .flow-node:nth-child(4) {
-    --node-d: 1280ms;
-  }
-  .flow-draw {
+  /* Entrance: written, signed, stamped, ticked. */
+  .doc-line {
     stroke-dashoffset: 1;
-    animation: draw 420ms var(--ease-in-out) var(--link-d, 0ms) both;
+    animation: draw 340ms var(--ease-in-out) var(--d, 0ms) both;
   }
-  .flow-tip {
-    animation: fade-in var(--dur-fast) var(--ease-out) calc(var(--link-d, 0ms) + 380ms) both;
+  .doc-sign {
+    stroke-dashoffset: 1;
+    animation: draw 520ms var(--ease-in-out) 1450ms both;
   }
-  .flow-seal {
-    animation: seal-pop var(--dur-base) var(--ease-spring) 1650ms both;
+  .doc-stamp .stamp {
+    animation:
+      stamp var(--dur-slow) var(--ease-out) 2000ms both,
+      restamp 14s var(--ease-in-out) 4s infinite;
+    animation-play-state: running, paused;
+  }
+  .doc-sheet {
+    animation:
+      give 300ms var(--ease-out) 2200ms,
+      regive 14s linear 4s infinite;
+    animation-play-state: running, paused;
+  }
+  .doc-tick {
+    stroke-dashoffset: 1;
+    animation:
+      draw 260ms var(--ease-out) var(--d, 0ms) both,
+      retick 14s var(--ease-in-out) calc(4s + var(--i, 0) * 600ms) infinite;
+    animation-play-state: running, paused;
   }
 
+  /* Idle loop: only once the island is live, and never while paused or offscreen. */
+  .hero-stage[data-live] :is(.doc-stamp .stamp, .doc-sheet, .doc-tick) {
+    animation-play-state: running;
+  }
+  .hero-stage:is([data-paused], [data-offscreen]) :is(.doc-line, .doc-sign, .doc-stamp .stamp, .doc-sheet, .doc-tick) {
+    animation-play-state: paused;
+  }
   @supports (animation-timeline: view()) {
     .rail-fill-x {
       animation: grow-x linear both;
@@ -170,17 +277,20 @@
 }
 
 @media print {
-  .flow-node,
-  .flow-draw,
-  .flow-tip,
-  .flow-seal,
+  .doc-line,
+  .doc-sign,
+  .doc-tick,
+  .doc-sheet,
+  .doc-stamp .stamp,
   .rail-fill-x,
   .rail-fill-y,
   .rail-tip,
   .process-step {
     animation: none !important;
   }
-  .flow-draw {
+  .doc-line,
+  .doc-sign,
+  .doc-tick {
     stroke-dashoffset: 0;
   }
 }

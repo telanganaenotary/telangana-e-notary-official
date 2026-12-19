@@ -170,13 +170,17 @@ export interface HomeDictionary {
     primaryCta: NavLink;
     secondaryCta: NavLink;
     assurances: readonly { icon: HomeIconName; label: string }[];
-    /** The request-lifecycle diagram beside the H1. Real HTML text; the connectors are decorative. */
+    /**
+     * The living-document hero art beside the H1 (docs/11 Amendment A3). `steps` are real HTML text
+     * on the routing slip; `art` strings appear only inside decorative SVG (aria-hidden).
+     */
     lifecycle: {
       label: string;
       caption: string;
-      nodes: readonly { icon: HomeIconName; title: string; detail: string }[];
-      stampChip: { label: string; value: string };
-      nriChip: { label: string; value: string };
+      steps: readonly string[];
+      facts: readonly { label: string; value: string }[];
+      art: { sheetTitle: string; stampText: string };
+      motion: { pause: string; play: string };
     };
   };
   services: { heading: string; intro: string; viewAll: NavLink };

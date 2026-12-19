@@ -4,16 +4,22 @@ import { ArrowRightIcon } from "@/components/ui/icons";
 import type { HomeDictionary } from "@/lib/i18n/types";
 import { CTA_PRIMARY, CTA_SECONDARY, EYEBROW } from "./classes";
 import { HomeIcon } from "./home-icons";
-import { RemoteLifecycleDiagram } from "./remote-lifecycle-diagram";
+import { HeroStage } from "./hero-stage";
+import { DocumentFacts, LivingDocument } from "./living-document";
 
-// Home hero, section 1 (docs/11 Amendment A2). Editorial 6/6 split at lg, one column below.
-// Left: eyebrow with a 6 px crimson square, the H1 (Roboto Slab 800, teal highlight phrase), the
-// sub-line, two 48 px CTAs and the assurance bar. The whole left column is static: no animation,
-// no inline style, so the H1 text stays the LCP element. Right: the request-lifecycle diagram, the
-// only part that moves (after first paint). Branding is "Telangana e-Notary" only: no business
-// legal name or street address appears in the hero (owner rule).
+// Home hero, section 1 (docs/11 Amendment A2, A3). Editorial 6/6 split at lg, one column below.
+// Left: eyebrow with a 6 px crimson square, the H1 (Roboto Slab 800, teal highlight phrase on a
+// static marker band), the sub-line, two 48 px CTAs and the assurance bar. The whole left column is
+// static: no animation, no inline style, so the H1 text stays the LCP element. Right: the living
+// document (an agreement, a routing slip and an ink stamp) inside the HeroStage island, the only
+// part that moves. Branding is "Telangana e-Notary" only: no business legal name or street address
+// appears in the hero (owner rule).
 
 type Hero = HomeDictionary["hero"];
+
+/** Teal phrase on a static marker band (teal-700 on teal-50 5.2:1). Clone keeps the band on each wrapped line. */
+const HIGHLIGHT =
+  "text-teal-700 [box-decoration-break:clone] bg-[linear-gradient(transparent_62%,var(--color-teal-50)_62%,var(--color-teal-50)_94%,transparent_94%)]";
 
 /** Splits the title around its highlight phrase. A missing phrase renders the plain title. */
 export function splitTitle(title: string, highlight: string): readonly [string, string, string] {
@@ -37,7 +43,7 @@ export function HomeHero({ hero }: { hero: Hero }) {
 
           <h1 id="home-hero" className="mt-6 text-[clamp(2.125rem,1.3rem+3.4vw,3.625rem)] leading-[1.08] font-extrabold tracking-[-0.025em] text-navy-900">
             {before}
-            {highlight ? <span className="text-teal-700">{highlight}</span> : null}
+            {highlight ? <span className={HIGHLIGHT}>{highlight}</span> : null}
             {after}
           </h1>
 
@@ -63,8 +69,10 @@ export function HomeHero({ hero }: { hero: Hero }) {
           </ul>
         </div>
 
-        <div className="min-w-0 lg:col-span-6">
-          <RemoteLifecycleDiagram lifecycle={hero.lifecycle} />
+        <div className="mx-auto w-full min-w-0 max-w-[34rem] lg:col-span-6 lg:max-w-none">
+          <HeroStage labels={hero.lifecycle.motion} caption={<DocumentFacts facts={hero.lifecycle.facts} />}>
+            <LivingDocument lifecycle={hero.lifecycle} />
+          </HeroStage>
         </div>
       </Container>
     </section>

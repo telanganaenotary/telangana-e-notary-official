@@ -29,16 +29,16 @@ export const home = {
       { icon: "delivery", label: "Soft copy & Speed Post delivery" },
     ],
     lifecycle: {
-      label: "Request lifecycle",
-      caption: "How one request travels from your enquiry to your door",
-      nodes: [
-        { icon: "enquiry", title: "Online enquiry", detail: "8 core services and 650+ document formats" },
-        { icon: "callback", title: "Team call-back", detail: "Scope, documents and quote confirmed" },
-        { icon: "payment", title: "Razorpay link", detail: "Sent to your email and mobile for secure payment" },
-        { icon: "delivery", title: "Delivered to you", detail: "Soft copy, plus India Speed Post or courier" },
+      label: "File movement",
+      caption: "One request, from your enquiry to your door",
+      steps: ["Online enquiry", "Team call-back", "Razorpay payment link", "Delivered to you"],
+      facts: [
+        { label: "Non-judicial stamp paper", value: "\u20b910 \u2013 \u20b91,000 face value" },
+        { label: "NRI desk", value: "USA \u00b7 UAE \u00b7 UK \u00b7 Canada" },
       ],
-      stampChip: { label: "Non-judicial stamp paper", value: "\u20b910 \u2013 \u20b91,000 face value" },
-      nriChip: { label: "NRI desk", value: "USA \u00b7 UAE \u00b7 UK \u00b7 Canada" },
+      // TODO(owner): confirm the stamp text (docs/11 §10.3) and the generic sheet title.
+      art: { sheetTitle: "AGREEMENT", stampText: "DRAFT PREPARED" },
+      motion: { pause: "Pause animation", play: "Play animation" },
     },
   },
 
