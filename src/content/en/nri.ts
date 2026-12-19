@@ -76,6 +76,10 @@ export const nri = {
   },
 
   servicesHeading: "Services for NRIs",
+  catalogue: {
+    heading: "NRI-relevant document titles",
+    intro: "Titles from our catalogue that NRIs often need. Request the one you want and we confirm the details on a call.",
+  },
   cta: { label: "Start a request", href: "/services/document-drafting" },
   caution:
     "Requirements vary by country, mission and receiving authority in India. This page is general guidance, not legal advice. For property or inheritance matters, please consult an advocate.",

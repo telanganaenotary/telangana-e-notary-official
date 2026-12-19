@@ -45,6 +45,11 @@ function dropNulls(value: unknown): unknown {
 function normalise(doc: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(doc)) {
+    if (k === "_updatedAt") {
+      // The one metadata field the pages use (sitemap lastmod). Anything but a string is dropped.
+      if (typeof v === "string") out.updatedAt = v;
+      continue;
+    }
     if (METADATA_KEYS.has(k)) continue;
     out[k] = v === null && ARRAYS_NULL_AS_EMPTY.has(k) ? [] : v;
   }

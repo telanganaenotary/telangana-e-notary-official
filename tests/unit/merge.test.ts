@@ -34,6 +34,15 @@ describe('mergeServiceContent', () => {
     expect(first && '_updatedAt' in first).toBe(false);
   });
 
+  it('keeps _updatedAt as updatedAt for the sitemap, and drops it when it is not a string', () => {
+    const docs = SERVICE_KEYS.map((k) => (k === 'affidavit' ? sanityDoc(k, { _updatedAt: 12 }) : sanityDoc(k)));
+    const { services, issues } = mergeServiceContent(docs, SERVICES_FALLBACK);
+    expect(issues).toEqual([]);
+    expect(services.find((s) => s.key === 'notarise-now')?.updatedAt).toBe('2026-12-18T00:00:00Z');
+    expect(services.find((s) => s.key === 'affidavit')?.updatedAt).toBeUndefined();
+    expect(mergeServiceContent([], SERVICES_FALLBACK).services.every((s) => s.updatedAt === undefined)).toBe(true);
+  });
+
   it('treats null feeGuidance, requiredProofs and faqs as empty arrays', () => {
     const docs = [sanityDoc('affidavit', { feeGuidance: null, requiredProofs: null, faqs: null }), ...SERVICE_KEYS.filter((k) => k !== 'affidavit').map((k) => sanityDoc(k))];
     const { services, issues } = mergeServiceContent(docs, SERVICES_FALLBACK);

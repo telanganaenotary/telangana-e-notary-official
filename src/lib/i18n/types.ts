@@ -15,7 +15,7 @@ export interface LinkGroup {
 }
 
 export interface CommonDictionary {
-  meta: { titleDefault: string; titleTemplate: string; applicationName: string };
+  meta: { titleDefault: string; titleTemplate: string; applicationName: string; /** Web app manifest `short_name`. */ shortName: string };
   skipLink: string;
   /** Breadcrumb landmark label and the first crumb. */
   breadcrumbs: { label: string; home: string };
@@ -118,8 +118,6 @@ export interface FaqEntry {
 // ---------------------------------------------------------------------------
 
 export interface HomeDictionary {
-  /** Day 2 placeholder. Kept until T9.24 because src/app/(site)/page.tsx still reads it. */
-  placeholder: { title: string; body: string };
   meta: PageMeta;
   hero: {
     title: string;
@@ -187,6 +185,8 @@ export interface NriDictionary {
     windows: readonly { value: "07-10" | "10-13" | "13-16" | "16-19" | "19-22"; label: string }[];
   };
   servicesHeading: string;
+  /** The NRI-relevant catalogue titles listed at the end of the page. */
+  catalogue: { heading: string; intro: string };
   cta: NavLink;
   caution: string;
 }
@@ -228,6 +228,8 @@ export interface ServicesStaticDictionary {
     proofs: { heading: string; usually: string; ifApplicable: string };
     faqHeading: string;
     paused: { title: string; defaultMessage: string };
+    /** Template with `{title}`, used when the CMS has no SEO title (docs/06 2). */
+    meta: { titleTemplate: string };
   };
 }
 

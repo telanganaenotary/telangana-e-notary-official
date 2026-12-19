@@ -1,11 +1,11 @@
-import { Container } from "@/components/layout/container";
-import { home } from "@/content/en/home";
+import { getServiceContentRepository } from "@/lib/container";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { homeMetadata } from "@/lib/seo/metadata";
+import { renderHome } from "@/views/home";
 
-export default function HomePage() {
-  return (
-    <Container className="py-12 md:py-20">
-      <h1 className="text-display font-extrabold text-navy-900">{home.placeholder.title}</h1>
-      <p className="mt-4 max-w-prose text-body-lg text-text-secondary">{home.placeholder.body}</p>
-    </Container>
-  );
+export const metadata = homeMetadata();
+
+export default async function HomePage() {
+  const services = await getServiceContentRepository().listAll();
+  return renderHome({ lang: DEFAULT_LOCALE, services });
 }

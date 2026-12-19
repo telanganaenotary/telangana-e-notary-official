@@ -82,6 +82,8 @@ describe('sanitizeEventParams', () => {
 
 describe('track', () => {
   const sendGAEvent = vi.fn();
+  // track() loads @next/third-parties on first use, so let its dynamic import settle before asserting a no-op.
+  const flush = () => new Promise<void>((resolve) => setTimeout(resolve, 20));
 
   async function load(gaId: string | undefined) {
     vi.resetModules();
@@ -99,6 +101,7 @@ describe('track', () => {
   it('is a no-op when no measurement ID is set', async () => {
     const track = await load(undefined);
     track('enquiry_started', { service: 'affidavit' });
+    await flush();
     expect(sendGAEvent).not.toHaveBeenCalled();
   });
 
@@ -106,13 +109,14 @@ describe('track', () => {
     const track = await load('G-TEST123456');
     const loose = { service: 'affidavit', phone: '+919812345678', note: 'free text' } as unknown as { service: 'affidavit' };
     track('enquiry_submitted', loose);
-    expect(sendGAEvent).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(sendGAEvent).toHaveBeenCalledTimes(1));
     expect(sendGAEvent).toHaveBeenCalledWith('event', 'enquiry_submitted', { service: 'affidavit' });
   });
 
   it('refuses an event name that is not on the catalogue', async () => {
     const track = await load('G-TEST123456');
     (track as (n: string, p: object) => void)('page_view_custom', { service: 'affidavit' });
+    await flush();
     expect(sendGAEvent).not.toHaveBeenCalled();
   });
 });

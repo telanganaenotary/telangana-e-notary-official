@@ -25,10 +25,8 @@ export function fieldId(path: string): string {
   return path.replaceAll(".", "-");
 }
 
-/** `{name}` placeholders replaced from `values`. An unknown placeholder is left as it is. */
-export function fillTemplate(template: string, values: Readonly<Record<string, string | number>>): string {
-  return template.replace(/\{(\w+)\}/g, (whole, key: string) => (Object.hasOwn(values, key) ? String(values[key]) : whole));
-}
+/** `{name}` placeholders replaced from `values`. Lives in its own module so client components that only need it (catalogue search, checklist) do not pull in the enquiry domain code this file imports. */
+export { fillTemplate } from "@/lib/i18n/fill-template";
 
 /** The text for an error key from the dictionary. Anything that is not a known key reads as invalid. */
 export function errorText(errors: ErrorsDictionary, key: unknown): string {

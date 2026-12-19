@@ -79,6 +79,7 @@ if (!existsSync(join(NEXT, "BUILD_ID"))) {
 // 4. Every page route is fully prerendered (no postponed/dynamic holes, no on-demand params).
 const prerender = readJson(join(NEXT, "prerender-manifest.json"));
 const appPaths = readJson(join(NEXT, "server", "app-paths-manifest.json"));
+const staticRedirects = readJson(join(NEXT, "routes-manifest.json")).redirects ?? [];
 /** @type {{route: string, kind: string}[]} */
 const routeTable = [];
 {
@@ -103,8 +104,25 @@ const routeTable = [];
         continue;
       }
       if (!dyn) fail(`${route}: dynamic page is not prerendered (missing generateStaticParams?).`);
-      else if (dyn.fallback !== false) fail(`${route}: unknown params can render on demand (fallback ${JSON.stringify(dyn.fallback)}).`);
       else if (concrete === 0) fail(`${route}: generateStaticParams returned no params.`);
+      else if (dyn.fallback !== false) {
+        // Under Cache Components `dynamicParams` does not exist, so Next reports `fallback: null` for
+        // every dynamic page. An unknown param is then safe only if next.config.ts answers it with a
+        // 308 allowlist redirect first (docs/06 A4.1, tech.md A2). Require that redirect for the
+        // parent of every prerendered path, so a new category or kind without a rule fails here.
+        const param = /\[([^\]/]+)\]$/.exec(route)?.[1] ?? "";
+        const parents = new Set(
+          Object.entries(prerender.routes)
+            .filter(([, r]) => r.srcRoute === route)
+            .map(([path]) => path.slice(0, path.lastIndexOf("/"))),
+        );
+        const unguarded = [...parents].filter(
+          (parent) => !staticRedirects.some((r) => r.statusCode === 308 && !r.has && String(r.source).startsWith(`${parent}/:${param}((?!(?:`)),
+        );
+        if (dyn.fallback !== null || unguarded.length > 0) {
+          fail(`${route}: unknown params can render on demand (fallback ${JSON.stringify(dyn.fallback)}${unguarded.length ? `; no 308 redirect for an unknown ${param} under ${unguarded.join(", ")}` : ""}).`);
+        }
+      }
       routeTable.push({ route, kind: `static ×${concrete}` });
       continue;
     }

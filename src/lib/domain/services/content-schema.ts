@@ -74,6 +74,8 @@ export const CoreServiceContent = z.strictObject({
     title: z.string().max(60).optional(),
     description: z.string().max(160).optional(),
   }),
+  /** Sanity `_updatedAt` (ISO 8601), kept for sitemap `lastmod`. Absent on fallback content. */
+  updatedAt: z.string().max(40).optional(),
   /** Added by the repository. Never stored in Sanity. */
   source: z.enum(["sanity", "fallback"]),
 });

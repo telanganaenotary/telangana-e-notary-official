@@ -5,7 +5,7 @@ import { RadioGroup } from "@/components/ui/radio-group";
 import type { ChecklistItem } from "@/data/meeseva/types";
 import type { MeeSevaDepartmentId } from "@/data/meeseva/departments";
 import { track } from "@/lib/analytics/track";
-import { fillTemplate } from "@/lib/forms/helpers";
+import { fillTemplate } from "@/lib/i18n/fill-template";
 import type { MeeSevaDictionary } from "@/lib/i18n/types";
 
 // ChecklistInteractive (docs/02 4.5, docs/03 A5.3 #5). Every document of a service is answered

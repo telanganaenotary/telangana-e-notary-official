@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { ItemRow } from "@/components/catalogue/item-row";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Field, TextInput } from "@/components/ui/field";
 import type { CatalogueItem, CatalogueKind } from "@/data/catalogue/types";
 import { track } from "@/lib/analytics/track";
-import { buildIndex, search, type CatalogueSearchIndex } from "@/lib/catalogue/search";
-import { fillTemplate } from "@/lib/forms/helpers";
+import type { CatalogueSearchIndex } from "@/lib/catalogue/search";
+import { fillTemplate } from "@/lib/i18n/fill-template";
 import type { DocumentsDictionary } from "@/lib/i18n/types";
 
 // CatalogueSearch (docs/02 A5). A labelled search box over the catalogue titles.
@@ -29,6 +28,9 @@ const LOADERS: Record<CatalogueKind, () => Promise<readonly CatalogueItem[]>> = 
 };
 const ALL_KINDS: readonly CatalogueKind[] = ["affidavit", "deed", "agreement", "nri"];
 
+// The result list loads with the first search, not with the page.
+const SearchResults = lazy(() => import("@/components/catalogue/search-results"));
+
 // One load per kind for the whole visit, shared by every instance.
 const loading = new Map<CatalogueKind, Promise<readonly CatalogueItem[]>>();
 function loadKind(kind: CatalogueKind): Promise<readonly CatalogueItem[]> {
@@ -45,7 +47,13 @@ function loadKind(kind: CatalogueKind): Promise<readonly CatalogueItem[]> {
 const noSubscribe = () => () => undefined;
 const readQuery = () => new URLSearchParams(window.location.search).get("q") ?? "";
 
-type LoadState = { status: "idle" } | { status: "loading" } | { status: "ready"; index: CatalogueSearchIndex } | { status: "failed" };
+// The matcher is loaded together with the titles on first focus, so it is not in the page's initial JS.
+type SearchFn = typeof import("@/lib/catalogue/search").search;
+type LoadState =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "ready"; index: CatalogueSearchIndex; run: SearchFn }
+  | { status: "failed" };
 
 interface CatalogueSearchProps {
   /** Search one kind (the kind index pages), or every kind when omitted (the /documents hub). */
@@ -69,8 +77,8 @@ export function CatalogueSearch({ kind, hub, category }: CatalogueSearchProps) {
     if (started.current) return;
     started.current = true;
     setLoad({ status: "loading" });
-    Promise.all(kinds.map(loadKind)).then(
-      (lists) => setLoad({ status: "ready", index: buildIndex(lists.flat()) }),
+    Promise.all([Promise.all(kinds.map(loadKind)), import("@/lib/catalogue/search")]).then(
+      ([lists, matcher]) => setLoad({ status: "ready", index: matcher.buildIndex(lists.flat()), run: matcher.search }),
       () => {
         started.current = false;
         setLoad({ status: "failed" });
@@ -93,7 +101,7 @@ export function CatalogueSearch({ kind, hub, category }: CatalogueSearchProps) {
 
   const searching = settled.trim().length >= MIN_QUERY_LENGTH;
   const results = useMemo(
-    () => (load.status === "ready" && searching ? search(load.index, settled) : []),
+    () => (load.status === "ready" && searching ? load.run(load.index, settled) : []),
     [load, searching, settled],
   );
 
@@ -142,11 +150,9 @@ export function CatalogueSearch({ kind, hub, category }: CatalogueSearchProps) {
 
       {shown.length > 0 ? (
         <>
-          <ul className="mt-2 flex flex-col gap-3">
-            {shown.map((item) => (
-              <ItemRow key={item.id} item={item} dict={category} />
-            ))}
-          </ul>
+          <Suspense fallback={null}>
+            <SearchResults items={shown} dict={category} />
+          </Suspense>
           {results.length > shown.length ? (
             <p className="mt-3 text-text-muted">
               {fillTemplate(hub.moreResultsTemplate, { shown: shown.length, count: results.length })}

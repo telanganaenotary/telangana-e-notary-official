@@ -36,9 +36,12 @@ function alternation(slugs: readonly string[], what: string): string {
  */
 function allowlist(prefix: string, param: string, slugs: readonly string[], what: string): StaticRedirect[] {
   const known = alternation(slugs, what);
+  // In the lookahead below, `$` is the end of the whole path (Next compiles the source into one regex),
+  // not the end of the parameter. A known value is therefore excluded when followed by `/` as well;
+  // otherwise `.+` would swallow `/documents/affidavits/<category>` as one unknown "kind".
   return [
     { source: `${prefix}/:${param}(${known})/:rest+`, destination: `${prefix}/:${param}`, permanent: true },
-    { source: `${prefix}/:${param}((?!(?:${known})$).+)`, destination: prefix, permanent: true },
+    { source: `${prefix}/:${param}((?!(?:${known})(?:/|$)).+)`, destination: prefix, permanent: true },
   ];
 }
 
@@ -58,7 +61,7 @@ export function unknownParamRedirects(): StaticRedirect[] {
     // Kind-specific rules must precede the unknown-kind rule, which would otherwise catch /documents/<kind>/<x>.
     ...perKind,
     {
-      source: `/documents/:kind((?!(?:${alternation(CATALOGUE_KINDS.map((k) => CATALOGUE_KIND_SEGMENTS[k]), "catalogue kinds")})$).+)`,
+      source: `/documents/:kind((?!(?:${alternation(CATALOGUE_KINDS.map((k) => CATALOGUE_KIND_SEGMENTS[k]), "catalogue kinds")})(?:/|$)).+)`,
       destination: "/documents",
       permanent: true,
     },

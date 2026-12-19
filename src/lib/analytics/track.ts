@@ -1,4 +1,3 @@
-import { sendGAEvent } from "@next/third-parties/google";
 import { gaMeasurementId } from "@/lib/env/public";
 import { isAnalyticsEventName, sanitizeEventParams, type AnalyticsEventName, type AnalyticsEventParams } from "./events";
 
@@ -8,5 +7,10 @@ import { isAnalyticsEventName, sanitizeEventParams, type AnalyticsEventName, typ
 export function track<E extends AnalyticsEventName>(name: E, params: AnalyticsEventParams<E>): void {
   if (!gaMeasurementId) return;
   if (!isAnalyticsEventName(name)) return;
-  sendGAEvent("event", name, sanitizeEventParams(name, params));
+  const safe = sanitizeEventParams(name, params);
+  // Loaded on first use, so pages that only call track() on an interaction (catalogue search, forms)
+  // do not carry @next/third-parties in their initial JavaScript (docs/06 A6 route budget).
+  import("@next/third-parties/google")
+    .then((google) => google.sendGAEvent("event", name, safe))
+    .catch(() => undefined); // analytics must never break the page
 }

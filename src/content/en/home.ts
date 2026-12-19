@@ -4,15 +4,8 @@ import type { HomeDictionary } from "@/lib/i18n/types";
 
 // Home page copy (docs/02 4.2). Trust facts are verifiable facts only: no testimonials, ratings,
 // counts or superlatives (BCI Rule 36). The office address and hours come from SITE.
-//
-// `placeholder` stays until T9.24, because src/app/(site)/page.tsx still reads it.
 
 export const home = {
-  placeholder: {
-    title: "Documents, stamp paper and notary support in Sirpur Kagaznagar",
-    body: "Launching 31 December 2026.",
-  },
-
   meta: {
     title: "Stamp paper, affidavits and notary support in Sirpur Kagaznagar",
     description:

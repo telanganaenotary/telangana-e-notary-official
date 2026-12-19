@@ -9,6 +9,7 @@ export const common = {
     titleDefault: "Telangana eNotary · Stamp paper, affidavits & notary support, Sirpur Kagaznagar",
     titleTemplate: "%s | Telangana eNotary",
     applicationName: "Telangana eNotary",
+    shortName: "eNotary",
   },
 
   skipLink: "Skip to main content",

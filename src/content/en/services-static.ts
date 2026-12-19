@@ -114,5 +114,6 @@ export const servicesStatic = {
       title: "This service is paused",
       defaultMessage: "We are not taking new requests for this service right now. Please check back soon or contact us.",
     },
+    meta: { titleTemplate: "{title} in Sirpur Kagaznagar" },
   },
 } as const satisfies ServicesStaticDictionary;
