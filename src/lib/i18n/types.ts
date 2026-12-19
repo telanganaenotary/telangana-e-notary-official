@@ -167,6 +167,8 @@ export interface HomeDictionary {
     /** A phrase inside `title` that is set in teal. Must be an exact substring of `title`. */
     titleHighlight: string;
     subline: string;
+    /** Rendered as its own paragraph after the sub-line (docs/05 in-person notarisation). */
+    notarisationNote: string;
     primaryCta: NavLink;
     secondaryCta: NavLink;
     assurances: readonly { icon: HomeIconName; label: string }[];
@@ -180,11 +182,11 @@ export interface HomeDictionary {
       steps: readonly string[];
       facts: {
         /** The range itself is computed from src/data/stamp/denominations.ts (single source). */
-        stampPaper: { label: string; unit: string; scaleLabel: string };
-        nriDesk: { label: string; countries: readonly string[] };
+        stampPaper: { label: string; unit: string; note: string };
+        nriDesk: { label: string; countries: readonly string[]; link: NavLink };
       };
-      art: { sheetTitle: string; stampText: string };
-      motion: { pause: string; play: string };
+      art: { sheetTitle: string; affidavitTitle: string; stampText: string; refChip: string };
+      motion: { replay: string };
     };
   };
   services: { heading: string; intro: string; viewAll: NavLink };

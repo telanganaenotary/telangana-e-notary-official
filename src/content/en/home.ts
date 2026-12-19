@@ -15,16 +15,21 @@ export const home = {
       "Remote help with stamp paper, affidavits, deeds, agreements, notary appointments and MeeSeva paperwork for working professionals across Telangana and NRIs abroad.",
   },
 
+  // TODO(owner): confirm the "prepared remotely" wording and the in-person notarisation sentence
+  // (docs/05: any mention of notarisation must say it happens in person before a Notary).
   hero: {
-    eyebrow: "Remote assistance \u00b7 across Telangana & NRIs worldwide",
-    title: "Telangana legal paperwork, handled remotely.",
-    titleHighlight: "handled remotely.",
+    eyebrow: "Across Telangana & for NRIs worldwide",
+    title: "Telangana legal paperwork, prepared remotely.",
+    titleHighlight: "prepared remotely.",
     subline:
-      "Stamp paper, affidavits, deeds and MeeSeva paperwork for busy professionals and NRIs who cannot visit an office. Enquire online, take our call-back, receive your documents.",
+      "Stamp paper, affidavits, deeds and MeeSeva paperwork for busy professionals and NRIs who cannot visit an office. Enquire online, take our call\u2011back, receive your documents.",
+    // Its own paragraph, so the H1 stays the largest text block (LCP) on phones. docs/05: in person.
+    notarisationNote: "Any notarisation is done in person before a Notary.",
     primaryCta: { label: "Explore services", href: "/services" },
     secondaryCta: { label: "Browse 650+ documents", href: "/documents" },
     assurances: [
-      { icon: "callback", label: "Phone & WhatsApp call-back" },
+      // U+2011 (non-breaking hyphen) keeps "call-back" on one line; it looks identical.
+      { icon: "callback", label: "Phone & WhatsApp call\u2011back" },
       { icon: "payment", label: "Secure Razorpay payment link" },
       { icon: "delivery", label: "Soft copy & Speed Post delivery" },
     ],
@@ -33,12 +38,26 @@ export const home = {
       caption: "One request, from your enquiry to your door",
       steps: ["Online enquiry", "Team call-back", "Razorpay payment link", "Delivered to you"],
       facts: {
-        stampPaper: { label: "Non-judicial stamp paper", unit: "face value", scaleLabel: "Preset denominations" },
-        nriDesk: { label: "NRI desk", countries: ["USA", "UAE", "UK", "Canada"] },
+        stampPaper: {
+          label: "Non-judicial stamp paper",
+          unit: "face value",
+          note: "No markup on stamp value. Our service fee is shown separately.",
+        },
+        nriDesk: {
+          label: "NRI desk",
+          countries: ["USA", "UAE", "UK", "Canada"],
+          link: { label: "NRI services", href: "/nri-services" },
+        },
       },
-      // TODO(owner): confirm the stamp text (docs/11 §10.3) and the generic sheet title.
-      art: { sheetTitle: "AGREEMENT", stampText: "DRAFT PREPARED" },
-      motion: { pause: "Pause animation", play: "Play animation" },
+      // TODO(owner): confirm the stamp text (docs/11 §10.3) and the generic sheet titles.
+      // `refChip` is the reference format itself, never a real-looking number (docs/11 §10.4).
+      art: {
+        sheetTitle: "AGREEMENT",
+        affidavitTitle: "AFFIDAVIT",
+        stampText: "DRAFT PREPARED",
+        refChip: "Ref \u00b7 TEN-YYMMDD-XXXXX",
+      },
+      motion: { replay: "Replay animation" },
     },
   },
 

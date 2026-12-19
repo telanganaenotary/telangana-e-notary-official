@@ -1,97 +1,107 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { PauseIcon, PlayIcon } from "@/components/ui/icons";
+import { useEffect, useRef, type ReactNode } from "react";
+import { ReplayIcon } from "@/components/ui/icons";
 
-// Hero stage island (docs/11 Amendment A3). The only client JS on `/`. It does four small things:
-// 1. Sets `data-live` when the reader allows motion, which starts the 14 s idle loop in
-//    src/styles/home.css. Without JS or under reduced motion the loop never starts, so the page
-//    never moves for more than 5 s without a pause control (WCAG 2.2.2).
-// 2. Pause / play control. `data-paused` pauses every hero animation.
-// 3. `data-offscreen` pauses the loop while the stage is out of view (IntersectionObserver).
-// 4. Pointer light on desktop fine pointers: writes --lx / --ly (-1..1), at most once per frame.
-//    CSS uses them to shift the sheet's cast shadow. The object itself never rotates.
-// The server HTML is the finished art plus a hidden button, so hydration changes no layout.
+// Hero stage island (docs/11 Amendment A5, docs/plans/PAGE_PLAN-02-hero.md). The storyboard itself
+// is CSS and plays once at first paint (src/styles/home.css); this island only adds:
+// 1. `data-live` when motion is allowed, which shows the Replay control.
+// 2. Start on view below lg: if less than 30 % of the art is visible at hydration, the storyboard
+//    is reset and held (`data-hold` pauses it at its start), then released once 30 % is in view.
+//    Without JS the scene simply plays on load and is finished when it is seen.
+// 3. Replay: the stack and the note fade out (`data-replaying`, 220 ms in CSS), then the storyboard
+//    restarts. Clicking or tapping the stamp restarts only the stamp, its ripple and the settle,
+//    without their storyboard delay (`data-tap`). No loop anywhere, so no pause control (SC 2.2.2).
+// Restarting is CSS-only: `data-reset` sets `animation: none`, a reflow, then the attribute goes, so
+// the browser starts fresh animations (finished CSS animations cannot be found to restart them).
+// The server HTML is the finished scene plus a hidden button, so hydration changes no layout.
 
-const FINE = "(hover: hover) and (pointer: fine)";
 const REDUCE = "(prefers-reduced-motion: reduce)";
+const BELOW_LG = "(max-width: 63.99rem)";
+const FADE_MS = 240;
+
+/** Restarts the animations selected by `data-reset="<scope>"` in home.css. */
+function reset(el: HTMLElement, scope: "all" | "stamp") {
+  el.dataset.reset = scope;
+  void el.offsetWidth;
+  delete el.dataset.reset;
+}
 
 interface HeroStageProps {
   children: ReactNode;
   className?: string;
-  /** Rendered beside the pause control (the figure caption). */
+  /** Rendered under the art (the facts band). */
   caption?: ReactNode;
-  labels: { pause: string; play: string };
+  labels: { replay: string };
 }
 
 export function HeroStage({ children, className, caption, labels }: HeroStageProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
     if (!el || matchMedia(REDUCE).matches) return;
     el.dataset.live = "";
 
-    const io = new IntersectionObserver(([entry]) => {
-      if (entry?.isIntersecting) delete el.dataset.offscreen;
-      else el.dataset.offscreen = "";
-    });
-    io.observe(el);
+    const stamp = el.querySelector(".doc-stamp");
+    const tap = () => {
+      el.dataset.tap = "";
+      reset(el, "stamp");
+    };
+    stamp?.addEventListener("click", tap);
 
-    if (!matchMedia(FINE).matches) return () => io.disconnect();
-
-    let rect = el.getBoundingClientRect();
-    let frame = 0;
-    let x = 0;
-    let y = 0;
-    const clamp = (n: number) => Math.max(-1, Math.min(1, n));
-    const paint = () => {
-      frame = 0;
-      el.style.setProperty("--lx", x.toFixed(3));
-      el.style.setProperty("--ly", y.toFixed(3));
-    };
-    const enter = () => {
-      rect = el.getBoundingClientRect();
-    };
-    const move = (e: PointerEvent) => {
-      x = clamp(((e.clientX - rect.left) / rect.width) * 2 - 1);
-      y = clamp(((e.clientY - rect.top) / rect.height) * 2 - 1);
-      frame ||= requestAnimationFrame(paint);
-    };
-    const leave = () => {
-      cancelAnimationFrame(frame);
-      frame = 0;
-      el.style.removeProperty("--lx");
-      el.style.removeProperty("--ly");
-    };
-    el.addEventListener("pointerenter", enter);
-    el.addEventListener("pointermove", move);
-    el.addEventListener("pointerleave", leave);
+    let io: IntersectionObserver | undefined;
+    const art = el.querySelector<HTMLElement>(".doc-desk") ?? el;
+    const box = art.getBoundingClientRect();
+    const visible = Math.max(0, Math.min(box.bottom, innerHeight) - Math.max(box.top, 0)) / (box.height || 1);
+    if (matchMedia(BELOW_LG).matches && visible < 0.3) {
+      el.dataset.hold = "";
+      reset(el, "all");
+      io = new IntersectionObserver(
+        ([entry]) => {
+          // `isIntersecting` is true for any overlap: wait for 30 % of the art.
+          if (!entry || entry.intersectionRatio < 0.3) return;
+          delete el.dataset.hold;
+          io?.disconnect();
+        },
+        { threshold: 0.3 },
+      );
+      io.observe(art);
+    }
     return () => {
-      io.disconnect();
-      leave();
-      el.removeEventListener("pointerenter", enter);
-      el.removeEventListener("pointermove", move);
-      el.removeEventListener("pointerleave", leave);
+      stamp?.removeEventListener("click", tap);
+      io?.disconnect();
     };
   }, []);
 
+  const replay = () => {
+    const el = ref.current;
+    if (!el || "replaying" in el.dataset) return;
+    el.dataset.replaying = "";
+    setTimeout(() => {
+      delete el.dataset.tap;
+      reset(el, "all");
+      delete el.dataset.replaying;
+    }, FADE_MS);
+  };
+
   return (
-    <div ref={ref} className={className ? `hero-stage ${className}` : "hero-stage"} data-paused={paused ? "" : undefined}>
-      {children}
-      <div className="mt-4 flex items-start justify-between gap-4">
-        {caption}
+    <div ref={ref} className={className ? `hero-stage ${className}` : "hero-stage"}>
+      <div className="relative">
+        {children}
+        {/* The desk panel's bottom-left corner is free at every width: the note keeps a 64 px
+            (sm: 80 px) bottom margin and the stamp sits on the right. */}
         <button
           type="button"
-          className="hero-pause -mt-2.5 -mr-2.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-navy-800 ring-1 ring-navy-900/15 ring-inset transition-colors hover:bg-navy-50 hover:text-navy-900"
-          aria-label={paused ? labels.play : labels.pause}
-          title={paused ? labels.play : labels.pause}
-          onClick={() => setPaused((p) => !p)}
+          className="hero-replay absolute bottom-3 left-3 z-20 inline-flex size-11 items-center justify-center rounded-full bg-white/90 text-navy-800 shadow-sm ring-1 ring-navy-900/15 ring-inset transition-colors hover:bg-navy-50 hover:text-navy-900 sm:bottom-4 sm:left-4"
+          aria-label={labels.replay}
+          title={labels.replay}
+          onClick={replay}
         >
-          {paused ? <PlayIcon className="size-4" /> : <PauseIcon className="size-4" />}
+          <ReplayIcon className="size-4" />
         </button>
       </div>
+      {caption ? <div>{caption}</div> : null}
     </div>
   );
 }

@@ -6,8 +6,7 @@
  *   added only inside `prefers-reduced-motion: no-preference` and, for scroll-linked motion,
  *   `@supports (animation-timeline: …)`. A browser without the feature shows the finished state.
  * - Only transform, opacity and small clip-path / stroke changes animate. Never layout properties.
- * - Nothing loops, except the home hero idle loop (docs/11 Amendment A3, src/styles/home.css), which
- *   starts only with its pause control. Scroll-linked motion follows the reader; it never plays by itself.
+ * - Nothing loops. Scroll-linked motion follows the reader; it never plays by itself.
  * - Pattern files are referenced by URL (CSS mask), never inlined, so they stay out of the CSS budget.
  */
 
@@ -246,14 +245,15 @@
     }
   }
 
-  /* ---- Header: a soft shadow layer fades in once the page scrolls (opacity only). ---- */
+  /* ---- Header: a hairline and a soft shadow (opacity only). Shown by default; where the scroll
+     timeline is supported and motion is allowed they fade in over the first 8 px of scroll. ---- */
   .site-header::after {
     content: "";
     position: absolute;
     inset: 100% 0 auto;
     height: 12px;
+    border-top: 1px solid var(--color-border-subtle);
     background: linear-gradient(rgb(15 41 66 / 0.08), rgb(15 41 66 / 0));
-    opacity: 0;
     pointer-events: none;
   }
 
@@ -370,7 +370,7 @@
     .site-header::after {
       animation: fade-in linear both;
       animation-timeline: scroll(root);
-      animation-range: 0 120px;
+      animation-range: 0 8px;
     }
 
     /* Seal-text ring follows the page scroll (never time-based). */

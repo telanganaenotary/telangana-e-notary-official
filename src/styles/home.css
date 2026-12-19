@@ -1,17 +1,21 @@
 /*
- * Home page set-pieces (docs/11 Amendment A2, A3). Imported by src/app/(site)/globals.css after motion.css.
+ * Home page set-pieces (docs/11 Amendments A2–A5). Imported by src/app/(site)/globals.css after motion.css.
  *
- * The resting styles are the finished page: the hero document written, signed, stamped and ticked;
- * every rail drawn. Motion is added only under `prefers-reduced-motion: no-preference`:
- * - Hero living document: plays once on load in every browser. Lines are written, the signature is
- *   drawn, the stamp is pressed (the paper gives 1.5 px at impact) and the slip is ticked in story
- *   order. The H1 column beside it never animates, so the H1 text stays the LCP element.
- * - Hero idle loop (Amendment A3): a 14 s cycle in which the slip is re-ticked and the stamp is
- *   pressed again. It is declared paused and starts only when the HeroStage island sets
- *   `data-live` (which it never does under reduced motion), so the loop always has a pause control.
- *   `data-paused` (the control) and `data-offscreen` stop every hero animation.
+ * The resting styles are the finished page: the hero document fanned, written, ticked, signed and
+ * stamped; every rail drawn. Motion is added only under `prefers-reduced-motion: no-preference`:
+ * - Hero storyboard "One request, sealed" (A5, docs/plans/PAGE_PLAN-02-hero.md): plays once at first
+ *   paint, CSS only, ends by 3.2 s and holds. Nothing loops, so no pause control (SC 2.2.2). Every
+ *   entrance animation fills `backwards` only: hidden during its own delay, no effect after it, so
+ *   the scroll and pointer layers below take over cleanly. The HeroStage island adds Replay, stamp
+ *   tap and the start-on-view below lg. The H1 column never animates (LCP = H1 text).
+ * - Layers never share a property: entrance and scroll use `translate` / `rotate`, the pointer tilt
+ *   and depth use `transform`, opacity is used by the entrance only.
+ * - Hero pointer depth (fine pointers): ±5° tilt, translateZ depth per layer with a compensating
+ *   scale (resting size unchanged), a sheen and a moving cast shadow.
+ * - Hero scroll exit (lg + hover, scroll timelines): 6 elements over the first 70 vh.
  * - Process rail: grows with the scroll, only where `animation-timeline: view()` is supported.
- * Only transform, opacity and stroke-dashoffset animate. No SVG filters. Only the hero loop repeats.
+ * Only transform (incl. translate / rotate / scale), opacity, stroke-dashoffset and a small
+ * clip-path animate. No SVG filters. Nothing repeats.
  */
 
 @keyframes seal-pop {
@@ -30,111 +34,232 @@
   }
 }
 
-/* The paper gives under the stamp. */
-@keyframes give {
-  40% {
-    transform: translateY(1.5px) scale(0.997);
+/* ---- Hero storyboard keyframes (each runs once). ---- */
+@keyframes rule-in {
+  from {
+    transform: scaleX(0);
   }
 }
-
-/* Idle loop, 14 s. All three share the duration and the base delay, so they stay in step:
-   the four ticks are rewritten in order (row 4 ends near 83 %), then the stamp lifts for under
-   a second and is pressed again at 88.5 %, and the paper gives under it. */
-@keyframes retick {
-  0%,
-  62% {
-    opacity: 1;
-    stroke-dashoffset: 0;
-  }
-  64% {
+@keyframes panel-in {
+  from {
     opacity: 0;
-    stroke-dashoffset: 0;
   }
-  65% {
+}
+@keyframes shadow-in {
+  from {
     opacity: 0;
+  }
+}
+/* Sheets fan in from a flat, lowered pile to their resting fan (translate / rotate below). */
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--dist-md);
+    rotate: 0deg;
+  }
+}
+@keyframes ink-in {
+  from {
     stroke-dashoffset: 1;
   }
-  66% {
-    opacity: 1;
-    stroke-dashoffset: 1;
-  }
-  70%,
-  100% {
-    opacity: 1;
+  to {
     stroke-dashoffset: 0;
   }
 }
-
-@keyframes restamp {
-  0%,
-  79% {
-    opacity: 1;
-    transform: rotate(-8deg);
+@keyframes bar-in {
+  from {
+    transform: scaleY(0);
   }
-  82% {
+}
+/* The file note drops from above and settles with a 2° rotation past its rest (-2deg). */
+@keyframes slip-drop {
+  from {
     opacity: 0;
-    transform: scale(1.06) rotate(-10deg);
+    translate: 0 calc(var(--dist-lg) * -1);
+    rotate: 1deg;
   }
-  85% {
+  70% {
+    opacity: 1;
+    rotate: -4deg;
+  }
+}
+@keyframes ripple {
+  from {
+    opacity: 0.25;
+    transform: scale(1);
+  }
+  to {
     opacity: 0;
-    transform: scale(1.5) rotate(-14deg);
+    transform: scale(1.4);
   }
-  88.5% {
-    opacity: 1;
-    transform: scale(0.96) rotate(-8deg);
-  }
-  91.5%,
-  100% {
-    opacity: 1;
-    transform: rotate(-8deg);
+}
+@keyframes settle {
+  50% {
+    transform: translateY(2px);
   }
 }
 
-@keyframes regive {
-  0%,
-  88.1% {
-    transform: none;
+/* ---- Hero scroll exit keyframes (scroll(root), 0 to 70 vh). ---- */
+@keyframes lift {
+  to {
+    translate: 0 -60px;
   }
-  88.9% {
-    transform: translateY(1.5px) scale(0.997);
+}
+@keyframes spread-l {
+  from {
+    translate: var(--fx) var(--fy);
   }
-  91.5%,
-  100% {
-    transform: none;
+  to {
+    translate: calc(var(--fx) - 24px) var(--fy);
+  }
+}
+@keyframes spread-r {
+  from {
+    translate: var(--fx) var(--fy);
+  }
+  to {
+    translate: calc(var(--fx) + 24px) var(--fy);
+  }
+}
+@keyframes stamp-turn {
+  to {
+    rotate: 3deg;
+  }
+}
+@keyframes linger {
+  to {
+    translate: 0 -20px;
+  }
+}
+@keyframes drift {
+  to {
+    translate: 0 20px;
+  }
+}
+@keyframes rule-view {
+  from {
+    transform: scaleX(0);
   }
 }
 
 @layer components {
-  /* Drafting desk: fine architectural grid, navy at 4 %. */
+  /* Hero bleed (A5): how far the stage runs past the container to the viewport's right edge. */
+  .hero-bleed {
+    --hero-bleed: 0px;
+  }
+  @media (min-width: 64rem) {
+    .hero-bleed {
+      --hero-bleed: max(1.5rem, calc(50vw - 600px + 1.5rem));
+    }
+  }
+
+  /* Drafting desk: fine architectural grid, navy at 6.5 %. */
   .blueprint-grid {
     background-image:
-      linear-gradient(to right, rgb(15 41 66 / 0.04) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(15 41 66 / 0.04) 1px, transparent 1px);
+      linear-gradient(to right, rgb(15 41 66 / 0.065) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(15 41 66 / 0.065) 1px, transparent 1px);
     background-size: 24px 24px;
     background-position: -1px -1px;
   }
-  /* Crimson ribbon bookmark (notched tail). One per stage (A2 2). */
+  /* SD-3 guilloche (static file as a mask): the field behind the stack at 6 %, and the security
+     band on the sheets. Generic pattern only (docs/11 SD-3). */
+  .guilloche-field,
+  .doc-band {
+    background-color: currentColor;
+    -webkit-mask: url("/brand/pattern/guilloche-divider.svg") repeat 0 0 / 180px 18px;
+    mask: url("/brand/pattern/guilloche-divider.svg") repeat 0 0 / 180px 18px;
+  }
+  .guilloche-field {
+    opacity: 0.06;
+  }
+  .doc-band {
+    -webkit-mask: url("/brand/pattern/guilloche-divider.svg") repeat-x left center / auto 100%;
+    mask: url("/brand/pattern/guilloche-divider.svg") repeat-x left center / auto 100%;
+  }
+  /* § 00 stage numeral (docs/11 §2.3): slab 800 in navy-100 with a faint navy outline. Decorative. */
+  .stage-numeral {
+    font-size: clamp(4.5rem, 2rem + 6vw, 8rem);
+    -webkit-text-stroke: 1px rgb(15 41 66 / 0.07);
+  }
+  /* Navy ribbon bookmark (notched tail). One per stage. No crimson in the hero. */
   .stage-bookmark {
     clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
   }
 
-  /* Hero living document. */
+  /* Hero living document. The cast shadow layer (moved by the pointer light) exists from lg; below
+     lg the bottom sheet carries the shadow, so it enters with the sheets (≤ 3 animating at once). */
   .doc-shadow {
+    display: none;
     box-shadow:
       0 1px 2px rgb(15 41 66 / 0.08),
       0 12px 20px -10px rgb(15 41 66 / 0.18),
       0 36px 60px -26px rgb(15 41 66 / 0.32);
-    /* Pointer light (HeroStage): the cast shadow moves away from the pointer. */
-    transform: translate(calc(var(--lx, 0) * -10px), calc(var(--ly, 0) * -8px));
+    /* Pointer light (PointerTilt): the cast shadow moves away from the pointer. */
+    transform: translate(calc(var(--lx, 0) * -12px), calc(var(--ly, 0) * -10px));
     transition: transform 600ms var(--ease-out);
   }
-  .doc-underpage {
-    transform: translate(7px, 6px) rotate(1.6deg);
+  @media (min-width: 64rem) {
+    .doc-shadow {
+      display: block;
+    }
+  }
+  @media (max-width: 63.99rem) {
+    .doc-stamppaper {
+      box-shadow:
+        0 1px 2px rgb(15 41 66 / 0.08),
+        0 18px 32px -18px rgb(15 41 66 / 0.32);
+    }
+  }
+  /* Fan: offsets live in custom properties so the scroll spread can start from them. */
+  .doc-stamppaper,
+  .doc-affidavit {
+    translate: var(--fx) var(--fy);
+    rotate: var(--fr);
+  }
+  .doc-stamppaper {
+    --fx: -14px;
+    --fy: 10px;
+    --fr: -3.5deg;
+    --z: 0;
+  }
+  .doc-affidavit {
+    --fx: 12px;
+    --fy: 6px;
+    --fr: 3deg;
+    --z: 20;
+  }
+  @media (min-width: 30rem) {
+    .doc-stamppaper {
+      --fx: -22px;
+      --fy: 14px;
+      --fr: -4deg;
+    }
+    .doc-affidavit {
+      --fx: 18px;
+      --fy: 8px;
+      --fr: 3.5deg;
+    }
+  }
+  .doc-sheet {
+    --z: 40;
+  }
+  .doc-stamp {
+    --z: 90;
   }
   .doc-slip {
-    transform: rotate(-2deg);
+    --z: 70;
+    rotate: -2deg;
     transform-origin: 70% 0;
-    transition: transform var(--dur-base) var(--ease-out);
+  }
+  .doc-ripple {
+    opacity: 0;
+  }
+  .doc-bar {
+    transform-origin: center bottom;
+  }
+  .hero-rule,
+  .ledger-rule {
+    transform-origin: left center;
   }
   .doc-line,
   .doc-sign,
@@ -142,28 +267,50 @@
     stroke-dasharray: 1;
     stroke-dashoffset: 0;
   }
-  @media (hover: hover) {
-    .hero-stage:hover .doc-slip {
-      transform: rotate(-1.2deg) translateY(-2px);
-    }
-  }
-  /* NRI desk fact: the striped edge of an airmail envelope (crimson stays a thin detail, A2 2). */
-  .airmail-edge {
-    background: repeating-linear-gradient(
-      -45deg,
-      var(--color-seal) 0 7px,
-      transparent 7px 10px,
-      var(--color-navy-800) 10px 17px,
-      transparent 17px 20px
-    );
-  }
-  /* The pause control exists only while the loop can run. `visibility` keeps its space (no CLS). */
-  .hero-pause {
+  /* Replay exists only while the island is live (motion allowed). `visibility` keeps its space (no CLS). */
+  .hero-replay {
     visibility: hidden;
   }
-  .hero-stage[data-live] .hero-pause {
+  .hero-stage[data-live] .hero-replay {
     visibility: visible;
   }
+  .hero-stage[data-live] .doc-stamp {
+    cursor: pointer;
+  }
+
+  /* Secondary CTA: a navy ring draws in from the left (clip-path), on hover and on keyboard focus. */
+  .btn-draw {
+    position: relative;
+  }
+  .btn-draw::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border: 2px solid var(--color-navy-900);
+    border-radius: inherit;
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path var(--dur-base) var(--ease-out);
+    pointer-events: none;
+  }
+  .btn-draw:focus-visible::after {
+    clip-path: inset(0);
+  }
+  .btn-draw:active {
+    scale: 0.98;
+  }
+  /* Assurance icons lift 2 px on hover (decorative, the text carries the meaning). */
+  .trust-item svg {
+    transition: translate var(--dur-fast) var(--ease-out);
+  }
+  @media (hover: hover) {
+    .btn-draw:hover::after {
+      clip-path: inset(0);
+    }
+    .trust-item:hover svg {
+      translate: 0 -2px;
+    }
+  }
+
   /* Process showcase (navy): soft teal light and a crimson-to-teal top edge. */
   .process-glow {
     background:
@@ -187,7 +334,7 @@
       linear-gradient(160deg, var(--color-navy-900), var(--color-navy-950));
   }
 
-  /* Below-the-fold sections skip rendering while offscreen (docs/11 §7.9). Never on the sticky
+  /* Below-the-fold sections skip rendering while offscreen (docs/11 7.9). Never on the sticky
      services and FAQ sections. `auto` remembers the real size after the first render. */
   .home-cv {
     content-visibility: auto;
@@ -228,42 +375,183 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Entrance: written, signed, stamped, ticked. */
-  .doc-line {
-    stroke-dashoffset: 1;
-    animation: draw 340ms var(--ease-in-out) var(--d, 0ms) both;
+  /* ---- Storyboard (ms): rule 0 · panel 200 · sheets 200/290/380 · lines 700 + 70i · ledger
+     700/820 · note 1100 · ticks 1400 + 300i · signature 2000 · stamp 2640 · impact 2870. ---- */
+  .hero-rule {
+    animation: rule-in 400ms var(--ease-out) backwards;
   }
-  .doc-sign {
-    stroke-dashoffset: 1;
-    animation: draw 520ms var(--ease-in-out) 1450ms both;
+  .doc-stamppaper {
+    animation: sheet-in 520ms var(--ease-spring) 200ms backwards;
   }
-  .doc-stamp .stamp {
-    animation:
-      stamp var(--dur-slow) var(--ease-out) 2000ms both,
-      restamp 14s var(--ease-in-out) 4s infinite;
-    animation-play-state: running, paused;
+  .doc-affidavit {
+    animation: sheet-in 520ms var(--ease-spring) 290ms backwards;
   }
   .doc-sheet {
-    animation:
-      give 300ms var(--ease-out) 2200ms,
-      regive 14s linear 4s infinite;
-    animation-play-state: running, paused;
+    animation: sheet-in 520ms var(--ease-spring) 380ms backwards;
+  }
+  .doc-line {
+    animation: ink-in var(--line-dur, 180ms) var(--ease-in-out) var(--d, 0ms) backwards;
+  }
+  .doc-slip {
+    animation: slip-drop 520ms var(--ease-spring) 1100ms backwards;
   }
   .doc-tick {
-    stroke-dashoffset: 1;
-    animation:
-      draw 260ms var(--ease-out) var(--d, 0ms) both,
-      retick 14s var(--ease-in-out) calc(4s + var(--i, 0) * 600ms) infinite;
-    animation-play-state: running, paused;
+    animation: ink-in 260ms var(--ease-out) var(--d, 0ms) backwards;
+  }
+  .doc-bar {
+    animation: bar-in 260ms var(--ease-out) var(--d, 0ms) backwards;
+  }
+  .doc-sign {
+    animation: ink-in 600ms var(--ease-in-out) 2000ms backwards;
+  }
+  /* §5.4 stamp keyframe (motion.css); impact at 55 %: 2640 + 0.55 x 420 = 2871 ms. */
+  .doc-stamp .stamp {
+    animation: stamp 420ms var(--ease-out) 2640ms backwards;
+  }
+  .doc-ripple {
+    animation: ripple 330ms var(--ease-out) 2870ms;
   }
 
-  /* Idle loop: only once the island is live, and never while paused or offscreen. */
-  .hero-stage[data-live] :is(.doc-stamp .stamp, .doc-sheet, .doc-tick) {
-    animation-play-state: running;
+  /* Desktop extras. Below lg (≤ 3 animating at once): no panel fade, no shadow fade, no settle;
+     shorter line writing; ledger hairlines draw on their own view instead of with the stage. */
+  @media (min-width: 64rem) {
+    .doc-panel {
+      animation: panel-in 400ms var(--ease-out) 200ms backwards;
+    }
+    .doc-shadow {
+      animation: shadow-in 520ms var(--ease-out) 380ms backwards;
+    }
+    .doc-settle {
+      animation: settle 160ms var(--ease-out) 2870ms;
+    }
+    .ledger-rule {
+      animation: rule-in 400ms var(--ease-out) var(--d, 0ms) backwards;
+    }
   }
-  .hero-stage:is([data-paused], [data-offscreen]) :is(.doc-line, .doc-sign, .doc-stamp .stamp, .doc-sheet, .doc-tick) {
-    animation-play-state: paused;
+  @media (max-width: 63.99rem) {
+    .doc-line {
+      --line-dur: 140ms;
+    }
+    @supports (animation-timeline: view()) {
+      .ledger-rule {
+        animation: rule-view linear both;
+        animation-timeline: view();
+        animation-range: entry 10% cover 30%;
+      }
+    }
   }
+
+  /* Soft replay: the stack and the note fade out, then the island restarts the storyboard. The
+     transition exists only while fading out, so it never fights the restarted entrance. */
+  .hero-stage[data-replaying] :is(.doc-stack, .doc-slip) {
+    opacity: 0;
+    transition: opacity 220ms var(--ease-out);
+  }
+  /* Restart hooks (HeroStage): `animation: none` for one reflow starts fresh animations. The desk
+     panel keeps its finished fade, so Replay never blinks the desk. */
+  .hero-stage[data-reset="all"] *:not(.doc-panel),
+  .hero-stage[data-reset="stamp"] :is(.doc-stamp .stamp, .doc-ripple, .doc-settle) {
+    animation: none !important;
+  }
+  /* Held below lg until 30 % of the art is in view: paused at the start, so hidden by the
+     backwards fill (the island only sets this after it has checked visibility). */
+  .hero-stage[data-hold] * {
+    animation-play-state: paused !important;
+  }
+  /* Stamp tap: the stamp lands at once; ripple and settle keep their offset from it (230 ms). */
+  .hero-stage[data-tap] .doc-stamp .stamp {
+    animation-delay: 0ms;
+  }
+  .hero-stage[data-tap] :is(.doc-ripple, .doc-settle) {
+    animation-delay: 230ms;
+  }
+
+  /* Pointer depth (desktop fine pointers). ±5° tilt; layers at translateZ 0/20/40 (sheets), 70
+     (note), 90 (stamp), each scaled back so the resting size is unchanged; a sheen follows the
+     pointer on the agreement. `will-change` only while the pointer is on the stage. */
+  @media (hover: hover) and (pointer: fine) {
+    .doc-desk {
+      perspective: 1200px;
+    }
+    .doc-stack,
+    .doc-tilt,
+    .doc-settle {
+      transform-style: preserve-3d;
+    }
+    .doc-tilt {
+      transform: rotateX(calc(var(--ly, 0) * -5deg)) rotateY(calc(var(--lx, 0) * 5deg));
+      transition: transform 600ms var(--ease-out);
+    }
+    :is(.doc-stamppaper, .doc-affidavit, .doc-sheet, .doc-stamp) {
+      transform: translateZ(calc(var(--z) * 1px)) scale(calc(1 - var(--z) / 1200));
+    }
+    .doc-slip {
+      transform: rotateX(calc(var(--ly, 0) * -5deg)) rotateY(calc(var(--lx, 0) * 5deg)) translateZ(70px) scale(calc(1 - 70 / 1200));
+      transition: transform 600ms var(--ease-out);
+    }
+    .pointer-tilt[data-pointer] :is(.doc-tilt, .doc-slip) {
+      will-change: transform;
+    }
+    .doc-sheen::after {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(closest-side, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0) 45%, rgb(15 41 66 / 0.05));
+      opacity: 0;
+      transform: translate(calc(var(--lx, 0) * 30%), calc(var(--ly, 0) * 30%));
+      transition:
+        opacity 300ms var(--ease-out),
+        transform 600ms var(--ease-out);
+    }
+    .pointer-tilt[data-pointer] .doc-sheen::after {
+      opacity: 1;
+    }
+  }
+
+  /* Scroll exit (desktop with hover; never on touch): 6 elements over the first 70 vh. At scroll 0
+     every one is at rest. Entrance animations are listed after the scroll ones so they win while
+     they run, and fill backwards only, so the scroll layer governs once they end. */
+  @supports (animation-timeline: scroll()) {
+    @media (hover: hover) and (min-width: 64rem) {
+      .doc-stack {
+        animation: lift linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 70vh;
+      }
+      .doc-stamppaper {
+        animation:
+          spread-l linear both,
+          sheet-in 520ms var(--ease-spring) 200ms backwards;
+        animation-timeline: scroll(root), auto;
+        animation-range: 0 70vh, normal;
+      }
+      .doc-affidavit {
+        animation:
+          spread-r linear both,
+          sheet-in 520ms var(--ease-spring) 290ms backwards;
+        animation-timeline: scroll(root), auto;
+        animation-range: 0 70vh, normal;
+      }
+      .doc-stamp {
+        animation: stamp-turn linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 70vh;
+      }
+      .doc-slip {
+        animation:
+          linger linear both,
+          slip-drop 520ms var(--ease-spring) 1100ms backwards;
+        animation-timeline: scroll(root), auto;
+        animation-range: 0 70vh, normal;
+      }
+      .hero-copy {
+        animation: drift linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 70vh;
+      }
+    }
+  }
+
   @supports (animation-timeline: view()) {
     .rail-fill-x {
       animation: grow-x linear both;
@@ -289,11 +577,24 @@
 }
 
 @media print {
+  .hero-rule,
+  .ledger-rule,
+  .doc-panel,
+  .doc-shadow,
+  .doc-settle,
+  .doc-stamppaper,
+  .doc-affidavit,
+  .doc-sheet,
   .doc-line,
   .doc-sign,
   .doc-tick,
-  .doc-sheet,
+  .doc-bar,
+  .doc-slip,
+  .doc-stamp,
   .doc-stamp .stamp,
+  .doc-ripple,
+  .doc-stack,
+  .hero-copy,
   .rail-fill-x,
   .rail-fill-y,
   .rail-tip,

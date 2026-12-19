@@ -1,15 +1,11 @@
-"use client";
-
-import { usePathname } from "next/navigation";
 import { InfoIcon } from "@/components/ui/icons";
 import { Container } from "./container";
 
-// Non-affiliation strip (docs/02 §4.1, docs/05 §2.2): every public page except home, top, always visible,
-// not dismissible. role="note", 14 px, amber-800 on amber-50 (6.84:1).
+// Non-affiliation strip (docs/02 §4.1, docs/05 §2.2, product guardrail 1): every public page,
+// including home, top, always visible, not dismissible. role="note", 14 px, amber-800 on amber-50
+// (6.84:1). Server Component: no client JS.
 
 export function NonAffiliationStrip({ text }: { text: string }) {
-  // Hidden on the home page only (owner request); shown on every other page.
-  if (usePathname() === "/") return null;
   return (
     <div role="note" className="border-b border-amber-brand bg-amber-50 text-small text-amber-800">
       <Container className="flex items-center gap-2 py-2">
