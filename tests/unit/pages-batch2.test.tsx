@@ -80,8 +80,8 @@ describe('home (T9.22 to T9.24, docs/11 Amendment A2)', () => {
     expect(visible).not.toMatch(/>\s*[1-5]\s*<\/span>/);
   });
 
-  it('has the lifecycle list, the 5 process stations and 6 native FAQ items', () => {
-    expect(count(out, /<ol[ >]/g)).toBe(2);
+  it('has the lifecycle list, the denomination scale, the 5 process stations and 6 native FAQ items', () => {
+    expect(count(out, /<ol[ >]/g)).toBe(3);
     expect(home.howItWorks.steps).toHaveLength(5);
     for (const step of home.howItWorks.steps) expect(out).toContain(esc(step.title));
     expect(count(out, 'class="process-step ')).toBe(5);

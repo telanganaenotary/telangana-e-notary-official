@@ -11,6 +11,7 @@ import { ServiceIcon } from '@/components/services/service-icon';
 import { home } from '@/content/en/home';
 import { HOME_PHOTOS } from '@/data/home-media';
 import { SITE } from '@/data/site';
+import { DENOMINATIONS } from '@/data/stamp/denominations';
 import { SERVICE_KEYS } from '@/lib/domain/services/keys';
 import type { HomeIconName } from '@/lib/i18n/types';
 
@@ -122,13 +123,15 @@ describe('living document (docs/11 Amendment A3)', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('shows the facts as a caption list, not chips', () => {
+  it('shows the stamp range from the denomination data and the NRI countries as a list', () => {
     const facts = html(<DocumentFacts facts={hero.lifecycle.facts} />);
-    expect(facts).toMatch(/^<dl/);
-    for (const f of hero.lifecycle.facts) {
-      expect(facts).toContain(`>${esc(f.label)}</dt>`);
-      expect(facts).toContain(`>${esc(f.value)}</dd>`);
-    }
+    expect(facts).toContain(esc(hero.lifecycle.facts.stampPaper.label));
+    expect(facts).toContain(`<ol aria-label="${esc(hero.lifecycle.facts.stampPaper.scaleLabel)}"`);
+    for (const d of DENOMINATIONS) expect(facts).toContain(`>${d.label}</span>`);
+    expect(facts.match(/<li[ >]/g)?.length).toBe(DENOMINATIONS.length + hero.lifecycle.facts.nriDesk.countries.length);
+    for (const c of hero.lifecycle.facts.nriDesk.countries) expect(facts).toContain(`<li>${c}</li>`);
+    expect(facts).toContain('airmail-edge');
+    expect(facts).not.toMatch(/rounded-full/);
   });
 
   it('wraps the art in the HeroStage island with a pause control that starts hidden', () => {

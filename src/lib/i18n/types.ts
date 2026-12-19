@@ -178,7 +178,11 @@ export interface HomeDictionary {
       label: string;
       caption: string;
       steps: readonly string[];
-      facts: readonly { label: string; value: string }[];
+      facts: {
+        /** The range itself is computed from src/data/stamp/denominations.ts (single source). */
+        stampPaper: { label: string; unit: string; scaleLabel: string };
+        nriDesk: { label: string; countries: readonly string[] };
+      };
       art: { sheetTitle: string; stampText: string };
       motion: { pause: string; play: string };
     };

@@ -32,10 +32,10 @@ export const home = {
       label: "File movement",
       caption: "One request, from your enquiry to your door",
       steps: ["Online enquiry", "Team call-back", "Razorpay payment link", "Delivered to you"],
-      facts: [
-        { label: "Non-judicial stamp paper", value: "\u20b910 \u2013 \u20b91,000 face value" },
-        { label: "NRI desk", value: "USA \u00b7 UAE \u00b7 UK \u00b7 Canada" },
-      ],
+      facts: {
+        stampPaper: { label: "Non-judicial stamp paper", unit: "face value", scaleLabel: "Preset denominations" },
+        nriDesk: { label: "NRI desk", countries: ["USA", "UAE", "UK", "Canada"] },
+      },
       // TODO(owner): confirm the stamp text (docs/11 §10.3) and the generic sheet title.
       art: { sheetTitle: "AGREEMENT", stampText: "DRAFT PREPARED" },
       motion: { pause: "Pause animation", play: "Play animation" },

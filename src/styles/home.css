@@ -37,7 +37,9 @@
   }
 }
 
-/* Idle loop, 14 s. All three share the duration and the base delay, so they stay in step. */
+/* Idle loop, 14 s. All three share the duration and the base delay, so they stay in step:
+   the four ticks are rewritten in order (row 4 ends near 83 %), then the stamp lifts for under
+   a second and is pressed again at 88.5 %, and the paper gives under it. */
 @keyframes retick {
   0%,
   62% {
@@ -65,23 +67,23 @@
 
 @keyframes restamp {
   0%,
-  58% {
+  79% {
     opacity: 1;
     transform: rotate(-8deg);
   }
-  62% {
+  82% {
     opacity: 0;
     transform: scale(1.06) rotate(-10deg);
   }
-  84% {
+  85% {
     opacity: 0;
     transform: scale(1.5) rotate(-14deg);
   }
-  88% {
+  88.5% {
     opacity: 1;
     transform: scale(0.96) rotate(-8deg);
   }
-  91%,
+  91.5%,
   100% {
     opacity: 1;
     transform: rotate(-8deg);
@@ -90,13 +92,13 @@
 
 @keyframes regive {
   0%,
-  87.6% {
+  88.1% {
     transform: none;
   }
-  88.4% {
+  88.9% {
     transform: translateY(1.5px) scale(0.997);
   }
-  91%,
+  91.5%,
   100% {
     transform: none;
   }
@@ -144,6 +146,16 @@
     .hero-stage:hover .doc-slip {
       transform: rotate(-1.2deg) translateY(-2px);
     }
+  }
+  /* NRI desk fact: the striped edge of an airmail envelope (crimson stays a thin detail, A2 2). */
+  .airmail-edge {
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--color-seal) 0 7px,
+      transparent 7px 10px,
+      var(--color-navy-800) 10px 17px,
+      transparent 17px 20px
+    );
   }
   /* The pause control exists only while the loop can run. `visibility` keeps its space (no CLS). */
   .hero-pause {

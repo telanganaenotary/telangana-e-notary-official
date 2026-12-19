@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { InkStamp } from "@/components/ui/ink-stamp";
+import { DENOMINATIONS } from "@/data/stamp/denominations";
 import type { HomeDictionary } from "@/lib/i18n/types";
 import { EYEBROW } from "./classes";
 
@@ -138,7 +139,7 @@ export function LivingDocument({ lifecycle }: { lifecycle: Lifecycle }) {
           <Sheet title={lifecycle.art.sheetTitle} />
           <span className="stage-bookmark absolute -top-1.5 right-[16%] h-10 w-2.5 bg-seal" />
         </div>
-        <div className="doc-stamp absolute right-[-6%] bottom-[5%] w-[36%]">
+        <div className="doc-stamp absolute right-[-3%] bottom-[5%] w-[35%]">
           <InkStamp id="hero-doc-stamp" text={lifecycle.art.stampText} className="block h-auto w-full" />
         </div>
       </div>
@@ -162,16 +163,52 @@ export function LivingDocument({ lifecycle }: { lifecycle: Lifecycle }) {
   );
 }
 
-/** Figure caption under the desk: two short facts, set as an editorial caption, not as chips. */
+/**
+ * Two facts under the desk, each with its own material cue instead of identical chips:
+ * - Stamp paper: an engraved ink rule, the face-value range in large slab numerals and a ruler
+ *   marking the preset denominations (from src/data/stamp/denominations.ts, the form's source).
+ * - NRI desk: an airmail-envelope edge and the countries as a short destination list.
+ */
 export function DocumentFacts({ facts }: { facts: Lifecycle["facts"] }) {
+  const [first] = DENOMINATIONS;
+  const last = DENOMINATIONS.at(-1) ?? first;
   return (
-    <dl className="grid grid-cols-2 gap-x-4 text-xs sm:flex sm:gap-x-5">
-      {facts.map((fact, index) => (
-        <div key={fact.label} className={index > 0 ? "border-l border-border-subtle pl-4 sm:pl-5" : undefined}>
-          <dt className="font-semibold tracking-wide text-text-muted uppercase">{fact.label}</dt>
-          <dd className="mt-0.5 font-display text-small font-bold text-navy-900 tabular-nums">{fact.value}</dd>
+    <div className="grid min-w-0 flex-1 gap-6 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] sm:gap-8">
+      <div className="min-w-0 border-t-2 border-navy-900 pt-3">
+        <p className={`${EYEBROW} text-text-muted`}>{facts.stampPaper.label}</p>
+        <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2">
+          <span className="font-display text-[1.75rem] leading-none font-extrabold tracking-[-0.02em] text-navy-900 tabular-nums">
+            {first.label}
+            <span className="mx-1 font-bold text-navy-900/35">&ndash;</span>
+            {last.label}
+          </span>
+          <span className="text-small text-text-secondary">{facts.stampPaper.unit}</span>
+        </p>
+        <div className="relative mt-3.5">
+          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-navy-900/25" />
+          <ol aria-label={facts.stampPaper.scaleLabel} className="relative flex justify-between">
+            {DENOMINATIONS.map((d, index) => {
+              const end = index === 0 || index === DENOMINATIONS.length - 1;
+              return (
+                <li key={d.id} className="flex flex-col items-center first:items-start last:items-end">
+                  <span aria-hidden="true" className={end ? "h-2.5 w-0.5 bg-navy-900" : "h-1.5 w-px bg-navy-900/50"} />
+                  <span className={`mt-1 text-[0.6875rem] leading-none tabular-nums ${end ? "font-bold text-navy-900" : "text-text-muted"}`}>{d.label}</span>
+                </li>
+              );
+            })}
+          </ol>
         </div>
-      ))}
-    </dl>
+      </div>
+
+      <div className="relative min-w-0 pt-3">
+        <span aria-hidden="true" className="airmail-edge absolute inset-x-0 top-0 h-[3px]" />
+        <p className={`${EYEBROW} text-text-muted`}>{facts.nriDesk.label}</p>
+        <ul className="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-0.5 font-display text-[1.0625rem] leading-snug font-bold text-navy-900">
+          {facts.nriDesk.countries.map((country) => (
+            <li key={country}>{country}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
   );
 }
