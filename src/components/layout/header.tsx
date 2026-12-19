@@ -1,30 +1,33 @@
 import Link from "next/link";
 import type { CommonDictionary } from "@/lib/i18n/types";
 import { ButtonLink } from "@/components/ui/button";
+import { Seal } from "@/components/ui/seal";
 import { Container } from "./container";
 import { MobileNav } from "./mobile-nav";
+import { LockupWordmark, ShortWordmark } from "./wordmark";
 
-// Header (docs/02 §4.1): white, sticky, 64 px. Desktop nav + "Start a request" CTA at lg;
-// below lg the MobileNav island. Static labels only (tech.md §2).
-// The wordmark is a text placeholder until the owner supplies the SVG lockup (docs/02 §3).
+// Header (docs/02 §4.1, docs/11 D1): white, sticky, 64 px. Nothing in it animates on load (it is
+// above the fold); a soft shadow layer fades in once the page scrolls (.site-header::after).
+// Logo (docs/02 §3): full lockup from 360 px (seal + two-line wordmark, 145 px wide, above the
+// 140 px minimum), seal + short wordmark below that. The link's aria-label names the brand; the
+// SVGs are decorative. Desktop nav + "Start a request" at lg; below lg the MobileNav island.
+// Static labels only (tech.md §2).
 
 export function Header({ dict }: { dict: CommonDictionary["header"] }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-border-subtle bg-white">
+    <header className="site-header sticky top-0 z-40 border-b border-border-subtle bg-white">
       <Container className="relative flex h-16 items-center justify-between gap-4">
-        <Link href="/" aria-label={dict.homeLabel} className="flex flex-col rounded-control no-underline">
-          {/* Brand wordmark: the one permitted hard-coded string (structure.md §4). */}
-          <span className="font-display text-lg leading-tight font-extrabold tracking-wide text-navy-900">
-            TELANGANA <span className="tracking-normal">eNOTARY</span>
-          </span>
-          <span aria-hidden="true" className="mt-0.5 h-1 w-full rounded-full bg-teal-brand" />
+        <Link href="/" aria-label={dict.homeLabel} className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-control">
+          <Seal className="size-10 shrink-0 min-[360px]:size-11.5" />
+          <LockupWordmark className="hidden h-11.5 w-auto min-[360px]:block" />
+          <ShortWordmark className="h-6 w-auto min-[360px]:hidden" />
         </Link>
 
         <nav aria-label={dict.navLabel} className="hidden lg:block">
           <ul className="flex items-center gap-1">
             {dict.nav.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="inline-flex min-h-12 items-center rounded-control px-3 font-semibold text-text underline-offset-4 hover:underline">
+                <Link href={l.href} className="ink-underline inline-flex min-h-12 items-center rounded-control px-3 font-semibold text-text">
                   {l.label}
                 </Link>
               </li>
@@ -32,7 +35,9 @@ export function Header({ dict }: { dict: CommonDictionary["header"] }) {
           </ul>
         </nav>
 
-        <ButtonLink href={dict.cta.href} className="hidden lg:inline-flex">
+        {/* max-lg:hidden, not `hidden lg:inline-flex`: ButtonLink always sets inline-flex, which Tailwind
+            emits after `hidden`, so `hidden` alone never hid the CTA on small screens. */}
+        <ButtonLink href={dict.cta.href} className="btn-ink max-lg:hidden">
           {dict.cta.label}
         </ButtonLink>
 

@@ -1,0 +1,173 @@
+import { readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { Footer } from '@/components/layout/footer';
+import { Header } from '@/components/layout/header';
+import { PleadingMargin } from '@/components/layout/pleading-margin';
+import { ScrollProgress } from '@/components/layout/scroll-progress';
+import { SEAL_RING_TEXT } from '@/components/layout/site-shell';
+import { GuillocheCorner, GuillocheDivider } from '@/components/ui/guilloche';
+import { Reveal, staggerIndex } from '@/components/ui/reveal';
+import { Seal } from '@/components/ui/seal';
+import { SectionLabel } from '@/components/ui/section-label';
+import { common } from '@/content/en/common';
+import { SITE, SITE_ADDRESS_LINES } from '@/data/site';
+
+const html = renderToStaticMarkup;
+const read = (file: string) => readFileSync(join(process.cwd(), file), 'utf8');
+const unescape = (s: string) => s.replace(/&amp;/g, '&').replace(/&#x27;/g, "'").replace(/&quot;/g, '"');
+
+describe('motion primitives (docs/11 §5)', () => {
+  it('Reveal adds a class only, so content is in the HTML without JS', () => {
+    expect(html(<Reveal>Text</Reveal>)).toBe('<div class="reveal">Text</div>');
+    expect(html(<Reveal as="ul" stagger className="grid"><li style={staggerIndex(2)}>a</li></Reveal>)).toBe(
+      '<ul class="reveal-stagger grid"><li style="--i:2">a</li></ul>',
+    );
+  });
+
+  it('SectionLabel prints a zero-padded § number hidden from assistive technology', () => {
+    const out = html(<SectionLabel index={1}>Services</SectionLabel>);
+    expect(out).toContain('<span aria-hidden="true">§ 01 · </span>Services');
+    expect(out).toContain('text-teal-700');
+    expect(html(<SectionLabel index={12} tone="on-dark">X</SectionLabel>)).toContain('text-teal-300');
+  });
+
+  it('Seal is decorative by default and labelled on request', () => {
+    expect(html(<Seal />)).toContain('aria-hidden="true"');
+    const labelled = html(<Seal label="Telangana eNotary" />);
+    expect(labelled).toContain('role="img"');
+    expect(labelled).toContain('aria-label="Telangana eNotary"');
+    expect(labelled).not.toContain('aria-hidden');
+  });
+
+  it('decorative devices are aria-hidden', () => {
+    for (const node of [<GuillocheDivider key="d" />, <GuillocheCorner key="c" tone="on-dark" />, <ScrollProgress key="s" />]) {
+      expect(html(node)).toContain('aria-hidden="true"');
+    }
+    expect(html(<PleadingMargin as="section">x</PleadingMargin>)).toBe('<section class="pleading-margin">x</section>');
+  });
+
+  it('new chrome and motion components are Server Components', () => {
+    for (const file of [
+      'src/components/ui/reveal.tsx',
+      'src/components/ui/section-label.tsx',
+      'src/components/ui/seal.tsx',
+      'src/components/ui/guilloche.tsx',
+      'src/components/layout/scroll-progress.tsx',
+      'src/components/layout/pleading-margin.tsx',
+      'src/components/layout/wordmark.tsx',
+      'src/components/layout/seal-ring.tsx',
+      'src/components/layout/signature-stroke.tsx',
+      'src/components/layout/header.tsx',
+      'src/components/layout/footer.tsx',
+    ]) {
+      expect(read(file), file).not.toMatch(/['"]use client['"]/);
+    }
+  });
+});
+
+describe('motion.css gating (docs/11 §4, §5, §9)', () => {
+  const css = read('src/styles/motion.css').replace(/\/\*[\s\S]*?\*\//g, '');
+
+  it('is imported by globals.css and carries the reduced-motion safety net', () => {
+    expect(read('src/app/(site)/globals.css')).toContain('@import "../../styles/motion.css";');
+    expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*\{\s*\*,\s*\*::before,\s*\*::after\s*\{[^}]*animation-duration: 0\.01ms !important/);
+  });
+
+  it('declares the motion tokens', () => {
+    for (const token of ['--dur-instant: 100ms', '--dur-base: 280ms', '--dur-stage: 900ms', '--ease-out:', '--ease-spring:', '--dist-md: 20px']) {
+      expect(css).toContain(token);
+    }
+  });
+
+  it('keeps every animation and scroll timeline inside the no-preference block', () => {
+    const motionStart = css.indexOf('@media (prefers-reduced-motion: no-preference)');
+    expect(motionStart).toBeGreaterThan(0);
+    const before = css.slice(0, motionStart);
+    expect(before).not.toMatch(/animation(?:-timeline)?\s*:/);
+    expect(css.slice(motionStart)).toContain('@supports (animation-timeline: view())');
+  });
+
+  it('never animates layout properties', () => {
+    const keyframes = [...css.matchAll(/@keyframes [\w-]+ \{([\s\S]*?)\n\}/g)].map((m) => m[1] ?? '');
+    expect(keyframes.length).toBeGreaterThan(0);
+    for (const body of keyframes) {
+      const props = [...body.matchAll(/([a-z-]+)\s*:/g)].map((m) => m[1]);
+      for (const p of props) expect(['opacity', 'transform', 'stroke-dashoffset']).toContain(p);
+    }
+  });
+
+  it('references pattern files by URL instead of inlining them', () => {
+    expect(css).toContain('url("/brand/pattern/guilloche-divider.svg")');
+    expect(css).not.toMatch(/data:image\/svg/);
+  });
+
+  it('never applies content-visibility to the sticky header', () => {
+    const header = /\.site-header\s*\{[^}]*\}/.exec(css)?.[0] ?? '';
+    expect(header).not.toContain('content-visibility');
+  });
+});
+
+describe('pattern assets (docs/11 §11)', () => {
+  it.each(['guilloche-divider.svg', 'guilloche-corner.svg', 'grain.svg'])('%s is a navy SVG of at most 8 KB', (name) => {
+    const file = `public/brand/pattern/${name}`;
+    expect(statSync(join(process.cwd(), file)).size).toBeLessThanOrEqual(8 * 1024);
+    const svg = read(file);
+    expect(svg.startsWith('<svg')).toBe(true);
+    expect(svg).toContain('#0F2942');
+    expect(svg).not.toMatch(/<text|<image|<script|feTurbulence/);
+  });
+});
+
+describe('global chrome', () => {
+  it('header: one labelled home link with decorative logo SVGs, no motion classes on load', () => {
+    const out = html(<Header dict={common.header} />);
+    expect(out).toContain(`aria-label="${common.header.homeLabel}"`);
+    expect(out).toContain('class="site-header sticky top-0');
+    expect(out.match(/<svg[^>]*aria-hidden="true"/g)?.length).toBeGreaterThanOrEqual(3);
+    expect(out).not.toMatch(/\breveal\b|\bstamp\b/);
+    expect(out).not.toMatch(/Government|Official|Department/);
+  });
+
+  it('footer keeps every legal string, link, address line and the email', () => {
+    const out = unescape(
+      html(
+        <Footer
+          dict={common.footer}
+          serviceLabels={common.serviceLabels}
+          addressLines={SITE_ADDRESS_LINES}
+          email={SITE.email.support}
+          sealRingText={SEAL_RING_TEXT}
+        />,
+      ),
+    );
+    const f = common.footer;
+    const strings = [
+      f.servicesHeading,
+      f.documents.heading,
+      f.legal.heading,
+      f.contactHeading,
+      f.addressLabel,
+      f.hoursLabel,
+      f.hoursValue,
+      f.emailLabel,
+      f.grievance.label,
+      f.disclaimerHeading,
+      f.disclaimerLink.label,
+      f.copyright,
+      ...f.disclaimer,
+      ...SITE_ADDRESS_LINES,
+      ...Object.values(common.serviceLabels),
+      ...f.documents.links.map((l) => l.label),
+      ...f.legal.links.map((l) => l.label),
+    ];
+    for (const s of strings) expect(out).toContain(s);
+    expect(out).toContain(`href="mailto:${SITE.email.support}"`);
+    expect(out).toContain('data-surface="dark"');
+  });
+
+  it('seal ring uses only the approved factual text', () => {
+    expect(SEAL_RING_TEXT).toBe('SHREE KRISHNA NON JUDICIAL STAMP · SIRPUR KAGAZNAGAR · ');
+  });
+});

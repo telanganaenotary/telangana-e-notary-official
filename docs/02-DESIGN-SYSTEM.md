@@ -1,5 +1,7 @@
 # 02 · Design System, Accessibility (WCAG 2.1 AA) and Conversion UX
 
+> Parts superseded by docs/11-UI-MOTION-STANDARD.md (see §1).
+
 Brand is **locked**. This document turns it into tokens and rules that pass AA. Contrast ratios below were computed with the WCAG 2.1 relative-luminance formula.
 
 ## 1. Colour tokens

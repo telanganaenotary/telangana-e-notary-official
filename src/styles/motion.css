@@ -1,0 +1,400 @@
+/*
+ * Motion tokens and CSS-only primitives (docs/11 §4, §5, §9). Imported by src/app/(site)/globals.css.
+ *
+ * Rules that every block below follows:
+ * - Content is visible by default. The base style of every class is its finished state; motion is
+ *   added only inside `prefers-reduced-motion: no-preference` and, for scroll-linked motion,
+ *   `@supports (animation-timeline: …)`. A browser without the feature shows the finished state.
+ * - Only transform, opacity and small clip-path / stroke changes animate. Never layout properties.
+ * - Nothing loops. Scroll-linked motion follows the reader; it never plays by itself.
+ * - Pattern files are referenced by URL (CSS mask), never inlined, so they stay out of the CSS budget.
+ */
+
+@layer base {
+  :root {
+    /* durations */
+    --dur-instant: 100ms;
+    --dur-fast: 180ms;
+    --dur-base: 280ms;
+    --dur-slow: 520ms;
+    --dur-stage: 900ms; /* one-off set-piece, runs once */
+
+    /* easings */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --ease-spring: linear(0, 0.55 12%, 0.95 28%, 1.06 42%, 1.02 58%, 0.995 75%, 1);
+
+    /* travel distances */
+    --dist-sm: 8px;
+    --dist-md: 20px;
+    --dist-lg: 40px;
+  }
+
+  /* Shorter travel on small touch screens. */
+  @media (max-width: 767px) {
+    :root {
+      --dist-md: 12px;
+      --dist-lg: 24px;
+    }
+  }
+
+  /* Global safety net (docs/11 §9): reduced motion ends every animation and transition at once. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(var(--dist-md));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes stamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.6) rotate(-14deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.96) rotate(-8deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-8deg);
+  }
+}
+
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@layer components {
+  /* ---- 5.5 Line and signature draw: SVG paths carry pathLength="1". Default: fully drawn. ---- */
+  .draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+
+  /* ---- 5.4 Stamp: present and tilted by default; lands once when motion is allowed. ---- */
+  .stamp {
+    transform: rotate(-8deg);
+  }
+
+  /* ---- 5.2 Reading progress: hidden unless it can follow the scroll. ---- */
+  .scroll-progress {
+    display: none;
+  }
+
+  /* ---- 5.7 Folded corner. The cut triangle takes the section colour (--fold-bg), the flap is navy-100. ---- */
+  .card-fold {
+    position: relative;
+  }
+  .card-fold::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    width: 28px;
+    height: 28px;
+    background: linear-gradient(225deg, var(--fold-bg, var(--color-surface)) 50%, var(--color-navy-100) 50%);
+    border-bottom-left-radius: 4px;
+    transform-origin: top right;
+    transition: transform var(--dur-base) var(--ease-out);
+    pointer-events: none;
+  }
+  .card-fold:is(:hover, :focus-within)::after {
+    transform: scale(1.35);
+  }
+
+  /* ---- 5.6 Ink underline for nav links: scaleX on a pseudo-element, never text-decoration. ---- */
+  .ink-underline {
+    position: relative;
+  }
+  .ink-underline::after {
+    content: "";
+    position: absolute;
+    inset: auto 0.75rem 0.625rem;
+    height: 2px;
+    background: var(--color-teal-700);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  .ink-underline:focus-visible::after,
+  .ink-underline:active::after {
+    transform: scaleX(1);
+  }
+
+  /* ---- 5.6 Primary button ink sweep: navy fill slides in behind the label (white on navy 14.8:1). ---- */
+  .btn-ink {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .btn-ink::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-navy-900);
+    transform: translateX(-101%);
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  .btn-ink:focus-visible::before {
+    transform: none;
+  }
+  .btn-ink:active {
+    scale: 0.98;
+  }
+
+  @media (hover: hover) {
+    .ink-underline:hover::after {
+      transform: scaleX(1);
+    }
+    .btn-ink:hover::before {
+      transform: none;
+    }
+  }
+
+  /* ---- SD-3 Guilloche: navy pattern file used as a mask, so one file serves light and dark. ---- */
+  .guilloche-divider,
+  .guilloche-corner {
+    background-color: currentColor;
+    -webkit-mask: var(--pattern) repeat-x center / auto 100%;
+    mask: var(--pattern) repeat-x center / auto 100%;
+  }
+  .guilloche-divider {
+    --pattern: url("/brand/pattern/guilloche-divider.svg");
+    height: 24px;
+  }
+  .guilloche-corner {
+    --pattern: url("/brand/pattern/guilloche-corner.svg");
+    width: 64px;
+    height: 64px;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-size: 100%;
+    mask-size: 100%;
+  }
+
+  /* ---- SD-1 Pleading margin: double hairline (1 px + 1 px, 3 px apart) in the left gutter, lg+. ---- */
+  .pleading-margin {
+    position: relative;
+  }
+  .pleading-margin::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: max(0.5rem, calc(50% - 600px - 1rem));
+    width: 5px;
+    border-inline: 1px solid var(--color-border-subtle);
+    pointer-events: none;
+    display: none;
+  }
+  @media (min-width: 64rem) {
+    .pleading-margin::before {
+      display: block;
+    }
+  }
+
+  /* ---- Header: a soft shadow layer fades in once the page scrolls (opacity only). ---- */
+  .site-header::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 12px;
+    background: linear-gradient(rgb(15 41 66 / 0.08), rgb(15 41 66 / 0));
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ---- Mobile menu panel: short drop-in when opened. ---- */
+  .nav-panel {
+    transition:
+      opacity var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
+  }
+  @starting-style {
+    .nav-panel {
+      opacity: 0;
+      transform: translateY(calc(var(--dist-sm) * -1));
+    }
+  }
+
+  /* ---- Footer (navy). Below the fold on every page and never sticky: rendering is skipped offscreen. ---- */
+  .site-footer {
+    position: relative;
+    isolation: isolate;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 1900px;
+  }
+  @media (min-width: 48rem) {
+    .site-footer {
+      contain-intrinsic-size: auto 1250px;
+    }
+  }
+  @media (min-width: 64rem) {
+    .site-footer {
+      contain-intrinsic-size: auto 860px;
+    }
+  }
+  /* Paper grain at 4 % (static file, docs/11 §2.2), painted under the footer content. */
+  .site-footer::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--color-navy-100);
+    opacity: 0.04;
+    -webkit-mask: url("/brand/pattern/grain.svg") repeat;
+    mask: url("/brand/pattern/grain.svg") repeat;
+    pointer-events: none;
+  }
+  .footer-wordmark {
+    overflow: clip;
+    view-timeline: --wordmark block;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Motion layer. Everything below runs only when the reader allows motion.
+ * ------------------------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .stamp {
+    animation: stamp var(--dur-slow) var(--ease-out) both;
+  }
+
+  @supports (animation-timeline: view()) {
+    /* 5.1 Scroll reveal. Use only below the fold: above-the-fold text never animates (§4 rule 7). */
+    .reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 28%;
+    }
+    /* Stagger: set style={{ "--i": index }} on each child (see staggerIndex in reveal.tsx). */
+    .reveal-stagger > * {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry calc(5% + var(--i, 0) * 4%) cover calc(28% + var(--i, 0) * 4%);
+    }
+
+    /* 5.5 Draw: start undrawn only when the scroll can draw it. */
+    .draw {
+      stroke-dashoffset: 1;
+      animation: draw linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 40%;
+    }
+
+    /* 5.4 Stamp variant that lands on first view instead of on load. */
+    .stamp.stamp-on-view {
+      animation: stamp linear both;
+      animation-timeline: view();
+      animation-range: entry 25% cover 40%;
+    }
+
+    .footer-wordmark > * {
+      animation: rise linear both;
+      animation-timeline: --wordmark;
+      animation-range: entry 0% entry 85%;
+    }
+    /* Elements close to the end of the page never reach `cover 40%`: finish earlier. */
+    .draw.draw-late {
+      animation-range: entry 0% cover 15%;
+    }
+  }
+
+  @supports (animation-timeline: scroll()) {
+    /* 5.2 Reading progress (long pages: service, NRI, legal). */
+    .scroll-progress {
+      display: block;
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 50;
+      height: 3px;
+      background: var(--color-teal-700);
+      transform-origin: left;
+      animation: grow-x linear both;
+      animation-timeline: scroll(root);
+    }
+
+    .site-header::after {
+      animation: fade-in linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 120px;
+    }
+
+    /* Seal-text ring follows the page scroll (never time-based). */
+    .seal-ring-text {
+      will-change: transform;
+      animation: turn linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+/* Printed pages (legal notices are printed) always show the finished state. */
+@media print {
+  .reveal,
+  .reveal-stagger > *,
+  .draw,
+  .footer-wordmark > *,
+  .seal-ring-text {
+    animation: none !important;
+  }
+  .draw {
+    stroke-dashoffset: 0;
+  }
+  .scroll-progress,
+  .site-header::after {
+    display: none;
+  }
+}

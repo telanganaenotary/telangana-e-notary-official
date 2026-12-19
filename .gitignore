@@ -45,3 +45,6 @@ next-env.d.ts
 /playwright-report/
 /.lighthouseci/
 
+# UI review screenshots (docs/plans)
+/docs/plans/screens/
+

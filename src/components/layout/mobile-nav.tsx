@@ -49,7 +49,7 @@ export function MobileNav({ menuLabel, navLabel, links, cta, className }: Mobile
         {open ? <CloseIcon /> : <MenuIcon />}
         <span>{menuLabel}</span>
       </button>
-      <nav id={panelId} aria-label={navLabel} hidden={!open} className="absolute inset-x-0 top-full border-b border-border-subtle bg-white shadow-card">
+      <nav id={panelId} aria-label={navLabel} hidden={!open} className="nav-panel absolute inset-x-0 top-full border-b border-border-subtle bg-white shadow-card">
         <Container className="py-4">
           <ul className="flex flex-col">
             {links.map((l) => (
@@ -60,7 +60,7 @@ export function MobileNav({ menuLabel, navLabel, links, cta, className }: Mobile
               </li>
             ))}
           </ul>
-          <ButtonLink href={cta.href} onClick={close} className="mt-3 w-full">
+          <ButtonLink href={cta.href} onClick={close} className="btn-ink mt-3 w-full">
             {cta.label}
           </ButtonLink>
         </Container>
