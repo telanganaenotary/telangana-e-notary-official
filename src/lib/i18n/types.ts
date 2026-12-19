@@ -339,6 +339,21 @@ export interface FormsDictionary {
     sensitiveDataWarning: string;
     selectPlaceholder: string;
     outsideTelangana: string;
+    yes: string;
+    no: string;
+    /** Heading of the request form block, also the placeholder shown before the form loads. */
+    requestHeading: string;
+    formLoading: string;
+    startRequest: string;
+  };
+
+  /** Catalogue title picker used by the drafting and affidavit forms. */
+  picker: {
+    /** Template with {count}. */
+    countTemplate: string;
+    noResults: string;
+    selectedLabel: string;
+    change: string;
   };
 
   contact: {
@@ -415,6 +430,7 @@ export interface FormsDictionary {
       | "placeState"
       | "placeDistrict"
       | "collection"
+      | "declaration"
     >;
     purchaseFor: Options<"self" | "another_individual" | "organisation">;
     denominationKind: Options<"preset" | "other" | "help_me_decide">;
@@ -423,6 +439,11 @@ export interface FormsDictionary {
     reviewIntro: string;
     /** Template with `{amount}` and `{quantity}`. */
     stampValueTemplate: string;
+    /** Row label in the review, for example "Government stamp value". */
+    stampValueLabel: string;
+    /** Shown for "Help me decide": no amount is entered. */
+    helpMeDecideNote: string;
+    notProvided: string;
   };
 
   notarise: {
@@ -433,6 +454,8 @@ export interface FormsDictionary {
     documentStatus: Options<"ready_printed" | "need_drafting" | "need_stamp_paper">;
     preferredSlot: Options<"10-12" | "12-14" | "14-16" | "16-19">;
     abroadNote: string;
+    /** NRI execution guidance shown instead of the date and time pickers. */
+    abroadExecutionGuidance: string;
     inPersonNote: string;
   };
 

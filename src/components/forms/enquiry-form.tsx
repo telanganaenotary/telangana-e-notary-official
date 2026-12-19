@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { FormProvider, useForm, type FieldErrors, type Resolver } from "react-hook-form";
 import { ConsentBlock } from "@/components/forms/consent-block";
 import { ContactFields, CONTACT_DEFAULTS } from "@/components/forms/contact-fields";
@@ -57,6 +57,11 @@ interface EnquiryFormProps {
   fieldLabel?: (path: string) => string | undefined;
   /** Anchor id of the form section. The "Request this document" link ends in `#request`. */
   id?: string;
+  /**
+   * A stepper (e-Bond) owns the order: `children` come first and the contact, consent and submit block
+   * follows, hidden until the stepper reaches its last step (`setShellHidden` from `useEnquiryForm()`).
+   */
+  stepped?: boolean;
 }
 
 function memberFor(service: ServiceKey) {
@@ -84,8 +89,11 @@ function collectErrors(errors: FieldErrors, prefix = ""): [string, string][] {
 
 const COUNT_OF_MINUTES = (seconds: number): number => Math.max(1, Math.ceil(seconds / 60));
 
-export function EnquiryForm({ service, forms, errors, children, defaultDetails, fieldLabel, id = "request" }: EnquiryFormProps) {
+export function EnquiryForm({ service, forms, errors, children, defaultDetails, fieldLabel, id = "request", stepped = false }: EnquiryFormProps) {
   const member = useMemo(() => memberFor(service), [service]);
+  const [shellHidden, setShellHidden] = useState(stepped);
+  /** Bumped by "new request" so a stepper starts again at its first step. */
+  const [epoch, setEpoch] = useState(0);
 
   const formRef = useRef<HTMLFormElement>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
@@ -288,17 +296,43 @@ export function EnquiryForm({ service, forms, errors, children, defaultDetails, 
     idempotencyKey.current = null;
     startedAt.current = Date.now();
     reset();
+    setShellHidden(stepped);
+    setEpoch((previous) => previous + 1);
     newToken();
     setStatus({ kind: "idle" });
     setSummary({ items: [], tick: 0 });
     formRef.current?.scrollIntoView({ block: "start" });
   }
 
+  /** Consent, honeypot, Turnstile, the data warning and the submit button: always the end of the form. */
+  const tail = (
+    <>
+      <ConsentBlock />
+      <HoneypotField label={forms.honeypot.label} />
+      <TurnstileField
+        ref={turnstile}
+        service={service}
+        dict={forms.turnstile}
+        onToken={(value) => {
+          token.current = value;
+        }}
+      />
+      <p className="text-small text-text-secondary">{forms.common.sensitiveDataWarning}</p>
+      <div>
+        <Button type="submit" loading={status.kind === "submitting"}>
+          {status.kind === "submitting" ? forms.common.submitting : forms.common.submit}
+        </Button>
+      </div>
+    </>
+  );
+
   const success = status.kind === "success";
   const showRestored = restored !== null && restored.service === service && !dialog.open && !success;
 
   return (
-    <EnquiryFormContext.Provider value={{ service, forms, errors, submitting: status.kind === "submitting" }}>
+    <EnquiryFormContext.Provider
+      value={{ service, forms, errors, submitting: status.kind === "submitting", ...(stepped ? { setShellHidden } : {}) }}
+    >
       <FormProvider {...methods}>
         <section id={id} className="scroll-mt-24">
           {showRestored ? (
@@ -323,24 +357,21 @@ export function EnquiryForm({ service, forms, errors, children, defaultDetails, 
             className="relative flex flex-col gap-8"
           >
             <ErrorSummary ref={summaryRef} heading={forms.common.errorSummaryHeading} items={summary.items} />
-            <ContactFields />
-            {children}
-            <ConsentBlock />
-            <HoneypotField label={forms.honeypot.label} />
-            <TurnstileField
-              ref={turnstile}
-              service={service}
-              dict={forms.turnstile}
-              onToken={(value) => {
-                token.current = value;
-              }}
-            />
-            <p className="text-small text-text-secondary">{forms.common.sensitiveDataWarning}</p>
-            <div>
-              <Button type="submit" loading={status.kind === "submitting"}>
-                {status.kind === "submitting" ? forms.common.submitting : forms.common.submit}
-              </Button>
-            </div>
+            {stepped ? (
+              <>
+                <Fragment key={epoch}>{children}</Fragment>
+                <div hidden={shellHidden} className="flex flex-col gap-8">
+                  <ContactFields />
+                  {tail}
+                </div>
+              </>
+            ) : (
+              <>
+                <ContactFields />
+                {children}
+                {tail}
+              </>
+            )}
           </form>
 
           <SubmitStatus state={status} dict={forms} onNewRequest={startNewRequest} />

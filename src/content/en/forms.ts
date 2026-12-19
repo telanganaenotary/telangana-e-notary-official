@@ -21,6 +21,18 @@ export const forms = {
     sensitiveDataWarning: "Please do not enter Aadhaar, PAN, bank or medical details.",
     selectPlaceholder: "Select\u2026",
     outsideTelangana: "Outside Telangana",
+    yes: "Yes",
+    no: "No",
+    requestHeading: "Send your request",
+    formLoading: "Loading the form\u2026",
+    startRequest: "Start your request",
+  },
+
+  picker: {
+    countTemplate: "{count} matches",
+    noResults: "No titles match. Type the name in the box below instead.",
+    selectedLabel: "Selected",
+    change: "Change",
   },
 
   contact: {
@@ -117,13 +129,14 @@ export const forms = {
       pin: { label: "PIN code" },
       stampCategory: { label: "Stamp category" },
       denomination: { label: "Stamp value", hint: "Choose \u201CHelp me decide\u201D if you are unsure. We confirm the correct value with you." },
-      otherAmount: { label: "Amount in rupees" },
+      otherAmount: { label: "Amount in rupees", hint: "From 10 to 5,00,000." },
       quantity: { label: "Number of stamp papers", hint: "From 1 to 10." },
       documentType: { label: "Document it is for", hint: "Search our list or type the name." },
       purpose: { label: "What will the stamp paper be used for?", why: "To check that the stamp value suits the document." },
       placeState: { label: "State where it will be used" },
       placeDistrict: { label: "District where it will be used" },
       collection: { label: "How will it be collected?" },
+      declaration: { label: "Declaration" },
     },
     purchaseFor: { self: "Myself", another_individual: "Another person", organisation: "An organisation" },
     denominationKind: { preset: "A standard value", other: "Another amount", help_me_decide: "Help me decide" },
@@ -131,6 +144,9 @@ export const forms = {
     reviewHeading: "Review your request",
     reviewIntro: "Check the details below. Use Back to change anything. Nothing is sent until you press Send request.",
     stampValueTemplate: "Government stamp value: Rs. {amount} for {quantity} stamp paper(s).",
+    stampValueLabel: "Government stamp value",
+    helpMeDecideNote: "No amount is needed now. We will call you to confirm the right stamp value for your document.",
+    notProvided: "Not provided",
   },
 
   notarise: {
@@ -160,6 +176,8 @@ export const forms = {
     },
     preferredSlot: { "10-12": "10 AM to 12 noon", "12-14": "12 noon to 2 PM", "14-16": "2 PM to 4 PM", "16-19": "4 PM to 7 PM" },
     abroadNote: "Living outside India? You can skip the date and time. We will call you back in the window you chose.",
+    abroadExecutionGuidance:
+      "Living outside India? Documents are usually signed before an Indian Consulate, or before a local notary with an apostille. Tell us your country and call-back window and we will explain the steps. Stamp paper is arranged in India.",
     inPersonNote: "Notarisation happens in person at our office. We do not notarise online.",
   },
 

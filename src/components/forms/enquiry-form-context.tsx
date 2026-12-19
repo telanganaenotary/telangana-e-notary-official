@@ -24,6 +24,11 @@ export interface EnquiryFormContextValue {
   errors: ErrorsDictionary;
   /** True while a request is in flight. */
   submitting: boolean;
+  /**
+   * Stepped forms only (the e-Bond stepper): shows or hides the contact, consent and submit block.
+   * Absent on a form that is not `stepped`.
+   */
+  setShellHidden?: (hidden: boolean) => void;
 }
 
 export const EnquiryFormContext = createContext<EnquiryFormContextValue | null>(null);
