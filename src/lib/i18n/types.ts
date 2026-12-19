@@ -17,6 +17,10 @@ export interface LinkGroup {
 export interface CommonDictionary {
   meta: { titleDefault: string; titleTemplate: string; applicationName: string };
   skipLink: string;
+  /** Breadcrumb landmark label and the first crumb. */
+  breadcrumbs: { label: string; home: string };
+  /** Legal page header line. Template with `{version}` and `{date}`. */
+  legalVersionTemplate: string;
   nonAffiliation: string;
   /** Static header and footer service labels (tech.md Â§2). Not Sanity data. */
   serviceLabels: Readonly<Record<ServiceKey, string>>;
@@ -44,6 +48,15 @@ export interface CommonDictionary {
     copyright: string;
   };
   notFound: { title: string; body: string; links: readonly NavLink[] };
+}
+
+/** Copy for the (site) error boundary. A tiny standalone module because the boundary is a Client Component. */
+export interface ErrorPageDictionary {
+  title: string;
+  body: string;
+  retryLabel: string;
+  /** Template with `{email}`. */
+  contactTemplate: string;
 }
 
 // ---------------------------------------------------------------------------

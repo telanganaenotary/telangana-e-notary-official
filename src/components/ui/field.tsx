@@ -21,11 +21,13 @@ interface FieldProps {
   error?: ReactNode;
   /** Visible "(required)" text from the dictionary. Setting it marks the control required. */
   requiredLabel?: string;
+  /** Visible "(optional)" text. Display only: never sets `required`. Ignored when `requiredLabel` is set. */
+  optionalLabel?: string;
   className?: string;
   children: (control: FieldControlProps) => ReactNode;
 }
 
-export function Field({ id, label, hint, error, requiredLabel, className, children }: FieldProps) {
+export function Field({ id, label, hint, error, requiredLabel, optionalLabel, className, children }: FieldProps) {
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
@@ -34,7 +36,9 @@ export function Field({ id, label, hint, error, requiredLabel, className, childr
     <div className={["flex flex-col gap-1.5", className].filter(Boolean).join(" ")}>
       <label htmlFor={id} className="font-semibold text-text">
         {label}
-        {requiredLabel ? <span className="ml-1 font-normal text-text-muted">{requiredLabel}</span> : null}
+        {requiredLabel || optionalLabel ? (
+          <span className="ml-1 font-normal text-text-muted">{requiredLabel ?? optionalLabel}</span>
+        ) : null}
       </label>
       {hint ? (
         <p id={hintId} className="text-small text-text-muted">

@@ -534,6 +534,24 @@ function leafPaths(prefix: string, value: unknown): string[] {
 // Notarise, drafting, affidavit (T8.45 to T8.47)
 // ---------------------------------------------------------------------------------------------
 
+describe('ContactFields optional email (Phase 9 hygiene)', () => {
+  it('shows the optional mark without making the email input required', () => {
+    mountForm('affidavit', <ContactFields />);
+    const email = byId<HTMLInputElement>('contact-email');
+    expect(email.hasAttribute('required')).toBe(false);
+    expect(email.required).toBe(false);
+    expect(email.getAttribute('aria-required')).not.toBe('true');
+    const label = document.querySelector('label[for="contact-email"]');
+    expect(label?.textContent).toContain(`(${forms.common.optionalMark})`);
+    expect(label?.textContent).not.toContain(`(${forms.common.requiredMark})`);
+  });
+
+  it('still marks the full name as required', () => {
+    mountForm('affidavit', <ContactFields />);
+    expect(byId<HTMLInputElement>('contact-fullName').required).toBe(true);
+  });
+});
+
 describe('NotariseFields (T8.45)', () => {
   it('for a person in India: kind, status, signatories, a working-day date window and the four slots', () => {
     const out = staticFields(<NotariseFields />);

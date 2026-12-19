@@ -3,6 +3,7 @@ import { common } from "@/content/en/common";
 import { contact } from "@/content/en/contact";
 import { documents } from "@/content/en/documents";
 import { errors } from "@/content/en/errors";
+import { errorPage } from "@/content/en/error-page";
 import { forms } from "@/content/en/forms";
 import { home } from "@/content/en/home";
 import { disclaimer } from "@/content/en/legal/disclaimer";
@@ -27,6 +28,7 @@ const en = {
   documents,
   servicesStatic,
   errors,
+  errorPage,
   forms,
   legal: { disclaimer, privacy, terms, refund, serviceDelivery, grievance },
 } as const;

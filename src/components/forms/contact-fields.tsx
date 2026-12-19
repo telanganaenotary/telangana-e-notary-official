@@ -163,7 +163,7 @@ export function ContactFields() {
         }}
       />
 
-      <Field id={fieldId("contact.email")} label={c.fields.email.label} hint={`${c.fields.email.hint ?? ""} ${c.fields.email.why ?? ""}`.trim()} error={fieldError("contact.email")} requiredLabel={optional}>
+      <Field id={fieldId("contact.email")} label={c.fields.email.label} hint={`${c.fields.email.hint ?? ""} ${c.fields.email.why ?? ""}`.trim()} error={fieldError("contact.email")} optionalLabel={optional}>
         {(control_) => (
           <TextInput {...control_} type="email" inputMode="email" autoComplete="email" autoCapitalize="off" spellCheck={false} {...register("contact.email")} />
         )}

@@ -1,0 +1,109 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it, vi } from 'vitest';
+import { common } from '@/content/en/common';
+import { contact } from '@/content/en/contact';
+import { errorPage } from '@/content/en/error-page';
+import { SITE } from '@/data/site';
+import { getDictionary } from '@/lib/i18n/get-dictionary';
+import { DEFAULT_LOCALE } from '@/lib/i18n/locales';
+import { legalDocumentFor } from '@/lib/seo/legal-documents';
+import { LEGAL_SLUGS, legalPath } from '@/lib/seo/urls';
+import { renderAbout } from '@/views/about';
+import { renderContact } from '@/views/contact';
+import { renderLegalPage } from '@/views/legal-page';
+import SiteError from '@/app/(site)/error';
+import NotFound from '@/app/(site)/not-found';
+
+vi.mock('next/link', () => ({
+  default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
+
+const html = renderToStaticMarkup;
+const dict = getDictionary(DEFAULT_LOCALE);
+const INDIAN_MOBILE = /(?<!\d)(?:\+?91[\s-]?)?[6-9]\d{9}(?!\d)/;
+const jsonLdTypes = (markup: string) =>
+  [...markup.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => (JSON.parse((m[1] ?? '').replaceAll('\\u003c', '<')) as { '@type': string })['@type']);
+
+describe('legal pages (T9.4 to T9.10)', () => {
+  it.each(LEGAL_SLUGS)('/legal/%s renders one H1, the version line, every section and a breadcrumb trail', (slug) => {
+    const doc = legalDocumentFor(dict, slug);
+    const out = html(renderLegalPage({ lang: DEFAULT_LOCALE, doc, path: legalPath(slug) }));
+    expect(out.match(/<h1[ >]/g)).toHaveLength(1);
+    expect(out).toContain(doc.title);
+    expect(out).toContain(`Version ${doc.version}.`);
+    expect(out).toContain('Last updated 31 December 2026.');
+    expect(out.match(/<h2[ >]/g)).toHaveLength(doc.sections.length);
+    expect(out).toContain(`aria-label="${common.breadcrumbs.label}"`);
+    expect(out).toContain('aria-current="page"');
+    expect(jsonLdTypes(out)).toEqual(['BreadcrumbList']);
+    expect(out).not.toMatch(INDIAN_MOBILE);
+  });
+
+  it('renders the privacy table with header cells and a keyboard-reachable scroll region', () => {
+    const doc = dict.legal.privacy;
+    const out = html(renderLegalPage({ lang: DEFAULT_LOCALE, doc, path: legalPath('privacy') }));
+    expect(out).toContain('<table');
+    expect(out).toContain('scope="col"');
+    expect(out).toContain('scope="row"');
+    expect(out).toContain('tabindex="0"');
+  });
+
+  it('shows the pending notice for the grievance officer until the owner supplies the name', () => {
+    const out = html(renderLegalPage({ lang: DEFAULT_LOCALE, doc: dict.legal.grievance, path: legalPath('grievance') }));
+    expect(out).toContain(SITE.email.grievance);
+  });
+});
+
+describe('about page (T9.11)', () => {
+  const out = html(renderAbout({ lang: DEFAULT_LOCALE }));
+
+  it('renders one H1, every section and the business details', () => {
+    expect(out.match(/<h1[ >]/g)).toHaveLength(1);
+    for (const section of dict.about.sections) expect(out).toContain(section.heading);
+    expect(out).toContain(dict.about.facts.heading);
+    expect(out).toContain(SITE.legalName);
+    expect(out).toContain(dict.about.cta.href);
+    expect(jsonLdTypes(out)).toEqual(['BreadcrumbList']);
+  });
+});
+
+describe('contact page (T9.13)', () => {
+  const out = html(renderContact({ lang: DEFAULT_LOCALE }));
+
+  it('shows the address, hours and the three email addresses as mailto links', () => {
+    expect(out.match(/<h1[ >]/g)).toHaveLength(1);
+    expect(out).toContain(SITE.address.streetAddress);
+    expect(out).toContain(contact.office.hoursValue);
+    for (const email of Object.values(SITE.email)) expect(out).toContain(`href="mailto:${email}"`);
+  });
+
+  it('shows the pending-setup note and no tel: link while BUSINESS_PHONE_E164 is undeclared', () => {
+    expect(out).toContain(contact.phone.unavailableNote);
+    expect(out).not.toContain('tel:');
+    expect(out).not.toMatch(INDIAN_MOBILE);
+    expect(out).not.toMatch(/wa\.me|api\.whatsapp\.com/);
+  });
+});
+
+describe('site 404 and error boundary (T9.16, T9.17)', () => {
+  it('404 shows the dictionary copy and its links', () => {
+    const out = html(<NotFound />);
+    expect(out).toContain(common.notFound.title);
+    expect(out).toContain(common.notFound.body);
+    for (const link of common.notFound.links) expect(out).toContain(`href="${link.href}"`);
+  });
+
+  it('error boundary has a retry button and the support address, and never prints the error', () => {
+    const retry = vi.fn();
+    const out = html(<SiteError error={new Error('secret detail')} retry={retry} />);
+    expect(out).toContain(errorPage.title);
+    expect(out).toContain(`>${errorPage.retryLabel}</button>`);
+    expect(out).toContain('type="button"');
+    expect(out).toContain(`href="mailto:${SITE.email.support}"`);
+    expect(out).not.toContain('secret detail');
+  });
+});

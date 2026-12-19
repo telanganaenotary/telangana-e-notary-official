@@ -13,6 +13,9 @@ export const common = {
 
   skipLink: "Skip to main content",
 
+  breadcrumbs: { label: "Breadcrumb", home: "Home" },
+  legalVersionTemplate: "Version {version}. Last updated {date}.",
+
   // docs/05 §2.2
   nonAffiliation: "Independent private service. Not a Government of Telangana website.",
 
