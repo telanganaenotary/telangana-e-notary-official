@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HomeHero } from "@/components/home/hero";
 import { Container } from "@/components/layout/container";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ServiceCard } from "@/components/services/service-card";
@@ -11,9 +12,10 @@ import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/i18n/locales";
 import { buildProfessionalServiceJsonLd, buildWebSiteJsonLd } from "@/lib/seo/jsonld";
 
-// Home page body (docs/02 4.2): hero with quick actions, the 8 service cards in fixed order, how it
-// works, verifiable trust facts, NRI band, document finder, FAQ and the disclaimer. All copy comes
-// from the dictionary. The cards show the CMS title and the static statutory sub-label.
+// Home page body (docs/02 4.2): the hero with quick actions (docs/11 §6 item 00, src/components/home),
+// the 8 service cards in fixed order, how it works, verifiable trust facts, NRI band, document
+// finder, FAQ and the disclaimer. All copy comes from the dictionary. The cards show the CMS title
+// and the static statutory sub-label.
 
 const SECTION = "py-12 md:py-16";
 
@@ -29,36 +31,7 @@ export function renderHome({ lang, services }: { lang: Locale; services: readonl
     <>
       <JsonLd data={[buildProfessionalServiceJsonLd(), buildWebSiteJsonLd()]} />
 
-      <section data-surface="dark" aria-labelledby="home-hero" className="bg-navy-900 text-white">
-        <Container className="grid gap-8 py-12 md:py-16 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-center">
-          <div className="flex flex-col gap-4">
-            <h1 id="home-hero" className="text-display font-extrabold">
-              {home.hero.title}
-            </h1>
-            <p className="max-w-prose text-body-lg text-navy-100">{home.hero.subline}</p>
-            <div className="mt-2 flex flex-wrap gap-3">
-              <ButtonLink href={home.hero.primaryCta.href}>{home.hero.primaryCta.label}</ButtonLink>
-              <ButtonLink href={home.hero.secondaryCta.href} variant="on-dark">
-                {home.hero.secondaryCta.label}
-              </ButtonLink>
-            </div>
-          </div>
-          <nav aria-labelledby="home-quick-actions" className="rounded-card bg-navy-800 p-5">
-            <h2 id="home-quick-actions" className="text-h3 font-bold">
-              {home.hero.quickActions.heading}
-            </h2>
-            <ul className="mt-3 flex flex-col">
-              {home.hero.quickActions.items.map((item) => (
-                <li key={item.href} className="border-t border-navy-100/20 first:border-t-0">
-                  <Link href={item.href} className="flex min-h-12 items-center font-semibold text-teal-300 underline-offset-4 hover:underline">
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </Container>
-      </section>
+      <HomeHero hero={home.hero} />
 
       <section aria-labelledby="home-services" className={SECTION}>
         <Container className="flex flex-col gap-6">

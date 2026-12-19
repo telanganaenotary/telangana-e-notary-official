@@ -84,6 +84,14 @@ export function ChevronDownIcon(props: IconProps) {
   );
 }
 
+export function ArrowRightIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </Icon>
+  );
+}
+
 export function SpinnerIcon({ className = "size-5 animate-spin", ...props }: IconProps) {
   return (
     <Icon className={className} {...props}>

@@ -25,6 +25,12 @@ export const home = {
         { label: "Find an affidavit", href: "/documents/affidavits" },
       ],
     },
+    // Decorative illustration text (docs/11 §10.3, §10.4). TODO(owner): confirm the stamp text.
+    art: {
+      affidavitTitle: "AFFIDAVIT",
+      agreementTitle: "AGREEMENT",
+      stampText: "READY FOR NOTARY",
+    },
   },
 
   services: {

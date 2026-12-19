@@ -125,6 +125,11 @@ export interface HomeDictionary {
     primaryCta: NavLink;
     secondaryCta: NavLink;
     quickActions: { heading: string; items: readonly NavLink[] };
+    /**
+     * Words inside the decorative hero illustration (aria-hidden). Generic document-type labels and
+     * the ink-stamp text only: never a business name, address, serial number or approval claim.
+     */
+    art: { affidavitTitle: string; agreementTitle: string; stampText: string };
   };
   services: { heading: string; intro: string; viewAll: NavLink };
   howItWorks: { heading: string; steps: readonly { title: string; body: string }[] };
