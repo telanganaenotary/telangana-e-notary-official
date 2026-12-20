@@ -1,0 +1,32 @@
+import type { ServiceKey } from "@/lib/domain/services/keys";
+
+// Card artwork for the 8 core services on the home page (docs/11 Amendment A2).
+//
+// Each card shows a static, hand-drawn SVG flat-lay scene from public/media/services/, loaded as a
+// plain lazy <img> (no next/image, no /_next/image, tech.md §8). To switch a card to a real photo,
+// export a 2:1 WebP (1600 x 800, at most 120 KB) into the same folder and change `src`, `width`
+// and `height` here. Nothing else changes.
+//
+// Artwork rules (docs/11 D8, A10.7): no emblem or lion capital, no Hindi/Telugu script, no
+// "INDIA"/"Government"/"Official" wording, no serials, barcodes or QR codes, no legible legal text,
+// no judges, police, courts or government buildings, and no people presented as our advocates or
+// notary. The images are decorative: the card title names the service, so `alt` stays empty.
+
+export interface ServiceArt {
+  src: `/media/services/${string}.${"svg" | "webp"}`;
+  width: number;
+  height: number;
+}
+
+const svg = (key: ServiceKey): ServiceArt => ({ src: `/media/services/${key}.svg`, width: 800, height: 400 });
+
+export const SERVICE_ART: Readonly<Record<ServiceKey, ServiceArt>> = {
+  "e-bond-paper": svg("e-bond-paper"),
+  "notarise-now": svg("notarise-now"),
+  "document-drafting": svg("document-drafting"),
+  affidavit: svg("affidavit"),
+  "meeseva-application": svg("meeseva-application"),
+  "legal-suggestion": svg("legal-suggestion"),
+  "hire-an-advocate": svg("hire-an-advocate"),
+  "advocate-notice": svg("advocate-notice"),
+};

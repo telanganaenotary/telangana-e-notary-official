@@ -58,7 +58,7 @@ export function HomeFaq({ faq, hours, email }: HomeFaqProps) {
               key={item.question}
               className="group rounded-2xl border border-border-subtle bg-surface shadow-sm transition-[border-color,box-shadow] duration-300 open:border-teal-700/40 open:shadow-md"
             >
-              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-5 py-4 font-display font-bold text-navy-900 sm:px-6 [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-5 py-4 font-semibold text-navy-900 sm:px-6 [&::-webkit-details-marker]:hidden">
                 <span>{item.question}</span>
                 <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700 ring-1 ring-teal-700/15 transition-transform duration-300 group-open:rotate-180">
                   <ChevronDownIcon className="size-4" />

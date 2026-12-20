@@ -16,7 +16,7 @@ export default function SiteError({ retry }: { error: unknown; retry: () => void
   return (
     <Container className="py-12 md:py-20">
       <div role="alert" className="flex flex-col gap-4">
-        <h1 className="text-h1 font-extrabold text-text">{errorPage.title}</h1>
+        <h1 className="text-h1 font-semibold text-text">{errorPage.title}</h1>
         <p className="max-w-prose text-body-lg text-text-secondary">{errorPage.body}</p>
         <p className="text-text-secondary">
           {before}

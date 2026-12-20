@@ -16,7 +16,7 @@ interface ServiceHeroProps {
 export function ServiceHero({ title, description, turnaround, turnaroundLabel, ctaLabel, showCta = true }: ServiceHeroProps) {
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-h1 font-extrabold text-text">{title}</h1>
+      <h1 className="text-h1 font-semibold text-text">{title}</h1>
       <p className="max-w-prose text-body-lg text-text-secondary">{description}</p>
       <p className="text-text-secondary">
         <span className="font-semibold text-text">{turnaroundLabel}:</span> {turnaround}

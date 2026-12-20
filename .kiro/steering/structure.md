@@ -28,7 +28,7 @@ telangana-e-notary/
 ├─ src/
 │  ├─ app/
 │  │  ├─ (site)/                    ROOT LAYOUT #1: public site, ensureStatic='navigation'
-│  │  │  ├─ layout.tsx              <html lang="en">, fonts, SkipLink, NonAffiliationStrip, Header, Footer,
+│  │  │  ├─ layout.tsx              <html lang="en">, fonts, SkipLink, Header, Footer,
 │  │  │  │                          <GaConsentDefault /> (consent-default <Script beforeInteractive>) +
 │  │  │  │                          <Analytics /> (production only)
 │  │  │  ├─ globals.css             Tailwind v4 @import + @theme tokens (docs/02)
@@ -59,7 +59,7 @@ telangana-e-notary/
 │  ├─ views/                        Locale-agnostic page bodies: renderHome({ lang }) etc. (Phase 2 /te reuse)
 │  ├─ components/
 │  │  ├─ ui/                        Button, Card, Field, Select, Radio, Checkbox, Alert, Badge, Dialog, Accordion
-│  │  ├─ layout/                    Header, Footer, NonAffiliationStrip, SkipLink, Breadcrumbs, Container
+│  │  ├─ layout/                    Header, Footer, SkipLink, Breadcrumbs, Container
 │  │  ├─ forms/                     EnquiryForm shell, per-service field groups, PhoneField, ConsentBlock,
 │  │  │                             TurnstileField, SubmitStatus, FallbackSummaryDialog
 │  │  ├─ services/                  ServiceCard, ServiceHero, FeeGuidance, RequiredProofs, ServiceFaq, PausedNotice

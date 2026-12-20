@@ -25,9 +25,10 @@ describe('motion primitives (docs/11 §5)', () => {
     );
   });
 
-  it('SectionLabel prints a zero-padded § number hidden from assistive technology', () => {
+  it('SectionLabel prints a zero-padded number (no § sign) hidden from assistive technology', () => {
     const out = html(<SectionLabel index={1}>Services</SectionLabel>);
-    expect(out).toContain('<span aria-hidden="true">§ 01 · </span>Services');
+    expect(out).toContain('<span aria-hidden="true">01 · </span>Services');
+    expect(out).not.toContain('§');
     expect(out).toContain('text-teal-700');
     expect(html(<SectionLabel index={12} tone="on-dark">X</SectionLabel>)).toContain('text-teal-300');
   });

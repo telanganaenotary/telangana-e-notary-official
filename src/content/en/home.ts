@@ -15,30 +15,59 @@ export const home = {
       "Remote help with stamp paper, affidavits, deeds, agreements, notary appointments and MeeSeva paperwork for working professionals across Telangana and NRIs abroad.",
   },
 
+  // TODO(owner): confirm the "prepared remotely" wording and the in-person notarisation sentence
+  // (docs/05: any mention of notarisation must say it happens in person before a Notary).
   hero: {
-    eyebrow: "Remote assistance \u00b7 across Telangana & NRIs worldwide",
-    title: "Telangana legal paperwork, handled remotely.",
-    titleHighlight: "handled remotely.",
+    eyebrow: "Across Telangana & for NRIs worldwide",
+    // The H1 size in hero.tsx (H1_SIZE) is fitted to `titleHighlight`; re-measure it if either changes.
+    title: "Telangana legal paperwork, prepared remotely.",
+    titleHighlight: "prepared remotely.",
+    // One sentence: the request steps (enquiry, call-back, payment, delivery) are on the File
+    // movement note beside it (PAGE_PLAN-07 T3).
     subline:
-      "Stamp paper, affidavits, deeds and MeeSeva paperwork for busy professionals and NRIs who cannot visit an office. Enquire online, take our call-back, receive your documents.",
+      "Stamp paper, affidavits, deeds and MeeSeva paperwork for busy professionals and NRIs who cannot visit an office.",
+    // Shown as a note under the CTAs, above the fold on phones. docs/05: in person.
+    notarisationNote: "Any notarisation is done in person before a Notary.",
     primaryCta: { label: "Explore services", href: "/services" },
     secondaryCta: { label: "Browse 650+ documents", href: "/documents" },
     assurances: [
-      { icon: "callback", label: "Phone & WhatsApp call-back" },
+      // U+2011 (non-breaking hyphen) keeps "call-back" on one line; it looks identical.
+      { icon: "callback", label: "Phone & WhatsApp call\u2011back" },
       { icon: "payment", label: "Secure Razorpay payment link" },
       { icon: "delivery", label: "Soft copy & Speed Post delivery" },
     ],
     lifecycle: {
-      label: "Request lifecycle",
-      caption: "How one request travels from your enquiry to your door",
-      nodes: [
-        { icon: "enquiry", title: "Online enquiry", detail: "8 core services and 650+ document formats" },
-        { icon: "callback", title: "Team call-back", detail: "Scope, documents and quote confirmed" },
-        { icon: "payment", title: "Razorpay link", detail: "Sent to your email and mobile for secure payment" },
-        { icon: "delivery", title: "Delivered to you", detail: "Soft copy, plus India Speed Post or courier" },
-      ],
-      stampChip: { label: "Non-judicial stamp paper", value: "\u20b910 \u2013 \u20b91,000 face value" },
-      nriChip: { label: "NRI desk", value: "USA \u00b7 UAE \u00b7 UK \u00b7 Canada" },
+      label: "File movement",
+      caption: "One request, from your enquiry to your door",
+      steps: ["Online enquiry", "Team call-back", "Razorpay payment link", "Delivered to you"],
+      facts: {
+        stampPaper: {
+          label: "Non-judicial stamp paper",
+          unit: "face value",
+          note: "No markup on stamp value. Our service fee is shown separately.",
+        },
+        nriDesk: {
+          label: "NRI desk",
+          countries: ["USA", "UAE", "UK", "Canada"],
+          link: { label: "NRI services", href: "/nri-services" },
+        },
+      },
+      // TODO(owner): confirm the stamp text (docs/11 §10.3) and the generic sheet titles.
+      // `refChip` is the reference format itself, never a real-looking number (docs/11 §10.4).
+      art: {
+        sheetTitle: "AGREEMENT",
+        affidavitTitle: "AFFIDAVIT",
+        stampText: "DRAFT PREPARED",
+        refChip: "Ref \u00b7 TEN-YYMMDD-XXXXX",
+        // Words printed on the illustrated stamp paper (docs/11 D8). `words` must spell the highest
+        // face value in src/data/stamp/denominations.ts (unit test). No "India", script or serials.
+        stampPaper: { band: "NON-JUDICIAL", words: "ONE THOUSAND RUPEES" },
+        // TODO(owner): optional caption in the stage corner; keep, reword or drop.
+        illustrationNote: "Illustration only.",
+      },
+      // The toggle keeps one accessible name; `aria-pressed` carries the paused state. `play` is the
+      // tooltip while paused.
+      motion: { pause: "Pause animation", play: "Play animation" },
     },
   },
 
@@ -68,34 +97,37 @@ export const home = {
     ],
   },
 
+  // The desk scene beside the steps (process-flow.tsx) is decorative and aria-hidden. Its words are
+  // generic labels only: the reference is the format itself (docs/11 §10.4) and the fee memo shows no
+  // amounts. TODO(owner): confirm the stamp text "CHECKED" (docs/11 §10.3 approved list).
   howItWorks: {
     eyebrow: "How it works",
     heading: "From online enquiry to doorstep delivery",
     intro:
-      "You know the scope and the price before you pay. When a document needs notarisation, you sign in person before a Notary at a place and time we confirm with you.",
+      "You know the scope and the price before you pay. When a document needs notarisation, you sign in person before a Notary appointed under the Notaries Act, 1952, at a place and time we confirm with you.",
     steps: [
       {
-        icon: "enquiry",
+        by: "You",
         title: "Send an enquiry",
         body: "Pick a service, document or checklist and send a short request. No uploads, no ID numbers.",
       },
       {
-        icon: "callback",
+        by: "Our team",
         title: "We call you back",
         body: "A phone call in India, or a WhatsApp call or message if you live abroad.",
       },
       {
-        icon: "payment",
+        by: "You",
         title: "Confirm and pay securely",
         body: "We confirm documents and price, then send a Razorpay link to your email and mobile.",
       },
       {
-        icon: "handling",
+        by: "Our team",
         title: "We handle the work",
         body: "You share the documents securely. Our team and legal professionals take it from there.",
       },
       {
-        icon: "delivery",
+        by: "You",
         title: "Receive your documents",
         body: "Soft copy by email or WhatsApp. Hard copy by India Speed Post or courier, charges extra.",
       },
@@ -105,6 +137,30 @@ export const home = {
       { icon: "soft-copy", label: "Soft copy by email or WhatsApp" },
       { icon: "delivery", label: "India Speed Post or courier dispatch, charges extra" },
     ],
+    cta: { label: "Start a request", href: "/services" },
+    scene: {
+      enquiry: {
+        title: "ENQUIRY",
+        service: "Service",
+        serviceValue: "Rental agreement",
+        name: "Name",
+        callback: "Call-back",
+        consent: "Consent given",
+        send: "Send",
+        ref: "TEN-YYMMDD-XXXXX",
+      },
+      phone: { title: "TELEPHONE MESSAGE", india: "Phone call \u00b7 India", abroad: "WhatsApp \u00b7 abroad", callback: "Will call back" },
+      fee: {
+        title: "FEE MEMO",
+        stampDuty: "Stamp duty",
+        stampDutyValue: "face value",
+        serviceCharge: "Service charge",
+        serviceChargeValue: "shown separately",
+        link: "Razorpay link sent",
+      },
+      document: { title: "AFFIDAVIT", stamp: "CHECKED" },
+      dispatch: { label: "HARD COPY", carrier: "Speed Post \u00b7 Courier", softCopy: "Soft copy \u00b7 email or WhatsApp" },
+    },
   },
 
   audiences: {

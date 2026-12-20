@@ -17,11 +17,11 @@ export const CTA_ON_DARK =
 export const ARROW_LINK =
   "group inline-flex min-h-11 items-center gap-2 font-semibold text-teal-700 underline-offset-4 hover:text-teal-800 hover:underline";
 
-/** Section H2: Roboto Slab, tight editorial tracking. Add the colour at the call site. */
-export const H2 = "text-[clamp(1.625rem,1.2rem+1.6vw,2.375rem)] leading-[1.15] font-bold tracking-[-0.015em]";
+/** Section H2: Noto Serif 600, tight editorial tracking. Add the colour at the call site. */
+export const H2 = "text-[clamp(1.625rem,1.2rem+1.6vw,2.375rem)] leading-[1.12] font-semibold tracking-[-0.025em]";
 
 /** Card H3. Add the colour at the call site. */
-export const H3 = "text-[clamp(1.25rem,1.1rem+0.6vw,1.5rem)] leading-tight font-bold tracking-[-0.01em]";
+export const H3 = "text-[clamp(1.25rem,1.1rem+0.6vw,1.5rem)] leading-tight font-semibold tracking-[-0.015em]";
 
 /** Small uppercase eyebrow. */
 export const EYEBROW = "text-xs font-semibold tracking-widest uppercase";

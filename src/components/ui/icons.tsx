@@ -92,6 +92,16 @@ export function ArrowRightIcon(props: IconProps) {
   );
 }
 
+/** Counter-clockwise arrow: replay an animation. */
+export function ReplayIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4 12a8 8 0 1 0 2.4-5.7" />
+      <path d="M4 4v4.5h4.5" />
+    </Icon>
+  );
+}
+
 export function SpinnerIcon({ className = "size-5 animate-spin", ...props }: IconProps) {
   return (
     <Icon className={className} {...props}>

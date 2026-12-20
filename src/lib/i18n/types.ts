@@ -167,16 +167,36 @@ export interface HomeDictionary {
     /** A phrase inside `title` that is set in teal. Must be an exact substring of `title`. */
     titleHighlight: string;
     subline: string;
+    /** Rendered as its own paragraph after the sub-line (docs/05 in-person notarisation). */
+    notarisationNote: string;
     primaryCta: NavLink;
     secondaryCta: NavLink;
     assurances: readonly { icon: HomeIconName; label: string }[];
-    /** The request-lifecycle diagram beside the H1. Real HTML text; the connectors are decorative. */
+    /**
+     * The living-document hero art beside the H1 (docs/11 Amendment A3). `steps` are real HTML text
+     * on the routing slip; `art` strings appear only inside decorative SVG (aria-hidden).
+     */
     lifecycle: {
       label: string;
       caption: string;
-      nodes: readonly { icon: HomeIconName; title: string; detail: string }[];
-      stampChip: { label: string; value: string };
-      nriChip: { label: string; value: string };
+      steps: readonly string[];
+      facts: {
+        /** The range itself is computed from src/data/stamp/denominations.ts (single source). */
+        stampPaper: { label: string; unit: string; note: string };
+        nriDesk: { label: string; countries: readonly string[]; link: NavLink };
+      };
+      art: {
+        sheetTitle: string;
+        affidavitTitle: string;
+        stampText: string;
+        refChip: string;
+        /** Printed words on the illustrated stamp paper (docs/11 D8). Decorative SVG text. */
+        stampPaper: { band: string; words: string };
+        /** Real-text caption in the stage corner. */
+        illustrationNote: string;
+      };
+      /** Pause / play toggle for the ambient loop (docs/11 D7). */
+      motion: { pause: string; play: string };
     };
   };
   services: { heading: string; intro: string; viewAll: NavLink };
@@ -196,8 +216,18 @@ export interface HomeDictionary {
     eyebrow: string;
     heading: string;
     intro: string;
-    steps: readonly { icon: HomeIconName; title: string; body: string }[];
+    /** `by` names who acts at that step ("You" or "Our team"), shown above the step title. */
+    steps: readonly { by: string; title: string; body: string }[];
     highlights: readonly { icon: HomeIconName; label: string }[];
+    cta: NavLink;
+    /** Words inside the decorative desk scene (aria-hidden). No numbers, names or real references. */
+    scene: {
+      enquiry: { title: string; service: string; serviceValue: string; name: string; callback: string; consent: string; send: string; ref: string };
+      phone: { title: string; india: string; abroad: string; callback: string };
+      fee: { title: string; stampDuty: string; stampDutyValue: string; serviceCharge: string; serviceChargeValue: string; link: string };
+      document: { title: string; stamp: string };
+      dispatch: { label: string; carrier: string; softCopy: string };
+    };
   };
   audiences: {
     heading: string;

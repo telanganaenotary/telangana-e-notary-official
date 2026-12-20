@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" width="800" height="400">
+  <!-- Objects only, for Hire an Advocate: a leather briefcase on case papers, a stack of law books
+       and a pen. No person, profile, judge or court building. -->
+  <defs>
+    <style>
+      .w{fill:none;stroke:#0F2942;stroke-opacity:.16;stroke-width:3.5;stroke-dasharray:15 4 26 4 9 4 21 4 17 4 31 4 12 4 24 4}
+      .w2{stroke-dashoffset:11}.w3{stroke-dashoffset:27}
+      .gilt{fill:none;stroke:#E8C77A;stroke-width:1.6}
+    </style>
+    <linearGradient id="desk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F7FB"/><stop offset="1" stop-color="#DCE5EF"/></linearGradient>
+    <radialGradient id="light" cx=".18" cy=".05" r=".95"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".85"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+    <radialGradient id="vignette" cx=".5" cy=".45" r=".75"><stop offset=".6" stop-color="#0F2942" stop-opacity="0"/><stop offset="1" stop-color="#0F2942" stop-opacity=".1"/></radialGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F1F4F8"/></linearGradient>
+    <linearGradient id="file" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A4F78"/><stop offset=".6" stop-color="#173A5E"/><stop offset="1" stop-color="#0F2942"/></linearGradient>
+    <linearGradient id="b1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1F4A47"/><stop offset="1" stop-color="#0E3B38"/></linearGradient>
+    <linearGradient id="b2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7A2A2A"/><stop offset="1" stop-color="#5A1B1B"/></linearGradient>
+    <linearGradient id="b3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E3A5F"/><stop offset="1" stop-color="#0F2942"/></linearGradient>
+    <linearGradient id="pages" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF6EA"/><stop offset="1" stop-color="#E9DFC6"/></linearGradient>
+    <linearGradient id="band" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E2E8F0"/><stop offset=".3" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E2E8F0"/></linearGradient>
+    <linearGradient id="barrel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A4F78"/><stop offset=".45" stop-color="#0F2942"/><stop offset="1" stop-color="#0A1C2E"/></linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8FAFC"/><stop offset=".45" stop-color="#94A3B8"/><stop offset=".7" stop-color="#E2E8F0"/><stop offset="1" stop-color="#64748B"/></linearGradient>
+    <linearGradient id="leather" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A5A36"/><stop offset=".55" stop-color="#6B4226"/><stop offset="1" stop-color="#4A2C17"/></linearGradient>
+    <linearGradient id="strap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A4E2E"/><stop offset="1" stop-color="#4A2C17"/></linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6E3A8"/><stop offset=".5" stop-color="#C9A24A"/><stop offset="1" stop-color="#8E6B23"/></linearGradient>
+    <radialGradient id="sheen" cx=".25" cy=".1" r=".9"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".18"/><stop offset=".6" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+    <filter id="soft" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="tight" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2"/></filter>
+  </defs>
+
+  <rect width="800" height="400" fill="url(#desk)"/>
+  <rect width="800" height="400" fill="url(#light)"/>
+
+  <!-- Case papers under the briefcase -->
+  <g transform="translate(96 40) rotate(-9)">
+    <rect width="250" height="300" rx="2" fill="#0F2942" opacity=".2" filter="url(#soft)" transform="translate(6 12)"/>
+    <rect width="250" height="300" rx="2" fill="url(#paper)" stroke="#E2E8F0"/>
+    <path class="w" d="M40 34H220"/><path class="w w2" d="M24 50H220"/><path class="w w3" d="M24 66H220"/><path class="w" d="M24 82H160"/>
+    <path class="w w2" d="M40 106H220"/><path class="w w3" d="M24 122H200"/>
+  </g>
+
+  <!-- Leather briefcase, seen from above -->
+  <g transform="translate(70 132) rotate(-4)">
+    <rect width="350" height="220" rx="22" fill="#0A1C2E" opacity=".34" filter="url(#soft)" transform="translate(10 18)"/>
+    <!-- Handle -->
+    <path d="M128 4V-22a14 14 0 0 1 14-14h66a14 14 0 0 1 14 14V4" fill="none" stroke="#0A1C2E" stroke-opacity=".3" stroke-width="16" filter="url(#tight)" transform="translate(3 6)"/>
+    <path d="M128 4V-22a14 14 0 0 1 14-14h66a14 14 0 0 1 14 14V4" fill="none" stroke="url(#strap)" stroke-width="14"/>
+    <path d="M136 -20a8 8 0 0 1 8-8h62a8 8 0 0 1 8 8" fill="none" stroke="#FFFFFF" stroke-opacity=".18" stroke-width="2"/>
+    <rect x="116" y="-4" width="24" height="16" rx="3" fill="url(#brass)"/>
+    <rect x="210" y="-4" width="24" height="16" rx="3" fill="url(#brass)"/>
+    <!-- Body -->
+    <rect width="350" height="220" rx="22" fill="url(#leather)"/>
+    <rect x="10" y="10" width="330" height="200" rx="15" fill="none" stroke="#F7E8C8" stroke-opacity=".38" stroke-width="1.4" stroke-dasharray="5 4"/>
+    <path d="M0 70H350" stroke="#2A160B" stroke-opacity=".45" stroke-width="2.5"/>
+    <path d="M0 72.5H350" stroke="#FFFFFF" stroke-opacity=".1" stroke-width="1.2"/>
+    <!-- Clasps -->
+    <g>
+      <rect x="60" y="56" width="40" height="30" rx="5" fill="#2A160B" opacity=".35" filter="url(#tight)" transform="translate(1 3)"/>
+      <rect x="60" y="56" width="40" height="30" rx="5" fill="url(#brass)"/>
+      <rect x="70" y="64" width="20" height="14" rx="3" fill="none" stroke="#7C5A1E" stroke-opacity=".6"/>
+      <rect x="250" y="56" width="40" height="30" rx="5" fill="#2A160B" opacity=".35" filter="url(#tight)" transform="translate(1 3)"/>
+      <rect x="250" y="56" width="40" height="30" rx="5" fill="url(#brass)"/>
+      <rect x="260" y="64" width="20" height="14" rx="3" fill="none" stroke="#7C5A1E" stroke-opacity=".6"/>
+    </g>
+    <rect width="350" height="220" rx="22" fill="url(#sheen)"/>
+  </g>
+  <!-- Stack of law books, seen from above -->
+  <g transform="translate(468 56)">
+    <g transform="rotate(5 130 150)">
+      <rect x="0" y="20" width="270" height="200" rx="5" fill="#0A1C2E" opacity=".3" filter="url(#soft)" transform="translate(8 16)"/>
+      <rect x="0" y="20" width="270" height="200" rx="5" fill="url(#b3)"/>
+      <rect x="262" y="26" width="8" height="188" fill="url(#pages)"/>
+      <rect x="0" y="20" width="22" height="200" rx="4" fill="#0A1C2E" fill-opacity=".35"/>
+    </g>
+    <g transform="rotate(-4 130 150)">
+      <rect x="16" y="40" width="250" height="186" rx="5" fill="#0A1C2E" opacity=".28" filter="url(#tight)" transform="translate(3 5)"/>
+      <rect x="16" y="40" width="250" height="186" rx="5" fill="url(#b2)"/>
+      <rect x="258" y="46" width="8" height="174" fill="url(#pages)"/>
+      <rect x="16" y="40" width="20" height="186" rx="4" fill="#0A1C2E" fill-opacity=".3"/>
+    </g>
+    <g transform="rotate(3 140 150)">
+      <rect x="34" y="62" width="226" height="168" rx="5" fill="#0A1C2E" opacity=".3" filter="url(#tight)" transform="translate(3 6)"/>
+      <rect x="34" y="62" width="226" height="168" rx="5" fill="url(#b1)"/>
+      <rect x="252" y="68" width="8" height="156" fill="url(#pages)"/>
+      <rect x="34" y="62" width="20" height="168" rx="4" fill="#0A1C2E" fill-opacity=".3"/>
+      <rect x="70" y="80" width="168" height="132" rx="2" class="gilt"/>
+      <rect x="76" y="86" width="156" height="120" rx="1" class="gilt" stroke-opacity=".5"/>
+      <path d="M118 122H190" stroke="#E8C77A" stroke-width="7" stroke-dasharray="30 5 37"/>
+      <path d="M130 140H178" stroke="#E8C77A" stroke-opacity=".75" stroke-width="4" stroke-dasharray="48"/>
+      <path d="M134 176h40" stroke="#E8C77A" stroke-width="1.6"/>
+      <circle cx="154" cy="176" r="4" fill="#E8C77A"/>
+      <path d="M234 62v52l7-6 7 6V62" fill="#B91C1C"/>
+    </g>
+  </g>
+
+  <!-- Pen -->
+  <g transform="translate(372 352) rotate(-12)">
+    <rect x="4" y="-4" width="244" height="18" rx="9" fill="#0F2942" opacity=".3" filter="url(#soft)" transform="translate(4 14)"/>
+    <path d="M0 0 36-7.5V7.5Z" fill="url(#metal)"/><path d="M5 0H30" stroke="#475569" stroke-width=".8"/><circle cx="26" cy="0" r="1.6" fill="#475569"/>
+    <rect x="34" y="-8" width="30" height="16" rx="3" fill="url(#barrel)"/>
+    <rect x="62" y="-10" width="152" height="20" rx="9" fill="url(#barrel)"/>
+    <rect x="150" y="-10.5" width="8" height="21" fill="url(#metal)"/>
+    <rect x="208" y="-9.5" width="38" height="19" rx="8" fill="url(#barrel)"/>
+    <rect x="170" y="-14" width="72" height="5" rx="2.5" fill="url(#metal)"/>
+    <rect x="68" y="-6.5" width="138" height="3" rx="1.5" fill="#FFFFFF" opacity=".22"/>
+  </g>
+
+  <rect width="800" height="400" fill="url(#vignette)"/>
+</svg>

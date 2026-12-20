@@ -14,6 +14,7 @@ import { ArrowRightIcon } from "@/components/ui/icons";
 import { staggerIndex } from "@/components/ui/reveal";
 import { ALL_CATALOGUE_ITEMS } from "@/data/catalogue";
 import { CATALOGUE_KIND_SEGMENTS } from "@/data/catalogue/categories";
+import { SERVICE_ART } from "@/data/service-media";
 import { SITE } from "@/data/site";
 import { SERVICE_KEYS } from "@/lib/domain/services/keys";
 import type { CoreServiceContent } from "@/lib/domain/services/content-schema";
@@ -24,7 +25,7 @@ import { buildProfessionalServiceJsonLd, buildWebSiteJsonLd } from "@/lib/seo/js
 // Home page body (docs/11 Amendment A2): an editorial legal portal in six sections.
 //   1 Hero: editorial split with the request-lifecycle diagram (src/components/home/hero.tsx)
 //   2 Services: sticky document finder beside the 8 service cards in fixed order
-//   3 How it works: the navy process showcase with its rail
+//   3 How it works: "The file moves", a pinned desk where one paper lands per step (docs/11 A8)
 //   4 Two audience worlds: Telangana professionals and NRIs abroad
 //   5 Document library and MeeSeva checklists
 //   6 FAQ split
@@ -83,6 +84,7 @@ export function renderHome({ lang, services }: { lang: Locale; services: readonl
                   isActive={service.isActive}
                   pausedLabel={servicesStatic.ui.card.pausedBadge}
                   ctaLabel={servicesStatic.ui.card.cta}
+                  art={SERVICE_ART[key]}
                   className="w-full"
                 />
               </li>
@@ -93,7 +95,7 @@ export function renderHome({ lang, services }: { lang: Locale; services: readonl
 
       <ProcessFlow how={home.howItWorks} />
 
-      <AudienceShowcase audiences={home.audiences} />
+      <AudienceShowcase audiences={home.audiences} motion={home.hero.lifecycle.motion} />
 
       <LibraryHub library={home.library} kinds={kinds} meesevaHub={home.meesevaHub} checklist={meeseva.checklist} />
 

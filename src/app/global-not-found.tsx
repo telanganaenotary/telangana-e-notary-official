@@ -20,7 +20,7 @@ export default function GlobalNotFound() {
       <body className="flex min-h-dvh flex-col">
         <SiteShell dict={common}>
           <Container className="py-12 md:py-20">
-            <h1 className="text-h1 font-bold text-navy-900">{common.notFound.title}</h1>
+            <h1 className="text-h1 font-semibold text-navy-900">{common.notFound.title}</h1>
             <p className="mt-4 max-w-prose text-body-lg text-text-secondary">{common.notFound.body}</p>
             <ul className="mt-6 flex flex-col gap-2">
               {common.notFound.links.map((l) => (

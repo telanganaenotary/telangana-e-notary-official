@@ -75,12 +75,23 @@ describe('home (T9.22 to T9.24, docs/11 Amendment A2)', () => {
     expect(count(out, esc(dict.servicesStatic.ui.card.cta))).toBe(8);
   });
 
-  it('uses no template numerals: no 01/02 serials and no numbered step badges', () => {
-    expect(visible).not.toMatch(/>\s*0[1-9]\s*</);
-    expect(visible).not.toMatch(/>\s*[1-5]\s*<\/span>/);
+  it('uses no template numerals: no 01/02 serials and no numbered step badges (A5: only the two hero ledger serials)', () => {
+    const heroStart = visible.indexOf('<section aria-labelledby="home-hero"');
+    const heroEnd = visible.indexOf('</section>', heroStart);
+    const heroHtml = visible.slice(heroStart, heroEnd);
+    const rest = visible.slice(0, heroStart) + visible.slice(heroEnd);
+    expect(rest).not.toMatch(/>\s*0[1-9]\s*</);
+    expect(rest).not.toMatch(/>\s*[1-5]\s*<\/span>/);
+    // In the hero, the only serials are the decorative SD-8 ledger numerals (aria-hidden).
+    expect([...heroHtml.matchAll(/<span([^>]*)>\s*(0[1-9])\s*</g)].map((m) => [m[1]?.includes('aria-hidden="true"'), m[2]])).toEqual([
+      [true, '01'],
+      [true, '02'],
+    ]);
+    expect(heroHtml).not.toMatch(/>\s*[1-5]\s*<\/span>/);
   });
 
   it('has the lifecycle list, the 5 process stations and 6 native FAQ items', () => {
+    // Ordered lists: the routing-slip lifecycle and the process stations (the denomination ruler was removed).
     expect(count(out, /<ol[ >]/g)).toBe(2);
     expect(home.howItWorks.steps).toHaveLength(5);
     for (const step of home.howItWorks.steps) expect(out).toContain(esc(step.title));
@@ -118,7 +129,19 @@ describe('home (T9.22 to T9.24, docs/11 Amendment A2)', () => {
     const photos = Object.values(HOME_PHOTOS).filter(Boolean).length;
     expect(count(out, 'data-media="photo"')).toBe(photos);
     expect(count(out, 'data-media="scene"')).toBe(3 - photos);
-    for (const tag of out.match(/<img[^>]*>/g) ?? []) {
+    // Editorial photos only: the hero's stamp-paper sheet is a decorative image (alt="") above the fold.
+    // Service-card art is decorative too (the card title names the service): alt="", lazy, sized.
+    const imgs = out.match(/<img[^>]*>/g) ?? [];
+    const cardArt = imgs.filter((tag) => tag.includes('src="/media/services/'));
+    expect(cardArt).toHaveLength(8);
+    for (const tag of cardArt) {
+      expect(tag).toContain('alt=""');
+      expect(tag).toMatch(/loading="lazy"/);
+      expect(tag).toMatch(/width="\d+" height="\d+"/);
+    }
+    const editorial = imgs.filter((tag) => !tag.includes('src="/stamp-paper-sample.webp"') && !tag.includes('src="/media/services/'));
+    expect(count(out, 'src="/stamp-paper-sample.webp"')).toBe(1);
+    for (const tag of editorial) {
       expect(tag).toMatch(/alt="[^"]+"/);
       expect(tag).toMatch(/loading="lazy"/);
       expect(tag).toMatch(/width="\d+" height="\d+"/);

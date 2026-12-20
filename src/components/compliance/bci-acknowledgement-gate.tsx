@@ -75,7 +75,7 @@ export function BciAcknowledgementGate({ service, dict, revealedHeading, backHre
   if (acknowledged) {
     return (
       <div>
-        <h2 ref={revealedRef} tabIndex={-1} className="mb-4 text-h2 font-bold text-text focus:outline-none">
+        <h2 ref={revealedRef} tabIndex={-1} className="mb-4 text-h2 font-semibold text-text focus:outline-none">
           {revealedHeading}
         </h2>
         {children}
@@ -85,7 +85,7 @@ export function BciAcknowledgementGate({ service, dict, revealedHeading, backHre
 
   return (
     <section aria-labelledby="bci-gate-heading" className="rounded-card border border-border-control bg-surface-alt p-5 md:p-6">
-      <h2 id="bci-gate-heading" className="text-h2 font-bold text-text">
+      <h2 id="bci-gate-heading" className="text-h2 font-semibold text-text">
         {dict.heading}
       </h2>
       <p className="mt-3">{dict.intro}</p>

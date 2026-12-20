@@ -15,6 +15,7 @@ Brand is **locked**. This document turns it into tokens and rules that pass AA. 
 | White / Snow | `#FFFFFF` / `#F8FAFC` | Surfaces |
 | Amber (notices) | `#D97706` | Notice **borders, icons and left rules only**. Never body text on white |
 | Crimson (seal) | `#B91C1C` | Logo seal only. Never buttons, links or errors |
+| Crimson (sealed artefacts) | `#BC2626` (700), `#E59B9B` (300), `#F6E2E2` (100), `#FCF4F4` (50) | Hero stage art only: ink stamp, stamp-paper tint and seal, bookmark ribbon (docs/11 D6). 700 and 100 are sampled from the logo seal. Never text, buttons, links, borders, icons or backgrounds elsewhere |
 
 ### 1.2 Accessibility corrections (mandatory)
 
@@ -35,6 +36,11 @@ Brand is **locked**. This document turns it into tokens and rules that pass AA. 
 | `#64748B` on white | 4.76 | ✓ | **Form control borders** (≥3:1 non-text). `#CBD5E1` is 1.48 and fails |
 | `#B42318` on white / `#FEF3F2` | 6.57 / 6.05 | ✓ | Error text (a semantic red distinct from the seal crimson) |
 | `#15803D` on white | 5.02 | ✓ | Success text |
+| Navy on `#F0FDFA` (Teal-50) / `#E6EDF5` (Navy-100) | 14.22 / 12.57 | ✓ | Fact values on the hero facts band (gradient Teal-50 → Navy-100, docs/11 A4.6) |
+| `#334155` on `#F0FDFA` / `#E6EDF5` | 9.93 / 8.78 | ✓ | Fact labels and notes on the hero facts band |
+| `#0F766E` on `#F0FDFA` / `#E6EDF5` | 5.25 / 4.64 | ✓ | Link on the hero facts band. Tight at the Navy-100 end: no lighter teal there. Hover `#115E59`: 7.27 / 6.43 |
+| White on `#BC2626` (Crimson-700) / `#BC2626` on white / on `#FCF4F4` | 6.10 / 6.10 / 5.63 | ✓ | Hero stage art only (D6): `NON-JUDICIAL` band and seal text, stamp and printed face value. Decorative and `aria-hidden`; listed so a later text use is already checked |
+| `#E59B9B` (Crimson-300) on white | 2.21 | ✗ | Guilloche lines only (graphics, decorative). Never text, never a control boundary |
 
 ### 1.3 Tailwind v4 tokens (`src/app/(site)/globals.css`)
 
@@ -57,6 +63,11 @@ Brand is **locked**. This document turns it into tokens and rules that pass AA. 
   --color-amber-800: #92400E;  /* notice text */
   --color-amber-50:  #FFFBEB;  /* notice surface */
   --color-seal: #B91C1C;       /* logo only */
+  /* hero stage art only (docs/11 D6): stamp, stamp paper, bookmark */
+  --color-crimson-700: #BC2626;
+  --color-crimson-300: #E59B9B;
+  --color-crimson-100: #F6E2E2;
+  --color-crimson-50:  #FCF4F4;
   --color-surface: #FFFFFF;
   --color-surface-alt: #F8FAFC;
 
@@ -73,7 +84,7 @@ Brand is **locked**. This document turns it into tokens and rules that pass AA. 
   --color-focus: #0F766E;
 
   /* type */
-  --font-display: var(--font-roboto-slab), ui-serif, Georgia, serif;
+  --font-display: var(--font-noto-serif), ui-serif, Georgia, serif;
   --font-sans: var(--font-noto-sans), ui-sans-serif, system-ui, sans-serif;
 
   /* radius + shadow */
@@ -89,27 +100,31 @@ No dark mode in Phase 1. Remove the `prefers-color-scheme: dark` block from the 
 
 | Role | Family | Weights | Loading |
 |---|---|---|---|
-| Display / headings / wordmark-adjacent | **Roboto Slab** (variable) | Full variable weight axis loaded; design uses 600, 700, 800 | `next/font/google`, `subsets: ['latin']`, `display: 'swap'`, variable `--font-roboto-slab`, `preload: true` |
+| Display / headings / wordmark-adjacent | **Noto Serif** (variable; replaced Roboto Slab by owner decision, 2026-12) | Full variable weight axis loaded; headings use 600 | `next/font/google`, `subsets: ['latin']`, `display: 'swap'`, variable `--font-roboto-slab`, `preload: true` |
 | Body / UI / forms | **Noto Sans** (variable) | Full variable weight axis loaded; design uses 400, 500, 600 | `next/font/google`, `subsets: ['latin']`, `display: 'swap'`, variable `--font-noto-sans`, `preload: true` |
 | Phase 2 Telugu | **Noto Sans Telugu** | 400, 600 | Loaded only under `/te` |
 
 Only the `latin` subset of each family is preloaded: 2 WOFF2 files, 68.4 KB in total, within the docs/06 §6 font budget (≤ 120 KB). `latin-ext` and `devanagari` are not preloaded; the browser fetches them on demand through `unicode-range` when a page contains those characters. `next/font/google` accepts only discrete weights or the whole variable axis, not a range such as `600 800`, so each family loads its full axis. Source of truth: `src/app/fonts.ts`.
 
-Roboto Slab echoes the slab-serif wordmark. Noto Sans has a Telugu sibling with matching metrics, so Phase 2 needs no re-layout. Both fonts are self-hosted by `next/font`, which keeps the CSP `font-src 'self'`.
+Noto Serif shares the Noto super-family with the body font and has a Telugu sibling (Noto Serif Telugu). Noto Sans has a Telugu sibling with matching metrics, so Phase 2 needs no re-layout. Both fonts are self-hosted by `next/font`, which keeps the CSP `font-src 'self'`.
 
 Fluid scale (rem at a 16 px root; body never below 16 px, because many users have low-end screens):
 
 | Token | Size | Line height | Use |
 |---|---|---|---|
-| `display` | `clamp(2rem, 1.4rem + 2.4vw, 3rem)` | 1.15 | Hero H1 (Roboto Slab 800) |
-| `h1` | `clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem)` | 1.2 | Page titles |
-| `h2` | `clamp(1.375rem, 1.1rem + 1vw, 1.875rem)` | 1.25 | Sections |
+| `display` | `clamp(2rem, 1.4rem + 2.4vw, 3rem)` | 1.15 | Display headings (Noto Serif 600). The home hero H1 uses a size fitted to its title instead (`H1_SIZE` in `src/components/home/hero.tsx`: ~31 px at 320, 48 px on tablets, 58 px from 1200; docs/plans/PAGE_PLAN-07) |
+| `h1` | `clamp(1.875rem, 1.25rem + 2.2vw, 3rem)` (30 → 48 px) | 1.1, tracking -0.025em | Page titles |
+| `h2` | `clamp(1.5rem, 1.2rem + 1vw, 2rem)` (24 → 32 px) | 1.2, tracking -0.02em | Sections on interior pages (home sections use the larger `H2` class in `src/components/home/classes.ts`) |
 | `h3` | `1.25rem` | 1.3 | Cards, groups |
 | `body-lg` | `1.125rem` | 1.6 | Lead paragraphs |
 | `body` | `1rem` | 1.6 | Default |
 | `small` | `0.875rem` | 1.5 | Hints, non-affiliation strip (minimum size) |
 
-Rules: one H1 per page. Headings never skip a level. Line length 60–75 characters (`max-w-prose`).
+Rules: one H1 per page. Headings never skip a level.
+- Serif (Noto Serif) is for headings of 20 px and up. Smaller headings and labels use Noto Sans semibold.
+- Labels above headings (eyebrows), footer column headings and fact labels use one style: `EYEBROW` (12 px, semibold, uppercase, `tracking-widest`), teal-700 on light surfaces and teal-300 on navy.
+- Spacing: 16 px between a heading and its first paragraph (`gap-4`) on interior pages.
+- Tracking lives in the `h1`/`h2` tokens (`--text-*--letter-spacing`), so components don't add their own. Line length 60–75 characters (`max-w-prose`).
 
 ## 3. Logo, favicon and imagery
 
@@ -192,7 +207,7 @@ Department header, a service list, and per-service checklist cards. Each documen
 | **SubmitStatus** | `aria-live="polite"` region. Success view: large ref `TEN-…` with a Copy button, "What happens next" (3 bullets), office hours |
 | **FallbackSummaryDialog** | Native `<dialog>` with `showModal()`. Initial focus on the heading. Read-only `<textarea>` with the summary, `Copy summary`, `Email it to us` (`mailto:support@…` with subject and body prefilled), `Close`. Esc closes it. Focus returns to the submit button |
 | **CatalogueSearch** | `<input type="search">` with a visible label, debounced at 150 ms, results in a `<ul>`. Result count announced via `aria-live`. Diacritic- and case-insensitive. Synonyms map (rent→rental, POA→power of attorney, NOC→no objection) |
-| **ServiceCard** | Whole card is one link (`<a>` wraps the title, and the description is not a separate tab stop). Inline SVG icon. Title in Roboto Slab 700. A one-line statutory sub-label. "Paused" badge when inactive |
+| **ServiceCard** | Whole card is one link (`<a>` wraps the title, and the description is not a separate tab stop). Inline SVG icon. Title in Noto Serif 600. A one-line statutory sub-label. "Paused" badge when inactive |
 | **Accordion (FAQ)** | Native `<details><summary>`, which needs no JS |
 
 ## 6. Conversion UX rules

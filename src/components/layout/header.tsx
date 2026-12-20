@@ -7,7 +7,8 @@ import { MobileNav } from "./mobile-nav";
 import { LockupWordmark, ShortWordmark } from "./wordmark";
 
 // Header (docs/02 §4.1, docs/11 D1): white, sticky, 64 px. Nothing in it animates on load (it is
-// above the fold); a soft shadow layer fades in once the page scrolls (.site-header::after).
+// above the fold); its bottom hairline and a soft shadow live in .site-header::after (motion.css),
+// which fades them in over the first 8 px of scroll where scroll timelines are supported.
 // Logo (docs/02 §3): full lockup from 360 px (seal + two-line wordmark, 145 px wide, above the
 // 140 px minimum), seal + short wordmark below that. The link's aria-label names the brand; the
 // SVGs are decorative. Desktop nav + "Start a request" at lg; below lg the MobileNav island.
@@ -15,7 +16,7 @@ import { LockupWordmark, ShortWordmark } from "./wordmark";
 
 export function Header({ dict }: { dict: CommonDictionary["header"] }) {
   return (
-    <header className="site-header sticky top-0 z-40 border-b border-border-subtle bg-white">
+    <header className="site-header sticky top-0 z-40 bg-white">
       <Container className="relative flex h-16 items-center justify-between gap-4">
         <Link href="/" aria-label={dict.homeLabel} className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-control">
           <Seal className="size-10 shrink-0 min-[360px]:size-11.5" />

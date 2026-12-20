@@ -26,8 +26,8 @@ export function renderServicesIndex({ lang, services }: { lang: Locale; services
       <JsonLd data={buildBreadcrumbListJsonLd(crumbs)} />
       <Breadcrumbs label={common.breadcrumbs.label} items={crumbs} />
       <div className="mt-6 flex flex-col gap-6">
-        <header className="flex flex-col gap-3">
-          <h1 className="text-h1 font-extrabold text-text">{index.title}</h1>
+        <header className="flex flex-col gap-4">
+          <h1 className="text-h1 font-semibold text-text">{index.title}</h1>
           <p className="max-w-prose text-body-lg text-text-secondary">{index.intro}</p>
         </header>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

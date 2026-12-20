@@ -7,7 +7,7 @@ export function ServiceFaq({ faqs, heading }: { faqs: readonly FaqItem[]; headin
   if (faqs.length === 0) return null;
   return (
     <section aria-labelledby="faq-heading" className="flex flex-col gap-2">
-      <h2 id="faq-heading" className="text-h2 font-bold text-text">
+      <h2 id="faq-heading" className="text-h2 font-semibold text-text">
         {heading}
       </h2>
       <div className="border-t border-border-subtle">

@@ -49,16 +49,16 @@ export function renderNri({ lang }: { lang: Locale }) {
       <JsonLd data={buildBreadcrumbListJsonLd(crumbs)} />
       <Breadcrumbs label={common.breadcrumbs.label} items={crumbs} />
       <div className="mt-6 flex flex-col gap-10">
-        <header className="flex flex-col gap-3">
-          <h1 className="text-h1 font-extrabold text-text">{nri.title}</h1>
+        <header className="flex flex-col gap-4">
+          <h1 className="text-h1 font-semibold text-text">{nri.title}</h1>
           <p className="max-w-prose text-body-lg text-text-secondary">{nri.lead}</p>
           <div>
             <ButtonLink href={nri.cta.href}>{nri.cta.label}</ButtonLink>
           </div>
         </header>
 
-        <section aria-labelledby="nri-documents" className="flex flex-col gap-3">
-          <h2 id="nri-documents" className="text-h2 font-bold text-text">
+        <section aria-labelledby="nri-documents" className="flex flex-col gap-4">
+          <h2 id="nri-documents" className="text-h2 font-semibold text-text">
             {nri.documents.heading}
           </h2>
           <p className="max-w-prose text-text-secondary">{nri.documents.intro}</p>
@@ -74,15 +74,15 @@ export function renderNri({ lang }: { lang: Locale }) {
           </p>
         </section>
 
-        <section aria-labelledby="nri-execution" className="flex flex-col gap-3">
-          <h2 id="nri-execution" className="text-h2 font-bold text-text">
+        <section aria-labelledby="nri-execution" className="flex flex-col gap-4">
+          <h2 id="nri-execution" className="text-h2 font-semibold text-text">
             {nri.execution.heading}
           </h2>
           <p className="max-w-prose text-text-secondary">{nri.execution.intro}</p>
           <ul className="grid gap-4 md:grid-cols-3">
             {nri.execution.options.map((option) => (
               <li key={option.title} className="flex flex-col gap-2 rounded-card border border-border-subtle bg-white p-5">
-                <h3 className="text-h3 font-bold text-text">{option.title}</h3>
+                <h3 className="text-h3 font-semibold text-text">{option.title}</h3>
                 <p className="text-text-secondary">{option.body}</p>
               </li>
             ))}
@@ -90,8 +90,8 @@ export function renderNri({ lang }: { lang: Locale }) {
         </section>
 
         {[nri.stamping, nri.courier].map((block) => (
-          <section key={block.heading} aria-label={block.heading} className="flex flex-col gap-3">
-            <h2 className="text-h2 font-bold text-text">{block.heading}</h2>
+          <section key={block.heading} aria-label={block.heading} className="flex flex-col gap-4">
+            <h2 className="text-h2 font-semibold text-text">{block.heading}</h2>
             {block.paragraphs.map((paragraph) => (
               <p key={paragraph} className="max-w-prose text-text-secondary">
                 {paragraph}
@@ -100,8 +100,8 @@ export function renderNri({ lang }: { lang: Locale }) {
           </section>
         ))}
 
-        <section aria-labelledby="nri-callback" className="flex flex-col gap-3">
-          <h2 id="nri-callback" className="text-h2 font-bold text-text">
+        <section aria-labelledby="nri-callback" className="flex flex-col gap-4">
+          <h2 id="nri-callback" className="text-h2 font-semibold text-text">
             {nri.callback.heading}
           </h2>
           <p className="max-w-prose text-text-secondary">{nri.callback.body}</p>
@@ -114,8 +114,8 @@ export function renderNri({ lang }: { lang: Locale }) {
           </ul>
         </section>
 
-        <section aria-labelledby="nri-services" className="flex flex-col gap-3">
-          <h2 id="nri-services" className="text-h2 font-bold text-text">
+        <section aria-labelledby="nri-services" className="flex flex-col gap-4">
+          <h2 id="nri-services" className="text-h2 font-semibold text-text">
             {nri.servicesHeading}
           </h2>
           <ul className="flex flex-col gap-1">
@@ -131,8 +131,8 @@ export function renderNri({ lang }: { lang: Locale }) {
 
         <StatutoryNote>{nri.caution}</StatutoryNote>
 
-        <section aria-labelledby="nri-catalogue" className="flex flex-col gap-3">
-          <h2 id="nri-catalogue" className="text-h2 font-bold text-text">
+        <section aria-labelledby="nri-catalogue" className="flex flex-col gap-4">
+          <h2 id="nri-catalogue" className="text-h2 font-semibold text-text">
             {nri.catalogue.heading}
           </h2>
           <p className="max-w-prose text-text-secondary">{nri.catalogue.intro}</p>

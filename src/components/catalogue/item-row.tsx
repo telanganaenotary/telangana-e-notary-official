@@ -22,7 +22,7 @@ export function ItemRow({ item, dict }: ItemRowProps) {
   return (
     <li id={item.id} className="scroll-mt-24 rounded-card border border-border-subtle bg-white p-4 target:border-teal-700 target:bg-teal-50">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="text-h3 font-bold text-text">{item.title}</h3>
+        <h3 className="text-h3 font-semibold text-text">{item.title}</h3>
         {item.nriRelevant ? <Badge>{dict.nriBadge}</Badge> : null}
       </div>
       {item.caveat ? (

@@ -17,7 +17,7 @@ export function RequiredProofs({ proofs, reminder, dict }: RequiredProofsProps) 
   if (proofs.length === 0) return null;
   return (
     <section aria-labelledby="proofs-heading" className="flex flex-col gap-4">
-      <h2 id="proofs-heading" className="text-h2 font-bold text-text">
+      <h2 id="proofs-heading" className="text-h2 font-semibold text-text">
         {dict.heading}
       </h2>
       <ul className="flex flex-col gap-3">

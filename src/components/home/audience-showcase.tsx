@@ -7,11 +7,14 @@ import { CTA_ON_DARK, CTA_PRIMARY, EYEBROW, H3 } from "./classes";
 import { DeskScene, MeridianScene } from "./editorial-scenes";
 import { DuoCheck } from "./home-icons";
 import { MediaFrame } from "./media-frame";
+import { SceneLoop } from "./scene-loop";
 
 // Two audience worlds, section 4 (docs/11 Amendment A2). Left: a white editorial card for working
 // professionals in Telangana. Right: a deep navy card for NRIs, with the meridian illustration.
 // Each card opens with a 16:9 media frame that shows the local photo from src/data/home-media.ts
-// when present, otherwise its SVG scene. Cards reveal on scroll (motion.css `.reveal`).
+// when present, otherwise its SVG scene. Cards reveal on scroll (motion.css `.reveal`). The desk
+// scene moves with the scroll (CSS only); the meridian scene loops inside the SceneLoop island,
+// which carries its Pause/Play toggle (labels shared with the hero toggle).
 
 type Audiences = HomeDictionary["audiences"];
 
@@ -33,7 +36,7 @@ const SEAL_CORNER = (
   <span aria-hidden="true" className="pointer-events-none absolute top-3 left-3 size-7 rounded-tl-lg border-t-2 border-l-2 border-seal" />
 );
 
-export function AudienceShowcase({ audiences }: { audiences: Audiences }) {
+export function AudienceShowcase({ audiences, motion }: { audiences: Audiences; motion: { pause: string; play: string } }) {
   const { professionals: pro, nri } = audiences;
   return (
     <section aria-labelledby="home-audiences" className="home-cv home-cv-audiences bg-surface-alt py-16 md:py-24">
@@ -42,7 +45,7 @@ export function AudienceShowcase({ audiences }: { audiences: Audiences }) {
           {audiences.heading}
         </h2>
         <div className="grid gap-6 lg:grid-cols-12">
-          <article className="reveal flex flex-col overflow-hidden rounded-3xl border border-navy-900/10 bg-white shadow-card lg:col-span-6">
+          <article className="desk-card reveal flex flex-col overflow-hidden rounded-3xl border border-navy-900/10 bg-white shadow-card lg:col-span-6">
             <div className="p-3 sm:p-4">
               <MediaFrame photo={HOME_PHOTOS.deskSigning} alt={pro.photoAlt} overlay={SEAL_CORNER}>
                 <DeskScene />
@@ -65,7 +68,9 @@ export function AudienceShowcase({ audiences }: { audiences: Audiences }) {
           <article data-surface="dark" className="nri-card reveal duo-on-dark relative flex flex-col overflow-hidden rounded-3xl text-white shadow-xl lg:col-span-6">
             <div className="relative p-3 sm:p-4">
               <MediaFrame photo={HOME_PHOTOS.nriConsultation} alt={nri.photoAlt} className="aspect-video rounded-2xl ring-1 ring-white/10">
-                <MeridianScene origin={nri.sceneLabels.origin} cities={nri.sceneLabels.cities} />
+                <SceneLoop labels={motion}>
+                  <MeridianScene origin={nri.sceneLabels.origin} cities={nri.sceneLabels.cities} />
+                </SceneLoop>
               </MediaFrame>
             </div>
             <div className="relative flex flex-1 flex-col px-6 pt-4 pb-8 sm:px-8">

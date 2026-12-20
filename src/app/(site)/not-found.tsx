@@ -10,7 +10,7 @@ export default function NotFound() {
   const { notFound } = getDictionary(DEFAULT_LOCALE).common;
   return (
     <Container className="py-12 md:py-20">
-      <h1 className="text-h1 font-extrabold text-text">{notFound.title}</h1>
+      <h1 className="text-h1 font-semibold text-text">{notFound.title}</h1>
       <p className="mt-4 max-w-prose text-body-lg text-text-secondary">{notFound.body}</p>
       <ul className="mt-6 flex flex-col gap-2">
         {notFound.links.map((link) => (

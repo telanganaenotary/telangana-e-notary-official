@@ -49,7 +49,7 @@ export function ErrorSummary({ heading, items, ref }: ErrorSummaryProps) {
       aria-labelledby="error-summary-heading"
       className="rounded-control border-l-4 border-danger bg-danger-surface p-4 text-danger focus:outline-3 focus:outline-offset-2 focus:outline-focus"
     >
-      <h2 id="error-summary-heading" className="flex items-center gap-2 text-h3 font-bold">
+      <h2 id="error-summary-heading" className="flex items-center gap-2 text-h3 font-semibold">
         <ErrorIcon className="size-5 shrink-0" />
         {heading}
       </h2>

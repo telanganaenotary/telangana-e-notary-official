@@ -7,6 +7,11 @@ import { unknownParamRedirects } from "./src/lib/seo/unknown-param-redirects";
 
 const isDev = process.env.NODE_ENV === "development";
 
+// Review deployments (temporary Vercel URL shared with the client): set BLOCK_INDEXING=true in the
+// Vercel project env, redeploy, and every response carries X-Robots-Tag noindex. Remove the variable
+// when the real domain goes live. src/app/robots.ts reads the same variable.
+const blockIndexing = process.env.BLOCK_INDEXING === "true";
+
 const APEX_HOST = "telanganaenotary.com";
 const WWW_HOST = "www.telanganaenotary.com";
 const STUDIO_HOST = "studio.telanganaenotary.com";
@@ -85,6 +90,15 @@ const nextConfig: NextConfig = {
   headers: async () => [
     { source: "/:path*", headers: commonHeaders },
     { source: "/((?!studio).*)", headers: [{ key: "Content-Security-Policy", value: publicCsp }] },
+    // Must precede the studio-host, /studio and /api rules (last match wins for the same key).
+    ...(blockIndexing
+      ? [
+          {
+            source: "/:path*",
+            headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }],
+          },
+        ]
+      : []),
     // Studio host: noindex on every path. Must precede the /studio rule below so that /studio keeps
     // the stricter "noindex, nofollow, noarchive" (last match wins).
     {
