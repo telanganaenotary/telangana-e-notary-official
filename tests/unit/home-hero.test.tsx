@@ -393,12 +393,12 @@ describe('home.css gating (docs/11 §4, §5, Amendment A2)', () => {
     expect(globals).not.toContain('styles/hero.css');
   });
 
-  it('animates only inside no-preference; the scroll rail also needs animation-timeline support', () => {
+  it('animates only inside no-preference; the How it works desk also needs animation-timeline support', () => {
     expect(motion).toBeGreaterThan(0);
     expect(css.slice(0, motion)).not.toMatch(/\banimation\s*:/);
     const supports = css.indexOf('@supports (animation-timeline: view())');
     expect(supports).toBeGreaterThan(motion);
-    expect(css.slice(supports)).toContain('.rail-fill-x');
+    expect(css.slice(supports)).toContain('.journey-cord');
     // The hero document plays on load in every browser: its rules sit before the @supports block.
     expect(css.slice(motion, supports)).toMatch(/\.doc-line \{[^}]*animation:/);
   });

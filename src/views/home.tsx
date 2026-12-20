@@ -25,7 +25,7 @@ import { buildProfessionalServiceJsonLd, buildWebSiteJsonLd } from "@/lib/seo/js
 // Home page body (docs/11 Amendment A2): an editorial legal portal in six sections.
 //   1 Hero: editorial split with the request-lifecycle diagram (src/components/home/hero.tsx)
 //   2 Services: sticky document finder beside the 8 service cards in fixed order
-//   3 How it works: the navy process showcase with its rail
+//   3 How it works: "The file moves", a pinned desk where one paper lands per step (docs/11 A8)
 //   4 Two audience worlds: Telangana professionals and NRIs abroad
 //   5 Document library and MeeSeva checklists
 //   6 FAQ split

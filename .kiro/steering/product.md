@@ -63,7 +63,7 @@ Sanity has exactly one document type: `coreService`. There is no `enquiry` schem
 
 ## Non-negotiable guardrails
 
-1. **No government impersonation.** No State Emblem of India, no Telangana Government logo, no "Official", "Govt", "Department" or "Authorised by Government" wording. A non-affiliation strip appears on every page except the home page `/` (owner decision: do not re-add it there; the home footer carries the full non-affiliation disclaimer).
+1. **No government impersonation.** No State Emblem of India, no Telangana Government logo, no "Official", "Govt", "Department" or "Authorised by Government" wording. There is no top non-affiliation strip on any page (owner decision: do not re-add it). The footer on every public page carries the full non-affiliation disclaimer, and emails keep the one-line non-affiliation text.
 2. **Owner's personal mobile/WhatsApp number never appears** in the DOM, metadata, JSON-LD, OG images, emails sent to customers, source code, docs, or logs. No `wa.me` or `api.whatsapp.com/send` links. It exists only as a server-side env var used as the admin alert recipient.
 3. **No Aadhaar collection and no file uploads in Phase 1.** No Aadhaar number, VID, PAN, passport number, or ID scans. Checklists may *mention* Aadhaar as a document to bring.
 4. **BCI Rule 36.** No solicitation, superlatives, testimonials, ratings, rankings, success rates, "best/top/expert/No.1/guaranteed". Advocate-related content sits behind a user-initiated acknowledgement.

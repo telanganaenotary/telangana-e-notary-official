@@ -216,8 +216,18 @@ export interface HomeDictionary {
     eyebrow: string;
     heading: string;
     intro: string;
-    steps: readonly { icon: HomeIconName; title: string; body: string }[];
+    /** `by` names who acts at that step ("You" or "Our team"), shown above the step title. */
+    steps: readonly { by: string; title: string; body: string }[];
     highlights: readonly { icon: HomeIconName; label: string }[];
+    cta: NavLink;
+    /** Words inside the decorative desk scene (aria-hidden). No numbers, names or real references. */
+    scene: {
+      enquiry: { title: string; service: string; serviceValue: string; name: string; callback: string; consent: string; send: string; ref: string };
+      phone: { title: string; india: string; abroad: string; callback: string };
+      fee: { title: string; stampDuty: string; stampDutyValue: string; serviceCharge: string; serviceChargeValue: string; link: string };
+      document: { title: string; stamp: string };
+      dispatch: { label: string; carrier: string; softCopy: string };
+    };
   };
   audiences: {
     heading: string;

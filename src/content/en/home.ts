@@ -97,34 +97,37 @@ export const home = {
     ],
   },
 
+  // The desk scene beside the steps (process-flow.tsx) is decorative and aria-hidden. Its words are
+  // generic labels only: the reference is the format itself (docs/11 §10.4) and the fee memo shows no
+  // amounts. TODO(owner): confirm the stamp text "CHECKED" (docs/11 §10.3 approved list).
   howItWorks: {
     eyebrow: "How it works",
     heading: "From online enquiry to doorstep delivery",
     intro:
-      "You know the scope and the price before you pay. When a document needs notarisation, you sign in person before a Notary at a place and time we confirm with you.",
+      "You know the scope and the price before you pay. When a document needs notarisation, you sign in person before a Notary appointed under the Notaries Act, 1952, at a place and time we confirm with you.",
     steps: [
       {
-        icon: "enquiry",
+        by: "You",
         title: "Send an enquiry",
         body: "Pick a service, document or checklist and send a short request. No uploads, no ID numbers.",
       },
       {
-        icon: "callback",
+        by: "Our team",
         title: "We call you back",
         body: "A phone call in India, or a WhatsApp call or message if you live abroad.",
       },
       {
-        icon: "payment",
+        by: "You",
         title: "Confirm and pay securely",
         body: "We confirm documents and price, then send a Razorpay link to your email and mobile.",
       },
       {
-        icon: "handling",
+        by: "Our team",
         title: "We handle the work",
         body: "You share the documents securely. Our team and legal professionals take it from there.",
       },
       {
-        icon: "delivery",
+        by: "You",
         title: "Receive your documents",
         body: "Soft copy by email or WhatsApp. Hard copy by India Speed Post or courier, charges extra.",
       },
@@ -134,6 +137,30 @@ export const home = {
       { icon: "soft-copy", label: "Soft copy by email or WhatsApp" },
       { icon: "delivery", label: "India Speed Post or courier dispatch, charges extra" },
     ],
+    cta: { label: "Start a request", href: "/services" },
+    scene: {
+      enquiry: {
+        title: "ENQUIRY",
+        service: "Service",
+        serviceValue: "Rental agreement",
+        name: "Name",
+        callback: "Call-back",
+        consent: "Consent given",
+        send: "Send",
+        ref: "TEN-YYMMDD-XXXXX",
+      },
+      phone: { title: "TELEPHONE MESSAGE", india: "Phone call \u00b7 India", abroad: "WhatsApp \u00b7 abroad", callback: "Will call back" },
+      fee: {
+        title: "FEE MEMO",
+        stampDuty: "Stamp duty",
+        stampDutyValue: "face value",
+        serviceCharge: "Service charge",
+        serviceChargeValue: "shown separately",
+        link: "Razorpay link sent",
+      },
+      document: { title: "AFFIDAVIT", stamp: "CHECKED" },
+      dispatch: { label: "HARD COPY", carrier: "Speed Post \u00b7 Courier", softCopy: "Soft copy \u00b7 email or WhatsApp" },
+    },
   },
 
   audiences: {
