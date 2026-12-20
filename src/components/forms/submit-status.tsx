@@ -55,14 +55,14 @@ export function SubmitStatus({ state, dict, onNewRequest }: SubmitStatusProps) {
 
       {state.kind === "success" ? (
         <section className="rounded-card border border-border-subtle bg-white p-5 md:p-6" aria-labelledby="submit-status-heading">
-          <h2 id="submit-status-heading" ref={heading} tabIndex={-1} className="text-h2 font-bold text-text focus:outline-none">
+          <h2 id="submit-status-heading" ref={heading} tabIndex={-1} className="text-h2 font-semibold text-text focus:outline-none">
             {dict.success.heading}
           </h2>
           <p className="mt-2">{fillTemplate(state.duplicate ? dict.success.duplicateTemplate : dict.success.bodyTemplate, { ref: state.ref })}</p>
 
           <div className="mt-4 rounded-control bg-teal-50 p-4">
             <p className="text-small font-semibold text-text-muted">{dict.success.refLabel}</p>
-            <p className="mt-1 break-all font-mono text-h2 font-bold tracking-wide text-text" data-testid="enquiry-ref">
+            <p className="mt-1 break-all font-mono text-h2 font-semibold tracking-wide text-text" data-testid="enquiry-ref">
               {state.ref}
             </p>
             <Button
@@ -77,7 +77,7 @@ export function SubmitStatus({ state, dict, onNewRequest }: SubmitStatusProps) {
           </div>
           <p className="mt-3 text-text-secondary">{dict.success.keepRef}</p>
 
-          <h3 className="mt-5 text-h3 font-bold text-text">{dict.success.whatNextHeading}</h3>
+          <h3 className="mt-5 text-h3 font-semibold text-text">{dict.success.whatNextHeading}</h3>
           <ul className="mt-2 list-disc space-y-1 pl-6">
             {dict.success.whatNext.map((line) => (
               <li key={line}>{line}</li>

@@ -31,14 +31,14 @@ export function renderDocumentsHub({ lang }: { lang: Locale }) {
       <Breadcrumbs label={common.breadcrumbs.label} items={crumbs} />
       <div className="mt-6 flex flex-col gap-8">
         <header className="flex flex-col gap-3">
-          <h1 className="text-h1 font-extrabold text-text">{hub.title}</h1>
+          <h1 className="text-h1 font-semibold tracking-[-0.02em] text-text">{hub.title}</h1>
           <p className="max-w-prose text-body-lg text-text-secondary">{hub.lead}</p>
         </header>
 
         <CatalogueSearch hub={hub} category={category} />
 
         <section aria-labelledby="documents-kinds" className="flex flex-col gap-4">
-          <h2 id="documents-kinds" className="text-h2 font-bold text-text">
+          <h2 id="documents-kinds" className="text-h2 font-semibold text-text">
             {hub.kindsHeading}
           </h2>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -47,7 +47,7 @@ export function renderDocumentsHub({ lang }: { lang: Locale }) {
                 key={kind}
                 className="relative flex flex-col gap-2 rounded-card border border-border-subtle bg-white p-5 shadow-card focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus hover:border-border-control"
               >
-                <h3 className="text-h3 font-bold text-text">
+                <h3 className="text-h3 font-semibold text-text">
                   <Link href={documentKindPath(kind)} className="no-underline after:absolute after:inset-0 after:rounded-card after:content-[''] focus-visible:outline-none">
                     {kinds[kind].tabLabel}
                   </Link>

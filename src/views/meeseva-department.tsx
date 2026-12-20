@@ -32,19 +32,19 @@ export function renderMeeSevaDepartment({ lang, department }: { lang: Locale; de
       <Breadcrumbs label={common.breadcrumbs.label} items={crumbs} />
       <div className="mt-6 flex flex-col gap-6">
         <header className="flex flex-col gap-3">
-          <h1 className="text-h1 font-extrabold text-text">{department.title}</h1>
+          <h1 className="text-h1 font-semibold tracking-[-0.02em] text-text">{department.title}</h1>
           <p className="max-w-prose text-body-lg text-text-secondary">{department.intro}</p>
           <p className="text-small text-text-muted">{fillTemplate(meeseva.reviewedLabel, { date: formatIsoDate(meeseva.reviewedOn, lang) })}</p>
         </header>
         <StatutoryNote>{meeseva.staticNote}</StatutoryNote>
 
         <section aria-labelledby="department-services" className="flex flex-col gap-6">
-          <h2 id="department-services" className="text-h2 font-bold text-text">
+          <h2 id="department-services" className="text-h2 font-semibold text-text">
             {meeseva.department.servicesHeading}
           </h2>
           {department.services.map((service) => (
             <article key={service.id} aria-labelledby={`svc-${service.id}`} className="flex flex-col gap-3 rounded-card border border-border-subtle bg-white p-5">
-              <h3 id={`svc-${service.id}`} className="scroll-mt-24 text-h3 font-bold text-text">
+              <h3 id={`svc-${service.id}`} className="scroll-mt-24 text-h3 font-semibold text-text">
                 {service.title}
               </h3>
               <p className="font-semibold text-text-secondary">{checklist.heading}</p>

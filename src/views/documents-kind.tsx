@@ -26,11 +26,11 @@ export function renderDocumentsKind({ lang, kind }: { lang: Locale; kind: Catalo
       <Breadcrumbs label={common.breadcrumbs.label} items={crumbs} />
       <div className="mt-6 flex flex-col gap-8">
         <header className="flex flex-col gap-3">
-          <h1 className="text-h1 font-extrabold text-text">{copy.title}</h1>
+          <h1 className="text-h1 font-semibold tracking-[-0.02em] text-text">{copy.title}</h1>
           <p className="max-w-prose text-body-lg text-text-secondary">{copy.lead}</p>
         </header>
         <section aria-labelledby="kind-categories" className="flex flex-col gap-4">
-          <h2 id="kind-categories" className="text-h2 font-bold text-text">
+          <h2 id="kind-categories" className="text-h2 font-semibold text-text">
             {copy.categoriesHeading}
           </h2>
           <CategoryList kind={kind} dict={documents.category} />

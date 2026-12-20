@@ -10,7 +10,7 @@ import type { CoreServiceContent } from "@/lib/domain/services/content-schema";
 const components: PortableTextComponents = {
   block: {
     normal: ({ children }) => <p className="mt-3 max-w-prose first:mt-0">{children}</p>,
-    h3: ({ children }) => <h3 className="mt-6 mb-2 text-h3 font-bold text-text first:mt-0">{children}</h3>,
+    h3: ({ children }) => <h3 className="mt-6 mb-2 text-h3 font-semibold text-text first:mt-0">{children}</h3>,
   },
   list: {
     bullet: ({ children }) => <ul className="mt-3 list-disc space-y-1 pl-6">{children}</ul>,

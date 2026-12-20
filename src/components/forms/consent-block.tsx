@@ -68,7 +68,7 @@ export function ConsentBlock() {
 
   return (
     <fieldset className="flex min-w-0 flex-col gap-3">
-      <legend className="mb-1 text-h2 font-bold text-text">{consent.heading}</legend>
+      <legend className="mb-1 text-h2 font-semibold text-text">{consent.heading}</legend>
 
       <details className="rounded-control border border-border-subtle bg-surface-alt p-3">
         <summary className="min-h-11 cursor-pointer py-2 font-semibold text-text">{forms.common.whyWeAsk}</summary>

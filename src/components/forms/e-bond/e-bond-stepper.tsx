@@ -156,7 +156,7 @@ export function EBondStepper({ declaration }: EBondStepperProps) {
         <section key={n} data-ebond-step={n} hidden={step !== n} aria-labelledby={`ebond-step-${n}-heading`} className="flex flex-col gap-5">
           <div>
             <p className="font-semibold text-text-secondary">{fillTemplate(forms.common.stepOfTemplate, { current: n, total: TOTAL })}</p>
-            <h3 id={`ebond-step-${n}-heading`} data-ebond-heading tabIndex={-1} className="text-h2 font-bold text-text">
+            <h3 id={`ebond-step-${n}-heading`} data-ebond-heading tabIndex={-1} className="text-h2 font-semibold text-text">
               {n === 4 ? forms.eBond.reviewHeading : names[n - 1]}
             </h3>
           </div>

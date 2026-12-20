@@ -111,7 +111,7 @@ export function MeeSevaFields({ checklist }: MeeSevaFieldsProps) {
 
       {department && service ? (
         <div id={fieldId(checklistPath)} tabIndex={-1} className="flex flex-col gap-3">
-          <h3 className="text-h3 font-bold text-text">{f.checklist.label}</h3>
+          <h3 className="text-h3 font-semibold text-text">{f.checklist.label}</h3>
           <p className="text-text-muted">{f.checklist.hint}</p>
           {fieldError(checklistPath) ? <p className="font-semibold text-danger">{fieldError(checklistPath)}</p> : null}
           <Controller

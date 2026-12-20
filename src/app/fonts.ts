@@ -1,4 +1,4 @@
-import { Noto_Sans, Roboto_Slab } from "next/font/google";
+import { Noto_Sans, Noto_Serif } from "next/font/google";
 
 // Site fonts (docs/02 §2), shared by the (site) root layout and global-not-found.tsx.
 // The (studio) root layout never imports this file.
@@ -9,10 +9,12 @@ import { Noto_Sans, Roboto_Slab } from "next/font/google";
 // families gives the 2 preloaded files budgeted in docs/06 §6. Devanagari and latin-ext still
 // load on demand through unicode-range when a page contains those characters.
 
-export const robotoSlab = Roboto_Slab({
+// Headings: Noto Serif (owner decision, replaces Roboto Slab). Same super-family as the body font,
+// and Noto Serif Telugu exists for the Phase 2 /te pages.
+export const notoSerif = Noto_Serif({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-roboto-slab",
+  variable: "--font-noto-serif",
   preload: true,
 });
 
@@ -24,4 +26,4 @@ export const notoSans = Noto_Sans({
 });
 
 /** Classes for <html>: define the two CSS variables used by the @theme font tokens. */
-export const fontVariables = `${robotoSlab.variable} ${notoSans.variable}`;
+export const fontVariables = `${notoSerif.variable} ${notoSans.variable}`;

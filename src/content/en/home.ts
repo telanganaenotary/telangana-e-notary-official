@@ -56,8 +56,15 @@ export const home = {
         affidavitTitle: "AFFIDAVIT",
         stampText: "DRAFT PREPARED",
         refChip: "Ref \u00b7 TEN-YYMMDD-XXXXX",
+        // Words printed on the illustrated stamp paper (docs/11 D8). `words` must spell the highest
+        // face value in src/data/stamp/denominations.ts (unit test). No "India", script or serials.
+        stampPaper: { band: "NON-JUDICIAL", words: "ONE THOUSAND RUPEES" },
+        // TODO(owner): optional caption in the stage corner; keep, reword or drop.
+        illustrationNote: "Illustration only.",
       },
-      motion: { replay: "Replay animation" },
+      // The toggle keeps one accessible name; `aria-pressed` carries the paused state. `play` is the
+      // tooltip while paused.
+      motion: { pause: "Pause animation", play: "Play animation" },
     },
   },
 

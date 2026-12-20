@@ -29,7 +29,7 @@ export function CategoryList({ kind, dict, className }: CategoryListProps) {
           key={category.id}
           className="relative flex flex-col gap-2 rounded-card border border-border-subtle bg-white p-5 shadow-card focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus hover:border-border-control"
         >
-          <h3 className="text-h3 font-bold text-text">
+          <h3 className="text-h3 font-semibold text-text">
             <Link
               href={`/documents/${CATALOGUE_KIND_SEGMENTS[kind]}/${category.slug}`}
               className="no-underline after:absolute after:inset-0 after:rounded-card after:content-[''] focus-visible:outline-none"

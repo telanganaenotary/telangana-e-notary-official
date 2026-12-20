@@ -55,7 +55,7 @@ function FormPlaceholder() {
       style={{ minHeight: `${PLACEHOLDER_MIN_HEIGHT_REM[service]}rem` }}
       className="scroll-mt-24"
     >
-      <h2 id="request-placeholder-heading" className="text-h2 font-bold text-text">
+      <h2 id="request-placeholder-heading" className="text-h2 font-semibold text-text">
         {forms.common.requestHeading}
       </h2>
       <p aria-live="polite" className="mt-3 min-h-6 text-text-secondary">

@@ -31,14 +31,14 @@ export function renderDocumentsCategory({ lang, category, items }: { lang: Local
       <Breadcrumbs label={common.breadcrumbs.label} items={crumbs} />
       <div className="mt-6 flex flex-col gap-6">
         <header className="flex flex-col gap-3">
-          <h1 className="text-h1 font-extrabold text-text">{category.title}</h1>
+          <h1 className="text-h1 font-semibold tracking-[-0.02em] text-text">{category.title}</h1>
           <p className="max-w-prose text-body-lg text-text-secondary">{category.intro}</p>
         </header>
         <Alert tone="info">
           <p>{dict.verifyNote}</p>
         </Alert>
         <section aria-labelledby="category-items" className="flex flex-col gap-4">
-          <h2 id="category-items" className="text-h2 font-bold text-text">
+          <h2 id="category-items" className="text-h2 font-semibold text-text">
             {dict.itemsHeading}
           </h2>
           <p className="text-small font-semibold text-text-muted">{fillTemplate(dict.itemCountTemplate, { count: items.length })}</p>

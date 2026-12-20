@@ -135,7 +135,7 @@ export function ContactFields() {
 
   return (
     <fieldset className="flex min-w-0 flex-col gap-5">
-      <legend className="mb-1 text-h2 font-bold text-text">{c.heading}</legend>
+      <legend className="mb-1 text-h2 font-semibold text-text">{c.heading}</legend>
       <p className="text-text-secondary">{c.intro}</p>
 
       <Field id={fieldId("contact.fullName")} label={c.fields.fullName.label} hint={c.fields.fullName.why} error={fieldError("contact.fullName")} requiredLabel={required}>

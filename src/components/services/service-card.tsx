@@ -45,7 +45,7 @@ export function ServiceCard({ serviceKey, title, subLabel, isActive, pausedLabel
         </span>
         {isActive ? null : <Badge tone="notice">{pausedLabel}</Badge>}
       </div>
-      <h3 className="mt-4 text-h3 font-bold text-navy-900">
+      <h3 className="mt-4 text-h3 font-semibold text-navy-900">
         <Link
           href={serviceHref(serviceKey)}
           className="no-underline after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:outline-none"

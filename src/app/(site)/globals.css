@@ -28,6 +28,13 @@
   --color-amber-800: #92400e; /* notice text (on amber-50: 6.84) */
   --color-amber-50: #fffbeb; /* notice surface */
   --color-seal: #b91c1c; /* logo only */
+  /* Crimson for sealed artefacts (docs/11 D6): hero stage art only (ink stamp, stamp-paper tint and
+     seal, bookmark ribbon). Never text, buttons, links, borders, icons or backgrounds elsewhere.
+     700 and 100 are sampled from the seal in public/brand/logo.svg. */
+  --color-crimson-700: #bc2626; /* white on it 6.10, it on white 6.10 */
+  --color-crimson-300: #e59b9b; /* guilloche rose: graphics only (2.21 on white) */
+  --color-crimson-100: #f6e2e2;
+  --color-crimson-50: #fcf4f4;
   --color-white: #ffffff;
   --color-surface: #ffffff;
   --color-surface-alt: #f8fafc;
@@ -74,7 +81,7 @@
 
 /* Font families point at the next/font CSS variables set on <html> (src/app/fonts.ts). */
 @theme inline {
-  --font-display: var(--font-roboto-slab), ui-serif, Georgia, serif;
+  --font-display: var(--font-noto-serif), ui-serif, Georgia, serif;
   --font-sans: var(--font-noto-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -93,10 +100,13 @@
     line-height: var(--text-body--line-height);
   }
 
+  /* Headings: Noto Serif at 600 with slightly tight tracking; components may set their own. */
   h1,
   h2,
   h3 {
     font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
 

@@ -47,7 +47,7 @@ interface FeeGuidanceProps {
 export function FeeGuidance({ lines, serviceNote, feeNote, dict, locale = DEFAULT_LOCALE }: FeeGuidanceProps) {
   return (
     <section aria-labelledby="fees-heading" className="flex flex-col gap-4">
-      <h2 id="fees-heading" className="text-h2 font-bold text-text">
+      <h2 id="fees-heading" className="text-h2 font-semibold text-text">
         {dict.heading}
       </h2>
       {lines.length > 0 ? (

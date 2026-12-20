@@ -30,12 +30,12 @@ export function renderContact({ lang }: { lang: Locale }) {
       <Breadcrumbs label={common.breadcrumbs.label} items={crumbs} />
       <div className="mt-6 flex flex-col gap-8">
         <header className="flex flex-col gap-3">
-          <h1 className="text-h1 font-extrabold text-text">{contact.title}</h1>
+          <h1 className="text-h1 font-semibold tracking-[-0.02em] text-text">{contact.title}</h1>
           <p className="max-w-prose text-body-lg text-text-secondary">{contact.lead}</p>
         </header>
 
         <section aria-labelledby="contact-office" className="flex flex-col gap-3">
-          <h2 id="contact-office" className="text-h2 font-bold text-text">
+          <h2 id="contact-office" className="text-h2 font-semibold text-text">
             {contact.office.heading}
           </h2>
           <dl className="grid max-w-3xl gap-x-6 gap-y-3 sm:grid-cols-[minmax(0,10rem)_1fr]">
@@ -61,7 +61,7 @@ export function renderContact({ lang }: { lang: Locale }) {
         </section>
 
         <section aria-labelledby="contact-email" className="flex flex-col gap-3">
-          <h2 id="contact-email" className="text-h2 font-bold text-text">
+          <h2 id="contact-email" className="text-h2 font-semibold text-text">
             {contact.emails.heading}
           </h2>
           <ul className="flex max-w-3xl flex-col gap-3">
@@ -78,7 +78,7 @@ export function renderContact({ lang }: { lang: Locale }) {
         </section>
 
         <section aria-labelledby="contact-phone" className="flex flex-col gap-3">
-          <h2 id="contact-phone" className="text-h2 font-bold text-text">
+          <h2 id="contact-phone" className="text-h2 font-semibold text-text">
             {contact.phone.heading}
           </h2>
           {phone ? (
@@ -94,7 +94,7 @@ export function renderContact({ lang }: { lang: Locale }) {
         </section>
 
         <section aria-labelledby="contact-callback" className="flex flex-col gap-3">
-          <h2 id="contact-callback" className="text-h2 font-bold text-text">
+          <h2 id="contact-callback" className="text-h2 font-semibold text-text">
             {contact.callback.heading}
           </h2>
           {contact.callback.paragraphs.map((paragraph) => (

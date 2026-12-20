@@ -72,7 +72,7 @@ export function FallbackSummaryDialog({ open, summary, reference, service, suppo
       aria-labelledby="fallback-dialog-heading"
       className="m-auto w-[min(40rem,calc(100%-2rem))] rounded-card border border-border-control bg-white p-5 text-text backdrop:bg-navy-950/60 md:p-6"
     >
-      <h2 id="fallback-dialog-heading" ref={heading} tabIndex={-1} className="text-h2 font-bold focus:outline-none">
+      <h2 id="fallback-dialog-heading" ref={heading} tabIndex={-1} className="text-h2 font-semibold focus:outline-none">
         {dict.heading}
       </h2>
       <p className="mt-2">{reference ? fillTemplate(dict.body, { email: supportEmail, ref: reference }) : fillTemplate(dict.bodyNoRef, { email: supportEmail })}</p>

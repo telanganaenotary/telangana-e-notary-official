@@ -129,7 +129,10 @@ describe('home (T9.22 to T9.24, docs/11 Amendment A2)', () => {
     const photos = Object.values(HOME_PHOTOS).filter(Boolean).length;
     expect(count(out, 'data-media="photo"')).toBe(photos);
     expect(count(out, 'data-media="scene"')).toBe(3 - photos);
-    for (const tag of out.match(/<img[^>]*>/g) ?? []) {
+    // Editorial photos only: the hero's stamp-paper sheet is a decorative image (alt="") above the fold.
+    const editorial = (out.match(/<img[^>]*>/g) ?? []).filter((tag) => !tag.includes('src="/stamp-paper-sample.webp"'));
+    expect(count(out, 'src="/stamp-paper-sample.webp"')).toBe(1);
+    for (const tag of editorial) {
       expect(tag).toMatch(/alt="[^"]+"/);
       expect(tag).toMatch(/loading="lazy"/);
       expect(tag).toMatch(/width="\d+" height="\d+"/);

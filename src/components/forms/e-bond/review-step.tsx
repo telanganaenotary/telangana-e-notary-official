@@ -127,7 +127,7 @@ export function ReviewStep({ active, declaration }: ReviewStepProps) {
 
       {sections.map((section) => (
         <section key={section.heading} aria-label={section.heading} className="rounded-card border border-border-subtle bg-white p-4">
-          <h3 className="mb-2 text-h3 font-bold text-text">{section.heading}</h3>
+          <h3 className="mb-2 text-h3 font-semibold text-text">{section.heading}</h3>
           <dl className="grid gap-3 md:grid-cols-[minmax(0,14rem)_1fr]">
             {section.rows.map((entry) => (
               <div key={entry.label} className="contents">

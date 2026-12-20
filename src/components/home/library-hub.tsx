@@ -41,7 +41,7 @@ function ChecklistDemo({ demo, checklist }: { demo: HomeDictionary["meesevaHub"]
       <p className={`${EYEBROW} text-text-muted`}>{demo.caption}</p>
       <div className="mt-3 rounded-2xl border border-navy-900/10 bg-white p-4 shadow-card">
         <div className="flex items-center justify-between gap-3 border-b border-border-subtle pb-3">
-          <span className="font-display text-small font-bold text-navy-900">{checklist.heading}</span>
+          <span className="font-display text-small font-semibold text-navy-900">{checklist.heading}</span>
           <span className="text-xs font-semibold text-teal-700 tabular-nums">{fill(checklist.progress, { answered: total, total })}</span>
         </div>
         <ul className="mt-1">
@@ -107,7 +107,7 @@ export function LibraryHub({ library, kinds, meesevaHub, checklist }: LibraryHub
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="flex items-baseline justify-between gap-2">
-                        <span className="font-display font-bold text-navy-900">{kind.label}</span>
+                        <span className="font-display font-semibold text-navy-900">{kind.label}</span>
                         <ArrowRightIcon className={`${ARROW_NUDGE} text-teal-700`} />
                       </span>
                       <span className="text-small font-semibold text-teal-700 tabular-nums">{fill(library.countTemplate, { count: kind.count })}</span>

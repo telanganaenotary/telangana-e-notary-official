@@ -185,8 +185,18 @@ export interface HomeDictionary {
         stampPaper: { label: string; unit: string; note: string };
         nriDesk: { label: string; countries: readonly string[]; link: NavLink };
       };
-      art: { sheetTitle: string; affidavitTitle: string; stampText: string; refChip: string };
-      motion: { replay: string };
+      art: {
+        sheetTitle: string;
+        affidavitTitle: string;
+        stampText: string;
+        refChip: string;
+        /** Printed words on the illustrated stamp paper (docs/11 D8). Decorative SVG text. */
+        stampPaper: { band: string; words: string };
+        /** Real-text caption in the stage corner. */
+        illustrationNote: string;
+      };
+      /** Pause / play toggle for the ambient loop (docs/11 D7). */
+      motion: { pause: string; play: string };
     };
   };
   services: { heading: string; intro: string; viewAll: NavLink };
