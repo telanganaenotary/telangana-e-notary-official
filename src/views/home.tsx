@@ -14,6 +14,7 @@ import { ArrowRightIcon } from "@/components/ui/icons";
 import { staggerIndex } from "@/components/ui/reveal";
 import { ALL_CATALOGUE_ITEMS } from "@/data/catalogue";
 import { CATALOGUE_KIND_SEGMENTS } from "@/data/catalogue/categories";
+import { SERVICE_ART } from "@/data/service-media";
 import { SITE } from "@/data/site";
 import { SERVICE_KEYS } from "@/lib/domain/services/keys";
 import type { CoreServiceContent } from "@/lib/domain/services/content-schema";
@@ -83,6 +84,7 @@ export function renderHome({ lang, services }: { lang: Locale; services: readonl
                   isActive={service.isActive}
                   pausedLabel={servicesStatic.ui.card.pausedBadge}
                   ctaLabel={servicesStatic.ui.card.cta}
+                  art={SERVICE_ART[key]}
                   className="w-full"
                 />
               </li>
@@ -93,7 +95,7 @@ export function renderHome({ lang, services }: { lang: Locale; services: readonl
 
       <ProcessFlow how={home.howItWorks} />
 
-      <AudienceShowcase audiences={home.audiences} />
+      <AudienceShowcase audiences={home.audiences} motion={home.hero.lifecycle.motion} />
 
       <LibraryHub library={home.library} kinds={kinds} meesevaHub={home.meesevaHub} checklist={meeseva.checklist} />
 

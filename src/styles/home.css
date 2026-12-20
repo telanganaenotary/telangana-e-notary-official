@@ -19,6 +19,10 @@
  *   scale (resting size unchanged), a sheen and a moving cast shadow.
  * - Hero scroll exit (lg + hover, scroll timelines): stack, note and copy over the first 70 vh.
  * - Process rail: grows with the scroll, only where `animation-timeline: view()` is supported.
+ * - Audience desk scene: its layers settle, the pen signs and the tick draws as the frame crosses
+ *   the viewport (`--desk` view timeline). Scroll-linked only, never time-based.
+ * - Audience NRI scene loop: arcs flow and pulses travel from each city to Hyderabad, only while
+ *   the SceneLoop island is live, with a Pause/Play toggle, paused off screen and in hidden tabs.
  * Only transform (incl. translate / rotate / scale), opacity, stroke-dashoffset and a small
  * clip-path animate. No CSS filters (the stamp's SVG ink bleed is static).
  */
@@ -222,6 +226,201 @@
 @keyframes rule-view {
   from {
     transform: scaleX(0);
+  }
+}
+
+/* ---- Audience desk scene (scroll, --desk view timeline, 0 % = frame enters at the bottom, 100 % =
+   it leaves at the top). Translate values are SVG user units. The papers, phone and cup settle by
+   40 %; the front sheet is at rest from 22 % to 46 % while the pen signs (24-44 %): the pen nib
+   (301, 236 at rest) follows the six curves of the signature, which draws in step. The tick
+   draws next, then everything drifts a little until the frame leaves. ---- */
+@keyframes desk-folder {
+  0% {
+    translate: -16px 18px;
+    rotate: -4deg;
+  }
+  40% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  100% {
+    translate: 6px -6px;
+    rotate: 1deg;
+  }
+}
+@keyframes desk-back {
+  0% {
+    translate: 28px 22px;
+    rotate: 5deg;
+  }
+  40% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  100% {
+    translate: -4px -10px;
+    rotate: -1deg;
+  }
+}
+@keyframes desk-front {
+  0% {
+    translate: -12px 34px;
+    rotate: -4deg;
+  }
+  22%,
+  46% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  100% {
+    translate: 0 -12px;
+    rotate: 0.5deg;
+  }
+}
+@keyframes desk-pen {
+  0% {
+    translate: 70px 50px;
+  }
+  20%,
+  24% {
+    translate: -123px -7px;
+  }
+  27.3% {
+    translate: -111px -21px;
+  }
+  30.7% {
+    translate: -109px -10px;
+  }
+  34% {
+    translate: -100px -18px;
+  }
+  37.3% {
+    translate: -96px -12px;
+  }
+  40.7% {
+    translate: -88px -17px;
+  }
+  44% {
+    translate: -79px -16px;
+  }
+  58% {
+    translate: 0 0;
+  }
+  100% {
+    translate: 8px -10px;
+  }
+}
+@keyframes desk-sign {
+  0%,
+  24% {
+    stroke-dashoffset: 1;
+  }
+  44%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes desk-tick {
+  0%,
+  48% {
+    stroke-dashoffset: 1;
+  }
+  58%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes desk-ribbon {
+  0%,
+  8% {
+    translate: 0 -22px;
+    opacity: 0;
+  }
+  30%,
+  100% {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+@keyframes desk-phone {
+  0% {
+    translate: 34px -30px;
+    rotate: 8deg;
+  }
+  40% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  100% {
+    translate: 0 -18px;
+    rotate: -2deg;
+  }
+}
+@keyframes desk-cup {
+  0% {
+    translate: -22px 30px;
+  }
+  40% {
+    translate: 0 0;
+  }
+  100% {
+    translate: -4px 6px;
+  }
+}
+@keyframes desk-swirl {
+  from {
+    rotate: -120deg;
+  }
+  to {
+    rotate: 200deg;
+  }
+}
+
+/* ---- NRI meridian scene loop (SceneLoop island). One leg = one pulse travelling city to
+   Hyderabad; the three legs run back to back, so one pulse is always on its way. ---- */
+@keyframes nri-flow {
+  to {
+    stroke-dashoffset: 11; /* one dash period (5 + 6): dashes move towards the arc start, Hyderabad */
+  }
+}
+@keyframes nri-pulse {
+  0% {
+    stroke-dashoffset: -1;
+    opacity: 0;
+    animation-timing-function: var(--ease-in-out);
+  }
+  4%,
+  30% {
+    opacity: 1;
+  }
+  33.3%,
+  100% {
+    stroke-dashoffset: 0.1;
+    opacity: 0;
+  }
+}
+@keyframes nri-ping {
+  0% {
+    scale: 1;
+    opacity: 0.9;
+    animation-timing-function: var(--ease-out);
+  }
+  20%,
+  100% {
+    scale: 2.2;
+    opacity: 0;
+  }
+}
+@keyframes nri-ripple {
+  0% {
+    scale: 1;
+    opacity: 0.8;
+    animation-timing-function: var(--ease-out);
+  }
+  60%,
+  100% {
+    scale: 2.4;
+    opacity: 0;
   }
 }
 
@@ -445,6 +644,51 @@
     background:
       radial-gradient(80% 60% at 100% 100%, rgb(15 118 110 / 0.5), transparent 70%),
       linear-gradient(160deg, var(--color-navy-900), var(--color-navy-950));
+  }
+
+  /* Audience desk scene: each layer turns about its own centre (SVG user units, view-box). The
+     signature and tick are drawn at rest. */
+  .desk-folder {
+    transform-origin: 150px 160px;
+  }
+  .desk-back {
+    transform-origin: 262px 140px;
+  }
+  .desk-front {
+    transform-origin: 228px 156px;
+  }
+  .desk-phone {
+    transform-origin: 392px 92px;
+  }
+  .desk-swirl {
+    transform-origin: 98px 219px;
+  }
+  .desk-sign,
+  .desk-tick {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+
+  /* NRI meridian scene: pulses, pings and the ripple are invisible at rest (static picture). The
+     toggle exists only while the SceneLoop island is live; `visibility` keeps its box. */
+  .scene-loop {
+    --nri-leg: 1.5s;
+  }
+  .nri-pulse,
+  .nri-ping,
+  .nri-ripple {
+    opacity: 0;
+  }
+  .nri-ping,
+  .nri-ripple {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .scene-toggle {
+    visibility: hidden;
+  }
+  .scene-loop[data-live] .scene-toggle {
+    visibility: visible;
   }
 
   /* Below-the-fold sections skip rendering while offscreen (docs/11 7.9). Never on the sticky
@@ -691,6 +935,71 @@
       animation-timeline: view();
       animation-range: entry calc(5% + var(--i, 0) * 4%) cover calc(25% + var(--i, 0) * 4%);
     }
+
+    /* Audience desk scene: every layer follows the scene's own view timeline. The card and the
+       media frame clip with `overflow: hidden`, which makes them scroll containers, and a view
+       timeline tracks its nearest scroll container (they never scroll, so it would never move).
+       `overflow: clip` clips the same way without being one, so the timeline tracks the page. */
+    .desk-card,
+    .desk-card [data-media] {
+      overflow: clip;
+    }
+    .desk-scene {
+      view-timeline: --desk block;
+    }
+    .desk-folder {
+      animation: desk-folder linear both;
+    }
+    .desk-back {
+      animation: desk-back linear both;
+    }
+    .desk-front {
+      animation: desk-front linear both;
+    }
+    .desk-pen {
+      animation: desk-pen linear both;
+    }
+    .desk-sign {
+      animation: desk-sign linear both;
+    }
+    .desk-tick {
+      animation: desk-tick linear both;
+    }
+    .desk-ribbon {
+      animation: desk-ribbon linear both;
+    }
+    .desk-phone {
+      animation: desk-phone linear both;
+    }
+    .desk-cup {
+      animation: desk-cup linear both;
+    }
+    .desk-swirl {
+      animation: desk-swirl linear both;
+    }
+    .desk-scene :is(.desk-folder, .desk-back, .desk-front, .desk-pen, .desk-sign, .desk-tick, .desk-ribbon, .desk-phone, .desk-cup, .desk-swirl) {
+      animation-timeline: --desk;
+    }
+  }
+
+  /* ---- NRI meridian loop. Only while the SceneLoop island is live (JS on, motion allowed), so
+     without it the scene is static. Fill `none`: off-cycle frames are the rest pose. One
+     inherited dash offset on the arc group, three pulses and three pings staggered by one leg,
+     and the Hyderabad ripple once per leg as each pulse lands. ---- */
+  .scene-loop[data-live] .nri-arcs {
+    animation: nri-flow 1.2s linear infinite;
+  }
+  .scene-loop[data-live] .nri-pulse {
+    animation: nri-pulse calc(var(--nri-leg) * 3) linear calc(var(--i, 0) * var(--nri-leg)) infinite;
+  }
+  .scene-loop[data-live] .nri-ping {
+    animation: nri-ping calc(var(--nri-leg) * 3) linear calc(var(--i, 0) * var(--nri-leg)) infinite;
+  }
+  .scene-loop[data-live] .nri-ripple {
+    animation: nri-ripple var(--nri-leg) linear var(--nri-leg) infinite;
+  }
+  .scene-loop:is([data-paused], [data-off]) * {
+    animation-play-state: paused !important;
   }
 }
 
@@ -720,12 +1029,16 @@
   .rail-fill-x,
   .rail-fill-y,
   .rail-tip,
-  .process-step {
+  .process-step,
+  .desk-scene *,
+  .scene-loop * {
     animation: none !important;
   }
   .doc-line,
   .doc-sign,
-  .doc-tick {
+  .doc-tick,
+  .desk-sign,
+  .desk-tick {
     stroke-dashoffset: 0;
   }
 }

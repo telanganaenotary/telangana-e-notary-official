@@ -130,7 +130,16 @@ describe('home (T9.22 to T9.24, docs/11 Amendment A2)', () => {
     expect(count(out, 'data-media="photo"')).toBe(photos);
     expect(count(out, 'data-media="scene"')).toBe(3 - photos);
     // Editorial photos only: the hero's stamp-paper sheet is a decorative image (alt="") above the fold.
-    const editorial = (out.match(/<img[^>]*>/g) ?? []).filter((tag) => !tag.includes('src="/stamp-paper-sample.webp"'));
+    // Service-card art is decorative too (the card title names the service): alt="", lazy, sized.
+    const imgs = out.match(/<img[^>]*>/g) ?? [];
+    const cardArt = imgs.filter((tag) => tag.includes('src="/media/services/'));
+    expect(cardArt).toHaveLength(8);
+    for (const tag of cardArt) {
+      expect(tag).toContain('alt=""');
+      expect(tag).toMatch(/loading="lazy"/);
+      expect(tag).toMatch(/width="\d+" height="\d+"/);
+    }
+    const editorial = imgs.filter((tag) => !tag.includes('src="/stamp-paper-sample.webp"') && !tag.includes('src="/media/services/'));
     expect(count(out, 'src="/stamp-paper-sample.webp"')).toBe(1);
     for (const tag of editorial) {
       expect(tag).toMatch(/alt="[^"]+"/);

@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" width="800" height="400">
+  <!-- Stamp-paper stack on a desk (Generate e-Bond Paper). Generic security-print look only:
+       no emblem, no script, no words, no serials (docs/11 D8, A10.7). -->
+  <defs>
+    <linearGradient id="desk" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F4F7FB"/>
+      <stop offset="1" stop-color="#DCE5EF"/>
+    </linearGradient>
+    <radialGradient id="light" cx=".18" cy=".05" r=".95">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx=".5" cy=".45" r=".75">
+      <stop offset=".6" stop-color="#0F2942" stop-opacity="0"/>
+      <stop offset="1" stop-color="#0F2942" stop-opacity=".1"/>
+    </radialGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F1F4F8"/>
+    </linearGradient>
+    <linearGradient id="band" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#D9D3EE"/>
+      <stop offset=".25" stop-color="#F2C9D4"/>
+      <stop offset=".5" stop-color="#FBE6EB"/>
+      <stop offset=".75" stop-color="#F2C9D4"/>
+      <stop offset="1" stop-color="#D4DCF1"/>
+    </linearGradient>
+    <pattern id="w1" width="18" height="9" patternUnits="userSpaceOnUse">
+      <path d="M0 4.5Q4.5 0 9 4.5T18 4.5" fill="none" stroke="#BC2626" stroke-opacity=".22" stroke-width=".7"/>
+    </pattern>
+    <pattern id="w2" width="26" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(8)">
+      <path d="M0 3.5Q6.5 7 13 3.5T26 3.5" fill="none" stroke="#173A5E" stroke-opacity=".16" stroke-width=".6"/>
+    </pattern>
+    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0F766E"/>
+      <stop offset="1" stop-color="#115E59"/>
+    </linearGradient>
+    <linearGradient id="barrel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2A4F78"/>
+      <stop offset=".45" stop-color="#0F2942"/>
+      <stop offset="1" stop-color="#0A1C2E"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F8FAFC"/>
+      <stop offset=".45" stop-color="#94A3B8"/>
+      <stop offset=".7" stop-color="#E2E8F0"/>
+      <stop offset="1" stop-color="#64748B"/>
+    </linearGradient>
+    <filter id="soft" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+    <filter id="tight" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="2"/>
+    </filter>
+    <rect id="slab" width="300" height="420" rx="3"/>
+    <ellipse id="petal" rx="42" ry="13"/>
+    <g id="sheet">
+      <rect width="300" height="420" rx="3" fill="url(#paper)" stroke="#E2E8F0"/>
+      <rect x="16" y="18" width="268" height="116" rx="3" fill="url(#band)"/>
+      <rect x="16" y="18" width="268" height="116" rx="3" fill="url(#w1)"/>
+      <rect x="16" y="18" width="268" height="116" rx="3" fill="url(#w2)"/>
+      <rect x="16" y="18" width="268" height="116" rx="3" fill="none" stroke="#173A5E" stroke-opacity=".3"/>
+      <rect x="22" y="24" width="256" height="104" rx="2" fill="none" stroke="#BC2626" stroke-opacity=".35" stroke-dasharray="1.5 2.5"/>
+      <g transform="translate(150 74)" fill="none" stroke="#BC2626" stroke-opacity=".3" stroke-width=".8">
+        <use href="#petal"/>
+        <use href="#petal" transform="rotate(22.5)"/>
+        <use href="#petal" transform="rotate(45)"/>
+        <use href="#petal" transform="rotate(67.5)"/>
+        <use href="#petal" transform="rotate(90)"/>
+        <use href="#petal" transform="rotate(112.5)"/>
+        <use href="#petal" transform="rotate(135)"/>
+        <use href="#petal" transform="rotate(157.5)"/>
+        <circle r="22" stroke="#173A5E" stroke-opacity=".25"/>
+      </g>
+      <circle cx="150" cy="74" r="9" fill="#FCF4F4" stroke="#BC2626" stroke-opacity=".45"/>
+      <g transform="translate(60 72)">
+        <circle r="29" fill="#FCF4F4" stroke="#BC2626" stroke-opacity=".55"/>
+        <circle r="23" fill="none" stroke="#BC2626" stroke-opacity=".4" stroke-dasharray="2 2"/>
+        <circle r="15" fill="none" stroke="#173A5E" stroke-opacity=".2"/>
+        <rect x="-12" y="-6" width="24" height="12" rx="2" fill="#BC2626" fill-opacity=".72"/>
+      </g>
+      <path d="M100 34H200" stroke="#BC2626" stroke-opacity=".7" stroke-width="9" stroke-dasharray="30 5 22 5 38"/>
+      <path d="M204 59H268" stroke="#BC2626" stroke-opacity=".85" stroke-width="16" stroke-dasharray="11 3 13 3 13 3 18"/>
+      <path d="M216 79H256" stroke="#BC2626" stroke-opacity=".65" stroke-width="6" stroke-dasharray="40"/>
+      <path d="M204 91H268" stroke="#BC2626" stroke-opacity=".65" stroke-width="6" stroke-dasharray="26 4 34"/>
+      <path d="M86 117H214" stroke="#BC2626" stroke-opacity=".8" stroke-width="11" stroke-dasharray="18 4 32 4 30 4 36"/>
+      <g stroke="#0F2942" stroke-opacity=".16" stroke-width="3.5" stroke-dasharray="15 4 26 4 9 4 21 4 17 4 31 4 12 4 24 4">
+        <path d="M54 168H264"/>
+        <path d="M36 184H264" stroke-dashoffset="11"/>
+        <path d="M36 200H264" stroke-dashoffset="27"/>
+        <path d="M36 216H196" stroke-dashoffset="5"/>
+        <path d="M54 240H264" stroke-dashoffset="19"/>
+        <path d="M36 256H264" stroke-dashoffset="40"/>
+        <path d="M36 272H264" stroke-dashoffset="8"/>
+        <path d="M36 288H150" stroke-dashoffset="33"/>
+        <path d="M54 312H264" stroke-dashoffset="14"/>
+        <path d="M36 328H264" stroke-dashoffset="2"/>
+        <path d="M36 344H228" stroke-dashoffset="22"/>
+      </g>
+    </g>
+  </defs>
+
+  <rect width="800" height="400" fill="url(#desk)"/>
+  <rect width="800" height="400" fill="url(#light)"/>
+
+  <!-- Teal folder under the stack -->
+  <g transform="translate(70 250) rotate(-7)">
+    <rect x="10" y="16" width="400" height="260" rx="10" fill="#0F2942" opacity=".25" filter="url(#soft)"/>
+    <path d="M0 22a10 10 0 0 1 10-10h110l16 18h264a10 10 0 0 1 10 10v230H0Z" fill="url(#teal)"/>
+    <path d="M0 52H410" stroke="#0A1C2E" stroke-opacity=".18" stroke-width="2"/>
+  </g>
+
+  <!-- Back sheets -->
+  <g transform="translate(150 78) rotate(-11)">
+    <use href="#slab" fill="#0F2942" opacity=".2" filter="url(#soft)" transform="translate(6 12)"/>
+    <use href="#sheet"/>
+  </g>
+  <g transform="translate(338 34) rotate(8)">
+    <use href="#slab" fill="#0F2942" opacity=".2" filter="url(#soft)" transform="translate(6 12)"/>
+    <use href="#sheet"/>
+  </g>
+
+  <!-- Top sheet -->
+  <g transform="translate(242 44) rotate(-2)">
+    <use href="#slab" fill="#0F2942" opacity=".26" filter="url(#soft)" transform="translate(8 14)"/>
+    <use href="#slab" fill="#0F2942" opacity=".14" filter="url(#tight)" transform="translate(1 2)"/>
+    <use href="#sheet"/>
+    <!-- Paper clip over the top edge -->
+    <g transform="translate(236 -14)" fill="none" stroke-linecap="round">
+      <path d="M2 4V52a8 8 0 0 0 16 0V10a6 6 0 0 0-12 0V44" stroke="#0F2942" stroke-opacity=".18" stroke-width="3.5" transform="translate(2 3)"/>
+      <path d="M2 4V52a8 8 0 0 0 16 0V10a6 6 0 0 0-12 0V44" stroke="url(#metal)" stroke-width="3"/>
+    </g>
+  </g>
+
+  <!-- Fountain pen -->
+  <g transform="translate(498 326) rotate(-27)">
+    <rect x="4" y="-4" width="244" height="18" rx="9" fill="#0F2942" opacity=".3" filter="url(#soft)" transform="translate(4 14)"/>
+    <path d="M0 0 36-7.5V7.5Z" fill="url(#metal)"/>
+    <path d="M5 0H30" stroke="#475569" stroke-width=".8"/>
+    <circle cx="26" cy="0" r="1.6" fill="#475569"/>
+    <rect x="34" y="-8" width="30" height="16" rx="3" fill="url(#barrel)"/>
+    <rect x="62" y="-10" width="152" height="20" rx="9" fill="url(#barrel)"/>
+    <rect x="150" y="-10.5" width="8" height="21" fill="url(#metal)"/>
+    <rect x="208" y="-9.5" width="38" height="19" rx="8" fill="url(#barrel)"/>
+    <rect x="170" y="-14" width="72" height="5" rx="2.5" fill="url(#metal)"/>
+    <rect x="68" y="-6.5" width="138" height="3" rx="1.5" fill="#FFFFFF" opacity=".22"/>
+  </g>
+
+  <rect width="800" height="400" fill="url(#vignette)"/>
+</svg>

@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" width="800" height="400">
+  <!-- Consultation table: a ruled notepad with handwritten notes, reading glasses, two cups on
+       opposite sides and a phone (Legal Suggestion). No people, courts or gavels. -->
+  <defs>
+    <linearGradient id="desk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F7FB"/><stop offset="1" stop-color="#DCE5EF"/></linearGradient>
+    <radialGradient id="light" cx=".18" cy=".05" r=".95"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".85"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+    <radialGradient id="vignette" cx=".5" cy=".45" r=".75"><stop offset=".6" stop-color="#0F2942" stop-opacity="0"/><stop offset="1" stop-color="#0F2942" stop-opacity=".1"/></radialGradient>
+    <linearGradient id="pad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFDF5"/><stop offset="1" stop-color="#FBF3DC"/></linearGradient>
+    <linearGradient id="binding" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A4F78"/><stop offset="1" stop-color="#0F2942"/></linearGradient>
+    <radialGradient id="cup" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E2E8F0"/></radialGradient>
+    <radialGradient id="tea" cx=".42" cy=".4" r=".6"><stop offset="0" stop-color="#B87333"/><stop offset=".7" stop-color="#8A4B1F"/><stop offset="1" stop-color="#5C3214"/></radialGradient>
+    <radialGradient id="lens" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"/><stop offset=".6" stop-color="#E6EDF5" stop-opacity=".18"/><stop offset="1" stop-color="#94A3B8" stop-opacity=".25"/></radialGradient>
+    <linearGradient id="phone" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A4F78"/><stop offset=".5" stop-color="#0F2942"/><stop offset="1" stop-color="#0A1C2E"/></linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#115E59"/><stop offset="1" stop-color="#0A1C2E"/></linearGradient>
+    <linearGradient id="barrel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A4F78"/><stop offset=".45" stop-color="#0F2942"/><stop offset="1" stop-color="#0A1C2E"/></linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8FAFC"/><stop offset=".45" stop-color="#94A3B8"/><stop offset=".7" stop-color="#E2E8F0"/><stop offset="1" stop-color="#64748B"/></linearGradient>
+    <filter id="soft" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="tight" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2"/></filter>
+    <g id="mug">
+      <path d="M40 -12h10a14 14 0 0 1 0 28H40" fill="none" stroke="#CBD5E1" stroke-width="7"/>
+      <circle r="44" fill="url(#cup)" stroke="#CBD5E1"/>
+      <circle r="35" fill="url(#tea)"/>
+      <ellipse cx="-12" cy="-13" rx="12" ry="6" fill="#FFFFFF" opacity=".22" transform="rotate(-30 -12 -13)"/>
+    </g>
+  </defs>
+
+  <rect width="800" height="400" fill="url(#desk)"/>
+  <rect width="800" height="400" fill="url(#light)"/>
+
+  <!-- Cup, far side -->
+  <g transform="translate(118 92)">
+    <circle r="46" fill="#0F2942" opacity=".24" filter="url(#soft)" transform="translate(8 12)"/>
+    <circle r="62" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <circle r="56" fill="none" stroke="#E2E8F0"/>
+    <use href="#mug" transform="rotate(200)"/>
+  </g>
+
+  <!-- Notepad -->
+  <g transform="translate(250 38) rotate(-6)">
+    <rect width="290" height="370" rx="4" fill="#0F2942" opacity=".26" filter="url(#soft)" transform="translate(8 14)"/>
+    <rect width="290" height="370" rx="4" fill="url(#pad)" stroke="#E9DCB5"/>
+    <rect width="290" height="30" rx="4" fill="url(#binding)"/>
+    <g stroke="#0F766E" stroke-opacity=".2" stroke-width="1">
+      <path d="M0 70H290M0 94H290M0 118H290M0 142H290M0 166H290M0 190H290M0 214H290M0 238H290M0 262H290M0 286H290M0 310H290M0 334H290"/>
+    </g>
+    <path d="M44 30V370" stroke="#E59B9B" stroke-width="1.4"/>
+    <!-- Handwritten notes -->
+    <g fill="none" stroke="#173A5E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".82">
+      <path d="M58 64c6-8 9-2 14-6s6 4 11 0 6-6 10-2 4 3 9-1M118 62c5-5 8 1 12-3s7 2 11-1 5-4 10-1 6 3 12-2M180 63c6-6 9 0 13-4s7 3 12-1"/>
+      <path d="M58 88c6-7 10 0 14-4s5 3 10-1 7-5 11-1 5 2 10-2 4 3 9-1M126 87c4-4 8 1 12-3s6 2 10-1 6-3 10 0 7 2 12-3 5 2 9-1"/>
+      <path d="M66 112c5-6 8 0 12-3s5 3 9 0 6-5 10-1 5 3 10-1M130 111c5-5 8 1 12-2s6 3 10-1"/>
+      <path d="M58 160c6-7 9-1 14-5s6 4 10 0 6-5 11-1 5 3 9-1M116 158c5-5 8 1 12-3s7 2 11-1 5-4 10 0 6 2 12-3 6 3 10 0"/>
+      <path d="M58 184c6-6 9 0 13-4s6 3 11-1 6-4 10 0 5 2 9-1M114 183c4-4 8 1 12-2s6 2 10-1"/>
+    </g>
+    <circle cx="54" cy="155" r="0" />
+    <path d="m54 211 5 5 9-10" fill="none" stroke="#0F766E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M78 212c6-7 9-1 14-5s6 4 10 0 6-5 11-1 5 3 9-1" fill="none" stroke="#173A5E" stroke-width="2" stroke-linecap="round" opacity=".82"/>
+    <path d="m54 235 5 5 9-10" fill="none" stroke="#0F766E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M78 236c6-6 9 0 13-4s6 3 11-1 6-4 10 0 5 2 9-1 5 3 10-1" fill="none" stroke="#173A5E" stroke-width="2" stroke-linecap="round" opacity=".82"/>
+    <path d="M150 158c-4 18 0 40 36 44" fill="none" stroke="#0F766E" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="4 4"/>
+    <ellipse cx="114" cy="62" rx="62" ry="13" fill="none" stroke="#0F766E" stroke-width="1.8" transform="rotate(-2 114 62)"/>
+  </g>
+
+  <!-- Reading glasses on the pad -->
+  <g transform="translate(456 262) rotate(-16)">
+    <g fill="#0F2942" opacity=".22" filter="url(#tight)" transform="translate(5 9)">
+      <circle cx="-44" cy="0" r="34"/><circle cx="44" cy="0" r="34"/>
+    </g>
+    <path d="M-78 -6-118 -30M78 -6 118 -30" stroke="#0F2942" stroke-width="4.5" stroke-linecap="round"/>
+    <circle cx="-44" cy="0" r="33" fill="url(#lens)" stroke="#0F2942" stroke-width="5"/>
+    <circle cx="44" cy="0" r="33" fill="url(#lens)" stroke="#0F2942" stroke-width="5"/>
+    <path d="M-12 -6q12-10 24 0" fill="none" stroke="#0F2942" stroke-width="4.5"/>
+    <path d="M-62 -16a24 24 0 0 1 14-10M26 -16a24 24 0 0 1 14-10" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Cup, near side -->
+  <g transform="translate(676 300)">
+    <circle r="46" fill="#0F2942" opacity=".24" filter="url(#soft)" transform="translate(8 12)"/>
+    <circle r="62" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <circle r="56" fill="none" stroke="#E2E8F0"/>
+    <use href="#mug" transform="rotate(20)"/>
+  </g>
+
+  <!-- Phone -->
+  <g transform="translate(610 40) rotate(12)">
+    <rect width="96" height="180" rx="16" fill="#0A1C2E" opacity=".3" filter="url(#soft)" transform="translate(6 12)"/>
+    <rect width="96" height="180" rx="16" fill="url(#phone)"/>
+    <rect x="6" y="6" width="84" height="168" rx="11" fill="url(#screen)"/>
+    <rect x="36" y="11" width="24" height="6" rx="3" fill="#0A1C2E"/>
+    <circle cx="48" cy="66" r="20" fill="#2DD4BF" fill-opacity=".18"/>
+    <circle cx="48" cy="66" r="13" fill="#2DD4BF" fill-opacity=".9"/>
+    <path d="M42.5 59.5h2.6l1.3 3.6-1.6 1.1a9 9 0 0 0 4 4l1.1-1.6 3.6 1.3v2.6a1.4 1.4 0 0 1-1.5 1.4 11.5 11.5 0 0 1-10.9-10.9 1.4 1.4 0 0 1 1.4-1.5Z" fill="#0F2942"/>
+    <path d="M28 104H68M34 116H62" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="30" cy="150" r="9" fill="#B42318" fill-opacity=".85"/>
+    <circle cx="66" cy="150" r="9" fill="#15803D"/>
+    <rect x="1" y="1" width="94" height="178" rx="15" fill="none" stroke="#FFFFFF" stroke-opacity=".12"/>
+  </g>
+
+  <!-- Pen -->
+  <g transform="translate(176 332) rotate(-8)">
+    <rect x="4" y="-4" width="200" height="16" rx="8" fill="#0F2942" opacity=".28" filter="url(#soft)" transform="translate(4 12)"/>
+    <path d="M0 0 22-5V5Z" fill="url(#metal)"/>
+    <rect x="20" y="-7" width="186" height="14" rx="7" fill="url(#barrel)"/>
+    <rect x="150" y="-10" width="56" height="4" rx="2" fill="url(#metal)"/>
+    <rect x="26" y="-4.5" width="170" height="2.5" rx="1.25" fill="#FFFFFF" opacity=".22"/>
+  </g>
+
+  <rect width="800" height="400" fill="url(#vignette)"/>
+</svg>
