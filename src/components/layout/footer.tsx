@@ -27,7 +27,8 @@ interface FooterProps {
 
 // Links are at least 44 px tall (docs/02 §7 target size), with no extra gap between rows.
 const LINK = "inline-flex min-h-11 items-center underline-offset-4 hover:underline text-navy-100 hover:text-white";
-const HEADING = "font-sans text-body font-semibold text-white";
+// Column headings use the site's uppercase label style (EYEBROW, PAGE_PLAN-07): teal-300 on navy 7.97:1.
+const HEADING = "font-sans text-xs font-semibold tracking-widest uppercase text-teal-300";
 
 function LinkList({ heading, links }: { heading: string; links: readonly NavLink[] }) {
   return (

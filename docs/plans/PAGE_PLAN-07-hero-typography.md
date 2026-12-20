@@ -129,3 +129,18 @@ Eyebrow → 16 → H1 → 24 → lead → 32 → CTAs → 16 → notarisation no
 3. T2, T3, T4, T7 in the copy column.
 4. T5, T6 in the art and facts band.
 5. Tests, docs, T8 after screenshots and gates.
+
+## 8. Site-wide pass (owner request, after `e837b88`)
+
+The hero rules applied to every page. Fonts are unchanged (Noto Serif headings, Noto Sans body; already site-wide).
+
+| Change | Where | Before ? after |
+|---|---|---|
+| Page title size | `--text-h1` token (all 14 interior H1s) | 28�40 px, lh 1.2 ? 30�48 px, lh 1.1, tracking -0.025em in the token |
+| Section heading size | `--text-h2` token | 22�30 px, lh 1.25 ? 24�32 px, lh 1.2, tracking -0.02em in the token (H1 : H2 = 1.5) |
+| Per-H1 `tracking-[-0.02em]` | 14 files | Removed; the token carries the tracking |
+| Heading ? lead gap | Page headers (`gap-3` ? `gap-4`, legal `gap-2` ? `gap-3`) and the prose sections with an H2 in About, Contact, NRI and legal pages | 12 ? 16 px |
+| Small serif headings ? sans | Process step titles (17 px serif 700, off-scale ? 18 px sans 600), library-hub card labels (14/16 px serif ? sans) | One serif headline per block; serif only = 20 px |
+| Footer column headings | `footer.tsx` HEADING | 16 px white sans ? `EYEBROW` style in teal-300 (7.97:1 on navy), matching the hero and home section labels |
+
+Not changed: the home section `H2`/`H3` classes (already on the new scale), body and lead sizes (already 16/18 px), buttons, the wordmark, SVG art text.

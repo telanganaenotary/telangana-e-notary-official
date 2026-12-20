@@ -25,8 +25,8 @@ export function renderMeeSevaIndex({ lang }: { lang: Locale }) {
       <JsonLd data={buildBreadcrumbListJsonLd(crumbs)} />
       <Breadcrumbs label={common.breadcrumbs.label} items={crumbs} />
       <div className="mt-6 flex flex-col gap-6">
-        <header className="flex flex-col gap-3">
-          <h1 className="text-h1 font-semibold tracking-[-0.02em] text-text">{meeseva.title}</h1>
+        <header className="flex flex-col gap-4">
+          <h1 className="text-h1 font-semibold text-text">{meeseva.title}</h1>
           <p className="max-w-prose text-body-lg text-text-secondary">{meeseva.lead}</p>
           <p className="text-small text-text-muted">{fillTemplate(meeseva.reviewedLabel, { date: formatIsoDate(meeseva.reviewedOn, lang) })}</p>
         </header>

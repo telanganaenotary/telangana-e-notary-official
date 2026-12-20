@@ -51,7 +51,7 @@ function SectionTable({ table }: { table: NonNullable<LegalSection["table"]> }) 
 
 function Section({ section }: { section: LegalSection }) {
   return (
-    <section aria-labelledby={`${section.id}-heading`} className="flex flex-col gap-3">
+    <section aria-labelledby={`${section.id}-heading`} className="flex flex-col gap-4">
       <h2 id={`${section.id}-heading`} className="scroll-mt-24 text-h2 font-semibold text-text">
         {section.heading}
       </h2>
@@ -84,8 +84,8 @@ export function renderLegalPage({ lang, doc, path }: { lang: Locale; doc: LegalD
       <JsonLd data={buildBreadcrumbListJsonLd(crumbs)} />
       <Breadcrumbs label={common.breadcrumbs.label} items={crumbs} />
       <article className="mt-6 flex flex-col gap-8">
-        <header className="flex flex-col gap-2">
-          <h1 className="text-h1 font-semibold tracking-[-0.02em] text-text">{doc.title}</h1>
+        <header className="flex flex-col gap-3">
+          <h1 className="text-h1 font-semibold text-text">{doc.title}</h1>
           <p className="text-small text-text-muted">
             {fillTemplate(common.legalVersionTemplate, { version: doc.version, date: formatIsoDate(doc.updatedOn, lang) })}
           </p>

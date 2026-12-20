@@ -24,13 +24,13 @@ export function renderAbout({ lang }: { lang: Locale }) {
       <JsonLd data={buildBreadcrumbListJsonLd(crumbs)} />
       <Breadcrumbs label={common.breadcrumbs.label} items={crumbs} />
       <div className="mt-6 flex flex-col gap-8">
-        <header className="flex flex-col gap-3">
-          <h1 className="text-h1 font-semibold tracking-[-0.02em] text-text">{about.title}</h1>
+        <header className="flex flex-col gap-4">
+          <h1 className="text-h1 font-semibold text-text">{about.title}</h1>
           <p className="max-w-prose text-body-lg text-text-secondary">{about.lead}</p>
         </header>
 
         {sections.map((section, index) => (
-          <section key={section.heading} aria-labelledby={`about-section-${index}`} className="flex flex-col gap-3">
+          <section key={section.heading} aria-labelledby={`about-section-${index}`} className="flex flex-col gap-4">
             <h2 id={`about-section-${index}`} className="text-h2 font-semibold text-text">
               {section.heading}
             </h2>
@@ -49,7 +49,7 @@ export function renderAbout({ lang }: { lang: Locale }) {
           </section>
         ))}
 
-        <section aria-labelledby="about-facts" className="flex flex-col gap-3">
+        <section aria-labelledby="about-facts" className="flex flex-col gap-4">
           <h2 id="about-facts" className="text-h2 font-semibold text-text">
             {about.facts.heading}
           </h2>

@@ -83,7 +83,8 @@ export function ProcessFlow({ how }: { how: HowItWorks }) {
                       <HomeIcon name={step.icon} className="size-7" />
                     </span>
                     <div className="min-w-0">
-                      <h3 className="mt-4 text-[1.0625rem] leading-snug font-bold text-white md:mt-0 lg:mt-4">{step.title}</h3>
+                      {/* Sans below 20 px: serif is for display headings only (PAGE_PLAN-07). */}
+                      <h3 className="mt-4 font-sans text-body-lg leading-snug font-semibold text-white md:mt-0 lg:mt-4">{step.title}</h3>
                       <p className="mt-1.5 text-small text-white/75">{step.body}</p>
                     </div>
                   </div>

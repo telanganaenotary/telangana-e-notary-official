@@ -113,14 +113,18 @@ Fluid scale (rem at a 16 px root; body never below 16 px, because many users hav
 | Token | Size | Line height | Use |
 |---|---|---|---|
 | `display` | `clamp(2rem, 1.4rem + 2.4vw, 3rem)` | 1.15 | Display headings (Noto Serif 600). The home hero H1 uses a size fitted to its title instead (`H1_SIZE` in `src/components/home/hero.tsx`: ~31 px at 320, 48 px on tablets, 58 px from 1200; docs/plans/PAGE_PLAN-07) |
-| `h1` | `clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem)` | 1.2 | Page titles |
-| `h2` | `clamp(1.375rem, 1.1rem + 1vw, 1.875rem)` | 1.25 | Sections |
+| `h1` | `clamp(1.875rem, 1.25rem + 2.2vw, 3rem)` (30 → 48 px) | 1.1, tracking -0.025em | Page titles |
+| `h2` | `clamp(1.5rem, 1.2rem + 1vw, 2rem)` (24 → 32 px) | 1.2, tracking -0.02em | Sections on interior pages (home sections use the larger `H2` class in `src/components/home/classes.ts`) |
 | `h3` | `1.25rem` | 1.3 | Cards, groups |
 | `body-lg` | `1.125rem` | 1.6 | Lead paragraphs |
 | `body` | `1rem` | 1.6 | Default |
 | `small` | `0.875rem` | 1.5 | Hints, non-affiliation strip (minimum size) |
 
-Rules: one H1 per page. Headings never skip a level. Line length 60–75 characters (`max-w-prose`).
+Rules: one H1 per page. Headings never skip a level.
+- Serif (Noto Serif) is for headings of 20 px and up. Smaller headings and labels use Noto Sans semibold.
+- Labels above headings (eyebrows), footer column headings and fact labels use one style: `EYEBROW` (12 px, semibold, uppercase, `tracking-widest`), teal-700 on light surfaces and teal-300 on navy.
+- Spacing: 16 px between a heading and its first paragraph (`gap-4`) on interior pages.
+- Tracking lives in the `h1`/`h2` tokens (`--text-*--letter-spacing`), so components don't add their own. Line length 60–75 characters (`max-w-prose`).
 
 ## 3. Logo, favicon and imagery
 
