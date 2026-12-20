@@ -223,7 +223,8 @@ export function LivingDocument({ lifecycle }: { lifecycle: Lifecycle }) {
       <div className="doc-slip relative z-10 col-start-1 row-start-1 mt-[24%] ml-[2%] w-[62%] self-start rounded-[3px] border border-amber-brand/30 bg-amber-50 px-3 pt-2.5 pb-2 shadow-[0_1px_1px_rgb(15_41_66/0.06),0_10px_20px_-10px_rgb(15_41_66/0.25)] max-[359px]:w-[70%] sm:-ml-2 sm:w-[52%] sm:px-4 sm:pt-3.5 md:-ml-4 lg:mt-[28%] lg:-ml-1 lg:w-[52%]">
         <PaperClip />
         <p className={`${EYEBROW} text-amber-800`}>{lifecycle.label}</p>
-        <p id="hero-slip-caption" className="mt-1 pr-4 font-display text-[0.9375rem] leading-snug font-semibold text-navy-900">
+        {/* Sans, not serif: the H1 is the hero's only serif headline (PAGE_PLAN-07 T5). */}
+        <p id="hero-slip-caption" className="mt-1 pr-4 text-body leading-snug font-semibold text-balance text-navy-900">
           {lifecycle.caption}
         </p>
         <ol aria-labelledby="hero-slip-caption" className="mt-2">
@@ -243,9 +244,10 @@ export function LivingDocument({ lifecycle }: { lifecycle: Lifecycle }) {
   );
 }
 
-/** Fact cells. Labels and values keep one scale, so both facts read as a pair. */
+/** Fact cells. Labels and values keep one scale, so both facts read as a pair. 18 px, so the
+    countries stay on one line in the xl two-column band beside the 6fr copy column (PAGE_PLAN-07 T6). */
 const FACT_LABEL = `${EYEBROW} text-text-secondary`;
-const FACT_VALUE = "text-[1.0625rem] leading-snug font-semibold text-navy-900";
+const FACT_VALUE = "text-body-lg leading-snug font-semibold text-navy-900";
 /** Ledger serial (SD-8): slab numerals, teal-700 (5.25:1 on teal-50, 4.64:1 on navy-100). Decorative. */
 const SERIAL = "text-small leading-none font-bold text-teal-700 tabular-nums";
 /** Band surface (docs/11 A4.6): Teal-50 to Navy-100, joined under the desk panel by a seam hairline.

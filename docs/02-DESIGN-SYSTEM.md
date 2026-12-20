@@ -112,7 +112,7 @@ Fluid scale (rem at a 16 px root; body never below 16 px, because many users hav
 
 | Token | Size | Line height | Use |
 |---|---|---|---|
-| `display` | `clamp(2rem, 1.4rem + 2.4vw, 3rem)` | 1.15 | Hero H1 (Noto Serif 600) |
+| `display` | `clamp(2rem, 1.4rem + 2.4vw, 3rem)` | 1.15 | Display headings (Noto Serif 600). The home hero H1 uses a size fitted to its title instead (`H1_SIZE` in `src/components/home/hero.tsx`: ~31 px at 320, 48 px on tablets, 58 px from 1200; docs/plans/PAGE_PLAN-07) |
 | `h1` | `clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem)` | 1.2 | Page titles |
 | `h2` | `clamp(1.375rem, 1.1rem + 1vw, 1.875rem)` | 1.25 | Sections |
 | `h3` | `1.25rem` | 1.3 | Cards, groups |

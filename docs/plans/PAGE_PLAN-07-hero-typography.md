@@ -1,6 +1,12 @@
 # PAGE_PLAN · 07 Home hero typography (target 9.5 / 10)
 
-Status: **draft, awaiting owner sign-off** on the decisions in §6.
+Status: **implemented** (commit after `5dd2335`). Owner kept the H1 wording (D1 declined) and delegated D2–D5; all four applied.
+
+Outcome vs. this draft:
+- T1: the H1 size is fitted to the unchanged title (`H1_SIZE` in hero.tsx) instead of a shared token. Measured: 31 / 35 / 38.5 px at 320 / 360 / 390, 48 px on tablets, 50 px at 1024, 58 px from 1200. Three lines everywhere, "prepared remotely." never splits (before: 4 lines on phones, 58 → 38 px drop at 1024).
+- T3: the lead is 16 px below 480 px (18 px from there), so the H1 stays the LCP element at 320 px.
+- T6: fact values use `body-lg` (18 px), not a new 20 px `stat` token: at 20 px "USA · UAE · UK · Canada" wrapped in the two-column band at 1280. No new token.
+- Known, out of scope: from 768 px the LCP element is the stamp-paper image, not the H1 (unchanged by this plan).
 Scope: typography, type scale and vertical rhythm of the home hero (§ 00) only: the copy column, the
 "File movement" note and the facts band. No change to motion, art geometry, colours or other sections.
 Governing documents: docs/02 §2 (type scale), docs/11 (A2–A7), PAGE_PLAN-02-hero.md, PAGE_PLAN-03-hero-stamp-loop.md, docs/05 (notarisation wording).

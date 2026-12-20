@@ -36,7 +36,7 @@ describe('home hero (docs/11 Amendment A2, section 1)', () => {
     expect(hero.title).toContain(hero.titleHighlight);
     const [before, highlight, after] = splitTitle(hero.title, hero.titleHighlight);
     expect(`${before}${highlight}${after}`).toBe(hero.title);
-    expect(out).toMatch(new RegExp(`<h1 id="home-hero" class="[^"]*font-semibold[^"]*tracking-\\[-0\\.03em\\][^"]*text-navy-900">`));
+    expect(out).toMatch(new RegExp(`<h1 id="home-hero" class="mt-4 max-w-\\[9\\.5em\\] [^"]*font-semibold tracking-\\[-0\\.025em\\] text-navy-900">`));
     expect(out).toMatch(new RegExp(`<span class="text-teal-700 [^"]*box-decoration-break:clone[^"]*">${esc(hero.titleHighlight)}</span>`));
   });
 
@@ -45,8 +45,8 @@ describe('home hero (docs/11 Amendment A2, section 1)', () => {
     expect(splitTitle('Plain title', '')).toEqual(['Plain title', '', '']);
   });
 
-  it('has a plain eyebrow (no § numeral, no drawn rule), crimson only in the stage art, the sub-line and two 48 px CTAs', () => {
-    expect(out).toMatch(new RegExp(`<p class="text-small font-semibold[^"]*text-teal-700[^"]*">${esc(hero.eyebrow)}</p>`));
+  it('has an uppercase eyebrow (no § numeral, no drawn rule), crimson only in the stage art, the sub-line and two 48 px CTAs', () => {
+    expect(out).toMatch(new RegExp(`<p class="text-xs font-semibold tracking-widest uppercase[^"]*text-teal-700">${esc(hero.eyebrow)}</p>`));
     expect(out).not.toContain('hero-rule');
     expect(out).not.toMatch(/tabular-nums">§ 00/);
     expect(out).not.toMatch(/\b(?:bg|text|border|fill|stroke)-seal\b/);
@@ -60,11 +60,15 @@ describe('home hero (docs/11 Amendment A2, section 1)', () => {
     // Micro-interactions: navy ink sweep on the primary CTA, border draw on the secondary.
     expect(out).toMatch(/<a href="\/services" class="[^"]*btn-ink[^"]*"/);
     expect(out).toMatch(/<a href="\/documents" class="[^"]*btn-draw[^"]*"/);
-    // The sub-line keeps its exact words, split into two paragraphs so the H1 stays the LCP element.
-    const [lead, ...rest] = hero.subline.split(/(?<=\.)\s+/);
-    expect(rest.length).toBeGreaterThan(0);
-    expect(out).toContain(`text-text-secondary">${esc(lead ?? '')}</p>`);
-    expect(out).toContain(`text-text-secondary">${esc([...rest, hero.notarisationNote].join(' '))}</p>`);
+    // One lead paragraph (16 px below 480 px so the H1 stays the LCP element), then the in-person
+    // notarisation note under the CTAs (PAGE_PLAN-07 T3).
+    expect(hero.subline.split(/(?<=\.)\s+/)).toHaveLength(1);
+    expect(out).toContain(`<p class="mt-6 max-w-[34rem] text-body text-text-secondary sm:text-body-lg">${esc(hero.subline)}</p>`);
+    const ctas = out.indexOf('min-[40rem]:flex-row">');
+    const note = out.indexOf(`<span class="text-pretty">${esc(hero.notarisationNote)}</span>`);
+    expect(note).toBeGreaterThan(ctas);
+    expect(note).toBeLessThan(out.indexOf('class="trust-item '));
+    expect(out).toMatch(/<p class="mt-4 flex max-w-\[34rem\] items-start gap-2 text-small text-text-secondary"><svg [^>]*aria-hidden="true"/);
     for (const cta of [hero.primaryCta, hero.secondaryCta]) {
       expect(out).toMatch(new RegExp(`<a href="${cta.href}" class="[^"]*min-h-12[^"]*rounded-xl`));
       expect(out).toContain(esc(cta.label));
@@ -103,9 +107,9 @@ describe('home hero (docs/11 Amendment A2, section 1)', () => {
     expect(JSON.stringify(hero)).not.toMatch(/remote assistance|handled remotely|online notari/i);
   });
 
-  it('uses a 5fr/7fr top-aligned grid from lg (copy >= 28 rem), the SD-1 pleading margin and the stage bleed', () => {
+  it('uses a 6fr/6fr top-aligned grid from lg (copy >= 28 rem), the SD-1 pleading margin and the stage bleed', () => {
     expect(out).toMatch(/^<section aria-labelledby="home-hero" class="pleading-margin hero-bleed overflow-clip bg-white">/);
-    expect(out).toMatch(/<div class="[^"]*lg:grid-cols-\[minmax\(28rem,5fr\)_7fr\] lg:items-start[^"]*">/);
+    expect(out).toMatch(/<div class="[^"]*lg:grid-cols-\[minmax\(28rem,6fr\)_6fr\] lg:items-start[^"]*">/);
     expect(out).not.toContain('lg:items-center');
     expect(out).toMatch(/<div class="hero-copy max-lg:contents [^"]*lg:pt-6">/);
     expect(out).toMatch(/<div class="mx-auto w-full min-w-0 max-w-\[34rem\] lg:max-w-none">/);
@@ -119,7 +123,6 @@ describe('home hero (docs/11 Amendment A2, section 1)', () => {
     expect(out).toMatch(/class="trust-item [^"]*text-balance/);
     // "call-back" never breaks across lines: a non-breaking hyphen in the copy.
     expect(hero.assurances[0]?.label).toContain('call\u2011back');
-    expect(hero.subline).toContain('call\u2011back');
   });
 });
 

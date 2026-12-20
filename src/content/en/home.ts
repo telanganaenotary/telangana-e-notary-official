@@ -19,11 +19,14 @@ export const home = {
   // (docs/05: any mention of notarisation must say it happens in person before a Notary).
   hero: {
     eyebrow: "Across Telangana & for NRIs worldwide",
+    // The H1 size in hero.tsx (H1_SIZE) is fitted to `titleHighlight`; re-measure it if either changes.
     title: "Telangana legal paperwork, prepared remotely.",
     titleHighlight: "prepared remotely.",
+    // One sentence: the request steps (enquiry, call-back, payment, delivery) are on the File
+    // movement note beside it (PAGE_PLAN-07 T3).
     subline:
-      "Stamp paper, affidavits, deeds and MeeSeva paperwork for busy professionals and NRIs who cannot visit an office. Enquire online, take our call\u2011back, receive your documents.",
-    // Its own paragraph, so the H1 stays the largest text block (LCP) on phones. docs/05: in person.
+      "Stamp paper, affidavits, deeds and MeeSeva paperwork for busy professionals and NRIs who cannot visit an office.",
+    // Shown as a note under the CTAs, above the fold on phones. docs/05: in person.
     notarisationNote: "Any notarisation is done in person before a Notary.",
     primaryCta: { label: "Explore services", href: "/services" },
     secondaryCta: { label: "Browse 650+ documents", href: "/documents" },
