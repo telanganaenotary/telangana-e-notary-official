@@ -12,7 +12,6 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { ServiceCard } from "@/components/services/service-card";
 import { ArrowRightIcon } from "@/components/ui/icons";
 import { staggerIndex } from "@/components/ui/reveal";
-import { ALL_CATALOGUE_ITEMS } from "@/data/catalogue";
 import { CATALOGUE_KIND_SEGMENTS } from "@/data/catalogue/categories";
 import { SERVICE_ART } from "@/data/service-media";
 import { SITE } from "@/data/site";
@@ -24,7 +23,7 @@ import { buildProfessionalServiceJsonLd, buildWebSiteJsonLd } from "@/lib/seo/js
 
 // Home page body (docs/11 Amendment A2): an editorial legal portal in six sections.
 //   1 Hero: editorial split with the request-lifecycle diagram (src/components/home/hero.tsx)
-//   2 Services: sticky document finder beside the 8 service cards in fixed order
+//   2 Services: sticky document finder beside the 9 service cards in fixed order
 //   3 How it works: "The file moves", a pinned desk where one paper lands per step (docs/11 A8)
 //   4 Two audience worlds: Telangana professionals and NRIs abroad
 //   5 Document library and MeeSeva checklists
@@ -43,7 +42,6 @@ export function renderHome({ lang, services }: { lang: Locale; services: readonl
   });
   const kinds: LibraryKindLink[] = home.library.kinds.map((k) => ({
     href: `/documents/${CATALOGUE_KIND_SEGMENTS[k.kind]}`,
-    count: ALL_CATALOGUE_ITEMS.filter((item) => item.kind === k.kind).length,
     icon: k.icon,
     label: k.label,
     detail: k.detail,
@@ -83,8 +81,9 @@ export function renderHome({ lang, services }: { lang: Locale; services: readonl
                   subLabel={servicesStatic.services[key].subLabel}
                   isActive={service.isActive}
                   pausedLabel={servicesStatic.ui.card.pausedBadge}
-                  ctaLabel={servicesStatic.ui.card.cta}
+                  ctaLabel={home.services.ctas[key]}
                   art={SERVICE_ART[key]}
+                  variant="paper"
                   className="w-full"
                 />
               </li>

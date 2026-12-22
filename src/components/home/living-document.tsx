@@ -4,27 +4,29 @@ import { ArrowRightIcon } from "@/components/ui/icons";
 import { DENOMINATIONS } from "@/data/stamp/denominations";
 import type { HomeDictionary } from "@/lib/i18n/types";
 import { ARROW_LINK, ARROW_NUDGE, EYEBROW } from "./classes";
+import { DeskOverlay, DeskUnderlay } from "./desk-backdrop";
 import { HeroStamp } from "./hero-stamp";
 
 // Living-document hero art, "One request, sealed" (docs/11 Amendments A3–A7,
 // docs/plans/PAGE_PLAN-02-hero.md and PAGE_PLAN-03-hero-stamp-loop.md). One physical scene: three
-// fanned sheets on a drafting desk (the stamp-paper sample image, an affidavit and, on top, the
-// agreement), a wire paper clip, the "file movement" note with a navy reference chip, and a crimson
+// fanned sheets on a drafting desk (an affidavit, the agreement and, on top, the stamp-paper sample
+// image), a wire paper clip, the "file movement" note with a navy reference chip, and a crimson
 // ink stamp on the agreement's signature line.
 //
 // - The note is the request lifecycle: real HTML text, an ordered list in DOM order.
 // - Sheets, clip, ribbon, chip and stamp are decorative (aria-hidden). The agreement and affidavit
 //   carry only a generic band, a document-type title and placeholder lines (docs/11 §10.4). The
 //   stamp paper is the owner's sample image (public/stamp-paper-sample.webp). The chip shows the reference format, not a number.
-// - Crimson (D6) appears only inside `.doc-stack`: the stamp, the stamp paper's border and the bookmark.
+// - Crimson (D6) appears only inside `.doc-stack` (the stamp, the stamp paper's border and the
+//   bookmark) and, as light tints only, in the desk backdrop under it (desk-backdrop.tsx).
 // - Layout: the stack and the note share one grid cell, so the note overlaps the agreement without
 //   absolute positioning and the scene's height always fits its content (no CLS). The desk keeps
 //   room above the stack for the stamp paper's pull-out and a control row at the bottom for the
-//   Pause/Play toggle and the caption (HeroStage). From `lg` the desk panel bleeds to the
+//   Pause/Play toggle (HeroStage). From `lg` the desk panel bleeds to the
 //   viewport's right edge (`--hero-bleed`, set on the hero section).
 // - Layers (home.css), outer to inner, each owning its own element and properties:
-//   `.doc-stack` scroll exit · `.doc-tilt` pointer · `.doc-settle` intro dip · `.loop-paper` /
-//   `.loop-sheet` / `.stamp-press` ambient loop · the sheets (rest fan, intro, depth) and the stamp.
+//   `.doc-stack` scroll exit · `.doc-settle` intro dip · `.loop-paper` / `.loop-sheet` /
+//   `.stamp-press` ambient loop · `.doc-agreement` rest turn · the sheets (rest fan, intro) and the stamp.
 //   Entrance animations fill backwards only, so the resting styles are always the finished scene.
 // - Intro timings are the storyboard in PAGE_PLAN-02 Motion (`--d` delays); the loop is PAGE_PLAN-03.
 
@@ -98,11 +100,11 @@ function Agreement({ title }: { title: string }) {
   );
 }
 
-/** Back sheet: the owner's stamp-paper sample image (public/stamp-paper-sample.webp, 1686 × 2368 px). */
+/** Front sheet: the owner's stamp-paper sample image (public/stamp-paper-sample.webp, 1686 × 2368 px). */
 const STAMP_PAPER_IMAGE = { src: "/stamp-paper-sample.webp", width: 1686, height: 2368 } as const;
 
 /**
- * Back sheet: the stamp-paper sample image. A plain <img> from public/ (no next/image, no
+ * Front sheet: the stamp-paper sample image. A plain <img> from public/ (no next/image, no
  * /_next/image transforms, tech.md §8). It fills the sheet (object-cover on a 210 × 297 box), so the
  * fan, intro and loop layers around it are unchanged. Decorative: empty alt inside aria-hidden.
  * etchPriority="low" keeps it behind the H1 (LCP) and stops React's automatic image preload.
@@ -174,37 +176,31 @@ export function LivingDocument({ lifecycle }: { lifecycle: Lifecycle }) {
           From lg it bleeds to the viewport's right edge. Inside: the § 01 stage numeral (sm+, owner
           choice) and the guilloche field at 6 %, both behind the paper stack. */}
       <div aria-hidden="true" className="doc-panel absolute inset-x-0 top-6 bottom-0 -z-10 overflow-hidden rounded-t-2xl border border-b-0 border-navy-100 bg-surface-alt lg:right-[calc(var(--hero-bleed,0px)*-1)] lg:rounded-tr-none lg:border-r-0">
-        <div className="blueprint-grid absolute inset-0" />
+        <DeskUnderlay />
         <span className="guilloche-field absolute inset-x-0 bottom-0 h-[42%] text-navy-900" />
+        <DeskOverlay stampWords={lifecycle.art.deskStamp} />
         <span className="stage-numeral absolute top-3 left-5 hidden font-display leading-none font-semibold tracking-[-0.04em] text-navy-100 tabular-nums select-none sm:block">
           § 01
         </span>
       </div>
 
-      {/* Paper stack. Scroll layer > pointer layer > intro settle > loop layers > sheets. */}
+      {/* Paper stack. Scroll layer > intro settle > loop layers > sheets. */}
       <div aria-hidden="true" className="doc-stack relative col-start-1 row-start-1 mr-[5%] aspect-[210/297] w-[50%] self-start justify-self-end max-[359px]:w-[46%] sm:w-[52%] lg:w-[50%]">
-        <div className="doc-tilt absolute inset-0">
-          <div className="doc-settle absolute inset-0">
-            <div className="doc-shadow absolute inset-0 rounded-[3px]" />
-            <div className="loop-paper absolute inset-0">
-              <span className="paper-lift absolute inset-0 rounded-[3px]" />
-              <div className="doc-stamppaper absolute inset-0 overflow-hidden rounded-[3px] border border-crimson-700/25 bg-white">
-                <StampPaper />
-              </div>
-            </div>
-            <div className="doc-affidavit absolute inset-0 rounded-[3px] border border-navy-900/10 bg-white">
-              <Affidavit title={lifecycle.art.affidavitTitle} />
-            </div>
-            <div className="loop-sheet absolute inset-0">
+        <div className="doc-settle absolute inset-0">
+          <div className="doc-shadow absolute inset-0 rounded-[3px]" />
+          <div className="doc-affidavit absolute inset-0 rounded-[3px] border border-navy-900/10 bg-white">
+            <Affidavit title={lifecycle.art.affidavitTitle} />
+          </div>
+          <div className="loop-sheet absolute inset-0">
+            {/* Agreement fan layer: the sheet and its ink stamp turn together (home.css). */}
+            <div className="doc-agreement absolute inset-0">
               <div className="doc-sheet absolute inset-0 rounded-[3px] border border-navy-900/10 bg-white">
                 <Band className="top-[4.7%] left-[6.7%] h-[10.1%] w-[86.6%] opacity-[0.3]" />
                 <Agreement title={lifecycle.art.sheetTitle} />
-                <span className="doc-sheen pointer-events-none absolute inset-0 overflow-hidden rounded-[3px]" />
                 <span className="stage-bookmark absolute -top-1.5 right-[16%] h-10 w-2.5 bg-crimson-700" />
               </div>
               {/* Over the right-hand signature line, fully inside the sheet even at the re-press's
-                  1.15 lift and its 3D depth on fine pointers: centre (156, 243) mm of 210 × 297,
-                  32 % of the sheet's width. */}
+                  1.15 lift: centre (156, 243) mm of 210 × 297, 32 % of the sheet's width. */}
               <div className="doc-stamp absolute top-[70.5%] left-[58.3%] w-[32%]">
                 <span className="doc-ripple pointer-events-none absolute inset-[4%] rounded-full border-2 border-crimson-700" />
                 <span className="loop-ripple pointer-events-none absolute inset-[4%] rounded-full border-2 border-crimson-700" />
@@ -212,6 +208,13 @@ export function LivingDocument({ lifecycle }: { lifecycle: Lifecycle }) {
                   <HeroStamp id="hero-doc-stamp" text={lifecycle.art.stampText} className="relative block h-auto w-full" />
                 </span>
               </div>
+            </div>
+          </div>
+          {/* Front sheet: the stamp paper, over the affidavit and the agreement. */}
+          <div className="loop-paper absolute inset-0">
+            <span className="paper-lift absolute inset-0 rounded-[3px]" />
+            <div className="doc-stamppaper absolute inset-0 overflow-hidden rounded-[3px] border border-crimson-700/25 bg-white">
+              <StampPaper />
             </div>
           </div>
         </div>

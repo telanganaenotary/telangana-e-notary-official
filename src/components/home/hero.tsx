@@ -5,7 +5,6 @@ import type { HomeDictionary } from "@/lib/i18n/types";
 import { CTA_PRIMARY, CTA_SECONDARY, EYEBROW } from "./classes";
 import { HomeIcon } from "./home-icons";
 import { HeroStage } from "./hero-stage";
-import { PointerTilt } from "./pointer-tilt";
 import { DocumentFacts, LivingDocument } from "./living-document";
 
 // Home hero, § 00 (docs/11 Amendments A2–A7, docs/plans/PAGE_PLAN-02-hero.md and
@@ -18,8 +17,8 @@ import { DocumentFacts, LivingDocument } from "./living-document";
 // fitted size, teal highlight phrase on a static marker band), one lead paragraph, two 48 px CTAs
 // (navy ink sweep, border draw; stacked full width below 640 px, side by side from there), the
 // in-person notarisation note and the assurance list. The H1, lead and CTAs never animate, so the
-// H1 text stays the LCP element on phones.
-// Right: the living document inside the HeroStage and PointerTilt islands, with the facts band under
+// LCP element is static text on phones (the H1 from 360 px; at 320 px the lead, docs/11 A9 §5).
+// Right: the living document inside the HeroStage island, with the facts band under
 // it; from lg the stage bleeds to the viewport's right edge (`--hero-bleed`, home.css). The art
 // keeps >= 24 px clear of the copy column at every loop pose (PAGE_PLAN-03).
 // Below lg the left wrapper is `display: contents` and the assurance list takes `order: 3`, so a
@@ -28,17 +27,23 @@ import { DocumentFacts, LivingDocument } from "./living-document";
 // business legal name or street address appears in the hero (owner rule).
 type Hero = HomeDictionary["hero"];
 
-/** Teal phrase on a static marker band (teal-700 on teal-50 5.2:1). Clone keeps the band on each wrapped line. */
+/**
+ * Teal phrase on a static marker band (teal-700 on teal-50 5.2:1). Clone keeps the band on each
+ * wrapped line; `whitespace-nowrap` keeps the phrase on one line, so it always opens line 3.
+ */
 const HIGHLIGHT =
-  "text-teal-700 [box-decoration-break:clone] bg-[linear-gradient(transparent_62%,var(--color-teal-50)_62%,var(--color-teal-50)_94%,transparent_94%)]";
+  "text-teal-700 whitespace-nowrap [box-decoration-break:clone] bg-[linear-gradient(transparent_62%,var(--color-teal-50)_62%,var(--color-teal-50)_94%,transparent_94%)]";
 
 /**
- * H1 size, fitted to the title (PAGE_PLAN-07 T1). The longest unbreakable run is the highlight
- * phrase "prepared remotely." at 9.09 em (Noto Serif 600, -0.025em tracking), so the size is the
- * line width divided by 9.3 and `max-w-[9.5em]` fixes the shape to three lines at every width:
- * "Telangana legal / paperwork, / prepared remotely.". The phrase never splits and the size only
- * grows with the viewport: ~31 px at 320, ~35 px at 360, 48 px on tablets, 50 px at 1024 (half of
- * the container, less the 40 px gap), 58 px from 1200. If the title changes, re-measure the phrase.
+ * H1 size, fitted to the title (PAGE_PLAN-07 T1, re-measured for docs/11 A9). The size is the line
+ * width divided by 9.3 and `max-w-[9.5em]` fixes the shape to three lines at every width:
+ * "Telangana legal / paperwork – / at your doorstep.". The longest line is the highlight phrase
+ * "at your doorstep." at 8.06 em (Noto Serif 600, -0.025em tracking), kept on one line by
+ * `whitespace-nowrap`; "Telangana legal paperwork –" is 13.58 em, so lines 1 and 2 never join, and
+ * U+00A0 keeps the dash off the start of a line. The divisor was fitted to the earlier 9.09 em
+ * phrase and still leaves room. Measured: 31 px at 320, 35 px at 360, 48 px on tablets, 50 px at
+ * 1024 (half of the container, less the 40 px gap), 58 px from 1200; the art stays >= 31 px clear of
+ * the copy through the loop. If the title changes, re-measure (docs/plans/screens/09-hero-h1).
  */
 const H1_SIZE =
   "text-[clamp(1.875rem,calc((100vw-2rem)/9.3),3rem)] lg:text-[clamp(3rem,calc((100vw-5.5rem)/18.6),3.625rem)]";
@@ -70,7 +75,8 @@ export function HomeHero({ hero }: { hero: Hero }) {
             </h1>
 
             {/* One lead paragraph. The request steps are on the File movement note beside it. 16 px
-                below 480 px, so the H1 stays the largest text block (LCP) on a 320 px phone. */}
+                below 480 px. With the A9 lead (5 lines at 320 px) this paragraph, not the H1, is the
+                LCP element on a 320 px phone; accepted for launch, follow-up in docs/11 A9 §5. */}
             <p className="mt-6 max-w-[34rem] text-body text-text-secondary sm:text-body-lg">{hero.subline}</p>
 
             {/* Stacked full width below 640 px; from there one row, each button sized to its label
@@ -105,10 +111,8 @@ export function HomeHero({ hero }: { hero: Hero }) {
         </div>
 
         <div className="mx-auto w-full min-w-0 max-w-[34rem] lg:max-w-none">
-          <HeroStage labels={hero.lifecycle.motion} note={hero.lifecycle.art.illustrationNote} caption={<DocumentFacts facts={hero.lifecycle.facts} />}>
-            <PointerTilt>
-              <LivingDocument lifecycle={hero.lifecycle} />
-            </PointerTilt>
+          <HeroStage labels={hero.lifecycle.motion} caption={<DocumentFacts facts={hero.lifecycle.facts} />}>
+            <LivingDocument lifecycle={hero.lifecycle} />
           </HeroStage>
         </div>
       </Container>

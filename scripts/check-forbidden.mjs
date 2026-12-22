@@ -138,8 +138,14 @@ function assertBusinessNotPersonal(business) {
 // and anchored so it does not fire inside longer digit runs.
 const MOBILE_RE = /(?<![\d])(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?![\d])/g;
 
+// Next.js build placeholders for dynamic route params, e.g. `%%drp:department:14d8944890663%%`
+// in `.next/**/*.segment.rsc`. The hex hash can hold a 10-digit run that looks like a mobile number.
+// Masked with same-length spaces so reported line and column numbers stay exact.
+const NEXT_PARAM_TOKEN_RE = /%%drp:[A-Za-z0-9_-]+:[0-9a-f]+%%/g;
+const maskNextTokens = (text) => text.replace(NEXT_PARAM_TOKEN_RE, (t) => " ".repeat(t.length));
+
 function scanMobile(file, text, { business, allowBusinessHere }) {
-  for (const m of text.matchAll(MOBILE_RE)) {
+  for (const m of maskNextTokens(text).matchAll(MOBILE_RE)) {
     if (business && allowBusinessHere && nationalDigits(m[0]) === business) continue;
     report(file, text, m.index, "indian-mobile", "Indian mobile number pattern. The personal number must never ship (tech.md §6).");
   }

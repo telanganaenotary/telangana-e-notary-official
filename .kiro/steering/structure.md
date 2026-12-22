@@ -19,7 +19,7 @@ telangana-e-notary/
 ├─ sanity.cli.ts                    CLI (cors, schema extract, `sanity exec` for seeding)
 ├─ vercel.json                      { "regions": ["bom1"] } ONLY. No crons (Hobby budget)
 ├─ scripts/
-│  ├─ seed-core-services.ts         creates the 8 fixed-ID coreService docs from services-fallback.ts
+│  ├─ seed-core-services.ts         creates the 9 fixed-ID coreService docs from services-fallback.ts
 │  │                                (run with `npx sanity exec … --with-user-token`; no stored token)
 │  ├─ check-forbidden.mjs           forbidden-pattern scan (root files, src, public, .next)
 │  ├─ check-budgets.mjs             Hobby budget assertions on the build output (tech.md §8)
@@ -35,7 +35,7 @@ telangana-e-notary/
 │  │  │  ├─ page.tsx                /
 │  │  │  ├─ not-found.tsx · error.tsx
 │  │  │  ├─ services/page.tsx       /services
-│  │  │  ├─ services/[slug]/page.tsx                 8 params
+│  │  │  ├─ services/[slug]/page.tsx                 9 params
 │  │  │  ├─ documents/page.tsx      /documents (search hub)
 │  │  │  ├─ documents/[kind]/page.tsx                kind index (4)
 │  │  │  ├─ documents/[kind]/[category]/page.tsx     kind ∈ affidavits|deeds|agreements|nri (30 hubs)
@@ -76,7 +76,7 @@ telangana-e-notary/
 │  │  └─ legal/{versions.ts, disclaimer.ts, privacy.ts, terms.ts, refund.ts, service-delivery.ts, grievance.ts}
 │  ├─ data/
 │  │  ├─ site.ts                    Business identity (no personal phone), hours, address, socials (none)
-│  │  ├─ services-fallback.ts       Typed fallback for all 8 coreService docs (also the seed source)
+│  │  ├─ services-fallback.ts       Typed fallback for all 9 coreService docs (also the seed source)
 │  │  ├─ catalogue/{categories.ts, affidavits.ts, deeds.ts, agreements.ts, nri.ts, index.ts}
 │  │  ├─ meeseva/{departments.ts, services/*.ts}
 │  │  └─ stamp/{categories.ts, denominations.ts, relations.ts}
@@ -103,9 +103,9 @@ telangana-e-notary/
 │  │  └─ i18n/                      locales.ts · get-dictionary.ts · types.ts
 │  ├─ sanity/
 │  │  ├─ env.ts                     public projectId/dataset/apiVersion (safe for the client bundle)
-│  │  ├─ constants.ts               CORE_SERVICE_DOC_IDS (8 fixed IDs)
+│  │  ├─ constants.ts               CORE_SERVICE_DOC_IDS (9 fixed IDs)
 │  │  ├─ schemaTypes/               index.ts · core-service.ts · objects/*.ts   (coreService is the ONLY document type)
-│  │  ├─ structure.ts               Desk: "8 Core Services" (single section)
+│  │  ├─ structure.ts               Desk: "9 Core Services" (single section)
 │  │  └─ actions/                   guarded-actions.ts (removes delete/duplicate/unpublish for coreService)
 │  └─ emails/                       admin-enquiry.tsx · customer-ack.tsx · shared/*.tsx
 └─ tests/
@@ -120,7 +120,7 @@ telangana-e-notary/
 - Files and folders: `kebab-case.ts(x)`. React components: `PascalCase` exports. Hooks: `useThing`.
 - Next special files (`page.tsx`, `layout.tsx`, `route.ts`) contain wiring only and delegate to `src/views/*` or `src/lib/*`.
 - Ports: `XxxRepository`, `XxxGateway`, `XxxVerifier`, `XxxLimiter` (interfaces, no implementation). Adapters: `<Vendor><Port>` (`SanityServiceContentRepository`, `NoOpEnquiryRepository`, `ResendEmailGateway`, `MetaWhatsAppGateway`).
-- Sanity type names: `camelCase` (`coreService` is the only document type). Field names: `camelCase`. Document IDs: `coreService-<serviceKey>` (fixed, 8 documents).
+- Sanity type names: `camelCase` (`coreService` is the only document type). Field names: `camelCase`. Document IDs: `coreService-<serviceKey>` (fixed, 9 documents).
 - Catalogue IDs: `<kind>-<category>-<slugified-title>`, for example `aff-identity-name-change-adult`. IDs are permanent. Renaming a title never changes its ID.
 - Enquiry reference: `TEN-YYMMDD-XXXXX` (Crockford base32, 5 random chars), for example `TEN-261217-7KQ2M`.
 - Cache tags: `core-services` (all), `core-service:<serviceKey>` (one).

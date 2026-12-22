@@ -144,6 +144,10 @@ const DETAILS: Record<ServiceKey, () => Json> = {
       briefFacts: 'A cheque given for a loan was returned unpaid by the bank.',
     },
   }),
+  'pan-card': () => ({
+    requestType: 'new_pan',
+    applicantType: 'individual',
+  }),
 };
 
 const payload = (service: ServiceKey, details: Json = DETAILS[service]()): Json => ({ service, ...envelope(), details });
@@ -167,7 +171,7 @@ function withDetails(service: ServiceKey, patch: Json): Json {
 }
 
 describe('EnquiryRequest: happy path for each service', () => {
-  it('covers exactly the 8 service keys', () => {
+  it('covers exactly the 9 service keys', () => {
     expect(EnquiryRequest.options.map((o) => o.shape.service.value).sort()).toEqual([...SERVICE_KEYS].sort());
   });
 
@@ -762,6 +766,67 @@ describe('advocate services', () => {
       expect(parse(withNotice({ ...publicNotice, briefFacts: 'x'.repeat(1000) })).success).toBe(true);
       expect(parse(withNotice({ ...legalNotice(), briefFacts: 'x'.repeat(1501) })).success).toBe(false);
     });
+  });
+});
+
+describe('pan-card: NSDL PAN support (9th service)', () => {
+  const pan = (patch: Json) => withDetails('pan-card', patch);
+  const pathsOf = (value: unknown) => issuePaths(value);
+
+  it('accepts a new PAN or a correction, for an individual or a business', () => {
+    expect(parse(pan({})).success).toBe(true);
+    expect(parse(pan({ applicantType: 'business', businessType: 'company' })).success).toBe(true);
+    expect(parse(pan({ requestType: 'correction', detailsToCorrect: ['fathers_name', 'photo_signature'] })).success).toBe(true);
+    expect(
+      parse(pan({ requestType: 'correction', applicantType: 'business', businessType: 'huf', detailsToCorrect: ['name', 'dob_or_registration', 'address', 'contact_details'] }))
+        .success,
+    ).toBe(true);
+    expect(parse(pan({ notes: 'Please call after 6 PM.' })).success).toBe(true);
+  });
+
+  it('offers only the two request types and the two applicant types', () => {
+    for (const requestType of ['reprint', 'tan', 'new_tan', '']) expect(parse(pan({ requestType })).success, requestType).toBe(false);
+    for (const applicantType of ['nri', 'minor', 'company']) expect(parse(pan({ applicantType })).success, applicantType).toBe(false);
+    expect(parse(pan({ applicantType: 'business', businessType: 'government' })).success).toBe(false);
+  });
+
+  it('a business must name its type, and an individual sends none', () => {
+    expect(messages(pan({ applicantType: 'business' }))).toEqual(['errors.field.required']);
+    expect(pathsOf(pan({ applicantType: 'business' }))).toEqual(['details.businessType']);
+    expect(messages(pan({ businessType: 'trust' }))).toEqual(['errors.field.invalid']);
+    expect(pathsOf(pan({ businessType: 'trust' }))).toEqual(['details.businessType']);
+  });
+
+  it('a correction names at least one detail, and a new PAN sends none', () => {
+    for (const detailsToCorrect of [undefined, []]) {
+      const body = pan({ requestType: 'correction', detailsToCorrect });
+      expect(messages(body)).toEqual(['errors.field.required']);
+      expect(pathsOf(body)).toEqual(['details.detailsToCorrect']);
+    }
+    expect(messages(pan({ detailsToCorrect: ['name'] }))).toEqual(['errors.field.invalid']);
+  });
+
+  it('a business cannot correct individual-only details', () => {
+    for (const field of ['fathers_name', 'photo_signature']) {
+      const body = pan({ requestType: 'correction', applicantType: 'business', businessType: 'firm_llp', detailsToCorrect: ['name', field] });
+      expect(messages(body), field).toEqual(['errors.field.invalid']);
+      expect(pathsOf(body), field).toEqual(['details.detailsToCorrect']);
+    }
+  });
+
+  it('rejects unknown, repeated or too many correction details', () => {
+    expect(parse(pan({ requestType: 'correction', detailsToCorrect: ['pan_number'] })).success).toBe(false);
+    expect(parse(pan({ requestType: 'correction', detailsToCorrect: ['name', 'name'] })).success).toBe(false);
+    expect(parse(pan({ requestType: 'correction', detailsToCorrect: 'name' })).success).toBe(false);
+  });
+
+  it('never takes a PAN, Aadhaar or OTP value', () => {
+    for (const key of ['panNumber', 'pan', 'aadhaarNumber', 'otp', 'acknowledgementNumber']) {
+      expect(messages(pan({ [key]: 'x' })), key).toEqual(['errors.field.unknown']);
+    }
+    expect(messages(pan({ notes: 'My PAN is ABCPE1234F' }))).toEqual(['errors.text.governmentId']);
+    expect(messages(pan({ notes: 'Aadhaar 2345 6789 0123' }))).toEqual(['errors.text.governmentId']);
+    expect(parse(pan({ notes: 'x'.repeat(501) })).success).toBe(false);
   });
 });
 

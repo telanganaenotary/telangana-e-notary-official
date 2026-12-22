@@ -8,7 +8,7 @@ import { buildCoreServiceSeedDocuments } from '@/sanity/seed-documents';
 const docs = buildCoreServiceSeedDocuments(SERVICES_FALLBACK);
 
 describe('buildCoreServiceSeedDocuments', () => {
-  it('builds the 8 documents with fixed IDs in SERVICE_KEYS order', () => {
+  it('builds the 9 documents with fixed IDs in SERVICE_KEYS order', () => {
     expect(docs.map((d) => d._id)).toEqual(SERVICE_KEYS.map(coreServiceDocId));
     expect(docs.every((d) => d._type === 'coreService')).toBe(true);
     for (const d of docs) {

@@ -11,6 +11,7 @@ import { HireAdvocateFields, hireAdvocateFieldLabel } from "@/components/forms/h
 import { LegalSuggestionFields, legalSuggestionFieldLabel } from "@/components/forms/legal-suggestion-fields";
 import { MeeSevaFields, meesevaFieldLabel } from "@/components/forms/meeseva-fields";
 import { NotariseFields, notariseFieldLabel } from "@/components/forms/notarise-fields";
+import { PanCardFields, panCardFieldLabel } from "@/components/forms/pan-card-fields";
 import { getItem } from "@/data/catalogue";
 import type { CatalogueItem, CatalogueKind } from "@/data/catalogue/types";
 import { assertNever } from "@/lib/assert-never";
@@ -62,6 +63,7 @@ export function itemKindsFor(service: ServiceKey): readonly CatalogueKind[] {
     case "legal-suggestion":
     case "hire-an-advocate":
     case "advocate-notice":
+    case "pan-card":
       return [];
     default:
       return assertNever(service);
@@ -99,6 +101,7 @@ export function defaultDetailsFor(service: ServiceKey, item?: CatalogueItem): Re
       return { bciAcknowledged: true };
     case "notarise-now":
     case "meeseva-application":
+    case "pan-card":
       return {};
     default:
       return assertNever(service);
@@ -158,6 +161,12 @@ function FormFor({ service, forms, errors, servicesStatic, meeseva }: ServiceFor
       return (
         <EnquiryForm service={service} fieldLabel={advocateNoticeFieldLabel(forms)} {...common}>
           <AdvocateNoticeFields />
+        </EnquiryForm>
+      );
+    case "pan-card":
+      return (
+        <EnquiryForm service={service} fieldLabel={panCardFieldLabel(forms)} {...common}>
+          <PanCardFields />
         </EnquiryForm>
       );
     default:

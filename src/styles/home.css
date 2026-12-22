@@ -5,18 +5,17 @@
  * stamped; every rail drawn. Motion is added only under `prefers-reduced-motion: no-preference`:
  * - Hero intro "One request, sealed" (A5, docs/plans/PAGE_PLAN-02-hero.md): plays once at first
  *   paint, CSS only, ends by 3.2 s. Every entrance animation fills `backwards` only: hidden during
- *   its own delay, no effect after it, so the scroll and pointer layers take over cleanly. The H1
+ *   its own delay, no effect after it, so the scroll and loop layers take over cleanly. The H1
  *   column never animates (LCP = H1 text).
  * - Hero ambient loop "shuffle" (D7, A7, docs/plans/PAGE_PLAN-03-hero-stamp-loop.md): one
  *   `--loop-period` cycle per act (stamp paper out and back, agreement nudge, stamp re-press),
  *   only while the HeroStage island is live, with a Pause/Play toggle, paused off screen and in
  *   hidden tabs. 0 % and 100 % equal the rest pose and fill is `none`: nothing resets.
- * - Layers never share an element: scroll exit (`.doc-stack`), pointer tilt (`.doc-tilt`), intro
- *   settle (`.doc-settle`), loop (`.loop-paper`, `.loop-sheet`, `.stamp-press`,
- *   `.paper-lift`, `.loop-ripple`), then the sheets (rest fan and intro in translate / rotate,
- *   pointer depth in transform).
- * - Hero pointer depth (fine pointers): ±5° tilt, translateZ depth per layer with a compensating
- *   scale (resting size unchanged), a sheen and a moving cast shadow.
+ * - Layers never share an element: scroll exit (`.doc-stack`), intro settle (`.doc-settle`), loop
+ *   (`.loop-paper`, `.loop-sheet`, `.stamp-press`, `.paper-lift`, `.loop-ripple`), then the
+ *   sheets (rest fan and intro in translate / rotate). No pointer-driven motion (owner, 2026-12).
+ * - Hero desk backdrop (desk-backdrop.tsx): static; from lg the rubber-stamp rings turn and the glow
+ *   follows the loop, only while the HeroStage island is live.
  * - Hero scroll exit (lg + hover, scroll timelines): stack, note and copy over the first 70 vh.
  * - How it works "The file moves" (A8, PAGE_PLAN-08): scroll-linked only. Pinned from lg on tall
  *   windows (one paper lands per step, the cord threads the punched steps); elsewhere the desk
@@ -62,9 +61,12 @@
     scale: 0.6;
   }
 }
-@keyframes j-step {
+@keyframes j-drift {
   from {
-    opacity: 0.7;
+    transform: translateY(var(--drift, 0));
+  }
+  to {
+    transform: translateY(calc(var(--drift, 0) * -1));
   }
 }
 
@@ -199,6 +201,37 @@
   }
 }
 /* Re-press: lifts off (scale 1.15, opacity 0), lands (0.97 → 1); the artwork itself is at .92. */
+/* Desk backdrop loop (desktop only): the rubber-stamp rings turn continuously; the glow warms while the
+   stamp paper is pulled out (50-92 % of the loop, like paper-out). */
+@keyframes desk-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes desk-turn-back {
+  to {
+    rotate: -360deg;
+  }
+}
+@keyframes desk-glow {
+  0%,
+  50% {
+    opacity: 0.8;
+    scale: 1;
+    animation-timing-function: var(--ease-in-out);
+  }
+  66%,
+  80% {
+    opacity: 1;
+    scale: 1.06;
+    animation-timing-function: var(--ease-in-out);
+  }
+  96%,
+  100% {
+    opacity: 0.8;
+    scale: 1;
+  }
+}
 @keyframes stamp-press {
   0%,
   80% {
@@ -256,14 +289,19 @@
 }
 
 /* ---- Audience desk scene (scroll, --desk view timeline, 0 % = frame enters at the bottom, 100 % =
-   it leaves at the top). Translate values are SVG user units. The papers, phone and cup settle by
-   40 %; the front sheet is at rest from 22 % to 46 % while the pen signs (24-44 %): the pen nib
-   (301, 236 at rest) follows the six curves of the signature, which draws in step. The tick
-   draws next, then everything drifts a little until the frame leaves. ---- */
+   it leaves at the top). Translate values are SVG user units. Landings ease out (they slow into
+   place instead of stopping dead); the drift after them stays linear, so it tracks the scroll.
+   The papers and cup settle by 40 %, the phone by 34 % and then buzzes with two call waves
+   (34-48 %). The front sheet is at rest from 22 % to 56 % while the pen works: it signs (24-44 %,
+   the nib, 301 236 at rest, follows the six curves of the signature, which draws in step), lifts
+   and hops to the box (44-48 %), draws the tick in two strokes (48-55 %, nib on the tick's three
+   points after the sheet's -3deg turn) and eases back to rest by 66 %. Then everything drifts a
+   little until the frame leaves. ---- */
 @keyframes desk-folder {
   0% {
     translate: -16px 18px;
     rotate: -4deg;
+    animation-timing-function: var(--ease-out);
   }
   40% {
     translate: 0 0;
@@ -278,6 +316,7 @@
   0% {
     translate: 28px 22px;
     rotate: 5deg;
+    animation-timing-function: var(--ease-out);
   }
   40% {
     translate: 0 0;
@@ -292,9 +331,10 @@
   0% {
     translate: -12px 34px;
     rotate: -4deg;
+    animation-timing-function: var(--ease-out);
   }
   22%,
-  46% {
+  56% {
     translate: 0 0;
     rotate: 0deg;
   }
@@ -306,6 +346,7 @@
 @keyframes desk-pen {
   0% {
     translate: 70px 50px;
+    animation-timing-function: var(--ease-out);
   }
   20%,
   24% {
@@ -328,8 +369,24 @@
   }
   44% {
     translate: -79px -16px;
+    animation-timing-function: var(--ease-in-out);
   }
-  58% {
+  /* Lift: the hop to the box arcs up a little instead of sliding across the paper. */
+  46% {
+    translate: -58px -26px;
+    animation-timing-function: var(--ease-in-out);
+  }
+  48% {
+    translate: -39.4px -11.7px;
+  }
+  50.2% {
+    translate: -35.2px -7.9px;
+  }
+  55% {
+    translate: -26.7px -17.3px;
+    animation-timing-function: var(--ease-in-out);
+  }
+  66% {
     translate: 0 0;
   }
   100% {
@@ -346,12 +403,16 @@
     stroke-dashoffset: 0;
   }
 }
+/* In step with the pen: the short down-stroke is 31 % of the tick's length. */
 @keyframes desk-tick {
   0%,
   48% {
     stroke-dashoffset: 1;
   }
-  58%,
+  50.2% {
+    stroke-dashoffset: 0.69;
+  }
+  55%,
   100% {
     stroke-dashoffset: 0;
   }
@@ -361,6 +422,13 @@
   8% {
     translate: 0 -22px;
     opacity: 0;
+    animation-timing-function: var(--ease-out);
+  }
+  /* Drops a touch past its seat, then settles back. */
+  24% {
+    translate: 0 2px;
+    opacity: 1;
+    animation-timing-function: var(--ease-in-out);
   }
   30%,
   100% {
@@ -368,12 +436,33 @@
     opacity: 1;
   }
 }
+/* Lands, then buzzes like an incoming call (34-46 %), then drifts. */
 @keyframes desk-phone {
   0% {
     translate: 34px -30px;
     rotate: 8deg;
+    animation-timing-function: var(--ease-out);
+  }
+  34% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  36% {
+    rotate: -3deg;
+  }
+  38% {
+    rotate: 3deg;
   }
   40% {
+    rotate: -2.5deg;
+  }
+  42% {
+    rotate: 2deg;
+  }
+  44% {
+    rotate: -1deg;
+  }
+  46% {
     translate: 0 0;
     rotate: 0deg;
   }
@@ -382,9 +471,45 @@
     rotate: -2deg;
   }
 }
+/* Two call waves ripple out of the call button while the phone buzzes. Hidden at rest. */
+@keyframes desk-call {
+  0%,
+  34% {
+    scale: 1;
+    opacity: 0;
+  }
+  35% {
+    scale: 1;
+    opacity: 0.7;
+    animation-timing-function: var(--ease-out);
+  }
+  44%,
+  100% {
+    scale: 2.1;
+    opacity: 0;
+  }
+}
+@keyframes desk-call-2 {
+  0%,
+  39% {
+    scale: 1;
+    opacity: 0;
+  }
+  40% {
+    scale: 1;
+    opacity: 0.6;
+    animation-timing-function: var(--ease-out);
+  }
+  49%,
+  100% {
+    scale: 2.1;
+    opacity: 0;
+  }
+}
 @keyframes desk-cup {
   0% {
     translate: -22px 30px;
+    animation-timing-function: var(--ease-out);
   }
   40% {
     translate: 0 0;
@@ -494,16 +619,99 @@
     clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
   }
 
-  /* Hero living document. The cast shadow layer (moved by the pointer light) exists from lg. */
+  /* ---- Hero desk backdrop, "proof table" (desk-backdrop.tsx). Static at rest: the resting styles
+     are the finished desk; motion below only turns the stamp rings and breathes the glow. Crimson
+     here is light, never ink: crimson-300 / -100 tints only, behind the papers. ---- */
+  .desk-frame {
+    right: var(--hero-bleed, 0px);
+  }
+  .desk-wash {
+    background:
+      radial-gradient(55% 45% at 0% 100%, rgb(13 148 136 / 0.09), transparent 70%),
+      radial-gradient(40% 35% at 100% 100%, rgb(15 41 66 / 0.05), transparent 70%),
+      linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0) 45%);
+    box-shadow: inset 0 0 90px rgb(15 41 66 / 0.05);
+  }
+  /* Warm light behind the stamp paper (its centre is at 18 % / 36 % of the stack box), spreading
+     into a wide rose halo around the whole stack. */
+  .desk-glow {
+    left: 26%;
+    top: 40%;
+    width: 300%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    opacity: 0.8;
+    background:
+      radial-gradient(closest-side at 44% 46%, rgb(188 38 38 / 0.26), rgb(229 155 155 / 0.22) 36%, transparent 66%),
+      radial-gradient(closest-side, rgb(229 155 155 / 0.34), rgb(246 226 226 / 0.62) 45%, rgb(246 226 226 / 0) 100%);
+  }
+  /* Rose backlight hugging the fanned papers: a soft crimson shadow that shows around their edges. */
+  .desk-halo {
+    inset: -8% -4% 2% -30%;
+    border-radius: 1.5rem;
+    rotate: -3deg;
+    box-shadow:
+      0 0 60px 18px rgb(188 38 38 / 0.16),
+      0 30px 90px 30px rgb(229 155 155 / 0.3);
+  }
+  /* Cutting mat: 24 px minor, 96 px major lines, a dot on each major crossing; faded at the edges. */
+  .desk-grid {
+    background-image:
+      radial-gradient(circle at 0.5px 0.5px, rgb(15 41 66 / 0.3) 1.4px, transparent 2px),
+      linear-gradient(to right, rgb(15 41 66 / 0.075) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(15 41 66 / 0.075) 1px, transparent 1px),
+      linear-gradient(to right, rgb(15 41 66 / 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(15 41 66 / 0.04) 1px, transparent 1px);
+    background-size:
+      96px 96px,
+      96px 96px,
+      96px 96px,
+      24px 24px,
+      24px 24px;
+    background-position: -1px -1px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 75% at 60% 42%, #000 35%, rgb(0 0 0 / 0.4) 75%, transparent 100%);
+    mask-image: radial-gradient(ellipse 80% 75% at 60% 42%, #000 35%, rgb(0 0 0 / 0.4) 75%, transparent 100%);
+  }
+  /* Rubber-stamp impression: centred on the stack's visual centre (the fan leans up and left),
+     2.2 x its width. */
+  .desk-impression {
+    left: 38%;
+    top: 44%;
+    width: 220%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+  }
+  .desk-ring {
+    overflow: visible;
+  }
+  /* Rulers on the top and left edges: ticks every 6 px, 24 px and 96 px, on the grid's lines. */
+  .desk-ruler-x {
+    background:
+      linear-gradient(to right, rgb(15 41 66 / 0.26) 1px, transparent 1px) -1px 0 / 96px 12px repeat-x,
+      linear-gradient(to right, rgb(15 41 66 / 0.18) 1px, transparent 1px) -1px 0 / 24px 7px repeat-x,
+      linear-gradient(to right, rgb(15 41 66 / 0.12) 1px, transparent 1px) -1px 0 / 6px 4px repeat-x;
+    -webkit-mask-image: linear-gradient(to right, #000 50%, transparent);
+    mask-image: linear-gradient(to right, #000 50%, transparent);
+  }
+  .desk-ruler-y {
+    background:
+      linear-gradient(to bottom, rgb(15 41 66 / 0.26) 1px, transparent 1px) 0 -1px / 12px 96px repeat-y,
+      linear-gradient(to bottom, rgb(15 41 66 / 0.18) 1px, transparent 1px) 0 -1px / 7px 24px repeat-y,
+      linear-gradient(to bottom, rgb(15 41 66 / 0.12) 1px, transparent 1px) 0 -1px / 4px 6px repeat-y;
+    -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 85%);
+    mask-image: linear-gradient(to bottom, #000 40%, transparent 85%);
+  }
+  .desk-mark {
+    opacity: 0.4;
+  }
+
+  /* Hero living document. The cast shadow layer exists from lg. */
   .doc-shadow {
     display: none;
     box-shadow:
       0 1px 2px rgb(15 41 66 / 0.08),
       0 12px 20px -10px rgb(15 41 66 / 0.18),
       0 36px 60px -26px rgb(15 41 66 / 0.32);
-    /* Pointer light (PointerTilt): the cast shadow moves away from the pointer. */
-    transform: translate(calc(var(--lx, 0) * -12px), calc(var(--ly, 0) * -10px));
-    transition: transform 600ms var(--ease-out);
   }
   @media (min-width: 64rem) {
     .doc-shadow {
@@ -533,13 +741,11 @@
     --fx: -32%;
     --fy: -14%;
     --fr: -6deg;
-    --z: 0;
   }
   .doc-affidavit {
     --fx: 12px;
     --fy: 6px;
     --fr: 3deg;
-    --z: 20;
   }
   @media (min-width: 30rem) {
     .doc-affidavit {
@@ -548,14 +754,14 @@
       --fr: 3.5deg;
     }
   }
-  .doc-sheet {
-    --z: 40;
-  }
-  .doc-stamp {
-    --z: 90;
+  /* Agreement fan (sheet and its ink stamp together): turned clockwise about its bottom edge, so
+     the title clears the stamp paper when it pulls out. Its own layer, because the loop animates
+     `.loop-sheet`'s rotate. */
+  .doc-agreement {
+    rotate: 7deg;
+    transform-origin: 50% 100%;
   }
   .doc-slip {
-    --z: 70;
     rotate: -2deg;
     transform-origin: 70% 0;
   }
@@ -666,11 +872,8 @@
     mask: url("/brand/pattern/grain.svg") repeat;
     pointer-events: none;
   }
-  .journey-desk {
-    container-type: inline-size;
-  }
   .journey-art {
-    position: absolute;
+    position: relative;
     --t0: 0;
     --t1: 0.42;
   }
@@ -682,33 +885,40 @@
     stroke-dasharray: 1;
     stroke-dashoffset: 0;
   }
-  /* Treasury-tag cord: a twisted teal string (diagonal stripes on a 3 px strip), threaded through a
-     punched hole per step. The hole shows a teal eyelet once its step is reached. */
+  /* Spine: a faint dashed track under a twisted teal treasury-tag cord (diagonal stripes on a 3 px
+     strip). At rest the cord is fully threaded. */
+  .journey-track {
+    background: repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.22) 0 4px, transparent 4px 10px);
+  }
   .journey-cord {
     background: repeating-linear-gradient(160deg, var(--color-teal-300) 0 2px, var(--color-teal-700) 2px 3.5px);
     border-radius: 2px;
     transform-origin: center top;
   }
+  /* Punched eyelet: a pressed metal ring, open in the middle so the cord shows through the hole. */
+  .journey-hole {
+    background: radial-gradient(
+      circle closest-side,
+      transparent 0 46%,
+      rgb(4 12 22 / 0.7) 50%,
+      var(--color-navy-100) 56%,
+      var(--color-white) 68%,
+      #9fb0c2 86%,
+      rgb(4 12 22 / 0.55) 100%
+    );
+    box-shadow: 0 1px 2px rgb(4 12 22 / 0.6);
+  }
+  /* Once the cord arrives, a thin teal ring settles round the eyelet. */
   .journey-hole::after {
     content: "";
     position: absolute;
-    inset: 4px;
+    inset: -5px;
     border-radius: 9999px;
-    background: var(--color-teal-300);
+    border: 1px solid rgb(45 212 191 / 0.55);
   }
   .journey-aglet {
     background: linear-gradient(90deg, var(--color-navy-100), var(--color-white) 45%, var(--color-navy-100));
     box-shadow: 0 1px 2px rgb(4 12 22 / 0.5);
-  }
-  /* Short cord between the first hole and the top tip. */
-  .journey-tail-up::after {
-    content: "";
-    position: absolute;
-    top: 100%;
-    left: 2px;
-    width: 3px;
-    height: 0.625rem;
-    background: repeating-linear-gradient(160deg, var(--color-teal-300) 0 2px, var(--color-teal-700) 2px 3.5px);
   }
 
   /* NRI card: deep navy with teal light rising from the lower right. White text stays >= 12:1. */
@@ -740,7 +950,12 @@
     stroke-dasharray: 1;
     stroke-dashoffset: 0;
   }
-
+  /* Call waves exist only in motion: invisible at rest and without scroll timelines. */
+  .desk-call {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
   /* NRI meridian scene: pulses, pings and the ripple are invisible at rest (static picture). The
      toggle exists only while the SceneLoop island is live; `visibility` keeps its box. */
   .scene-loop {
@@ -882,6 +1097,23 @@
     .hero-stage[data-live]:not([data-hold]) .loop-ripple {
       animation: ripple-loop var(--loop-period) linear var(--loop-delay) infinite;
     }
+    /* Desk backdrop: rings turn in alternating directions (whole SVG layers, so the compositor
+       turns them without repainting); the glow follows the stamp paper's pull-out. */
+    .hero-stage[data-live]:not([data-hold]) .desk-ring-outer {
+      animation: desk-turn 240s linear infinite;
+    }
+    .hero-stage[data-live]:not([data-hold]) .desk-ring-mid {
+      animation: desk-turn-back 180s linear infinite;
+    }
+    .hero-stage[data-live]:not([data-hold]) .desk-ring-core {
+      animation: desk-turn 120s linear infinite;
+    }
+    .hero-stage[data-live]:not([data-hold]) .desk-glow {
+      animation: desk-glow var(--loop-period) linear var(--loop-delay) infinite;
+    }
+    .hero-stage[data-live] :is(.desk-ring, .desk-glow) {
+      will-change: transform, opacity;
+    }
   }
 
   /* Paused by the toggle (`data-paused`) or off screen / hidden tab (`data-off`): every time-based
@@ -906,50 +1138,6 @@
   }
   .hero-stage[data-tap] :is(.doc-ripple, .doc-settle) {
     animation-delay: 230ms;
-  }
-
-  /* Pointer depth (desktop fine pointers). ±5° tilt; layers at translateZ 0/20/40 (sheets), 70
-     (note), 90 (stamp), each scaled back so the resting size is unchanged; a sheen follows the
-     pointer on the agreement. The loop wrappers keep the 3D context so depth sorting still works. */
-  @media (hover: hover) and (pointer: fine) {
-    .doc-desk {
-      perspective: 1200px;
-    }
-    .doc-stack,
-    .doc-tilt,
-    .doc-settle,
-    .loop-paper,
-    .loop-sheet {
-      transform-style: preserve-3d;
-    }
-    .doc-tilt {
-      transform: rotateX(calc(var(--ly, 0) * -5deg)) rotateY(calc(var(--lx, 0) * 5deg));
-      transition: transform 600ms var(--ease-out);
-    }
-    :is(.doc-stamppaper, .doc-affidavit, .doc-sheet, .doc-stamp) {
-      transform: translateZ(calc(var(--z) * 1px)) scale(calc(1 - var(--z) / 1200));
-    }
-    .doc-slip {
-      transform: rotateX(calc(var(--ly, 0) * -5deg)) rotateY(calc(var(--lx, 0) * 5deg)) translateZ(70px) scale(calc(1 - 70 / 1200));
-      transition: transform 600ms var(--ease-out);
-    }
-    .pointer-tilt[data-pointer] :is(.doc-tilt, .doc-slip) {
-      will-change: transform;
-    }
-    .doc-sheen::after {
-      content: "";
-      position: absolute;
-      inset: -40%;
-      background: radial-gradient(closest-side, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0) 45%, rgb(15 41 66 / 0.05));
-      opacity: 0;
-      transform: translate(calc(var(--lx, 0) * 30%), calc(var(--ly, 0) * 30%));
-      transition:
-        opacity 300ms var(--ease-out),
-        transform 600ms var(--ease-out);
-    }
-    .pointer-tilt[data-pointer] .doc-sheen::after {
-      opacity: 1;
-    }
   }
 
   /* Scroll exit (desktop with hover; never on touch): 3 elements over the first 70 vh. At scroll 0
@@ -978,97 +1166,61 @@
     }
   }
   @supports (animation-timeline: view()) {
-    /* ---- How it works, "The file moves" (A8, PAGE_PLAN-08). The base rules pick each part's
-       keyframes; the two modes below give the timeline and the window. A part's window is its step
-       `--i` plus `--t0`..`--t1` (0-1 within the step), so every paper lands, is written on and
-       stamped in step order. ---- */
+    /* ---- How it works, "The file moves" (A8, PAGE_PLAN-08; owner redesign 2026-12). Nothing pins.
+       Each step row is its own view timeline (--row). A part's window inside it is --t0..--t1
+       (0-1), mapped to cover 12 %-45 %, so a row's paper is complete just before the row's centre
+       reaches the middle of the screen. The cord follows the whole list (--journey) with its tip at
+       mid-screen, so it reaches each eyelet as that row's paper finishes. ---- */
+    .journey {
+      view-timeline: --journey block;
+    }
+    .journey-cord {
+      animation: grow-y linear both;
+      animation-timeline: --journey;
+      animation-range: entry 50% exit 50%;
+    }
+    .journey-row {
+      view-timeline: --row block;
+    }
+    .journey-text {
+      animation: reveal-up linear both;
+      animation-timeline: --row;
+      animation-range: entry 5% cover 30%;
+    }
     .journey-art {
       animation: j-arrive var(--ease-out) both;
     }
-    .journey-desk .j-ink {
+    .journey-row .j-ink {
       animation: ink-in linear both;
     }
-    .journey-desk .j-pop {
+    .journey-row .j-pop {
       animation: j-pop var(--ease-out) both;
     }
-    .journey-desk .j-fade {
+    .journey-row .j-fade {
       animation: fade-in linear both;
     }
-    .journey-desk .j-stamp {
+    .journey-row .j-stamp {
       animation: stamp linear both;
     }
-    .process-step {
-      --t0: 0;
-      --t1: 0.08;
-    }
     .journey-hole::after {
-      --t0: 0;
-      --t1: 0.1;
+      --t0: 0.84;
+      --t1: 1;
       animation: j-pop var(--ease-out) both;
     }
-    .journey-cord {
-      --t0: 0.62;
-      --t1: 1;
-      animation: grow-y linear both;
+    .journey-row :is(.journey-art, .j-ink, .j-pop, .j-fade, .j-stamp),
+    .journey-row .journey-hole::after {
+      animation-timeline: --row;
+      animation-range:
+        cover calc(12% + var(--t0, 0) * 33%)
+        cover calc(12% + var(--t1, 1) * 33%);
     }
-    .journey-cord-end {
-      --t0: 0.1;
-      --t1: 0.3;
-    }
-
-    /* Pinned (desktop with room): steps and desk stay under the 64 px header for 220 svh of
-       scroll. The window maps each step to 21 % of the contain range, starting 14 % before the pin
-       so the first paper lands while the heading is still in view; the last is done by 91 %. */
-    @media (min-width: 64rem) and (min-height: 45rem) {
-      .journey {
-        height: 320svh;
-        view-timeline: --journey block;
-      }
-      .journey-pin {
-        position: sticky;
-        top: 4rem;
-        display: flex;
-        align-items: center;
-        height: calc(100svh - 4rem);
-      }
-      .process-step {
-        animation: j-step linear both;
-      }
-      .journey :is(.journey-art, .j-ink, .j-pop, .j-fade, .j-stamp, .process-step, .journey-cord),
-      .journey .journey-hole::after {
-        animation-timeline: --journey;
-        animation-range:
-          contain calc(-14% + (var(--i, 0) + var(--t0, 0)) * 21%)
-          contain calc(-14% + (var(--i, 0) + var(--t1, 1)) * 21%);
-      }
-    }
-
-    /* Not pinned (phones, tablets, short windows): the desk assembles while it crosses the
-       viewport (done when its centre reaches mid-screen); each step reveals on its own view. */
-    @media (max-width: 63.99rem), (max-height: 44.99rem) {
-      .journey-desk {
-        view-timeline: --journey block;
-      }
-      .journey-desk :is(.journey-art, .j-ink, .j-pop, .j-fade, .j-stamp) {
-        animation-timeline: --journey;
-        animation-range:
-          cover calc(12% + (var(--i, 0) + var(--t0, 0)) * 8%)
-          cover calc(12% + (var(--i, 0) + var(--t1, 1)) * 8%);
-      }
-      .process-step {
-        view-timeline: --step block;
-        animation: reveal-up linear both;
-        animation-timeline: view();
-        animation-range: entry 5% cover 25%;
-      }
-      .journey-hole::after {
-        animation-timeline: --step;
-        animation-range: cover 22% cover 32%;
-      }
-      .journey-cord {
-        animation-timeline: --step;
-        animation-range: cover 30% cover 60%;
-      }
+    /* Depth: over a row's whole pass, its paper drifts up a little faster than the page, on its
+       own wrapper layer (the landing owns translate / rotate). */
+    .journey-drift {
+      --drift: 2.25rem;
+      animation: j-drift linear both;
+      animation-timeline: --row;
+      animation-range: cover 0% cover 100%;
     }
 
     /* Audience desk scene: every layer follows the scene's own view timeline. The card and the
@@ -1112,15 +1264,22 @@
     .desk-swirl {
       animation: desk-swirl linear both;
     }
-    .desk-scene :is(.desk-folder, .desk-back, .desk-front, .desk-pen, .desk-sign, .desk-tick, .desk-ribbon, .desk-phone, .desk-cup, .desk-swirl) {
+    .desk-call {
+      animation: desk-call linear both;
+    }
+    .desk-call-2 {
+      animation-name: desk-call-2;
+    }
+    .desk-scene :is(.desk-folder, .desk-back, .desk-front, .desk-pen, .desk-sign, .desk-tick, .desk-ribbon, .desk-phone, .desk-cup, .desk-swirl, .desk-call) {
       animation-timeline: --desk;
     }
   }
 
   /* ---- NRI meridian loop. Only while the SceneLoop island is live (JS on, motion allowed), so
      without it the scene is static. Fill `none`: off-cycle frames are the rest pose. One
-     inherited dash offset on the arc group, three pulses and three pings staggered by one leg,
-     and the Hyderabad ripple once per leg as each pulse lands. ---- */
+     inherited dash offset on the arc groups, three pulses and three city pings staggered by one leg,
+     the unnamed worldwide dots pinging between those legs (fractional `--i`), and the Hyderabad
+     ripple once per leg as each pulse lands. ---- */
   .scene-loop[data-live] .nri-arcs {
     animation: nri-flow 1.2s linear infinite;
   }
@@ -1160,10 +1319,13 @@
   .doc-stamp .stamp,
   .doc-ripple,
   .doc-stack,
+  .desk-ring,
+  .desk-glow,
   .hero-copy,
   .journey-art,
-  .journey-desk *,
-  .process-step,
+  .journey-paper *,
+  .journey-drift,
+  .journey-text,
   .journey-cord,
   .journey-hole::after,
   .desk-scene *,
@@ -1177,12 +1339,5 @@
   .desk-tick,
   .j-ink {
     stroke-dashoffset: 0;
-  }
-  .journey {
-    height: auto !important;
-  }
-  .journey-pin {
-    position: static !important;
-    height: auto !important;
   }
 }

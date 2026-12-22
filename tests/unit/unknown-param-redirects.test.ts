@@ -34,7 +34,7 @@ function redirectTarget(path: string): string | undefined {
 }
 
 describe('unknownParamRedirects', () => {
-  it('never redirects a valid public URL (all 64)', () => {
+  it('never redirects a valid public URL (all 66)', () => {
     for (const path of allPublicPaths()) expect(redirectTarget(path), path).toBeUndefined();
   });
 

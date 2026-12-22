@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { getServiceContentRepository } from "@/lib/container";
 import { absoluteUrl, allPublicPaths, servicePath, STATIC_PATHS } from "@/lib/seo/urls";
 
-// The 64 public URLs of docs/06 1, never /studio or /api. Only the pages that read the CMS carry a
+// The 66 public URLs (docs/06 1 plus /legality), never /studio or /api. Only the pages that read the CMS carry a
 // `lastModified` (the service pages, the home page and /services). The rest are static code, and a
 // made-up date would mislead crawlers.
 

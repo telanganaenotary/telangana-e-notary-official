@@ -23,7 +23,7 @@ The brand name contains "eNotary". India has no legal framework for remote or on
 - It **is** an independent private service-assistance website. It helps people pick the right document, prepare drafts, buy non-judicial stamp paper from a licensed vendor, book in-person notarisation, get MeeSeva paperwork ready, and reach independent advocates.
 - It **is not** a Government of Telangana website, a MeeSeva portal, a Notary office, a law firm, or an e-stamp issuer. It never issues, prints or "generates" official stamp paper, seals or certificates online.
 
-## The 8 core services (fixed set; order is the homepage card order)
+## The 9 core services (fixed set; order is the homepage card order)
 
 | # | `serviceKey` / slug | Card title (owner-editable in Sanity) | Mandatory sub-label (static, not editable) | Phase 1 conversion |
 |---|---|---|---|---|
@@ -35,6 +35,7 @@ The brand name contains "eNotary". India has no legal framework for remote or on
 | 6 | `legal-suggestion` | Legal Suggestion | Request a consultation with an independent advocate. Not legal advice. | Consultation request after the BCI acknowledgement |
 | 7 | `hire-an-advocate` | Hire an Advocate | Connect with an independent advocate. No ratings or rankings. | Consultation request after the BCI acknowledgement |
 | 8 | `advocate-notice` | General Notice by Advocate | Legal or public notice drafted and issued only by an advocate after their review | Notice request after the BCI acknowledgement |
+| 9 | `pan-card` | NSDL PAN Card | Support and guidance for new PAN and PAN correction. Not affiliated with NSDL (Protean) or the Income Tax Department. | PAN enquiry: new PAN or correction, individual or business. Never a PAN, Aadhaar or OTP value |
 
 Slugs and `serviceKey`s are code constants. They never change in the CMS. Changing one means a code change plus a 308 redirect.
 
@@ -44,7 +45,7 @@ Slugs and `serviceKey`s are code constants. They never change in the CMS. Changi
 2. **MeeSeva applicant.** Wants to know exactly which papers to bring before visiting. Needs: a per-department checklist they can tick off, and "I don't have this" help.
 3. **NRI / overseas Indian** (US, UK, UAE and the Gulf, Australia, Canada, Singapore). Has property or family in Telangana and needs a POA, relinquishment, affidavit, or a consular or apostille path. Needs: international phone input, time-zone-aware call-back windows, and clear execution-abroad guidance.
 4. **Small business or landlord.** Needs partnership deeds, rent or lease agreements, and notices.
-5. **Owner/admin** (single operator, mostly on a phone). Gets an instant WhatsApp and email alert for each enquiry, tracks enquiries with mailbox labels (Phase 2 adds a dashboard), sends Razorpay links by hand, and updates the 8 service pages in Studio.
+5. **Owner/admin** (single operator, mostly on a phone). Gets an instant WhatsApp and email alert for each enquiry, tracks enquiries with mailbox labels (Phase 2 adds a dashboard), sends Razorpay links by hand, and updates the 9 service pages in Studio.
 
 ## Sanity CMS ownership boundary (strict: 1 responsibility, zero PII)
 
@@ -52,7 +53,7 @@ Sanity runs on the **Free plan** with **public** datasets (`production`, `develo
 
 | Lives in Sanity (public dataset, public content only) | Lives in code (`src/data/*`, `src/content/en/*`) |
 |---|---|
-| `coreService` × 8: title, slug (read-only), descriptions, turnaround, fee guidance, required proofs, FAQs, active/paused, display order, per-service SEO | Homepage hero and trust copy, About, Contact, all legal pages and disclaimers, the per-service statutory sub-labels and compliance notes, header/footer service labels |
+| `coreService` × 9: title, slug (read-only), descriptions, turnaround, fee guidance, required proofs, FAQs, active/paused, display order, per-service SEO | Homepage hero and trust copy, About, Contact, all legal pages and disclaimers, the per-service statutory sub-labels and compliance notes, header/footer service labels |
 | — | 300+ affidavit catalogue, 150+ deed/agreement catalogue, 20 NRI titles, 9-department MeeSeva directory and checklists, stamp denominations and categories, business identity |
 
 | Enquiry data (PII) lives in | Never in |
@@ -81,6 +82,6 @@ Sanity has exactly one document type: `coreService`. There is no `enquiry` schem
 - ⛔ Names, enrolment numbers and written consent of partner **advocates** and the **notary** before any profile is shown.
 - ⛔ Grievance officer name and designation (can be the proprietor) plus a grievance email.
 - GSTIN (display it if registered).
-- Office hours (assumed Mon–Sat 10:00–19:00 IST).
+- Office hours (assumed Mon–Sat 10:00 AM to 8:00 PM IST).
 - Accepts the **Vercel Hobby non-commercial-use caveat** for launch, and the upgrade triggers in `docs/01` §9.
 - A dedicated archive mailbox for `ADMIN_ARCHIVE_EMAIL` (recommended).

@@ -14,7 +14,7 @@ function allText(value: unknown): string[] {
 }
 
 describe('SERVICES_FALLBACK', () => {
-  it('has exactly the 8 service keys', () => {
+  it('has exactly the 9 service keys', () => {
     expect(Object.keys(SERVICES_FALLBACK).sort()).toEqual([...SERVICE_KEYS].sort());
   });
 
@@ -25,8 +25,8 @@ describe('SERVICES_FALLBACK', () => {
     expect(SERVICES_FALLBACK[key].slug).toBe(key);
   });
 
-  it('uses unique display orders 1 to 8 in SERVICE_KEYS order', () => {
-    expect(SERVICE_KEYS.map((k) => SERVICES_FALLBACK[k].displayOrder)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+  it('uses unique display orders 1 to 9 in SERVICE_KEYS order', () => {
+    expect(SERVICE_KEYS.map((k) => SERVICES_FALLBACK[k].displayOrder)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
   });
 
   it('publishes no unverified price: every fee line is on_request', () => {

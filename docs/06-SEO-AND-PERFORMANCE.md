@@ -70,7 +70,7 @@ Rendered by `src/components/seo/json-ld.tsx`, using `JSON.stringify(data).replac
   },
   "geo": { "@type": "GeoCoordinates", "latitude": 0, "longitude": 0 },
   "openingHoursSpecification": [{ "@type": "OpeningHoursSpecification",
-    "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], "opens": "10:00", "closes": "19:00" }],
+    "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], "opens": "10:00", "closes": "20:00" }],
   "areaServed": [{ "@type": "AdministrativeArea", "name": "Telangana" }, { "@type": "Country", "name": "India" }],
   "knowsLanguage": ["en", "te", "hi", "ur"]
 }

@@ -69,7 +69,7 @@ export function AudienceShowcase({ audiences, motion }: { audiences: Audiences; 
             <div className="relative p-3 sm:p-4">
               <MediaFrame photo={HOME_PHOTOS.nriConsultation} alt={nri.photoAlt} className="aspect-video rounded-2xl ring-1 ring-white/10">
                 <SceneLoop labels={motion}>
-                  <MeridianScene origin={nri.sceneLabels.origin} cities={nri.sceneLabels.cities} />
+                  <MeridianScene {...nri.sceneLabels} />
                 </SceneLoop>
               </MediaFrame>
             </div>

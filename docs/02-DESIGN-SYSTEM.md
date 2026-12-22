@@ -39,6 +39,8 @@ Brand is **locked**. This document turns it into tokens and rules that pass AA. 
 | Navy on `#F0FDFA` (Teal-50) / `#E6EDF5` (Navy-100) | 14.22 / 12.57 | ✓ | Fact values on the hero facts band (gradient Teal-50 → Navy-100, docs/11 A4.6) |
 | `#334155` on `#F0FDFA` / `#E6EDF5` | 9.93 / 8.78 | ✓ | Fact labels and notes on the hero facts band |
 | `#0F766E` on `#F0FDFA` / `#E6EDF5` | 5.25 / 4.64 | ✓ | Link on the hero facts band. Tight at the Navy-100 end: no lighter teal there. Hover `#115E59`: 7.27 / 6.43 |
+| Navy / `#334155` / `#475569` on `#FFFDF8` (Paper) | 14.59 / 10.19 / 7.45 | ✓ | Title, text and sub-label on the home service cards (`ServiceCard` `variant="paper"`) |
+| `#0F766E` / `#92400E` on `#FFFDF8` (Paper) | 5.38 / 6.97 | ✓ | Card action cue (hover `#115E59`: 7.46) and the notice text of the "Paused" badge on paper cards |
 | White on `#BC2626` (Crimson-700) / `#BC2626` on white / on `#FCF4F4` | 6.10 / 6.10 / 5.63 | ✓ | Hero stage art only (D6): `NON-JUDICIAL` band and seal text, stamp and printed face value. Decorative and `aria-hidden`; listed so a later text use is already checked |
 | `#E59B9B` (Crimson-300) on white | 2.21 | ✗ | Guilloche lines only (graphics, decorative). Never text, never a control boundary |
 

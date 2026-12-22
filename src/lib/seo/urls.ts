@@ -24,6 +24,7 @@ export const STATIC_PATHS = {
   about: "/about",
   contact: "/contact",
   nriServices: "/nri-services",
+  legality: "/legality",
   services: "/services",
   documents: "/documents",
   meesevaChecklist: "/meeseva-checklist",
@@ -43,7 +44,7 @@ export const meesevaDepartmentPath = (id: MeeSevaDepartmentId): string => `${STA
 export const legalPath = (slug: LegalSlug): string => `/legal/${slug}`;
 
 /**
- * Every indexable URL path (64 at launch, docs/06 1), in the order of the docs/06 1 table.
+ * Every indexable URL path (66 at launch: the 65 of docs/06 1 plus /legality), in the order of the docs/06 1 table.
  * Never includes /studio or /api. Used by the sitemap and the tests.
  */
 export function allPublicPaths(): string[] {
@@ -52,6 +53,7 @@ export function allPublicPaths(): string[] {
     STATIC_PATHS.about,
     STATIC_PATHS.contact,
     STATIC_PATHS.nriServices,
+    STATIC_PATHS.legality,
     STATIC_PATHS.services,
     ...SERVICE_KEYS.map(servicePath),
     STATIC_PATHS.documents,

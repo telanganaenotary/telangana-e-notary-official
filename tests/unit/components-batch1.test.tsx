@@ -155,6 +155,35 @@ describe('service components', () => {
     expect(paused.match(/<a /g)).toHaveLength(1);
   });
 
+  it('ServiceCard paper variant (home): paper surface and rings, H3 scale, quieter sub-label; default unchanged', () => {
+    const art = { src: '/media/services/affidavit.webp', width: 1600, height: 800 } as const;
+    const props = { serviceKey: 'affidavit', title: 'Affidavit', subLabel: 'Sworn statement', pausedLabel: 'Paused', ctaLabel: 'Request an affidavit', art } as const;
+    const plain = html(<ServiceCard {...props} isActive />);
+    expect(plain).not.toContain('bg-paper');
+    expect(plain).toContain('var(--color-surface)');
+    expect(plain).toContain('text-h3');
+    expect(plain).toContain('text-text-secondary');
+
+    const paper = html(<ServiceCard {...props} isActive variant="paper" />);
+    expect(paper).toContain('bg-paper');
+    expect(paper).toContain('ring-paper');
+    expect(paper).toContain('0_0_0_4px_var(--color-paper)');
+    expect(paper).not.toContain('var(--color-surface)');
+    expect(paper).toContain('text-[clamp(1.25rem,1.1rem+0.6vw,1.5rem)]');
+    expect(paper).not.toContain('text-h3');
+    expect(paper).toMatch(/<p class="[^"]*text-text-muted[^"]*">Sworn statement<\/p>/);
+    expect(paper.match(/<a /g)).toHaveLength(1);
+    expect(paper).toContain('Request an affidavit');
+    // Unchanged on the paper card: edge-to-edge art with the 4 % zoom, teal hairline, crimson dot.
+    expect(paper).toContain('group-hover:scale-[1.04]');
+    expect(paper).toContain('bg-teal-brand');
+    expect(paper).toContain('bg-seal');
+
+    const paused = html(<ServiceCard {...props} isActive={false} variant="paper" />);
+    expect(paused).toContain('Paused');
+    expect(paused.match(/<a /g)).toHaveLength(1);
+  });
+
   it('ServiceHero has one H1 and a call-back link to #request', () => {
     const out = html(
       <ServiceHero

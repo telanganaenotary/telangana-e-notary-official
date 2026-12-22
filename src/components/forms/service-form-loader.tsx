@@ -30,6 +30,8 @@ export const PLACEHOLDER_MIN_HEIGHT_REM: Readonly<Record<ServiceKey, number>> = 
   "legal-suggestion": 24,
   "hire-an-advocate": 24,
   "advocate-notice": 24,
+  // Contact block plus two radio groups and the notes (the conditional fields start hidden).
+  "pan-card": 90,
 };
 
 interface PlaceholderContextValue {

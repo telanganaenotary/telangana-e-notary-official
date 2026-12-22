@@ -141,6 +141,7 @@ export type HomeIconName =
   | "ration"
   | "municipal"
   | "registration"
+  | "education"
   | "clock"
   | "mail";
 
@@ -192,14 +193,20 @@ export interface HomeDictionary {
         refChip: string;
         /** Printed words on the illustrated stamp paper (docs/11 D8). Decorative SVG text. */
         stampPaper: { band: string; words: string };
-        /** Real-text caption in the stage corner. */
-        illustrationNote: string;
+        /** Words around the desk's rubber-stamp impression (decorative SVG text). */
+        deskStamp: readonly string[];
       };
       /** Pause / play toggle for the ambient loop (docs/11 D7). */
       motion: { pause: string; play: string };
     };
   };
-  services: { heading: string; intro: string; viewAll: NavLink };
+  services: {
+    heading: string;
+    intro: string;
+    viewAll: NavLink;
+    /** Visual CTA cue per home service card (not a separate link: the card title is the link). */
+    ctas: Readonly<Record<ServiceKey, string>>;
+  };
   finder: {
     heading: string;
     body: string;
@@ -233,13 +240,12 @@ export interface HomeDictionary {
     heading: string;
     professionals: HomeAudienceCard;
     /** `sceneLabels` are the words inside the decorative meridian illustration (aria-hidden). */
-    nri: HomeAudienceCard & { sceneLabels: { origin: string; cities: readonly [string, string, string] } };
+    nri: HomeAudienceCard & { sceneLabels: { origin: string; worldwide: string; cities: readonly [string, string, string] } };
   };
   library: {
     heading: string;
     body: string;
-    /** `{count}` is the live number of titles of that kind in the catalogue. */
-    countTemplate: string;
+    /** No counts on the home page (owner decision): each kind shows its label and a short detail only. */
     kinds: readonly { kind: CatalogueKind; icon: HomeIconName; label: string; detail: string }[];
     cta: NavLink;
     photoAlt: string;
@@ -303,6 +309,49 @@ export interface NriDictionary {
   catalogue: { heading: string; intro: string };
   cta: NavLink;
   caution: string;
+}
+
+// ---------------------------------------------------------------------------
+// Legality (/legality): the laws behind each service and how the business follows them.
+// ---------------------------------------------------------------------------
+
+export interface LegalityLaw {
+  /** Anchor id for the "On this page" list. Lowercase, hyphenated, unique on the page. */
+  id: string;
+  title: string;
+  /** Which services this law covers, in plain words. */
+  appliesTo: string;
+  says: readonly string[];
+  weFollow: readonly string[];
+}
+
+export interface LegalityDictionary {
+  meta: PageMeta;
+  title: string;
+  subtitle: string;
+  lead: string;
+  tocLabel: string;
+  modes: {
+    id: string;
+    heading: string;
+    intro: string;
+    online: { title: string; items: readonly string[] };
+    inPerson: { title: string; items: readonly string[] };
+  };
+  laws: {
+    id: string;
+    heading: string;
+    intro: string;
+    appliesToLabel: string;
+    saysLabel: string;
+    weFollowLabel: string;
+    items: readonly LegalityLaw[];
+  };
+  remote: { id: string } & TextBlock;
+  related: { id: string; heading: string; links: readonly NavLink[] };
+  caution: string;
+  cta: NavLink;
+  secondaryCta: NavLink;
 }
 
 // ---------------------------------------------------------------------------
@@ -672,6 +721,17 @@ export interface FormsDictionary {
     publicNoticeTopic: Options<"name_change" | "lost_document" | "property_title_objection" | "partnership_change" | "other">;
     recipientType: Options<"individual" | "business" | "government_body">;
     publication: Options<"telugu_daily" | "english_daily" | "both" | "advise_me">;
+  };
+
+  /** NSDL PAN support (9th service). Option keys mirror PAN_* in the enquiry schema. */
+  pan: {
+    fields: Fields<"requestType" | "applicantType" | "businessType" | "detailsToCorrect" | "notes">;
+    requestType: Options<"new_pan" | "correction">;
+    applicantType: Options<"individual" | "business">;
+    businessType: Options<"company" | "firm_llp" | "trust" | "huf" | "society_association" | "other">;
+    detailsToCorrect: Options<"name" | "dob_or_registration" | "fathers_name" | "address" | "photo_signature" | "contact_details">;
+    /** Shown above the fields: support and guidance only, never an OTP or ID number. */
+    guidanceNote: string;
   };
 
   /** Shown after a 200. `{ref}` is the reference. */

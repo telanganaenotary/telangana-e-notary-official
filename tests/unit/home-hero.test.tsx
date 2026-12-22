@@ -2,10 +2,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { DeskScene, DispatchScene, MeridianScene } from '@/components/home/editorial-scenes';
+import { DeskScene, FormatLibraryScene, MeridianScene } from '@/components/home/editorial-scenes';
 import { HomeHero, splitTitle } from '@/components/home/hero';
 import { HomeIcon } from '@/components/home/home-icons';
 import { MediaFrame } from '@/components/home/media-frame';
+import { ProcessFlow } from '@/components/home/process-flow';
 import { DocumentFacts, LINE_STAGGER, LINE_START, LivingDocument, TICK_DELAYS } from '@/components/home/living-document';
 import { ServiceIcon } from '@/components/services/service-icon';
 import { home } from '@/content/en/home';
@@ -40,6 +41,16 @@ describe('home hero (docs/11 Amendment A2, section 1)', () => {
     expect(out).toMatch(new RegExp(`<span class="text-teal-700 [^"]*box-decoration-break:clone[^"]*">${esc(hero.titleHighlight)}</span>`));
   });
 
+  it('uses the client-confirmed H1 in sentence case, with the dash and the teal phrase held in place', () => {
+    // Client-confirmed H1 (docs/11 Amendment A9). U+00A0 before the en dash keeps it off the start
+    // of a line; `whitespace-nowrap` keeps "at your doorstep." on one line.
+    expect(hero.title).toBe('Telangana legal paperwork\u00a0\u2013 at your doorstep.');
+    expect(hero.titleHighlight).toBe('at your doorstep.');
+    expect(hero.title).toContain(`\u00a0\u2013 ${hero.titleHighlight}`);
+    expect(out).toMatch(new RegExp(`<span class="text-teal-700 [^"]*whitespace-nowrap[^"]*">${esc(hero.titleHighlight)}</span>`));
+    expect(JSON.stringify(hero)).not.toMatch(/remotely/i);
+  });
+
   it('falls back to the plain title when the highlight is missing', () => {
     expect(splitTitle('Plain title', 'absent')).toEqual(['Plain title', '', '']);
     expect(splitTitle('Plain title', '')).toEqual(['Plain title', '', '']);
@@ -50,10 +61,12 @@ describe('home hero (docs/11 Amendment A2, section 1)', () => {
     expect(out).not.toContain('hero-rule');
     expect(out).not.toMatch(/tabular-nums">§ 00/);
     expect(out).not.toMatch(/\b(?:bg|text|border|fill|stroke)-seal\b/);
-    // docs/11 D6: crimson only inside the paper stack (stamp, stamp paper, bookmark).
+    // docs/11 D6: crimson only inside the paper stack (stamp, stamp paper, bookmark) and, as light
+    // tints, in the desk backdrop under it.
     const stack = out.slice(out.indexOf('class="doc-stack '), out.indexOf('class="doc-slip '));
+    const desk = out.slice(out.indexOf('class="doc-panel '), out.indexOf('class="doc-stack '));
     expect(stack).toMatch(/\b(?:fill|stroke|bg|border)-crimson-700\b/);
-    expect(out.replace(stack, '')).not.toMatch(/crimson/);
+    expect(out.replace(stack, '').replace(desk, '')).not.toMatch(/crimson/);
     // Stacked full width below 640 px, one row from 640 px (prompt 03 §6.2).
     expect(out).toMatch(/<div class="mt-8 flex max-w-\[34rem\] flex-col gap-3 whitespace-nowrap min-\[40rem\]:flex-row">/);
     expect(out.match(/min-\[40rem\]:flex-auto lg:px-5/g)).toHaveLength(2);
@@ -83,6 +96,23 @@ describe('home hero (docs/11 Amendment A2, section 1)', () => {
       expect(out).toContain(esc(item.label));
       expect(out).toContain(`data-icon="${item.icon}"`);
     }
+  });
+
+  it('backs the doorstep promise with how delivery works (delivery only, hard copy within India)', () => {
+    // docs/11 A9: the lead and one assurance name the carrier and the extra charge.
+    expect(hero.subline).toMatch(/Speed Post or courier/);
+    // The price is confirmed before payment (client-approved ending, docs/11 A9).
+    expect(hero.subline).toMatch(/, with the price confirmed before you pay\.$/);
+    const delivery = hero.assurances.find((item) => item.icon === 'delivery');
+    expect(delivery?.label).toMatch(/charged extra/);
+    // "How it works" no longer repeats the H1.
+    expect(home.howItWorks.heading).not.toMatch(/doorstep/i);
+    // Hard copies go to an address in India; nothing promises delivery abroad.
+    expect(home.audiences.nri.points.some((p) => /in India/.test(p))).toBe(true);
+    const copy = JSON.stringify([hero, home.audiences.nri]);
+    expect(copy).not.toMatch(/international courier|delivered abroad|worldwide delivery|deliver(?:y|ed)? overseas/i);
+    // Notarisation is never offered at the doorstep.
+    expect(copy).not.toMatch(/(?:home|doorstep) (?:visit|notari)/i);
   });
 
   it('keeps the H1 column free of motion classes and inline styles (LCP stays static text)', () => {
@@ -164,10 +194,18 @@ describe('living document (docs/11 Amendment A3)', () => {
     expect(svgArt).not.toMatch(/[\u0900-\u097F\u0C00-\u0C7F]/);
     expect(texts.join(' ')).not.toMatch(/official|government|department|notarised|certified|approved|verified/i);
     expect(hero.lifecycle.art.stampText).not.toMatch(/notari|approved|verified|official|certified/i);
-    // The stamp's ink bleed is the only SVG filter, and it is static.
-    expect(art.match(/<filter /g)).toHaveLength(1);
+    // Two static SVG filters: the ink stamp's bleed and the desk impression's ink bleed.
+    expect(art.match(/<filter /g)).toHaveLength(2);
     expect(art).toMatch(/<filter id="hero-doc-stamp-bleed"[^>]*><feTurbulence [^>]*><\/feTurbulence><feDisplacementMap /);
+    expect(art).toMatch(/<filter id="desk-ink-bleed"[^>]*><feTurbulence [^>]*><\/feTurbulence><feDisplacementMap /);
     expect(art).not.toMatch(/<animate/);
+  });
+
+  it('prints only service words on the desk rubber stamp: no government, department or place name', () => {
+    const words = hero.lifecycle.art.deskStamp;
+    expect(words.length).toBeGreaterThan(0);
+    for (const word of words) expect(art).toContain(esc(word));
+    expect(words.join(' ')).not.toMatch(/govern|govt|official|department|telangana|india|state|\d/i);
   });
 
   it('shows the stamp paper as a plain, decorative local image that fills the sheet', () => {
@@ -256,15 +294,18 @@ describe('living document (docs/11 Amendment A3)', () => {
     expect(['DRAFT PREPARED', 'READY FOR NOTARY']).toContain(hero.lifecycle.art.stampText);
   });
 
-  it('wraps the art in the HeroStage and PointerTilt islands, with a pause toggle and a real-text caption', () => {
+  it('wraps the art in the HeroStage island, with a pause toggle and a real-text caption', () => {
     expect(out).toContain('class="hero-stage');
-    expect(out).toContain('class="pointer-tilt"');
+    // No pointer-driven tilt (owner, 2026-12): no island, no wrapper.
+    expect(out).not.toContain('pointer-tilt');
+    expect(existsSync(join(process.cwd(), 'src/components/home/pointer-tilt.tsx'))).toBe(false);
     const { pause, play } = hero.lifecycle.motion;
     // One accessible name, the paused state in aria-pressed (APG toggle button); hidden until live.
     expect(out).toMatch(new RegExp(`<button type="button" class="hero-toggle [^"]*size-11[^"]*" aria-label="${pause}" aria-pressed="false" title="${pause}"`));
     expect(play).toBe('Play animation');
     expect(out).not.toMatch(/hero-replay|Replay animation/);
-    expect(out).toMatch(new RegExp(`<p class="hero-note text-xs [^"]*text-text-muted">${esc(hero.lifecycle.art.illustrationNote)}</p>`));
+    // No corner caption and no colour bar on the desk (owner, 2026-12).
+    expect(out).not.toMatch(/hero-note|desk-colour-bar|Illustration only/);
     expect(out).not.toContain('data-live');
     const island = read('src/components/home/hero-stage.tsx');
     expect(island.startsWith('"use client";')).toBe(true);
@@ -283,11 +324,6 @@ describe('living document (docs/11 Amendment A3)', () => {
     expect(css).toMatch(/\.hero-stage\[data-hold\] \* \{\s*animation-play-state: paused !important;/);
     // Pausing holds the pose; the scroll-linked layers keep following the scroll.
     expect(css).toMatch(/\.hero-stage:is\(\[data-paused\], \[data-off\]\) \*:not\(\.doc-stack, \.doc-slip\) \{\s*animation-play-state: paused !important;/);
-    const tilt = read('src/components/home/pointer-tilt.tsx');
-    expect(tilt.startsWith('"use client";')).toBe(true);
-    expect(tilt).toContain('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-    expect(tilt).toContain('requestAnimationFrame');
-    expect(tilt).not.toMatch(/\.style\.(?!setProperty|removeProperty)/);
   });
 
   it('keeps the scene (paper stack, stamp, ribbon, clip and note) unchanged', () => {
@@ -297,10 +333,10 @@ describe('living document (docs/11 Amendment A3)', () => {
     expect(scene).toMatchSnapshot();
   });
 
-  it('layers the stack: scroll > pointer > intro settle > loop > sheets, each on its own element', () => {
+  it('layers the stack: scroll > intro settle > loop > sheets, each on its own element, stamp paper on top', () => {
     const order = [
-      'class="doc-stack ', 'class="doc-tilt ', 'class="doc-settle ', 'class="loop-paper ', 'class="paper-lift ', 'class="doc-stamppaper ',
-      'class="doc-affidavit ', 'class="loop-sheet ', 'class="doc-sheet ', 'class="doc-stamp ', 'class="loop-ripple ', 'class="stamp-press ',
+      'class="doc-stack ', 'class="doc-settle ', 'class="doc-affidavit ', 'class="loop-sheet ', 'class="doc-agreement ', 'class="doc-sheet ',
+      'class="doc-stamp ', 'class="loop-ripple ', 'class="stamp-press ', 'class="loop-paper ', 'class="paper-lift ', 'class="doc-stamppaper ',
     ];
     const at = order.map((s) => doc.indexOf(s));
     expect(at.every((i) => i > 0)).toBe(true);
@@ -308,6 +344,57 @@ describe('living document (docs/11 Amendment A3)', () => {
     expect(art).toContain(esc(hero.lifecycle.art.affidavitTitle));
   });
 });
+describe('how it works (PAGE_PLAN-08, owner redesign 2026-12)', () => {
+  const how = home.howItWorks;
+  const flow = html(<ProcessFlow how={how} />);
+  const rows = flow.split('class="process-step ').slice(1);
+  // One word per paper, in step order: each must sit in its own step's row and nowhere else.
+  const papers = [how.scene.enquiry.title, how.scene.phone.title, how.scene.fee.title, how.scene.document.title, how.scene.dispatch.label];
+
+  it('puts each step paper in its own step row, right beside that step text, in step order', () => {
+    expect(rows).toHaveLength(how.steps.length);
+    for (const [i, row] of rows.entries()) {
+      expect(row).toContain(esc(how.steps[i]?.title ?? ''));
+      for (const [j, word] of papers.entries()) {
+        if (i === j) expect(row).toContain(`>${esc(word)}<`);
+        else expect(row).not.toContain(`>${esc(word)}<`);
+      }
+    }
+  });
+
+  it('zig-zags from lg by who acts: You rows text left and paper right, Our team rows swapped', () => {
+    for (const [i, row] of rows.entries()) {
+      const text = /class="journey-text [^"]*"/.exec(row)?.[0] ?? '';
+      const side = i % 2 === 0 ? 'right' : 'left';
+      expect(text).toContain(i % 2 === 0 ? 'lg:col-start-1' : 'lg:col-start-3');
+      expect(how.steps[i]?.by).toBe(i % 2 === 0 ? 'You' : 'Our team');
+      expect(row).toMatch(new RegExp(`--fx:${side === 'left' ? '-0.8' : '0.8'}`));
+    }
+  });
+
+  it('keeps step text real and in an ordered list; papers, cord and eyelets decorative', () => {
+    expect(flow.match(/<ol[ >]/g)).toHaveLength(1);
+    expect(flow.match(/<h3 /g)).toHaveLength(how.steps.length);
+    for (const cls of ['journey-paper', 'journey-node', 'journey-track', 'journey-cord', 'journey-aglet']) {
+      for (const m of flow.matchAll(new RegExp(`<[a-z]+ [^>]*class="${cls}[ "][^>]*>`, 'g'))) expect(m[0], cls).toContain('aria-hidden="true"');
+    }
+    expect(flow).not.toMatch(/journey-text[^"]*"[^>]*aria-hidden/);
+    // Every step names who acts, right above its title.
+    for (const step of how.steps) expect(flow).toMatch(new RegExp(`>${esc(step.by)}</p><h3 `));
+    // Plain punched eyelets: no step numbers, numbered badges or icons on the cord (docs/11 A2 5).
+    expect(flow.match(/class="journey-node [^"]*"><span class="journey-hole [^"]*"><\/span><\/span>/g)).toHaveLength(how.steps.length);
+    expect(flow).not.toMatch(/>\s*0?[1-9]\s*</);
+  });
+
+  it('scrolls without pinning: each row has its own timeline and the cord follows the list', () => {
+    const css = read('src/styles/home.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(css).not.toMatch(/journey-pin|320svh|journey-desk/);
+    expect(css).toMatch(/\.journey \{\s*view-timeline: --journey block;/);
+    expect(css).toMatch(/\.journey-cord \{\s*animation: grow-y linear both;\s*animation-timeline: --journey;\s*animation-range: entry 50% exit 50%;/);
+    expect(css).toMatch(/\.journey-row \{\s*view-timeline: --row block;/);
+  });
+});
+
 describe('dual-tone icons', () => {
   it('gives each of the 8 services its own decorative glyph', () => {
     const glyphs = SERVICE_KEYS.map((key) => html(<ServiceIcon serviceKey={key} />));
@@ -335,8 +422,8 @@ describe('dual-tone icons', () => {
 describe('editorial photos and scenes (docs/11 Amendment A2, §10.7)', () => {
   const scenes = [
     html(<DeskScene />),
-    html(<MeridianScene origin={home.audiences.nri.sceneLabels.origin} cities={home.audiences.nri.sceneLabels.cities} />),
-    html(<DispatchScene />),
+    html(<MeridianScene {...home.audiences.nri.sceneLabels} />),
+    html(<FormatLibraryScene labels={home.library.kinds.map((k) => k.label)} />),
   ];
 
   it('are decorative SVG with no raster, filter, emblem or serial-like numbers', () => {
@@ -452,6 +539,7 @@ describe('home.css gating (docs/11 §4, §5, Amendment A2)', () => {
       'stamp-press': 'stamp-press',
       'paper-lift': 'lift-shadow',
       'loop-ripple': 'ripple-loop',
+      'desk-glow': 'desk-glow',
     });
     // Shadow and ripple are desktop only (<= 3 movers on phones).
     const desktop = block.slice(block.indexOf('@media (min-width: 64rem) {\n    .hero-stage[data-live]:not([data-hold]) .paper-lift'));
@@ -466,11 +554,14 @@ describe('home.css gating (docs/11 §4, §5, Amendment A2)', () => {
     expect(css).not.toMatch(/seal-pulse|paper-seal/);
     expect(kf('stamp-press')).toMatch(/0%,\s*80% \{[\s\S]*82% \{\s*scale: 1\.15;\s*opacity: 0;[\s\S]*84%,\s*100% \{\s*scale: 1;\s*opacity: 1;/);
     expect(css.slice(0, motion)).toMatch(/--pull-x: -64px;\s*--pull-y: -34px;\s*--nudge-x: 10px;/);
-    // will-change only on the three transform loop layers (live only) and the tilt while pointed.
+    // will-change only on the live loop layers: the three paper layers and the desk backdrop.
     expect(block).toMatch(/\.hero-stage\[data-live\] :is\(\.loop-paper, \.loop-sheet, \.stamp-press\) \{\s*will-change: transform;/);
+    expect(block).toMatch(/\.hero-stage\[data-live\] :is\(\.desk-ring, \.desk-glow\) \{\s*will-change: transform, opacity;/);
+    // No light band crossing the desk (owner, 2026-12).
+    expect(css).not.toContain('desk-sweep');
   });
 
-  it('limits the scroll exit to desktop hover devices and the tilt to fine pointers', () => {
+  it('limits the scroll exit to desktop hover devices and has no pointer-driven motion', () => {
     const scroll = css.slice(css.indexOf('@supports (animation-timeline: scroll())'));
     expect(scroll).toMatch(/^@supports \(animation-timeline: scroll\(\)\) \{\s*@media \(hover: hover\) and \(min-width: 64rem\) \{\s*\.doc-stack \{/);
     const exit = scroll.slice(0, scroll.indexOf('@supports (animation-timeline: view())'));
@@ -480,12 +571,9 @@ describe('home.css gating (docs/11 §4, §5, Amendment A2)', () => {
     expect(exit).not.toMatch(/loop-|stamp-press|paper-|doc-stamppaper|doc-stamp\b/);
     expect(css).toMatch(/@keyframes lift \{\s*to \{\s*translate: 0 -60px;/);
     expect(css).not.toMatch(/@keyframes (?:spread-l|spread-r|stamp-turn)/);
-    const tilt = css.slice(css.indexOf('@media (hover: hover) and (pointer: fine) {'));
-    expect(tilt.indexOf('@media (hover: hover) and (pointer: fine) {')).toBeGreaterThan(-1);
-    expect(css.indexOf('@media (hover: hover) and (pointer: fine) {')).toBeGreaterThan(motion);
-    expect(tilt).toMatch(/\.doc-desk \{\s*perspective: 1200px;/);
-    expect(tilt).toMatch(/\.doc-tilt \{\s*transform: rotateX\(calc\(var\(--ly, 0\) \* -5deg\)\) rotateY\(calc\(var\(--lx, 0\) \* 5deg\)\);/);
-    expect(tilt).toMatch(/\.pointer-tilt\[data-pointer\] :is\(\.doc-tilt, \.doc-slip\) \{\s*will-change: transform;/);
+    // No pointer tilt, depth or parallax (owner, 2026-12).
+    expect(css).not.toContain('@media (hover: hover) and (pointer: fine)');
+    expect(css).not.toMatch(/--lx|--ly|perspective|preserve-3d|translateZ|doc-tilt|doc-sheen|pointer-tilt/);
     expect(css.match(/will-change/g)).toHaveLength(2);
   });
 

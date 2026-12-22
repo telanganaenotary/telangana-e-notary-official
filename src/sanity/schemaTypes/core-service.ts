@@ -4,7 +4,7 @@ import { findBannedWord } from "../../lib/domain/services/banned-words";
 import { PublicContentBanner } from "../components/public-content-banner";
 import { SANITY_API_VERSION } from "../env";
 
-// coreService: the ONLY document type (docs/03 §2.1, tech.md §6). 8 fixed documents with IDs
+// coreService: the ONLY document type (docs/03 §2.1, tech.md §6). 9 fixed documents with IDs
 // coreService-<serviceKey>. The statutory sub-label and compliance note per service are NOT here:
 // they are static code (src/content/en/services-static.ts) so the CMS cannot remove them.
 // No image or file fields anywhere: the datasets are public.
@@ -15,7 +15,7 @@ function noBannedWords(value: string | undefined): true | string {
   return word ? `Remove "${word}": superlatives and official/approved claims are not allowed (BCI Rule 36).` : true;
 }
 
-/** displayOrder must be unique across the 8 services. Runs with the editor's own Studio session. */
+/** displayOrder must be unique across the 9 services. Runs with the editor's own Studio session. */
 async function uniqueDisplayOrder(value: number | undefined, ctx: ValidationContext): Promise<true | string> {
   const id = ctx.document?._id;
   if (typeof value !== "number" || !id) return true;
@@ -148,7 +148,7 @@ export const coreService = defineType({
       title: "Display order",
       type: "number",
       group: "system",
-      validation: (r) => r.required().integer().min(1).max(8).custom(uniqueDisplayOrder),
+      validation: (r) => r.required().integer().min(1).max(SERVICE_KEYS.length).custom(uniqueDisplayOrder),
     }),
     defineField({
       name: "seo",

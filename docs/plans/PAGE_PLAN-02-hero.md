@@ -7,6 +7,8 @@ with serials; **2a** the headline stays "prepared remotely." until the owner cho
 prompt's numbers exceed docs/11 (tilt ±5°, −60 px scroll lift, ±24 px spread, `§ 00` numeral and SD-2
 label, ledger serials on the home page), the prompt wins and A5 records it.
 
+> Update 2026-12-22: decision **2a** is settled. The client confirmed the H1 "Telangana legal paperwork – at your doorstep." (docs/11 Amendment A9).
+
 Starting point (already in the tree, uncommitted, from A4): once-played 3.2 s sequence, Replay button, no
 crimson in the hero, three sheets, equal CTAs, trust list, tinted facts band, non-affiliation strip on `/`.
 The reference captures in `docs/plans/hero-ref/` show this state; the prompt's §2 describes the older loop.

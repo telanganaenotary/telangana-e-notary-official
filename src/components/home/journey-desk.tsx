@@ -2,18 +2,19 @@ import type { CSSProperties, ReactNode } from "react";
 import { InkStamp } from "@/components/ui/ink-stamp";
 import type { HomeDictionary } from "@/lib/i18n/types";
 
-// "How it works" desk scene (docs/11 Amendment A8, docs/plans/PAGE_PLAN-08-how-it-works.md). One
-// paper for each step lands on the navy desk in step order: the enquiry slip, a telephone-message
-// slip, a fee memo, the affidavit with its treasury tag and navy stamp, and the dispatch envelope.
-// The resting styles are the finished desk, so reduced motion, print and browsers without scroll
-// timelines see the whole still life. Motion (home.css) is scroll-linked only:
-// - `.journey-art` wrappers land (opacity, translate, rotate) inside their step's window;
+// "How it works" step papers (docs/plans/PAGE_PLAN-08-how-it-works.md, owner redesign 2026-12).
+// Each step owns one paper, drawn right beside its text (process-flow.tsx): the enquiry slip, a
+// telephone-message slip, a fee memo, the affidavit with its treasury tag and navy stamp, and the
+// dispatch envelope. The resting styles are the finished papers, so reduced motion, print and
+// browsers without scroll timelines see every paper complete. Motion (home.css) is scroll-linked to
+// the paper's own step row only:
+// - `.journey-art` lands (opacity, translate, rotate) from the outer side of the row;
 // - `.j-ink` strokes write (stroke-dashoffset), `.j-pop` chips press in (scale, opacity),
 //   `.j-fade` labels appear (opacity), `.j-stamp` is the SD-4 stamp keyframe.
-// Each element's window is `--i` (the step, inherited from its wrapper) plus `--t0`/`--t1` (0-1
-// within the step). Handwriting is navy-800 pen ink; teal is print; crimson is not used (D5).
-// Decorative: the whole desk is aria-hidden. Its words are generic labels from the dictionary, the
-// reference is the format itself (docs/11 §10.4) and the fee memo carries no amounts.
+// Each element's window is `--t0`/`--t1` (0-1 within its row's window). Handwriting is navy-800 pen
+// ink; teal is print; crimson is not used (D5). Decorative: every paper is aria-hidden. Its words
+// are generic labels from the dictionary, the reference is the format itself (docs/11 §10.4) and
+// the fee memo carries no amounts.
 
 type Scene = HomeDictionary["howItWorks"]["scene"];
 
@@ -21,37 +22,6 @@ const win = (t0: number, t1: number) => ({ "--t0": t0, "--t1": t1 }) as CSSPrope
 
 /** Soft cast shadow for paper on the navy desk (static, never animated). */
 const PAPER_SHADOW = "shadow-[0_2px_4px_rgb(4_12_22/0.3),0_24px_38px_-18px_rgb(4_12_22/0.8)]";
-
-interface ArtProps {
-  step: number;
-  /** Position and width as percentages of the desk. */
-  box: { left: number; top: number; width: number };
-  /** Resting tilt in degrees. */
-  tilt: number;
-  /** Where the paper comes from, in multiples of --dist-lg, and its extra turn on the way in. */
-  from: { x: number; y: number; turn: number };
-  className?: string;
-  children: ReactNode;
-}
-
-function Art({ step, box, tilt, from, className, children }: ArtProps) {
-  const style = {
-    left: `${box.left}%`,
-    top: `${box.top}%`,
-    width: `${box.width}%`,
-    "--i": step,
-    "--fx": from.x,
-    "--fy": from.y,
-    "--fr": `${from.turn}deg`,
-  } as CSSProperties;
-  return (
-    <div className="journey-art" style={style}>
-      <div className={className} style={{ transform: `rotate(${tilt}deg)` }}>
-        {children}
-      </div>
-    </div>
-  );
-}
 
 /** Step 1: the enquiry slip. The reference chip arrives last, after "Send". */
 function EnquirySlip({ s }: { s: Scene["enquiry"] }) {
@@ -310,24 +280,38 @@ function Envelope({ s }: { s: Scene["dispatch"] }) {
   );
 }
 
-export function JourneyDesk({ scene, className }: { scene: Scene; className?: string }) {
+/** Each step's paper, in step order: its frame (paper colour, shape, shadow), size and resting tilt. */
+const PAPERS: readonly {
+  frame: string;
+  size: string;
+  tilt: number;
+  turn: number;
+  render: (scene: Scene) => ReactNode;
+}[] = [
+  { frame: `overflow-clip rounded-md bg-white ${PAPER_SHADOW}`, size: "max-w-[19rem]", tilt: -3, turn: -6, render: (s) => <EnquirySlip s={s.enquiry} /> },
+  { frame: `overflow-clip rounded-[3px] bg-amber-50 ${PAPER_SHADOW}`, size: "max-w-[16rem]", tilt: 3, turn: 7, render: (s) => <PhoneSlip s={s.phone} /> },
+  { frame: "", size: "max-w-[13.5rem]", tilt: -3, turn: -8, render: (s) => <FeeMemo s={s.fee} /> },
+  { frame: `relative rounded-[3px] bg-white ${PAPER_SHADOW}`, size: "max-w-[13rem]", tilt: 2.5, turn: 5, render: (s) => <Affidavit s={s.document} /> },
+  { frame: `rounded-[4px] ${PAPER_SHADOW}`, size: "max-w-[20rem]", tilt: -2.5, turn: 8, render: (s) => <Envelope s={s.dispatch} /> },
+];
+
+/**
+ * The paper for step `index`. `side` is where it sits from lg: it lands from that outer side
+ * towards the spine (below lg it rises from below the step's text).
+ */
+export function StepPaper({ scene, index, side }: { scene: Scene; index: number; side: "left" | "right" }) {
+  const paper = PAPERS[index];
+  if (!paper) return null;
+  const style = { "--fx": side === "left" ? -0.8 : 0.8, "--fy": 0.6, "--fr": `${paper.turn}deg` } as CSSProperties;
   return (
-    <div aria-hidden="true" className={["journey-desk relative aspect-square w-full", className].filter(Boolean).join(" ")}>
-      <Art step={0} box={{ left: 1, top: 4, width: 44 }} tilt={-4} from={{ x: -0.9, y: 0.6, turn: -6 }} className={`overflow-clip rounded-md bg-white ${PAPER_SHADOW}`}>
-        <EnquirySlip s={scene.enquiry} />
-      </Art>
-      <Art step={3} box={{ left: 49, top: 1, width: 45 }} tilt={2.5} from={{ x: 0.5, y: -0.9, turn: 5 }} className={`relative rounded-[3px] bg-white ${PAPER_SHADOW}`}>
-        <Affidavit s={scene.document} />
-      </Art>
-      <Art step={1} box={{ left: 5, top: 35, width: 36 }} tilt={3.5} from={{ x: -0.6, y: 1.2, turn: 7 }} className={`overflow-clip rounded-[3px] bg-amber-50 ${PAPER_SHADOW}`}>
-        <PhoneSlip s={scene.phone} />
-      </Art>
-      <Art step={2} box={{ left: 25, top: 60, width: 30 }} tilt={-3} from={{ x: 0.75, y: 1, turn: -8 }}>
-        <FeeMemo s={scene.fee} />
-      </Art>
-      <Art step={4} box={{ left: 56, top: 69, width: 42 }} tilt={-2.5} from={{ x: 1.2, y: 0.75, turn: 8 }} className={`rounded-[4px] ${PAPER_SHADOW}`}>
-        <Envelope s={scene.dispatch} />
-      </Art>
+    <div aria-hidden="true" className={`journey-paper w-full ${paper.size}`}>
+      <div className="journey-drift">
+        <div className="journey-art" style={style}>
+          <div className={paper.frame} style={{ transform: `rotate(${paper.tilt}deg)` }}>
+            {paper.render(scene)}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

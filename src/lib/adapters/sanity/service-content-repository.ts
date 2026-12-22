@@ -37,7 +37,7 @@ function statusCodeOf(error: unknown): number | undefined {
 
 /**
  * The only place that talks to Sanity. `'use cache'` makes the result a cache entry that is shared
- * by the 11 tagged routes, prerendered at build, and invalidated by `revalidateTag` from
+ * by the 12 tagged routes, prerendered at build, and invalidated by `revalidateTag` from
  * /api/revalidate. Body runs on a cache fill only, so each log line below is once per fill.
  *
  * Cache lifetime (one `cacheLife` call per invocation):

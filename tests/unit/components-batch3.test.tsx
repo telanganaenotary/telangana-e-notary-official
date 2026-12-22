@@ -21,6 +21,7 @@ import { HireAdvocateFields, hireAdvocateFieldLabel } from '@/components/forms/h
 import { LegalSuggestionFields, legalSuggestionFieldLabel } from '@/components/forms/legal-suggestion-fields';
 import { MeeSevaFields, meesevaFieldLabel } from '@/components/forms/meeseva-fields';
 import { istDate, NotariseFields, notariseFieldLabel } from '@/components/forms/notarise-fields';
+import { correctionFieldsFor, PanCardFields, panCardFieldLabel } from '@/components/forms/pan-card-fields';
 import {
   defaultDetailsFor,
   isAdvocateService,
@@ -890,9 +891,82 @@ const serviceFormProps = (service: ServiceKey): ServiceFormProps => ({
   backHref: `/services/${service}`,
 });
 
+describe('PanCardFields (9th service: NSDL PAN support)', () => {
+  const namesIn = (out: string) => [...out.matchAll(/name="([^"]+)"/g)].map((m) => m[1] ?? '');
+
+  it('shows the guidance note, the two request types, the two applicant types and the notes', () => {
+    const out = staticFields(<PanCardFields />);
+    expect(out).toContain(forms.pan.guidanceNote);
+    expect(forms.pan.guidanceNote).toMatch(/never ask for your OTP, Aadhaar number or PAN number/);
+    expect(out.match(/name="details\.requestType"/g)).toHaveLength(2);
+    expect(out.match(/name="details\.applicantType"/g)).toHaveLength(2);
+    expect(out).toContain('id="details-notes"');
+    // The conditional fields start hidden.
+    expect(out).not.toContain('details-businessType');
+    expect(out).not.toContain('details.detailsToCorrect');
+  });
+
+  it('asks the business type only for a business, and the details to correct only for a correction', () => {
+    const individual = staticFields(<PanCardFields />, { requestType: 'correction', applicantType: 'individual' });
+    expect(individual).not.toContain('details-businessType');
+    expect(individual.match(/name="details\.detailsToCorrect"/g)).toHaveLength(6);
+
+    const business = staticFields(<PanCardFields />, { requestType: 'correction', applicantType: 'business' });
+    expect(business).toContain('id="details-businessType"');
+    expect(business.match(/name="details\.detailsToCorrect"/g)).toHaveLength(4);
+    expect(business).not.toContain('value="fathers_name"');
+    expect(business).not.toContain('value="photo_signature"');
+
+    const newPan = staticFields(<PanCardFields />, { requestType: 'new_pan', applicantType: 'business' });
+    expect(newPan).toContain('id="details-businessType"');
+    expect(newPan).not.toContain('details.detailsToCorrect');
+  });
+
+  it('has no field for a PAN, Aadhaar or OTP value and no file input', () => {
+    const out = staticFields(<PanCardFields />, { requestType: 'correction', applicantType: 'business' });
+    const names = namesIn(out);
+    expect(names.length).toBeGreaterThan(0);
+    for (const name of names) expect(name, name).toMatch(/^details\.(requestType|applicantType|businessType|detailsToCorrect|notes)$/);
+    expect(out).not.toContain('type="file"');
+  });
+
+  it('switching to a new PAN or to a business drops the values that no longer apply', () => {
+    const form = mountForm('pan-card', <PanCardFields />);
+    choose('details.requestType', 'correction');
+    choose('details.applicantType', 'individual');
+    choose('details.detailsToCorrect', 'name');
+    choose('details.detailsToCorrect', 'fathers_name');
+    expect(form.api().getValues('details.detailsToCorrect')).toEqual(['name', 'fathers_name']);
+
+    choose('details.applicantType', 'business');
+    expect(document.querySelector('input[value="fathers_name"]')).toBeNull();
+    expect(form.api().getValues('details.detailsToCorrect') ?? []).not.toContain('fathers_name');
+    expect(document.getElementById('details-businessType')).not.toBeNull();
+
+    choose('details.requestType', 'new_pan');
+    expect(document.getElementById('details-detailsToCorrect')).toBeNull();
+    expect(form.api().getValues('details.detailsToCorrect')).toBeUndefined();
+
+    choose('details.applicantType', 'individual');
+    expect(document.getElementById('details-businessType')).toBeNull();
+    expect(form.api().getValues('details.businessType')).toBeUndefined();
+  });
+
+  it('correctionFieldsFor hides individual-only details from a business', () => {
+    expect(correctionFieldsFor('individual')).toHaveLength(6);
+    expect(correctionFieldsFor(undefined)).toHaveLength(6);
+    expect(correctionFieldsFor('business')).toEqual(['name', 'dob_or_registration', 'address', 'contact_details']);
+  });
+
+  it('names its fields', () => {
+    const label = panCardFieldLabel(forms);
+    for (const path of leafPaths('details', DETAILS['pan-card']())) expect(label(path), path).toBeTruthy();
+  });
+});
+
 describe('ServiceForm (T8.52)', () => {
-  it('has a branch for each of the 8 services', () => {
-    expect(SERVICE_KEYS).toHaveLength(8);
+  it('has a branch for each of the 9 services', () => {
+    expect(SERVICE_KEYS).toHaveLength(9);
     for (const service of SERVICE_KEYS) {
       expect(() => defaultDetailsFor(service)).not.toThrow();
       expect(() => itemKindsFor(service)).not.toThrow();

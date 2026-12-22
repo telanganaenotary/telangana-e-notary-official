@@ -15,26 +15,30 @@ export const home = {
       "Remote help with stamp paper, affidavits, deeds, agreements, notary appointments and MeeSeva paperwork for working professionals across Telangana and NRIs abroad.",
   },
 
-  // TODO(owner): confirm the "prepared remotely" wording and the in-person notarisation sentence
-  // (docs/05: any mention of notarisation must say it happens in person before a Notary).
+  // Client-confirmed H1 (2026-12-22, docs/11 Amendment A9), set in sentence case. "Doorstep" means
+  // delivery only: signing and notarisation happen in person at a place and time agreed with the
+  // customer, and hard copies go to addresses in India (legal/service-delivery.ts).
   hero: {
     eyebrow: "Across Telangana & for NRIs worldwide",
     // The H1 size in hero.tsx (H1_SIZE) is fitted to `titleHighlight`; re-measure it if either changes.
-    title: "Telangana legal paperwork, prepared remotely.",
-    titleHighlight: "prepared remotely.",
+    // U+00A0 before the en dash keeps the dash on the line with "paperwork"; it looks identical.
+    title: "Telangana legal paperwork\u00a0\u2013 at your doorstep.",
+    titleHighlight: "at your doorstep.",
     // One sentence: the request steps (enquiry, call-back, payment, delivery) are on the File
-    // movement note beside it (PAGE_PLAN-07 T3).
+    // movement note beside it (PAGE_PLAN-07 T3). It names the carrier, so "doorstep" is a concrete
+    // promise; MeeSeva help is left out because it is not delivered. Client-approved 2026-12-22,
+    // with the price ending in place of the suggested "professional, trustworthy" line (docs/11 A9).
     subline:
-      "Stamp paper, affidavits, deeds and MeeSeva paperwork for busy professionals and NRIs who cannot visit an office.",
+      "Stamp paper, affidavits, deeds and agreements, arranged over a call and sent to you by India Speed Post or courier, with the price confirmed before you pay.",
     // Shown as a note under the CTAs, above the fold on phones. docs/05: in person.
     notarisationNote: "Any notarisation is done in person before a Notary.",
     primaryCta: { label: "Explore services", href: "/services" },
-    secondaryCta: { label: "Browse 650+ documents", href: "/documents" },
+    secondaryCta: { label: "Browse documents", href: "/documents" },
     assurances: [
       // U+2011 (non-breaking hyphen) keeps "call-back" on one line; it looks identical.
       { icon: "callback", label: "Phone & WhatsApp call\u2011back" },
       { icon: "payment", label: "Secure Razorpay payment link" },
-      { icon: "delivery", label: "Soft copy & Speed Post delivery" },
+      { icon: "delivery", label: "Speed Post or courier delivery, charged extra" },
     ],
     lifecycle: {
       label: "File movement",
@@ -62,8 +66,9 @@ export const home = {
         // Words printed on the illustrated stamp paper (docs/11 D8). `words` must spell the highest
         // face value in src/data/stamp/denominations.ts (unit test). No "India", script or serials.
         stampPaper: { band: "NON-JUDICIAL", words: "ONE THOUSAND RUPEES" },
-        // TODO(owner): optional caption in the stage corner; keep, reword or drop.
-        illustrationNote: "Illustration only.",
+        // Words around the rubber-stamp impression on the desk behind the papers (owner choice,
+        // 2026-12). Services only: never a government, department or place name, and no numbers.
+        deskStamp: ["STAMP PAPER", "AFFIDAVITS", "DEEDS", "AGREEMENTS"],
       },
       // The toggle keeps one accessible name; `aria-pressed` carries the paused state. `play` is the
       // tooltip while paused.
@@ -74,13 +79,25 @@ export const home = {
   services: {
     heading: "Services handled end-to-end",
     intro:
-      "Eight services, each with a plain note on what we do, which papers we need and how fees work. Stamp duty is always shown at its government face value.",
-    viewAll: { label: "Compare all 8 services and fees", href: "/services" },
+      "Nine services, each with a plain note on what we do, which papers we need and how fees work. Stamp duty is always shown at its government face value.",
+    viewAll: { label: "Compare all 9 services and fees", href: "/services" },
+    // One action per card (owner request, 2026-12). /services keeps the generic "Start request".
+    ctas: {
+      "e-bond-paper": "Request stamp paper",
+      "notarise-now": "Book an appointment",
+      "document-drafting": "Request a draft",
+      affidavit: "Request an affidavit",
+      "meeseva-application": "Check your documents",
+      "legal-suggestion": "Request a consultation",
+      "hire-an-advocate": "Send a request",
+      "advocate-notice": "Request a notice",
+      "pan-card": "Get PAN support",
+    },
   },
 
   finder: {
     heading: "Find your document",
-    body: "Search 650+ affidavit, deed and agreement titles, then request the one you need.",
+    body: "Search affidavit, deed and agreement titles, then request the one you need.",
     inputLabel: "Search document titles",
     placeholder: "e.g. rent, POA",
     submitLabel: "Search",
@@ -102,7 +119,8 @@ export const home = {
   // amounts. TODO(owner): confirm the stamp text "CHECKED" (docs/11 §10.3 approved list).
   howItWorks: {
     eyebrow: "How it works",
-    heading: "From online enquiry to doorstep delivery",
+    // Not "doorstep": the hero H1 already says it (docs/11 A9).
+    heading: "From online enquiry to your door",
     intro:
       "You know the scope and the price before you pay. When a document needs notarisation, you sign in person before a Notary appointed under the Notaries Act, 1952, at a place and time we confirm with you.",
     steps: [
@@ -184,20 +202,21 @@ export const home = {
       points: [
         "WhatsApp call-back in your time zone",
         "Affidavits, powers of attorney and relinquishment deeds",
-        "Razorpay payment link and courier delivery",
+        // Hard copies ship to addresses in India only (legal/service-delivery.ts, docs/11 A9).
+        "Razorpay payment link; hard copy to an address in India",
       ],
       cta: { label: "Explore NRI services", href: "/nri-services" },
       photoAlt: "A person abroad on a video call about their documents",
-      sceneLabels: { origin: "Hyderabad \u00b7 IST", cities: ["New York", "London", "Dubai"] },
+      // The three named cities are examples. The chip and the unnamed dots show the service is worldwide.
+      sceneLabels: { origin: "Hyderabad \u00b7 IST", worldwide: "Worldwide", cities: ["New York", "London", "Dubai"] },
     },
   },
 
   library: {
-    heading: "650+ legal document formats ready to prepare",
+    heading: "Legal document formats ready to prepare",
     body: "Browse by type, open a category and request the title you need. The receiving office decides the format, so we check it with you first.",
-    countTemplate: "{count} titles",
     kinds: [
-      { kind: "affidavit", icon: "affidavit", label: "Affidavits", detail: "14 categories, India and NRI" },
+      { kind: "affidavit", icon: "affidavit", label: "Affidavits", detail: "Identity, education, property and NRI" },
       { kind: "deed", icon: "deed", label: "Deeds", detail: "Property, power of attorney, family" },
       { kind: "agreement", icon: "agreement", label: "Agreements", detail: "Rental, business, loan" },
       { kind: "nri", icon: "globe", label: "NRI formats", detail: "Deeds and agreements for NRIs" },
@@ -207,7 +226,7 @@ export const home = {
   },
 
   meesevaHub: {
-    heading: "9 MeeSeva document checklists",
+    heading: "MeeSeva Guidance and Support",
     body: "Tick off what you already have before you apply. For anything missing, choose \u201cNeed help\u201d and our team calls you back.",
     demo: {
       caption: "How the checklist works",
@@ -222,9 +241,9 @@ export const home = {
       { id: "revenue", icon: "land-records", label: "Revenue" },
       { id: "civil-supplies", icon: "ration", label: "Civil Supplies" },
       { id: "municipal-administration", icon: "municipal", label: "Municipal" },
-      { id: "registration-stamps", icon: "registration", label: "Registration & Stamps" },
+      { id: "education-employment", icon: "education", label: "Education, Employment & Scholarships" },
     ],
-    cta: { label: "Open all 9 checklists", href: "/meeseva-checklist" },
+    cta: { label: "Open all checklists", href: "/meeseva-checklist" },
   },
 
   faq: {

@@ -160,6 +160,15 @@ const GLYPHS: Readonly<Record<Exclude<HomeIconName, "affidavit">, ReactNode>> = 
       <path className="duo-a" d="M7 23.5h18M10.5 27h11" />
     </>
   ),
+  // Graduation cap with a tassel: education, employment and scholarships.
+  education: (
+    <>
+      <path className="duo-b" d="M10 16v6c0 2 3.1 3.75 7 3.75S24 24 24 22v-6Z" />
+      <path className="duo-l" d="M16 6.5 3.5 12.5 16 18.5l12.5-6Z" />
+      <path className="duo-l" d="M8.5 15v6c0 2 3.4 3.75 7.5 3.75s7.5-1.75 7.5-3.75v-6" />
+      <path className="duo-a" d="M28.5 12.5v7.5M27 22.5l1.5-2.5 1.5 2.5" />
+    </>
+  ),
   // Clock face: support hours.
   clock: (
     <>

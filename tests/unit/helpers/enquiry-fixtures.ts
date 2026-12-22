@@ -139,6 +139,13 @@ export const DETAILS: Record<ServiceKey, () => Json> = {
       briefFacts: 'A cheque given for a loan was returned unpaid by the bank.',
     },
   }),
+  'pan-card': () => ({
+    requestType: 'correction',
+    applicantType: 'business',
+    businessType: 'firm_llp',
+    detailsToCorrect: ['name', 'address'],
+    notes: 'The firm moved to a new office last year.',
+  }),
 };
 
 export const payload = (service: ServiceKey, details: Json = DETAILS[service]()): Json => ({

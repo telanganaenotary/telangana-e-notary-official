@@ -1,7 +1,7 @@
 import type { CoreServiceContent } from "../lib/domain/services/content-schema";
 import { SERVICE_KEYS, coreServiceDocId, type ServiceKey } from "../lib/domain/services/keys";
 
-// Builds the 8 coreService documents for seeding (docs/03 A3 rule 2). Pure, so it is unit-tested.
+// Builds the 9 coreService documents for seeding (docs/03 A3 rule 2). Pure, so it is unit-tested.
 // Relative imports only: `sanity exec` loads this file without tsconfig path aliases.
 //
 // Shape notes:

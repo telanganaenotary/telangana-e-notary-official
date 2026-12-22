@@ -4,20 +4,20 @@ import { ArrowRightIcon, CheckIcon } from "@/components/ui/icons";
 import { HOME_PHOTOS } from "@/data/home-media";
 import type { HomeDictionary, MeeSevaDictionary } from "@/lib/i18n/types";
 import { ARROW_LINK, ARROW_NUDGE, EYEBROW, H3, ICON_TILE } from "./classes";
-import { DispatchScene } from "./editorial-scenes";
+import { FormatLibraryScene } from "./editorial-scenes";
 import { HomeIcon } from "./home-icons";
 import { MediaFrame } from "./media-frame";
 import { SealRule } from "./seal-rule";
 
 // Document library and MeeSeva hub, section 5 (docs/11 Amendment A2): a 7/5 magazine split.
-// Left: the dispatch media frame, then the four catalogue kinds as linked panels with their live
-// title counts (computed by the view from the catalogue). Right: the MeeSeva card with a mini
-// diagram of the checklist answers (decorative mock-up, aria-hidden, using the real checklist
-// labels) and links to four departments.
+// Left: the static format-library scene (the only home scene without motion), then the four
+// catalogue kinds as linked panels (label and a short
+// detail; the home page shows no counts, owner decision 2026-12-23). Right: the MeeSeva guidance card
+// with a mini diagram of the checklist answers (decorative mock-up, aria-hidden, using the real
+// checklist labels), links to four departments and a full-width call to action.
 
 export interface LibraryKindLink {
   href: string;
-  count: number;
   icon: HomeDictionary["library"]["kinds"][number]["icon"];
   label: string;
   detail: string;
@@ -30,21 +30,38 @@ interface LibraryHubProps {
   checklist: MeeSevaDictionary["checklist"];
 }
 
-function fill(template: string, values: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (match, key: string) => (key in values ? String(values[key]) : match));
+/** Round arrow badge at the end of a linked tile; fills teal when the tile is hovered. */
+function TileArrow() {
+  return (
+    <span
+      aria-hidden="true"
+      className="flex size-8 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700 ring-1 ring-teal-700/15 transition-colors ring-inset group-hover:bg-teal-700 group-hover:text-white"
+    >
+      <ArrowRightIcon className={ARROW_NUDGE} />
+    </span>
+  );
 }
 
 function ChecklistDemo({ demo, checklist }: { demo: HomeDictionary["meesevaHub"]["demo"]; checklist: MeeSevaDictionary["checklist"] }) {
-  const total = demo.items.length;
   return (
-    <div aria-hidden="true" className="relative mt-6">
+    <div aria-hidden="true" className="mt-6">
       <p className={`${EYEBROW} text-text-muted`}>{demo.caption}</p>
-      <div className="mt-3 rounded-2xl border border-navy-900/10 bg-white p-4 shadow-card">
-        <div className="flex items-center justify-between gap-3 border-b border-border-subtle pb-3">
-          <span className="text-small font-semibold text-navy-900">{checklist.heading}</span>
-          <span className="text-xs font-semibold text-teal-700 tabular-nums">{fill(checklist.progress, { answered: total, total })}</span>
+      <div className="mt-3 overflow-hidden rounded-2xl border border-navy-900/10 bg-white shadow-card">
+        <div className="flex items-center justify-between gap-3 border-b border-border-subtle px-4 py-3">
+          <span className="flex items-center gap-2.5">
+            <span className={`${ICON_TILE} size-8 rounded-lg`}>
+              <HomeIcon name="handling" className="size-5" />
+            </span>
+            <span className="text-small font-semibold text-navy-900">{checklist.heading}</span>
+          </span>
+          {/* One segment per answer: teal for "I have it", navy for "Need help". */}
+          <span className="flex gap-1">
+            {demo.items.map((item) => (
+              <span key={item.label} className={`h-1.5 w-7 rounded-full ${item.answer === "have" ? "bg-teal-700" : "bg-navy-900"}`} />
+            ))}
+          </span>
         </div>
-        <ul className="mt-1">
+        <ul className="px-4">
           {demo.items.map((item) => {
             const have = item.answer === "have";
             return (
@@ -63,17 +80,11 @@ function ChecklistDemo({ demo, checklist }: { demo: HomeDictionary["meesevaHub"]
             );
           })}
         </ul>
-      </div>
-      {/* Connector from the "Need help" answer (right) down to the call-back note. */}
-      <div className="flex items-start justify-end gap-2 pr-6 sm:pr-10">
-        <span className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-navy-900 shadow-card ring-1 ring-navy-900/10">
+        {/* The "Need help" answer leads to a call back: the navy strip continues the navy button. */}
+        <div className="duo-on-dark flex items-center gap-2.5 bg-navy-900 px-4 py-2.5 text-xs font-semibold text-white">
           <HomeIcon name="callback" className="size-5" />
           {demo.helpNote}
-        </span>
-        <svg viewBox="0 0 24 36" fill="none" aria-hidden="true" focusable="false" className="h-9 w-6 shrink-0">
-          <path d="M20 0V20c0 5-3 8-8 8H4" className="stroke-teal-700" strokeWidth={1.75} strokeDasharray="3 3" strokeLinecap="round" />
-          <circle cx="20" cy="2" r="2.5" className="fill-seal" />
-        </svg>
+        </div>
       </div>
     </div>
   );
@@ -86,7 +97,7 @@ export function LibraryHub({ library, kinds, meesevaHub, checklist }: LibraryHub
         <div className="reveal flex flex-col overflow-hidden rounded-3xl border border-navy-900/10 bg-white shadow-card lg:col-span-7">
           <div className="p-3 sm:p-4">
             <MediaFrame photo={HOME_PHOTOS.documentDispatch} alt={library.photoAlt} className="aspect-[21/9] rounded-2xl">
-              <DispatchScene />
+              <FormatLibraryScene labels={kinds.map((kind) => kind.label)} />
             </MediaFrame>
           </div>
           <div className="flex flex-1 flex-col px-6 pt-4 pb-8 sm:px-8">
@@ -100,24 +111,21 @@ export function LibraryHub({ library, kinds, meesevaHub, checklist }: LibraryHub
                 <li key={kind.href} className="flex">
                   <Link
                     href={kind.href}
-                    className="group flex w-full items-start gap-3.5 rounded-2xl border border-navy-900/10 bg-surface-alt p-4 no-underline transition-colors hover:border-teal-700/40 hover:bg-teal-50"
+                    className="group flex w-full items-center gap-3.5 rounded-2xl border border-navy-900/10 bg-surface-alt p-4 no-underline transition-[background-color,border-color,box-shadow,translate] duration-200 hover:border-teal-700/40 hover:bg-white hover:shadow-card motion-safe:hover:-translate-y-0.5"
                   >
-                    <span className={`${ICON_TILE} size-11`}>
+                    <span className={`${ICON_TILE} size-12`}>
                       <HomeIcon name={kind.icon} className="size-7" />
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="flex items-baseline justify-between gap-2">
-                        <span className="font-semibold text-navy-900">{kind.label}</span>
-                        <ArrowRightIcon className={`${ARROW_NUDGE} text-teal-700`} />
-                      </span>
-                      <span className="text-small font-semibold text-teal-700 tabular-nums">{fill(library.countTemplate, { count: kind.count })}</span>
+                      <span className="font-semibold text-navy-900">{kind.label}</span>
                       <span className="mt-0.5 text-small text-text-muted">{kind.detail}</span>
                     </span>
+                    <TileArrow />
                   </Link>
                 </li>
               ))}
             </ul>
-            <p className="mt-6">
+            <p className="mt-auto pt-6">
               <Link href={library.cta.href} className={ARROW_LINK}>
                 {library.cta.label}
                 <ArrowRightIcon className={ARROW_NUDGE} />
@@ -126,7 +134,10 @@ export function LibraryHub({ library, kinds, meesevaHub, checklist }: LibraryHub
           </div>
         </div>
 
-        <div className="reveal flex flex-col rounded-3xl border border-navy-900/10 bg-surface-alt p-5 sm:p-8 lg:col-span-5">
+        <div className="reveal relative isolate flex flex-col overflow-hidden rounded-3xl border border-navy-900/10 bg-linear-to-b from-teal-50 via-surface-alt to-surface-alt p-5 shadow-card sm:p-8 lg:col-span-5">
+          {/* Decorative: a soft teal glow in the top corner. */}
+          <span aria-hidden="true" className="pointer-events-none absolute -top-24 -right-20 -z-10 size-64 rounded-full bg-teal-brand/10 blur-3xl" />
+
           <SealRule className="mb-3" />
           <h2 id="home-meeseva" className={`${H3} text-navy-900`}>
             {meesevaHub.heading}
@@ -135,19 +146,21 @@ export function LibraryHub({ library, kinds, meesevaHub, checklist }: LibraryHub
 
           <ChecklistDemo demo={meesevaHub.demo} checklist={checklist} />
 
-          <nav aria-labelledby="home-meeseva-departments" className="mt-6">
+          <nav aria-labelledby="home-meeseva-departments" className="mt-7">
             <p id="home-meeseva-departments" className={`${EYEBROW} text-text-muted`}>
               {meesevaHub.departmentsLabel}
             </p>
-            <ul className="mt-3 grid grid-cols-2 gap-2">
+            <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
               {meesevaHub.departments.map((dept) => (
                 <li key={dept.id} className="flex">
                   <Link
                     href={`/meeseva-checklist/${dept.id}`}
-                    className="flex min-h-12 w-full items-center gap-2 rounded-xl border border-navy-900/10 bg-white px-2.5 py-2 text-small leading-tight font-semibold text-navy-900 no-underline transition-colors hover:border-teal-700/40 hover:bg-teal-50"
+                    className="group flex min-h-14 w-full items-center gap-3 rounded-xl border border-navy-900/10 bg-white px-3 py-2.5 text-small leading-tight font-semibold text-navy-900 no-underline transition-[border-color,box-shadow,translate] duration-200 hover:border-teal-700/40 hover:shadow-card motion-safe:hover:-translate-y-0.5"
                   >
-                    <HomeIcon name={dept.icon} className="size-6" />
-                    <span className="min-w-0">{dept.label}</span>
+                    <span className={`${ICON_TILE} size-10 rounded-lg transition-colors group-hover:bg-white`}>
+                      <HomeIcon name={dept.icon} className="size-6" />
+                    </span>
+                    <span className="min-w-0 flex-1">{dept.label}</span>
                   </Link>
                 </li>
               ))}
@@ -155,9 +168,14 @@ export function LibraryHub({ library, kinds, meesevaHub, checklist }: LibraryHub
           </nav>
 
           <div className="mt-auto pt-7">
-            <Link href={meesevaHub.cta.href} className={ARROW_LINK}>
+            <Link
+              href={meesevaHub.cta.href}
+              className="group flex min-h-13 w-full items-center justify-between gap-3 rounded-2xl bg-navy-900 px-5 py-3.5 font-semibold text-white no-underline shadow-md shadow-navy-900/15 transition-colors hover:bg-navy-800 active:bg-navy-800"
+            >
               {meesevaHub.cta.label}
-              <ArrowRightIcon className={ARROW_NUDGE} />
+              <span aria-hidden="true" className="flex size-8 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/20 ring-inset">
+                <ArrowRightIcon className={ARROW_NUDGE} />
+              </span>
             </Link>
           </div>
         </div>

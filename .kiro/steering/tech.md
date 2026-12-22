@@ -6,7 +6,7 @@ inclusion: always
 
 Read `AGENTS.md` first. This repo runs **Next.js 16.5** with `cacheComponents: true` and `partialPrefetching: true`. Before writing any Next.js code, read the matching guide in `node_modules/next/dist/docs/`. Do not rely on memory of Next 13–15 APIs.
 
-Revision 2 (2026-12-16): Sanity is on the Free plan with public datasets holding only the 8 `coreService` documents. There is no enquiry persistence in Phase 1. Hosting is Vercel Hobby with the ₹0 budgets in §8. GA4 has been restored.
+Revision 2 (2026-12-16): Sanity is on the Free plan with public datasets holding only the 9 `coreService` documents. There is no enquiry persistence in Phase 1. Hosting is Vercel Hobby with the ₹0 budgets in §8. GA4 has been restored.
 
 ## 1. Exact stack (verified against the repo on 2026-12-15)
 
@@ -61,7 +61,7 @@ Revision 2 (2026-12-16): Sanity is on the Free plan with public datasets holding
 - `params` and `searchParams` are Promises. Use the global `PageProps<'/route'>` and `LayoutProps<'/route'>` helpers.
 - Client Components hold only interactive islands: forms, catalogue search, the checklist, the BCI gate, the copy-summary dialog, the GA4 loader and web-vitals reporter. Everything else is a Server Component.
 - Use `after()` from `next/server` for Stage 2 work (customer notifications). `after()` shares the function's `maxDuration`.
-- Header and footer service links use static labels from `src/content/en/common.ts`, not Sanity data. Only `/`, `/services`, the 8 service pages and `sitemap.xml` carry the `core-services` cache tags (11 routes).
+- Header and footer service links use static labels from `src/content/en/common.ts`, not Sanity data. Only `/`, `/services`, the 9 service pages and `sitemap.xml` carry the `core-services` cache tags (12 routes).
 
 ## 3. TypeScript rules
 
@@ -85,7 +85,7 @@ Revision 2 (2026-12-16): Sanity is on the Free plan with public datasets holding
 
 Server env is parsed once in `src/lib/env/server.ts`. That file starts with `import 'server-only'` and validates with Zod. In production (`VERCEL_ENV === 'production'`), every variable marked **P** is required and a missing one fails the build. In development, missing values switch the matching adapter to its local fallback and log one warning.
 
-The website holds **no Sanity API token**. The datasets are public, reads are anonymous, and the 8 documents are seeded with the developer's own CLI login (`sanity exec … --with-user-token`).
+The website holds **no Sanity API token**. The datasets are public, reads are anonymous, and the 9 documents are seeded with the developer's own CLI login (`sanity exec … --with-user-token`).
 
 | Variable | Scope | P | Dev fallback | Notes |
 |---|---|---|---|---|
@@ -159,8 +159,8 @@ Phase 1 runs on **Vercel Hobby**. Hobby is licensed for **personal, non-commerci
 | Rule | Implementation | Check |
 |---|---|---|
 | **0 Edge Middleware / Proxy invocations** | No `proxy.ts` or `middleware.ts`. Redirects and CSP/security headers are static in `next.config.ts` | forbidden-pattern scan + `.next/server/middleware*` absent |
-| **0 serverless calls on public page views** | All 64 public routes prerendered (`ensureStatic = 'navigation'`). Service data cached with `cacheLife('days')` and invalidated only via `/api/revalidate`. Unknown slugs are redirected statically, so they never render on demand | build route table shows every public route as static; e2e asserts `x-vercel-cache: HIT`/`PRERENDER` on public routes |
-| Known exception | `cacheLife('days')` lets each of the 11 tagged routes regenerate **in the background at most once a day** after a visit (≈ 330 invocations/month). This is the only page-view-triggered function work. Switch to `cacheLife('max')` if this must be strictly zero | documented |
+| **0 serverless calls on public page views** | All 65 public routes prerendered (`ensureStatic = 'navigation'`). Service data cached with `cacheLife('days')` and invalidated only via `/api/revalidate`. Unknown slugs are redirected statically, so they never render on demand | build route table shows every public route as static; e2e asserts `x-vercel-cache: HIT`/`PRERENDER` on public routes |
+| Known exception | `cacheLife('days')` lets each of the 12 tagged routes regenerate **in the background at most once a day** after a visit (≈ 360 invocations/month). This is the only page-view-triggered function work. Switch to `cacheLife('max')` if this must be strictly zero | documented |
 | **0 image-optimisation transforms** | `images: { unoptimized: true }` in `next.config.ts`; inline SVG icons and logo; static pre-optimised WebP/PNG in `public/`; static `opengraph-image.png` | forbidden-pattern scan |
 | **0 cron jobs** | `vercel.json` contains only `"regions": ["bom1"]`. No `crons` key | forbidden-pattern scan |
 | **Single region** | `"regions": ["bom1"]` (Mumbai). Hobby allows exactly one function region | `vercel inspect --json` on Day 14 |
