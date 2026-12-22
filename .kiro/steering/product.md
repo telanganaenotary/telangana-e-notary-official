@@ -82,6 +82,6 @@ Sanity has exactly one document type: `coreService`. There is no `enquiry` schem
 - ⛔ Names, enrolment numbers and written consent of partner **advocates** and the **notary** before any profile is shown.
 - ⛔ Grievance officer name and designation (can be the proprietor) plus a grievance email.
 - GSTIN (display it if registered).
-- Office hours (assumed Mon–Sat 10:00 AM to 8:00 PM IST).
+- Office hours (assumed Mon–Sat 10:00 AM to 9:00 PM IST).
 - Accepts the **Vercel Hobby non-commercial-use caveat** for launch, and the upgrade triggers in `docs/01` §9.
 - A dedicated archive mailbox for `ADMIN_ARCHIVE_EMAIL` (recommended).
