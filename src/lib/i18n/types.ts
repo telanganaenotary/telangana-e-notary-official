@@ -239,7 +239,7 @@ export interface HomeDictionary {
     heading: string;
     professionals: HomeAudienceCard;
     /** `sceneLabels` are the words inside the decorative meridian illustration (aria-hidden). */
-    nri: HomeAudienceCard & { sceneLabels: { origin: string; cities: readonly [string, string, string] } };
+    nri: HomeAudienceCard & { sceneLabels: { origin: string; worldwide: string; cities: readonly [string, string, string] } };
   };
   library: {
     heading: string;

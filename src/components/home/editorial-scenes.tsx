@@ -24,7 +24,8 @@ function Bars({ rows, className = "fill-navy-900/12", h = 5 }: { rows: readonly 
 /**
  * Desk with layered papers, a pen and a phone mid-call: "Built for busy workdays".
  * Scroll motion (home.css `.desk-scene`): as the card crosses the viewport the layers settle into
- * place at different depths, the pen signs, the tick draws and the bookmark drops in. Each moving
+ * place at different depths, the bookmark drops in, the phone buzzes with two call waves, and the
+ * pen signs, hops to the box and draws the tick before it returns to rest. Each moving
  * layer is an attribute-free wrapper `<g class="desk-*">`, so the CSS `translate` / `rotate` never
  * replace the static `transform` attributes inside. Resting markup is the finished scene.
  */
@@ -94,6 +95,9 @@ export function DeskScene() {
         <g transform="rotate(9 392 92)">
           <rect x="364" y="40" width="58" height="104" rx="11" className="fill-navy-900" />
           <rect x="369.5" y="48" width="47" height="88" rx="7" className="fill-teal-50" />
+          {/* Incoming-call waves: hidden at rest, they ripple once as the phone lands */}
+          <circle cx="393" cy="80" r="14" className="desk-call fill-none stroke-teal-700" strokeWidth={1.5} />
+          <circle cx="393" cy="80" r="14" className="desk-call desk-call-2 fill-none stroke-teal-700" strokeWidth={1.5} />
           <circle cx="393" cy="80" r="14" className="fill-teal-700" />
           <path d="M387.5 73.5h2.6l1.3 3.6-1.6 1.1a9 9 0 0 0 4 4l1.1-1.6 3.6 1.3v2.6a1.4 1.4 0 0 1-1.5 1.4 11.5 11.5 0 0 1-10.9-10.9 1.4 1.4 0 0 1 1.4-1.5Z" className="fill-white" />
           <path d="M383 108h20M386 116h14" className="stroke-teal-700/35" strokeWidth={4} strokeLinecap="round" />
@@ -112,22 +116,46 @@ export function DeskScene() {
 }
 
 /**
- * Time-zone meridians, a globe and signal arcs from Hyderabad to three NRI cities.
+ * Time-zone meridians, a globe and signal arcs from Hyderabad to NRIs around the world: three
+ * named example cities, unnamed dots on every side of the globe (including east of India) and a
+ * "Worldwide" chip, so the three names never read as the only places served.
  * Ambient loop (home.css `.scene-loop[data-live]`, started by the SceneLoop island): the dashed
- * arcs flow towards Hyderabad, a bright pulse leaves each city in turn and travels its arc, the
- * city pings as it leaves, and the Hyderabad pin ripples as it lands. Pulses, pings and the ripple
- * are invisible at rest, so without the loop the scene is the static picture.
+ * arcs flow towards Hyderabad, a bright pulse leaves each named city in turn and travels its arc,
+ * the city pings as it leaves, the unnamed dots ping between those legs, and the Hyderabad pin
+ * ripples as each pulse lands. Pulses, pings and the ripple are invisible at rest, so without the
+ * loop the scene is the static picture.
  */
-export function MeridianScene({ origin: originLabel, cities: labels }: { origin: string; cities: readonly [string, string, string] }) {
+export function MeridianScene({
+  origin: originLabel,
+  worldwide,
+  cities: labels,
+}: {
+  origin: string;
+  worldwide: string;
+  cities: readonly [string, string, string];
+}) {
   // West to east, roughly by longitude: New York, London, Dubai (labels from the dictionary).
   const cities = [
     { x: 64, y: 168, label: labels[0], above: false },
     { x: 156, y: 104, label: labels[1], above: true },
     { x: 226, y: 200, label: labels[2], above: false },
   ] as const;
+  // Unnamed NRI locations, roughly west to east: North American west coast, Canada, Europe, East
+  // Africa, Japan, South-East Asia, Australia. `i` is the ping delay in legs, set between the named
+  // cities' pings (0, 1, 2). `lift` keeps short arcs low. The bottom-right corner stays clear for
+  // the pause toggle.
+  const dots = [
+    { x: 28, y: 122, i: 0.5, lift: 70 },
+    { x: 102, y: 142, i: 1.5, lift: 70 },
+    { x: 204, y: 94, i: 2.5, lift: 70 },
+    { x: 176, y: 246, i: 0.25, lift: 70 },
+    { x: 444, y: 92, i: 1.25, lift: 40 },
+    { x: 420, y: 206, i: 2.25, lift: 35 },
+    { x: 396, y: 244, i: 0.75, lift: 40 },
+  ] as const;
   const origin = { x: 352, y: 150 };
-  // Each arc starts at Hyderabad and ends at the city; the pulses run it backwards (city to Hyderabad).
-  const arc = (c: (typeof cities)[number]) => `M${origin.x} ${origin.y}Q${(origin.x + c.x) / 2} ${Math.min(origin.y, c.y) - 70} ${c.x} ${c.y}`;
+  // Each arc starts at Hyderabad and ends at the place; the pulses run it backwards (place to Hyderabad).
+  const arc = (c: { x: number; y: number }, lift = 70) => `M${origin.x} ${origin.y}Q${(origin.x + c.x) / 2} ${Math.min(origin.y, c.y) - lift} ${c.x} ${c.y}`;
   return (
     <svg viewBox="0 0 480 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" className={SCENE}>
       <defs>
@@ -156,6 +184,20 @@ export function MeridianScene({ origin: originLabel, cities: labels }: { origin:
         <path d="M240 150H464" />
         <path d="M252 100c60 14 140 14 200 0M252 200c60-14 140-14 200 0" />
       </g>
+
+      {/* Faint arcs to the unnamed places (same 5 + 6 dash period, so the flow keyframe fits) */}
+      <g fill="none" className="nri-arcs stroke-teal-300/30" strokeWidth={1} strokeLinecap="round" strokeDasharray="5 6">
+        {dots.map((d) => (
+          <path key={`${d.x}-${d.y}`} d={arc(d, d.lift)} />
+        ))}
+      </g>
+      {dots.map((d) => (
+        <g key={`${d.x}-${d.y}`}>
+          <circle cx={d.x} cy={d.y} r="5" className="nri-ping fill-none stroke-teal-300" strokeWidth={1.25} style={staggerIndex(d.i)} />
+          <circle cx={d.x} cy={d.y} r="5" className="fill-teal-300/15" />
+          <circle cx={d.x} cy={d.y} r="2.5" className="fill-teal-300/80" />
+        </g>
+      ))}
 
       {/* Signal arcs, origin to each city (the group's dash offset flows in the loop) */}
       <g fill="none" className="nri-arcs stroke-teal-300" strokeWidth={1.75} strokeLinecap="round" strokeDasharray="5 6">
@@ -187,6 +229,17 @@ export function MeridianScene({ origin: originLabel, cities: labels }: { origin:
       <rect x={origin.x - 58} y={origin.y + 20} width="116" height="28" rx="14" className="fill-white" />
       <text x={origin.x} y={origin.y + 39} textAnchor="middle" className="fill-navy-900 font-sans" fontSize="14" fontWeight="700">
         {originLabel}
+      </text>
+
+      {/* "Worldwide" chip with a small globe glyph, top left */}
+      <rect x="14" y="14" width="118" height="28" rx="14" className="fill-white/10 stroke-white/25" />
+      <g fill="none" className="stroke-teal-300" strokeWidth={1.25}>
+        <circle cx="32" cy="28" r="7" />
+        <ellipse cx="32" cy="28" rx="3" ry="7" />
+        <path d="M25 28h14" />
+      </g>
+      <text x="46" y="33" className="fill-white font-sans" fontSize="13" fontWeight="600">
+        {worldwide}
       </text>
     </svg>
   );

@@ -422,7 +422,7 @@ describe('dual-tone icons', () => {
 describe('editorial photos and scenes (docs/11 Amendment A2, §10.7)', () => {
   const scenes = [
     html(<DeskScene />),
-    html(<MeridianScene origin={home.audiences.nri.sceneLabels.origin} cities={home.audiences.nri.sceneLabels.cities} />),
+    html(<MeridianScene {...home.audiences.nri.sceneLabels} />),
     html(<DispatchScene />),
   ];
 

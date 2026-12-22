@@ -207,7 +207,8 @@ export const home = {
       ],
       cta: { label: "Explore NRI services", href: "/nri-services" },
       photoAlt: "A person abroad on a video call about their documents",
-      sceneLabels: { origin: "Hyderabad \u00b7 IST", cities: ["New York", "London", "Dubai"] },
+      // The three named cities are examples. The chip and the unnamed dots show the service is worldwide.
+      sceneLabels: { origin: "Hyderabad \u00b7 IST", worldwide: "Worldwide", cities: ["New York", "London", "Dubai"] },
     },
   },
 

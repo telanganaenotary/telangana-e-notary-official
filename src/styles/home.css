@@ -289,14 +289,19 @@
 }
 
 /* ---- Audience desk scene (scroll, --desk view timeline, 0 % = frame enters at the bottom, 100 % =
-   it leaves at the top). Translate values are SVG user units. The papers, phone and cup settle by
-   40 %; the front sheet is at rest from 22 % to 46 % while the pen signs (24-44 %): the pen nib
-   (301, 236 at rest) follows the six curves of the signature, which draws in step. The tick
-   draws next, then everything drifts a little until the frame leaves. ---- */
+   it leaves at the top). Translate values are SVG user units. Landings ease out (they slow into
+   place instead of stopping dead); the drift after them stays linear, so it tracks the scroll.
+   The papers and cup settle by 40 %, the phone by 34 % and then buzzes with two call waves
+   (34-48 %). The front sheet is at rest from 22 % to 56 % while the pen works: it signs (24-44 %,
+   the nib, 301 236 at rest, follows the six curves of the signature, which draws in step), lifts
+   and hops to the box (44-48 %), draws the tick in two strokes (48-55 %, nib on the tick's three
+   points after the sheet's -3deg turn) and eases back to rest by 66 %. Then everything drifts a
+   little until the frame leaves. ---- */
 @keyframes desk-folder {
   0% {
     translate: -16px 18px;
     rotate: -4deg;
+    animation-timing-function: var(--ease-out);
   }
   40% {
     translate: 0 0;
@@ -311,6 +316,7 @@
   0% {
     translate: 28px 22px;
     rotate: 5deg;
+    animation-timing-function: var(--ease-out);
   }
   40% {
     translate: 0 0;
@@ -325,9 +331,10 @@
   0% {
     translate: -12px 34px;
     rotate: -4deg;
+    animation-timing-function: var(--ease-out);
   }
   22%,
-  46% {
+  56% {
     translate: 0 0;
     rotate: 0deg;
   }
@@ -339,6 +346,7 @@
 @keyframes desk-pen {
   0% {
     translate: 70px 50px;
+    animation-timing-function: var(--ease-out);
   }
   20%,
   24% {
@@ -361,8 +369,24 @@
   }
   44% {
     translate: -79px -16px;
+    animation-timing-function: var(--ease-in-out);
   }
-  58% {
+  /* Lift: the hop to the box arcs up a little instead of sliding across the paper. */
+  46% {
+    translate: -58px -26px;
+    animation-timing-function: var(--ease-in-out);
+  }
+  48% {
+    translate: -39.4px -11.7px;
+  }
+  50.2% {
+    translate: -35.2px -7.9px;
+  }
+  55% {
+    translate: -26.7px -17.3px;
+    animation-timing-function: var(--ease-in-out);
+  }
+  66% {
     translate: 0 0;
   }
   100% {
@@ -379,12 +403,16 @@
     stroke-dashoffset: 0;
   }
 }
+/* In step with the pen: the short down-stroke is 31 % of the tick's length. */
 @keyframes desk-tick {
   0%,
   48% {
     stroke-dashoffset: 1;
   }
-  58%,
+  50.2% {
+    stroke-dashoffset: 0.69;
+  }
+  55%,
   100% {
     stroke-dashoffset: 0;
   }
@@ -394,6 +422,13 @@
   8% {
     translate: 0 -22px;
     opacity: 0;
+    animation-timing-function: var(--ease-out);
+  }
+  /* Drops a touch past its seat, then settles back. */
+  24% {
+    translate: 0 2px;
+    opacity: 1;
+    animation-timing-function: var(--ease-in-out);
   }
   30%,
   100% {
@@ -401,12 +436,33 @@
     opacity: 1;
   }
 }
+/* Lands, then buzzes like an incoming call (34-46 %), then drifts. */
 @keyframes desk-phone {
   0% {
     translate: 34px -30px;
     rotate: 8deg;
+    animation-timing-function: var(--ease-out);
+  }
+  34% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  36% {
+    rotate: -3deg;
+  }
+  38% {
+    rotate: 3deg;
   }
   40% {
+    rotate: -2.5deg;
+  }
+  42% {
+    rotate: 2deg;
+  }
+  44% {
+    rotate: -1deg;
+  }
+  46% {
     translate: 0 0;
     rotate: 0deg;
   }
@@ -415,9 +471,45 @@
     rotate: -2deg;
   }
 }
+/* Two call waves ripple out of the call button while the phone buzzes. Hidden at rest. */
+@keyframes desk-call {
+  0%,
+  34% {
+    scale: 1;
+    opacity: 0;
+  }
+  35% {
+    scale: 1;
+    opacity: 0.7;
+    animation-timing-function: var(--ease-out);
+  }
+  44%,
+  100% {
+    scale: 2.1;
+    opacity: 0;
+  }
+}
+@keyframes desk-call-2 {
+  0%,
+  39% {
+    scale: 1;
+    opacity: 0;
+  }
+  40% {
+    scale: 1;
+    opacity: 0.6;
+    animation-timing-function: var(--ease-out);
+  }
+  49%,
+  100% {
+    scale: 2.1;
+    opacity: 0;
+  }
+}
 @keyframes desk-cup {
   0% {
     translate: -22px 30px;
+    animation-timing-function: var(--ease-out);
   }
   40% {
     translate: 0 0;
@@ -858,7 +950,12 @@
     stroke-dasharray: 1;
     stroke-dashoffset: 0;
   }
-
+  /* Call waves exist only in motion: invisible at rest and without scroll timelines. */
+  .desk-call {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
   /* NRI meridian scene: pulses, pings and the ripple are invisible at rest (static picture). The
      toggle exists only while the SceneLoop island is live; `visibility` keeps its box. */
   .scene-loop {
@@ -1167,15 +1264,22 @@
     .desk-swirl {
       animation: desk-swirl linear both;
     }
-    .desk-scene :is(.desk-folder, .desk-back, .desk-front, .desk-pen, .desk-sign, .desk-tick, .desk-ribbon, .desk-phone, .desk-cup, .desk-swirl) {
+    .desk-call {
+      animation: desk-call linear both;
+    }
+    .desk-call-2 {
+      animation-name: desk-call-2;
+    }
+    .desk-scene :is(.desk-folder, .desk-back, .desk-front, .desk-pen, .desk-sign, .desk-tick, .desk-ribbon, .desk-phone, .desk-cup, .desk-swirl, .desk-call) {
       animation-timeline: --desk;
     }
   }
 
   /* ---- NRI meridian loop. Only while the SceneLoop island is live (JS on, motion allowed), so
      without it the scene is static. Fill `none`: off-cycle frames are the rest pose. One
-     inherited dash offset on the arc group, three pulses and three pings staggered by one leg,
-     and the Hyderabad ripple once per leg as each pulse lands. ---- */
+     inherited dash offset on the arc groups, three pulses and three city pings staggered by one leg,
+     the unnamed worldwide dots pinging between those legs (fractional `--i`), and the Hyderabad
+     ripple once per leg as each pulse lands. ---- */
   .scene-loop[data-live] .nri-arcs {
     animation: nri-flow 1.2s linear infinite;
   }
