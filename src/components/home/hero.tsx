@@ -5,7 +5,6 @@ import type { HomeDictionary } from "@/lib/i18n/types";
 import { CTA_PRIMARY, CTA_SECONDARY, EYEBROW } from "./classes";
 import { HomeIcon } from "./home-icons";
 import { HeroStage } from "./hero-stage";
-import { PointerTilt } from "./pointer-tilt";
 import { DocumentFacts, LivingDocument } from "./living-document";
 
 // Home hero, § 00 (docs/11 Amendments A2–A7, docs/plans/PAGE_PLAN-02-hero.md and
@@ -19,7 +18,7 @@ import { DocumentFacts, LivingDocument } from "./living-document";
 // (navy ink sweep, border draw; stacked full width below 640 px, side by side from there), the
 // in-person notarisation note and the assurance list. The H1, lead and CTAs never animate, so the
 // H1 text stays the LCP element on phones.
-// Right: the living document inside the HeroStage and PointerTilt islands, with the facts band under
+// Right: the living document inside the HeroStage island, with the facts band under
 // it; from lg the stage bleeds to the viewport's right edge (`--hero-bleed`, home.css). The art
 // keeps >= 24 px clear of the copy column at every loop pose (PAGE_PLAN-03).
 // Below lg the left wrapper is `display: contents` and the assurance list takes `order: 3`, so a
@@ -105,10 +104,8 @@ export function HomeHero({ hero }: { hero: Hero }) {
         </div>
 
         <div className="mx-auto w-full min-w-0 max-w-[34rem] lg:max-w-none">
-          <HeroStage labels={hero.lifecycle.motion} note={hero.lifecycle.art.illustrationNote} caption={<DocumentFacts facts={hero.lifecycle.facts} />}>
-            <PointerTilt>
-              <LivingDocument lifecycle={hero.lifecycle} />
-            </PointerTilt>
+          <HeroStage labels={hero.lifecycle.motion} caption={<DocumentFacts facts={hero.lifecycle.facts} />}>
+            <LivingDocument lifecycle={hero.lifecycle} />
           </HeroStage>
         </div>
       </Container>

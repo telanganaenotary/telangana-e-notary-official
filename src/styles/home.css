@@ -5,18 +5,17 @@
  * stamped; every rail drawn. Motion is added only under `prefers-reduced-motion: no-preference`:
  * - Hero intro "One request, sealed" (A5, docs/plans/PAGE_PLAN-02-hero.md): plays once at first
  *   paint, CSS only, ends by 3.2 s. Every entrance animation fills `backwards` only: hidden during
- *   its own delay, no effect after it, so the scroll and pointer layers take over cleanly. The H1
+ *   its own delay, no effect after it, so the scroll and loop layers take over cleanly. The H1
  *   column never animates (LCP = H1 text).
  * - Hero ambient loop "shuffle" (D7, A7, docs/plans/PAGE_PLAN-03-hero-stamp-loop.md): one
  *   `--loop-period` cycle per act (stamp paper out and back, agreement nudge, stamp re-press),
  *   only while the HeroStage island is live, with a Pause/Play toggle, paused off screen and in
  *   hidden tabs. 0 % and 100 % equal the rest pose and fill is `none`: nothing resets.
- * - Layers never share an element: scroll exit (`.doc-stack`), pointer tilt (`.doc-tilt`), intro
- *   settle (`.doc-settle`), loop (`.loop-paper`, `.loop-sheet`, `.stamp-press`,
- *   `.paper-lift`, `.loop-ripple`), then the sheets (rest fan and intro in translate / rotate,
- *   pointer depth in transform).
- * - Hero pointer depth (fine pointers): ±5° tilt, translateZ depth per layer with a compensating
- *   scale (resting size unchanged), a sheen and a moving cast shadow.
+ * - Layers never share an element: scroll exit (`.doc-stack`), intro settle (`.doc-settle`), loop
+ *   (`.loop-paper`, `.loop-sheet`, `.stamp-press`, `.paper-lift`, `.loop-ripple`), then the
+ *   sheets (rest fan and intro in translate / rotate). No pointer-driven motion (owner, 2026-12).
+ * - Hero desk backdrop (desk-backdrop.tsx): static; from lg the rubber-stamp rings turn and the glow
+ *   follows the loop, only while the HeroStage island is live.
  * - Hero scroll exit (lg + hover, scroll timelines): stack, note and copy over the first 70 vh.
  * - How it works "The file moves" (A8, PAGE_PLAN-08): scroll-linked only. Pinned from lg on tall
  *   windows (one paper lands per step, the cord threads the punched steps); elsewhere the desk
@@ -199,6 +198,37 @@
   }
 }
 /* Re-press: lifts off (scale 1.15, opacity 0), lands (0.97 → 1); the artwork itself is at .92. */
+/* Desk backdrop loop (desktop only): the rubber-stamp rings turn continuously; the glow warms while the
+   stamp paper is pulled out (50-92 % of the loop, like paper-out). */
+@keyframes desk-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes desk-turn-back {
+  to {
+    rotate: -360deg;
+  }
+}
+@keyframes desk-glow {
+  0%,
+  50% {
+    opacity: 0.8;
+    scale: 1;
+    animation-timing-function: var(--ease-in-out);
+  }
+  66%,
+  80% {
+    opacity: 1;
+    scale: 1.06;
+    animation-timing-function: var(--ease-in-out);
+  }
+  96%,
+  100% {
+    opacity: 0.8;
+    scale: 1;
+  }
+}
 @keyframes stamp-press {
   0%,
   80% {
@@ -494,16 +524,99 @@
     clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
   }
 
-  /* Hero living document. The cast shadow layer (moved by the pointer light) exists from lg. */
+  /* ---- Hero desk backdrop, "proof table" (desk-backdrop.tsx). Static at rest: the resting styles
+     are the finished desk; motion below only turns the stamp rings and breathes the glow. Crimson
+     here is light, never ink: crimson-300 / -100 tints only, behind the papers. ---- */
+  .desk-frame {
+    right: var(--hero-bleed, 0px);
+  }
+  .desk-wash {
+    background:
+      radial-gradient(55% 45% at 0% 100%, rgb(13 148 136 / 0.09), transparent 70%),
+      radial-gradient(40% 35% at 100% 100%, rgb(15 41 66 / 0.05), transparent 70%),
+      linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0) 45%);
+    box-shadow: inset 0 0 90px rgb(15 41 66 / 0.05);
+  }
+  /* Warm light behind the stamp paper (its centre is at 18 % / 36 % of the stack box), spreading
+     into a wide rose halo around the whole stack. */
+  .desk-glow {
+    left: 26%;
+    top: 40%;
+    width: 300%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    opacity: 0.8;
+    background:
+      radial-gradient(closest-side at 44% 46%, rgb(188 38 38 / 0.26), rgb(229 155 155 / 0.22) 36%, transparent 66%),
+      radial-gradient(closest-side, rgb(229 155 155 / 0.34), rgb(246 226 226 / 0.62) 45%, rgb(246 226 226 / 0) 100%);
+  }
+  /* Rose backlight hugging the fanned papers: a soft crimson shadow that shows around their edges. */
+  .desk-halo {
+    inset: -8% -4% 2% -30%;
+    border-radius: 1.5rem;
+    rotate: -3deg;
+    box-shadow:
+      0 0 60px 18px rgb(188 38 38 / 0.16),
+      0 30px 90px 30px rgb(229 155 155 / 0.3);
+  }
+  /* Cutting mat: 24 px minor, 96 px major lines, a dot on each major crossing; faded at the edges. */
+  .desk-grid {
+    background-image:
+      radial-gradient(circle at 0.5px 0.5px, rgb(15 41 66 / 0.3) 1.4px, transparent 2px),
+      linear-gradient(to right, rgb(15 41 66 / 0.075) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(15 41 66 / 0.075) 1px, transparent 1px),
+      linear-gradient(to right, rgb(15 41 66 / 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(15 41 66 / 0.04) 1px, transparent 1px);
+    background-size:
+      96px 96px,
+      96px 96px,
+      96px 96px,
+      24px 24px,
+      24px 24px;
+    background-position: -1px -1px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 75% at 60% 42%, #000 35%, rgb(0 0 0 / 0.4) 75%, transparent 100%);
+    mask-image: radial-gradient(ellipse 80% 75% at 60% 42%, #000 35%, rgb(0 0 0 / 0.4) 75%, transparent 100%);
+  }
+  /* Rubber-stamp impression: centred on the stack's visual centre (the fan leans up and left),
+     2.2 x its width. */
+  .desk-impression {
+    left: 38%;
+    top: 44%;
+    width: 220%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+  }
+  .desk-ring {
+    overflow: visible;
+  }
+  /* Rulers on the top and left edges: ticks every 6 px, 24 px and 96 px, on the grid's lines. */
+  .desk-ruler-x {
+    background:
+      linear-gradient(to right, rgb(15 41 66 / 0.26) 1px, transparent 1px) -1px 0 / 96px 12px repeat-x,
+      linear-gradient(to right, rgb(15 41 66 / 0.18) 1px, transparent 1px) -1px 0 / 24px 7px repeat-x,
+      linear-gradient(to right, rgb(15 41 66 / 0.12) 1px, transparent 1px) -1px 0 / 6px 4px repeat-x;
+    -webkit-mask-image: linear-gradient(to right, #000 50%, transparent);
+    mask-image: linear-gradient(to right, #000 50%, transparent);
+  }
+  .desk-ruler-y {
+    background:
+      linear-gradient(to bottom, rgb(15 41 66 / 0.26) 1px, transparent 1px) 0 -1px / 12px 96px repeat-y,
+      linear-gradient(to bottom, rgb(15 41 66 / 0.18) 1px, transparent 1px) 0 -1px / 7px 24px repeat-y,
+      linear-gradient(to bottom, rgb(15 41 66 / 0.12) 1px, transparent 1px) 0 -1px / 4px 6px repeat-y;
+    -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 85%);
+    mask-image: linear-gradient(to bottom, #000 40%, transparent 85%);
+  }
+  .desk-mark {
+    opacity: 0.4;
+  }
+
+  /* Hero living document. The cast shadow layer exists from lg. */
   .doc-shadow {
     display: none;
     box-shadow:
       0 1px 2px rgb(15 41 66 / 0.08),
       0 12px 20px -10px rgb(15 41 66 / 0.18),
       0 36px 60px -26px rgb(15 41 66 / 0.32);
-    /* Pointer light (PointerTilt): the cast shadow moves away from the pointer. */
-    transform: translate(calc(var(--lx, 0) * -12px), calc(var(--ly, 0) * -10px));
-    transition: transform 600ms var(--ease-out);
   }
   @media (min-width: 64rem) {
     .doc-shadow {
@@ -534,18 +647,10 @@
     --fy: -14%;
     --fr: -6deg;
   }
-  /* Front sheet: above the agreement's ink stamp (90). Its lift shadow sits just under it. */
-  .doc-stamppaper {
-    --z: 100;
-  }
-  .paper-lift {
-    --z: 96;
-  }
   .doc-affidavit {
     --fx: 12px;
     --fy: 6px;
     --fr: 3deg;
-    --z: 20;
   }
   @media (min-width: 30rem) {
     .doc-affidavit {
@@ -554,9 +659,6 @@
       --fr: 3.5deg;
     }
   }
-  .doc-sheet {
-    --z: 40;
-  }
   /* Agreement fan (sheet and its ink stamp together): turned clockwise about its bottom edge, so
      the title clears the stamp paper when it pulls out. Its own layer, because the loop animates
      `.loop-sheet`'s rotate. */
@@ -564,11 +666,7 @@
     rotate: 7deg;
     transform-origin: 50% 100%;
   }
-  .doc-stamp {
-    --z: 90;
-  }
   .doc-slip {
-    --z: 70;
     rotate: -2deg;
     transform-origin: 70% 0;
   }
@@ -895,6 +993,23 @@
     .hero-stage[data-live]:not([data-hold]) .loop-ripple {
       animation: ripple-loop var(--loop-period) linear var(--loop-delay) infinite;
     }
+    /* Desk backdrop: rings turn in alternating directions (whole SVG layers, so the compositor
+       turns them without repainting); the glow follows the stamp paper's pull-out. */
+    .hero-stage[data-live]:not([data-hold]) .desk-ring-outer {
+      animation: desk-turn 240s linear infinite;
+    }
+    .hero-stage[data-live]:not([data-hold]) .desk-ring-mid {
+      animation: desk-turn-back 180s linear infinite;
+    }
+    .hero-stage[data-live]:not([data-hold]) .desk-ring-core {
+      animation: desk-turn 120s linear infinite;
+    }
+    .hero-stage[data-live]:not([data-hold]) .desk-glow {
+      animation: desk-glow var(--loop-period) linear var(--loop-delay) infinite;
+    }
+    .hero-stage[data-live] :is(.desk-ring, .desk-glow) {
+      will-change: transform, opacity;
+    }
   }
 
   /* Paused by the toggle (`data-paused`) or off screen / hidden tab (`data-off`): every time-based
@@ -919,51 +1034,6 @@
   }
   .hero-stage[data-tap] :is(.doc-ripple, .doc-settle) {
     animation-delay: 230ms;
-  }
-
-  /* Pointer depth (desktop fine pointers). ±5° tilt; layers at translateZ 20/40/100 (affidavit,
-     agreement, stamp paper), 70 (note), 90 (stamp), each scaled back so the resting size is unchanged; a sheen follows the
-     pointer on the agreement. The loop wrappers keep the 3D context so depth sorting still works. */
-  @media (hover: hover) and (pointer: fine) {
-    .doc-desk {
-      perspective: 1200px;
-    }
-    .doc-stack,
-    .doc-tilt,
-    .doc-settle,
-    .loop-paper,
-    .loop-sheet,
-    .doc-agreement {
-      transform-style: preserve-3d;
-    }
-    .doc-tilt {
-      transform: rotateX(calc(var(--ly, 0) * -5deg)) rotateY(calc(var(--lx, 0) * 5deg));
-      transition: transform 600ms var(--ease-out);
-    }
-    :is(.doc-stamppaper, .paper-lift, .doc-affidavit, .doc-sheet, .doc-stamp) {
-      transform: translateZ(calc(var(--z) * 1px)) scale(calc(1 - var(--z) / 1200));
-    }
-    .doc-slip {
-      transform: rotateX(calc(var(--ly, 0) * -5deg)) rotateY(calc(var(--lx, 0) * 5deg)) translateZ(70px) scale(calc(1 - 70 / 1200));
-      transition: transform 600ms var(--ease-out);
-    }
-    .pointer-tilt[data-pointer] :is(.doc-tilt, .doc-slip) {
-      will-change: transform;
-    }
-    .doc-sheen::after {
-      content: "";
-      position: absolute;
-      inset: -40%;
-      background: radial-gradient(closest-side, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0) 45%, rgb(15 41 66 / 0.05));
-      opacity: 0;
-      transform: translate(calc(var(--lx, 0) * 30%), calc(var(--ly, 0) * 30%));
-      transition:
-        opacity 300ms var(--ease-out),
-        transform 600ms var(--ease-out);
-    }
-    .pointer-tilt[data-pointer] .doc-sheen::after {
-      opacity: 1;
-    }
   }
 
   /* Scroll exit (desktop with hover; never on touch): 3 elements over the first 70 vh. At scroll 0
@@ -1174,6 +1244,8 @@
   .doc-stamp .stamp,
   .doc-ripple,
   .doc-stack,
+  .desk-ring,
+  .desk-glow,
   .hero-copy,
   .journey-art,
   .journey-desk *,

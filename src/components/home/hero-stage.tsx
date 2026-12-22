@@ -38,12 +38,10 @@ interface HeroStageProps {
   className?: string;
   /** Rendered under the art (the facts band). */
   caption?: ReactNode;
-  /** Real-text note in the control row, beside the toggle. */
-  note: string;
   labels: { pause: string; play: string };
 }
 
-export function HeroStage({ children, className, caption, note, labels }: HeroStageProps) {
+export function HeroStage({ children, className, caption, labels }: HeroStageProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [paused, setPaused] = useState(false);
 
@@ -103,8 +101,8 @@ export function HeroStage({ children, className, caption, note, labels }: HeroSt
     <div ref={ref} className={className ? `hero-stage ${className}` : "hero-stage"}>
       <div className="relative">
         {children}
-        {/* Control row: the desk reserves its bottom 60–68 px, so neither control touches the art. */}
-        <div className="absolute bottom-2 left-3 z-20 flex items-center gap-2.5 sm:bottom-3 sm:left-4">
+        {/* Control row: the desk reserves its bottom 60–68 px, so the toggle never touches the art. */}
+        <div className="absolute bottom-2 left-3 z-20 flex items-center sm:bottom-3 sm:left-4">
           <button
             type="button"
             className="hero-toggle inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-white/90 text-navy-800 shadow-sm ring-1 ring-navy-900/15 ring-inset transition-colors hover:bg-navy-50 hover:text-navy-900"
@@ -117,7 +115,6 @@ export function HeroStage({ children, className, caption, note, labels }: HeroSt
               {paused ? <path d="M5 3.2v9.6c0 .5.6.8 1 .5l7-4.8a.6.6 0 0 0 0-1L6 2.7c-.4-.3-1 0-1 .5Z" /> : <path d="M4 3h2.6v10H4zM9.4 3H12v10H9.4z" />}
             </svg>
           </button>
-          <p className="hero-note text-xs leading-none text-text-muted">{note}</p>
         </div>
       </div>
       {caption ? <div>{caption}</div> : null}

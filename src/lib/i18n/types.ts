@@ -192,8 +192,8 @@ export interface HomeDictionary {
         refChip: string;
         /** Printed words on the illustrated stamp paper (docs/11 D8). Decorative SVG text. */
         stampPaper: { band: string; words: string };
-        /** Real-text caption in the stage corner. */
-        illustrationNote: string;
+        /** Words around the desk's rubber-stamp impression (decorative SVG text). */
+        deskStamp: readonly string[];
       };
       /** Pause / play toggle for the ambient loop (docs/11 D7). */
       motion: { pause: string; play: string };

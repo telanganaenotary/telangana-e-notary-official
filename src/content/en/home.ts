@@ -62,8 +62,9 @@ export const home = {
         // Words printed on the illustrated stamp paper (docs/11 D8). `words` must spell the highest
         // face value in src/data/stamp/denominations.ts (unit test). No "India", script or serials.
         stampPaper: { band: "NON-JUDICIAL", words: "ONE THOUSAND RUPEES" },
-        // TODO(owner): optional caption in the stage corner; keep, reword or drop.
-        illustrationNote: "Illustration only.",
+        // Words around the rubber-stamp impression on the desk behind the papers (owner choice,
+        // 2026-12). Services only: never a government, department or place name, and no numbers.
+        deskStamp: ["STAMP PAPER", "AFFIDAVITS", "DEEDS", "AGREEMENTS"],
       },
       // The toggle keeps one accessible name; `aria-pressed` carries the paused state. `play` is the
       // tooltip while paused.

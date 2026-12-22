@@ -50,10 +50,12 @@ describe('home hero (docs/11 Amendment A2, section 1)', () => {
     expect(out).not.toContain('hero-rule');
     expect(out).not.toMatch(/tabular-nums">§ 00/);
     expect(out).not.toMatch(/\b(?:bg|text|border|fill|stroke)-seal\b/);
-    // docs/11 D6: crimson only inside the paper stack (stamp, stamp paper, bookmark).
+    // docs/11 D6: crimson only inside the paper stack (stamp, stamp paper, bookmark) and, as light
+    // tints, in the desk backdrop under it.
     const stack = out.slice(out.indexOf('class="doc-stack '), out.indexOf('class="doc-slip '));
+    const desk = out.slice(out.indexOf('class="doc-panel '), out.indexOf('class="doc-stack '));
     expect(stack).toMatch(/\b(?:fill|stroke|bg|border)-crimson-700\b/);
-    expect(out.replace(stack, '')).not.toMatch(/crimson/);
+    expect(out.replace(stack, '').replace(desk, '')).not.toMatch(/crimson/);
     // Stacked full width below 640 px, one row from 640 px (prompt 03 §6.2).
     expect(out).toMatch(/<div class="mt-8 flex max-w-\[34rem\] flex-col gap-3 whitespace-nowrap min-\[40rem\]:flex-row">/);
     expect(out.match(/min-\[40rem\]:flex-auto lg:px-5/g)).toHaveLength(2);
@@ -164,10 +166,18 @@ describe('living document (docs/11 Amendment A3)', () => {
     expect(svgArt).not.toMatch(/[\u0900-\u097F\u0C00-\u0C7F]/);
     expect(texts.join(' ')).not.toMatch(/official|government|department|notarised|certified|approved|verified/i);
     expect(hero.lifecycle.art.stampText).not.toMatch(/notari|approved|verified|official|certified/i);
-    // The stamp's ink bleed is the only SVG filter, and it is static.
-    expect(art.match(/<filter /g)).toHaveLength(1);
+    // Two static SVG filters: the ink stamp's bleed and the desk impression's ink bleed.
+    expect(art.match(/<filter /g)).toHaveLength(2);
     expect(art).toMatch(/<filter id="hero-doc-stamp-bleed"[^>]*><feTurbulence [^>]*><\/feTurbulence><feDisplacementMap /);
+    expect(art).toMatch(/<filter id="desk-ink-bleed"[^>]*><feTurbulence [^>]*><\/feTurbulence><feDisplacementMap /);
     expect(art).not.toMatch(/<animate/);
+  });
+
+  it('prints only service words on the desk rubber stamp: no government, department or place name', () => {
+    const words = hero.lifecycle.art.deskStamp;
+    expect(words.length).toBeGreaterThan(0);
+    for (const word of words) expect(art).toContain(esc(word));
+    expect(words.join(' ')).not.toMatch(/govern|govt|official|department|telangana|india|state|\d/i);
   });
 
   it('shows the stamp paper as a plain, decorative local image that fills the sheet', () => {
@@ -256,15 +266,18 @@ describe('living document (docs/11 Amendment A3)', () => {
     expect(['DRAFT PREPARED', 'READY FOR NOTARY']).toContain(hero.lifecycle.art.stampText);
   });
 
-  it('wraps the art in the HeroStage and PointerTilt islands, with a pause toggle and a real-text caption', () => {
+  it('wraps the art in the HeroStage island, with a pause toggle and a real-text caption', () => {
     expect(out).toContain('class="hero-stage');
-    expect(out).toContain('class="pointer-tilt"');
+    // No pointer-driven tilt (owner, 2026-12): no island, no wrapper.
+    expect(out).not.toContain('pointer-tilt');
+    expect(existsSync(join(process.cwd(), 'src/components/home/pointer-tilt.tsx'))).toBe(false);
     const { pause, play } = hero.lifecycle.motion;
     // One accessible name, the paused state in aria-pressed (APG toggle button); hidden until live.
     expect(out).toMatch(new RegExp(`<button type="button" class="hero-toggle [^"]*size-11[^"]*" aria-label="${pause}" aria-pressed="false" title="${pause}"`));
     expect(play).toBe('Play animation');
     expect(out).not.toMatch(/hero-replay|Replay animation/);
-    expect(out).toMatch(new RegExp(`<p class="hero-note text-xs [^"]*text-text-muted">${esc(hero.lifecycle.art.illustrationNote)}</p>`));
+    // No corner caption and no colour bar on the desk (owner, 2026-12).
+    expect(out).not.toMatch(/hero-note|desk-colour-bar|Illustration only/);
     expect(out).not.toContain('data-live');
     const island = read('src/components/home/hero-stage.tsx');
     expect(island.startsWith('"use client";')).toBe(true);
@@ -283,11 +296,6 @@ describe('living document (docs/11 Amendment A3)', () => {
     expect(css).toMatch(/\.hero-stage\[data-hold\] \* \{\s*animation-play-state: paused !important;/);
     // Pausing holds the pose; the scroll-linked layers keep following the scroll.
     expect(css).toMatch(/\.hero-stage:is\(\[data-paused\], \[data-off\]\) \*:not\(\.doc-stack, \.doc-slip\) \{\s*animation-play-state: paused !important;/);
-    const tilt = read('src/components/home/pointer-tilt.tsx');
-    expect(tilt.startsWith('"use client";')).toBe(true);
-    expect(tilt).toContain('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-    expect(tilt).toContain('requestAnimationFrame');
-    expect(tilt).not.toMatch(/\.style\.(?!setProperty|removeProperty)/);
   });
 
   it('keeps the scene (paper stack, stamp, ribbon, clip and note) unchanged', () => {
@@ -297,10 +305,10 @@ describe('living document (docs/11 Amendment A3)', () => {
     expect(scene).toMatchSnapshot();
   });
 
-  it('layers the stack: scroll > pointer > intro settle > loop > sheets, each on its own element', () => {
+  it('layers the stack: scroll > intro settle > loop > sheets, each on its own element, stamp paper on top', () => {
     const order = [
-      'class="doc-stack ', 'class="doc-tilt ', 'class="doc-settle ', 'class="loop-paper ', 'class="paper-lift ', 'class="doc-stamppaper ',
-      'class="doc-affidavit ', 'class="loop-sheet ', 'class="doc-sheet ', 'class="doc-stamp ', 'class="loop-ripple ', 'class="stamp-press ',
+      'class="doc-stack ', 'class="doc-settle ', 'class="doc-affidavit ', 'class="loop-sheet ', 'class="doc-agreement ', 'class="doc-sheet ',
+      'class="doc-stamp ', 'class="loop-ripple ', 'class="stamp-press ', 'class="loop-paper ', 'class="paper-lift ', 'class="doc-stamppaper ',
     ];
     const at = order.map((s) => doc.indexOf(s));
     expect(at.every((i) => i > 0)).toBe(true);
@@ -452,6 +460,7 @@ describe('home.css gating (docs/11 §4, §5, Amendment A2)', () => {
       'stamp-press': 'stamp-press',
       'paper-lift': 'lift-shadow',
       'loop-ripple': 'ripple-loop',
+      'desk-glow': 'desk-glow',
     });
     // Shadow and ripple are desktop only (<= 3 movers on phones).
     const desktop = block.slice(block.indexOf('@media (min-width: 64rem) {\n    .hero-stage[data-live]:not([data-hold]) .paper-lift'));
@@ -466,11 +475,14 @@ describe('home.css gating (docs/11 §4, §5, Amendment A2)', () => {
     expect(css).not.toMatch(/seal-pulse|paper-seal/);
     expect(kf('stamp-press')).toMatch(/0%,\s*80% \{[\s\S]*82% \{\s*scale: 1\.15;\s*opacity: 0;[\s\S]*84%,\s*100% \{\s*scale: 1;\s*opacity: 1;/);
     expect(css.slice(0, motion)).toMatch(/--pull-x: -64px;\s*--pull-y: -34px;\s*--nudge-x: 10px;/);
-    // will-change only on the three transform loop layers (live only) and the tilt while pointed.
+    // will-change only on the live loop layers: the three paper layers and the desk backdrop.
     expect(block).toMatch(/\.hero-stage\[data-live\] :is\(\.loop-paper, \.loop-sheet, \.stamp-press\) \{\s*will-change: transform;/);
+    expect(block).toMatch(/\.hero-stage\[data-live\] :is\(\.desk-ring, \.desk-glow\) \{\s*will-change: transform, opacity;/);
+    // No light band crossing the desk (owner, 2026-12).
+    expect(css).not.toContain('desk-sweep');
   });
 
-  it('limits the scroll exit to desktop hover devices and the tilt to fine pointers', () => {
+  it('limits the scroll exit to desktop hover devices and has no pointer-driven motion', () => {
     const scroll = css.slice(css.indexOf('@supports (animation-timeline: scroll())'));
     expect(scroll).toMatch(/^@supports \(animation-timeline: scroll\(\)\) \{\s*@media \(hover: hover\) and \(min-width: 64rem\) \{\s*\.doc-stack \{/);
     const exit = scroll.slice(0, scroll.indexOf('@supports (animation-timeline: view())'));
@@ -480,12 +492,9 @@ describe('home.css gating (docs/11 §4, §5, Amendment A2)', () => {
     expect(exit).not.toMatch(/loop-|stamp-press|paper-|doc-stamppaper|doc-stamp\b/);
     expect(css).toMatch(/@keyframes lift \{\s*to \{\s*translate: 0 -60px;/);
     expect(css).not.toMatch(/@keyframes (?:spread-l|spread-r|stamp-turn)/);
-    const tilt = css.slice(css.indexOf('@media (hover: hover) and (pointer: fine) {'));
-    expect(tilt.indexOf('@media (hover: hover) and (pointer: fine) {')).toBeGreaterThan(-1);
-    expect(css.indexOf('@media (hover: hover) and (pointer: fine) {')).toBeGreaterThan(motion);
-    expect(tilt).toMatch(/\.doc-desk \{\s*perspective: 1200px;/);
-    expect(tilt).toMatch(/\.doc-tilt \{\s*transform: rotateX\(calc\(var\(--ly, 0\) \* -5deg\)\) rotateY\(calc\(var\(--lx, 0\) \* 5deg\)\);/);
-    expect(tilt).toMatch(/\.pointer-tilt\[data-pointer\] :is\(\.doc-tilt, \.doc-slip\) \{\s*will-change: transform;/);
+    // No pointer tilt, depth or parallax (owner, 2026-12).
+    expect(css).not.toContain('@media (hover: hover) and (pointer: fine)');
+    expect(css).not.toMatch(/--lx|--ly|perspective|preserve-3d|translateZ|doc-tilt|doc-sheen|pointer-tilt/);
     expect(css.match(/will-change/g)).toHaveLength(2);
   });
 
