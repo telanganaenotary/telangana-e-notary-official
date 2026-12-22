@@ -12,7 +12,7 @@ export const documents = {
     },
     title: "Find your document",
     lead: "Search for the title you need, or browse by type. The receiving office decides the format it accepts, so check it before you draft.",
-    searchLabel: "Search 650+ document titles",
+    searchLabel: "Search document titles",
     searchHint: "For example: rent agreement, income affidavit, power of attorney",
     resultsCountTemplate: "{count} results",
     noResults: "No titles match your search. Try a shorter word, or request a custom document from the service page.",

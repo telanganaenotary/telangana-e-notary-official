@@ -29,7 +29,7 @@ export const home = {
     // Shown as a note under the CTAs, above the fold on phones. docs/05: in person.
     notarisationNote: "Any notarisation is done in person before a Notary.",
     primaryCta: { label: "Explore services", href: "/services" },
-    secondaryCta: { label: "Browse 650+ documents", href: "/documents" },
+    secondaryCta: { label: "Browse documents", href: "/documents" },
     assurances: [
       // U+2011 (non-breaking hyphen) keeps "call-back" on one line; it looks identical.
       { icon: "callback", label: "Phone & WhatsApp call\u2011back" },
@@ -81,7 +81,7 @@ export const home = {
 
   finder: {
     heading: "Find your document",
-    body: "Search 650+ affidavit, deed and agreement titles, then request the one you need.",
+    body: "Search affidavit, deed and agreement titles, then request the one you need.",
     inputLabel: "Search document titles",
     placeholder: "e.g. rent, POA",
     submitLabel: "Search",
@@ -194,7 +194,7 @@ export const home = {
   },
 
   library: {
-    heading: "650+ legal document formats ready to prepare",
+    heading: "Legal document formats ready to prepare",
     body: "Browse by type, open a category and request the title you need. The receiving office decides the format, so we check it with you first.",
     countTemplate: "{count} titles",
     kinds: [

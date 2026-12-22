@@ -6,6 +6,7 @@ import { DeskScene, DispatchScene, MeridianScene } from '@/components/home/edito
 import { HomeHero, splitTitle } from '@/components/home/hero';
 import { HomeIcon } from '@/components/home/home-icons';
 import { MediaFrame } from '@/components/home/media-frame';
+import { ProcessFlow } from '@/components/home/process-flow';
 import { DocumentFacts, LINE_STAGGER, LINE_START, LivingDocument, TICK_DELAYS } from '@/components/home/living-document';
 import { ServiceIcon } from '@/components/services/service-icon';
 import { home } from '@/content/en/home';
@@ -316,6 +317,57 @@ describe('living document (docs/11 Amendment A3)', () => {
     expect(art).toContain(esc(hero.lifecycle.art.affidavitTitle));
   });
 });
+describe('how it works (PAGE_PLAN-08, owner redesign 2026-12)', () => {
+  const how = home.howItWorks;
+  const flow = html(<ProcessFlow how={how} />);
+  const rows = flow.split('class="process-step ').slice(1);
+  // One word per paper, in step order: each must sit in its own step's row and nowhere else.
+  const papers = [how.scene.enquiry.title, how.scene.phone.title, how.scene.fee.title, how.scene.document.title, how.scene.dispatch.label];
+
+  it('puts each step paper in its own step row, right beside that step text, in step order', () => {
+    expect(rows).toHaveLength(how.steps.length);
+    for (const [i, row] of rows.entries()) {
+      expect(row).toContain(esc(how.steps[i]?.title ?? ''));
+      for (const [j, word] of papers.entries()) {
+        if (i === j) expect(row).toContain(`>${esc(word)}<`);
+        else expect(row).not.toContain(`>${esc(word)}<`);
+      }
+    }
+  });
+
+  it('zig-zags from lg by who acts: You rows text left and paper right, Our team rows swapped', () => {
+    for (const [i, row] of rows.entries()) {
+      const text = /class="journey-text [^"]*"/.exec(row)?.[0] ?? '';
+      const side = i % 2 === 0 ? 'right' : 'left';
+      expect(text).toContain(i % 2 === 0 ? 'lg:col-start-1' : 'lg:col-start-3');
+      expect(how.steps[i]?.by).toBe(i % 2 === 0 ? 'You' : 'Our team');
+      expect(row).toMatch(new RegExp(`--fx:${side === 'left' ? '-0.8' : '0.8'}`));
+    }
+  });
+
+  it('keeps step text real and in an ordered list; papers, cord and eyelets decorative', () => {
+    expect(flow.match(/<ol[ >]/g)).toHaveLength(1);
+    expect(flow.match(/<h3 /g)).toHaveLength(how.steps.length);
+    for (const cls of ['journey-paper', 'journey-node', 'journey-track', 'journey-cord', 'journey-aglet']) {
+      for (const m of flow.matchAll(new RegExp(`<[a-z]+ [^>]*class="${cls}[ "][^>]*>`, 'g'))) expect(m[0], cls).toContain('aria-hidden="true"');
+    }
+    expect(flow).not.toMatch(/journey-text[^"]*"[^>]*aria-hidden/);
+    // Every step names who acts, right above its title.
+    for (const step of how.steps) expect(flow).toMatch(new RegExp(`>${esc(step.by)}</p><h3 `));
+    // Plain punched eyelets: no step numbers, numbered badges or icons on the cord (docs/11 A2 5).
+    expect(flow.match(/class="journey-node [^"]*"><span class="journey-hole [^"]*"><\/span><\/span>/g)).toHaveLength(how.steps.length);
+    expect(flow).not.toMatch(/>\s*0?[1-9]\s*</);
+  });
+
+  it('scrolls without pinning: each row has its own timeline and the cord follows the list', () => {
+    const css = read('src/styles/home.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(css).not.toMatch(/journey-pin|320svh|journey-desk/);
+    expect(css).toMatch(/\.journey \{\s*view-timeline: --journey block;/);
+    expect(css).toMatch(/\.journey-cord \{\s*animation: grow-y linear both;\s*animation-timeline: --journey;\s*animation-range: entry 50% exit 50%;/);
+    expect(css).toMatch(/\.journey-row \{\s*view-timeline: --row block;/);
+  });
+});
+
 describe('dual-tone icons', () => {
   it('gives each of the 8 services its own decorative glyph', () => {
     const glyphs = SERVICE_KEYS.map((key) => html(<ServiceIcon serviceKey={key} />));

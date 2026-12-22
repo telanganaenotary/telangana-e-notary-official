@@ -61,9 +61,12 @@
     scale: 0.6;
   }
 }
-@keyframes j-step {
+@keyframes j-drift {
   from {
-    opacity: 0.7;
+    transform: translateY(var(--drift, 0));
+  }
+  to {
+    transform: translateY(calc(var(--drift, 0) * -1));
   }
 }
 
@@ -777,11 +780,8 @@
     mask: url("/brand/pattern/grain.svg") repeat;
     pointer-events: none;
   }
-  .journey-desk {
-    container-type: inline-size;
-  }
   .journey-art {
-    position: absolute;
+    position: relative;
     --t0: 0;
     --t1: 0.42;
   }
@@ -793,33 +793,40 @@
     stroke-dasharray: 1;
     stroke-dashoffset: 0;
   }
-  /* Treasury-tag cord: a twisted teal string (diagonal stripes on a 3 px strip), threaded through a
-     punched hole per step. The hole shows a teal eyelet once its step is reached. */
+  /* Spine: a faint dashed track under a twisted teal treasury-tag cord (diagonal stripes on a 3 px
+     strip). At rest the cord is fully threaded. */
+  .journey-track {
+    background: repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.22) 0 4px, transparent 4px 10px);
+  }
   .journey-cord {
     background: repeating-linear-gradient(160deg, var(--color-teal-300) 0 2px, var(--color-teal-700) 2px 3.5px);
     border-radius: 2px;
     transform-origin: center top;
   }
+  /* Punched eyelet: a pressed metal ring, open in the middle so the cord shows through the hole. */
+  .journey-hole {
+    background: radial-gradient(
+      circle closest-side,
+      transparent 0 46%,
+      rgb(4 12 22 / 0.7) 50%,
+      var(--color-navy-100) 56%,
+      var(--color-white) 68%,
+      #9fb0c2 86%,
+      rgb(4 12 22 / 0.55) 100%
+    );
+    box-shadow: 0 1px 2px rgb(4 12 22 / 0.6);
+  }
+  /* Once the cord arrives, a thin teal ring settles round the eyelet. */
   .journey-hole::after {
     content: "";
     position: absolute;
-    inset: 4px;
+    inset: -5px;
     border-radius: 9999px;
-    background: var(--color-teal-300);
+    border: 1px solid rgb(45 212 191 / 0.55);
   }
   .journey-aglet {
     background: linear-gradient(90deg, var(--color-navy-100), var(--color-white) 45%, var(--color-navy-100));
     box-shadow: 0 1px 2px rgb(4 12 22 / 0.5);
-  }
-  /* Short cord between the first hole and the top tip. */
-  .journey-tail-up::after {
-    content: "";
-    position: absolute;
-    top: 100%;
-    left: 2px;
-    width: 3px;
-    height: 0.625rem;
-    background: repeating-linear-gradient(160deg, var(--color-teal-300) 0 2px, var(--color-teal-700) 2px 3.5px);
   }
 
   /* NRI card: deep navy with teal light rising from the lower right. White text stays >= 12:1. */
@@ -1062,97 +1069,61 @@
     }
   }
   @supports (animation-timeline: view()) {
-    /* ---- How it works, "The file moves" (A8, PAGE_PLAN-08). The base rules pick each part's
-       keyframes; the two modes below give the timeline and the window. A part's window is its step
-       `--i` plus `--t0`..`--t1` (0-1 within the step), so every paper lands, is written on and
-       stamped in step order. ---- */
+    /* ---- How it works, "The file moves" (A8, PAGE_PLAN-08; owner redesign 2026-12). Nothing pins.
+       Each step row is its own view timeline (--row). A part's window inside it is --t0..--t1
+       (0-1), mapped to cover 12 %-45 %, so a row's paper is complete just before the row's centre
+       reaches the middle of the screen. The cord follows the whole list (--journey) with its tip at
+       mid-screen, so it reaches each eyelet as that row's paper finishes. ---- */
+    .journey {
+      view-timeline: --journey block;
+    }
+    .journey-cord {
+      animation: grow-y linear both;
+      animation-timeline: --journey;
+      animation-range: entry 50% exit 50%;
+    }
+    .journey-row {
+      view-timeline: --row block;
+    }
+    .journey-text {
+      animation: reveal-up linear both;
+      animation-timeline: --row;
+      animation-range: entry 5% cover 30%;
+    }
     .journey-art {
       animation: j-arrive var(--ease-out) both;
     }
-    .journey-desk .j-ink {
+    .journey-row .j-ink {
       animation: ink-in linear both;
     }
-    .journey-desk .j-pop {
+    .journey-row .j-pop {
       animation: j-pop var(--ease-out) both;
     }
-    .journey-desk .j-fade {
+    .journey-row .j-fade {
       animation: fade-in linear both;
     }
-    .journey-desk .j-stamp {
+    .journey-row .j-stamp {
       animation: stamp linear both;
     }
-    .process-step {
-      --t0: 0;
-      --t1: 0.08;
-    }
     .journey-hole::after {
-      --t0: 0;
-      --t1: 0.1;
+      --t0: 0.84;
+      --t1: 1;
       animation: j-pop var(--ease-out) both;
     }
-    .journey-cord {
-      --t0: 0.62;
-      --t1: 1;
-      animation: grow-y linear both;
+    .journey-row :is(.journey-art, .j-ink, .j-pop, .j-fade, .j-stamp),
+    .journey-row .journey-hole::after {
+      animation-timeline: --row;
+      animation-range:
+        cover calc(12% + var(--t0, 0) * 33%)
+        cover calc(12% + var(--t1, 1) * 33%);
     }
-    .journey-cord-end {
-      --t0: 0.1;
-      --t1: 0.3;
-    }
-
-    /* Pinned (desktop with room): steps and desk stay under the 64 px header for 220 svh of
-       scroll. The window maps each step to 21 % of the contain range, starting 14 % before the pin
-       so the first paper lands while the heading is still in view; the last is done by 91 %. */
-    @media (min-width: 64rem) and (min-height: 45rem) {
-      .journey {
-        height: 320svh;
-        view-timeline: --journey block;
-      }
-      .journey-pin {
-        position: sticky;
-        top: 4rem;
-        display: flex;
-        align-items: center;
-        height: calc(100svh - 4rem);
-      }
-      .process-step {
-        animation: j-step linear both;
-      }
-      .journey :is(.journey-art, .j-ink, .j-pop, .j-fade, .j-stamp, .process-step, .journey-cord),
-      .journey .journey-hole::after {
-        animation-timeline: --journey;
-        animation-range:
-          contain calc(-14% + (var(--i, 0) + var(--t0, 0)) * 21%)
-          contain calc(-14% + (var(--i, 0) + var(--t1, 1)) * 21%);
-      }
-    }
-
-    /* Not pinned (phones, tablets, short windows): the desk assembles while it crosses the
-       viewport (done when its centre reaches mid-screen); each step reveals on its own view. */
-    @media (max-width: 63.99rem), (max-height: 44.99rem) {
-      .journey-desk {
-        view-timeline: --journey block;
-      }
-      .journey-desk :is(.journey-art, .j-ink, .j-pop, .j-fade, .j-stamp) {
-        animation-timeline: --journey;
-        animation-range:
-          cover calc(12% + (var(--i, 0) + var(--t0, 0)) * 8%)
-          cover calc(12% + (var(--i, 0) + var(--t1, 1)) * 8%);
-      }
-      .process-step {
-        view-timeline: --step block;
-        animation: reveal-up linear both;
-        animation-timeline: view();
-        animation-range: entry 5% cover 25%;
-      }
-      .journey-hole::after {
-        animation-timeline: --step;
-        animation-range: cover 22% cover 32%;
-      }
-      .journey-cord {
-        animation-timeline: --step;
-        animation-range: cover 30% cover 60%;
-      }
+    /* Depth: over a row's whole pass, its paper drifts up a little faster than the page, on its
+       own wrapper layer (the landing owns translate / rotate). */
+    .journey-drift {
+      --drift: 2.25rem;
+      animation: j-drift linear both;
+      animation-timeline: --row;
+      animation-range: cover 0% cover 100%;
     }
 
     /* Audience desk scene: every layer follows the scene's own view timeline. The card and the
@@ -1248,8 +1219,9 @@
   .desk-glow,
   .hero-copy,
   .journey-art,
-  .journey-desk *,
-  .process-step,
+  .journey-paper *,
+  .journey-drift,
+  .journey-text,
   .journey-cord,
   .journey-hole::after,
   .desk-scene *,
@@ -1263,12 +1235,5 @@
   .desk-tick,
   .j-ink {
     stroke-dashoffset: 0;
-  }
-  .journey {
-    height: auto !important;
-  }
-  .journey-pin {
-    position: static !important;
-    height: auto !important;
   }
 }
