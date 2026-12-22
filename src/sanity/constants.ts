@@ -5,7 +5,7 @@ import { SERVICE_KEYS, coreServiceDocId } from "../lib/domain/services/keys";
 
 export const CORE_SERVICE_TYPE = "coreService";
 
-/** The 8 fixed document IDs, in canonical SERVICE_KEYS order: coreService-<serviceKey>. */
+/** The 9 fixed document IDs, in canonical SERVICE_KEYS order: coreService-<serviceKey>. */
 export const CORE_SERVICE_DOC_IDS = SERVICE_KEYS.map(coreServiceDocId);
 
 /** Built-in document actions removed for coreService (docs/03 §2.4). */

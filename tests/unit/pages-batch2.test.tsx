@@ -64,15 +64,27 @@ describe('home (T9.22 to T9.24, docs/11 Amendment A2)', () => {
     }
   });
 
-  it('shows the 8 service cards in fixed order, each with its own icon and link', () => {
-    expect(count(out, '<article')).toBe(8 + 2); // 8 service cards + 2 audience cards
+  it('shows the 9 service cards in fixed order, each with its own icon and link', () => {
+    expect(count(out, '<article')).toBe(9 + 2); // 9 service cards + 2 audience cards
     const positions = SERVICE_KEYS.map((key) => out.indexOf(`href="/services/${key}"`));
     expect(positions.every((p) => p > 0)).toBe(true);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
     const icons = SERVICE_KEYS.map((key) => out.indexOf(`data-icon="${key}"`, out.indexOf('id="home-services"')));
     expect(icons.every((p) => p > 0)).toBe(true);
     expect([...icons].sort((a, b) => a - b)).toEqual(icons);
-    expect(count(out, esc(dict.servicesStatic.ui.card.cta))).toBe(8);
+    // Each home card has its own action cue; the generic one stays on /services only.
+    const desk = out.slice(out.indexOf('id="home-services"'), out.indexOf('id="home-how"'));
+    for (const key of SERVICE_KEYS) {
+      const start = desk.lastIndexOf('<article', desk.indexOf(`href="/services/${key}"`));
+      const card = desk.slice(start, desk.indexOf('</article>', start));
+      expect(card, key).toMatch(new RegExp(`<span[^>]*>${esc(home.services.ctas[key])}<svg`));
+    }
+    expect(desk).not.toContain(esc(dict.servicesStatic.ui.card.cta));
+  });
+
+  it('renders the home cards on the paper surface', () => {
+    const desk = out.slice(out.indexOf('id="home-services"'), out.indexOf('id="home-how"'));
+    expect(count(desk, 'bg-paper')).toBe(9);
   });
 
   it('uses no template numerals: no 01/02 serials and no numbered step badges (A5: only the two hero ledger serials)', () => {
@@ -133,7 +145,7 @@ describe('home (T9.22 to T9.24, docs/11 Amendment A2)', () => {
     // Service-card art is decorative too (the card title names the service): alt="", lazy, sized.
     const imgs = out.match(/<img[^>]*>/g) ?? [];
     const cardArt = imgs.filter((tag) => tag.includes('src="/media/services/'));
-    expect(cardArt).toHaveLength(8);
+    expect(cardArt).toHaveLength(9);
     for (const tag of cardArt) {
       expect(tag).toContain('alt=""');
       expect(tag).toMatch(/loading="lazy"/);
@@ -204,10 +216,13 @@ describe('home (T9.22 to T9.24, docs/11 Amendment A2)', () => {
 describe('services index (T9.25, T9.26)', () => {
   const out = html(renderServicesIndex({ lang, services }));
 
-  it('has breadcrumbs, one H1, the intro and all 8 cards', () => {
+  it('has breadcrumbs, one H1, the intro and all 9 cards', () => {
     expect(count(out, /<h1[ >]/g)).toBe(1);
     expect(out).toContain(esc(dict.servicesStatic.index.intro));
-    expect(count(out, '<article')).toBe(8);
+    expect(count(out, '<article')).toBe(9);
+    // /services keeps the default card: generic CTA, white surface.
+    expect(count(out, esc(dict.servicesStatic.ui.card.cta))).toBe(9);
+    expect(out).not.toContain('bg-paper');
     expect(out).toContain('aria-current="page"');
     expect(ldTypes(out)).toEqual(['BreadcrumbList']);
   });

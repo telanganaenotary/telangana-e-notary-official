@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { SERVICE_KEYS } from "./keys";
 
-// Content contract for the 8 core services (docs/03 A3). Mirrors the Sanity schema limits in
+// Content contract for the 9 core services (docs/03 A3). Mirrors the Sanity schema limits in
 // src/sanity/schemaTypes/**. Pure Zod: importable by the fallback, the merge and the adapters.
 // Relative imports only, so `sanity exec` can load this module without path aliases.
 
@@ -69,7 +69,7 @@ export const CoreServiceContent = z.strictObject({
   faqs: z.array(FaqItem).max(12),
   isActive: z.boolean(),
   pausedMessage: z.string().max(160).optional(),
-  displayOrder: z.number().int().min(1).max(8),
+  displayOrder: z.number().int().min(1).max(SERVICE_KEYS.length),
   seo: z.strictObject({
     title: z.string().max(60).optional(),
     description: z.string().max(160).optional(),

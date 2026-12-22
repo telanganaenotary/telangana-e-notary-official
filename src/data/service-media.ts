@@ -1,6 +1,6 @@
 import type { ServiceKey } from "@/lib/domain/services/keys";
 
-// Card artwork for the 8 core services on the home page (docs/11 Amendment A2).
+// Card artwork for the 9 core services on the home page (docs/11 Amendment A2).
 //
 // Each card shows a static, hand-drawn SVG flat-lay scene from public/media/services/, loaded as a
 // plain lazy <img> (no next/image, no /_next/image, tech.md §8). To switch a card to a real photo,
@@ -33,4 +33,5 @@ export const SERVICE_ART: Readonly<Record<ServiceKey, ServiceArt>> = {
   "legal-suggestion": svg("legal-suggestion"),
   "hire-an-advocate": svg("hire-an-advocate"),
   "advocate-notice": svg("advocate-notice"),
+  "pan-card": svg("pan-card"),
 };

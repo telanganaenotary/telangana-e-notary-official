@@ -199,7 +199,13 @@ export interface HomeDictionary {
       motion: { pause: string; play: string };
     };
   };
-  services: { heading: string; intro: string; viewAll: NavLink };
+  services: {
+    heading: string;
+    intro: string;
+    viewAll: NavLink;
+    /** Visual CTA cue per home service card (not a separate link: the card title is the link). */
+    ctas: Readonly<Record<ServiceKey, string>>;
+  };
   finder: {
     heading: string;
     body: string;
@@ -672,6 +678,17 @@ export interface FormsDictionary {
     publicNoticeTopic: Options<"name_change" | "lost_document" | "property_title_objection" | "partnership_change" | "other">;
     recipientType: Options<"individual" | "business" | "government_body">;
     publication: Options<"telugu_daily" | "english_daily" | "both" | "advise_me">;
+  };
+
+  /** NSDL PAN support (9th service). Option keys mirror PAN_* in the enquiry schema. */
+  pan: {
+    fields: Fields<"requestType" | "applicantType" | "businessType" | "detailsToCorrect" | "notes">;
+    requestType: Options<"new_pan" | "correction">;
+    applicantType: Options<"individual" | "business">;
+    businessType: Options<"company" | "firm_llp" | "trust" | "huf" | "society_association" | "other">;
+    detailsToCorrect: Options<"name" | "dob_or_registration" | "fathers_name" | "address" | "photo_signature" | "contact_details">;
+    /** Shown above the fields: support and guidance only, never an OTP or ID number. */
+    guidanceNote: string;
   };
 
   /** Shown after a 200. `{ref}` is the reference. */

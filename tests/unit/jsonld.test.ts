@@ -51,15 +51,15 @@ function typesIn(value: unknown, out: string[] = []): string[] {
 describe('allPublicPaths (T9.1)', () => {
   const paths = allPublicPaths();
 
-  it('lists exactly the 64 public URLs of docs/06 section 1, without duplicates', () => {
-    expect(paths).toHaveLength(64);
-    expect(new Set(paths).size).toBe(64);
+  it('lists exactly the 65 public URLs of docs/06 section 1, without duplicates', () => {
+    expect(paths).toHaveLength(65);
+    expect(new Set(paths).size).toBe(65);
   });
 
   it('breaks down per route family as in the docs/06 table', () => {
     const count = (re: RegExp) => paths.filter((p) => re.test(p)).length;
     expect(paths.filter((p) => ['/', '/about', '/contact', '/nri-services', '/services', '/documents', '/meeseva-checklist'].includes(p))).toHaveLength(7);
-    expect(count(/^\/services\/[^/]+$/)).toBe(8);
+    expect(count(/^\/services\/[^/]+$/)).toBe(9);
     expect(count(/^\/documents\/[^/]+$/)).toBe(4);
     expect(count(/^\/documents\/[^/]+\/[^/]+$/)).toBe(30);
     expect(count(/^\/meeseva-checklist\/[^/]+$/)).toBe(9);
@@ -131,7 +131,7 @@ describe('JSON-LD builders (T9.3)', () => {
     expect(b['address']).toMatchObject({ '@type': 'PostalAddress', addressRegion: 'Telangana', addressCountry: 'IN' });
     const hours = b['openingHoursSpecification'] as { dayOfWeek: string[]; opens: string; closes: string }[];
     expect(hours[0]?.dayOfWeek).toHaveLength(6);
-    expect(hours[0]).toMatchObject({ opens: '10:00', closes: '19:00' });
+    expect(hours[0]).toMatchObject({ opens: '10:00', closes: '20:00' });
   });
 
   it('omits telephone while BUSINESS_PHONE_E164 is not declared, and includes it once it is', () => {

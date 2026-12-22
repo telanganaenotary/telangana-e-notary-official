@@ -43,7 +43,7 @@ export const meesevaDepartmentPath = (id: MeeSevaDepartmentId): string => `${STA
 export const legalPath = (slug: LegalSlug): string => `/legal/${slug}`;
 
 /**
- * Every indexable URL path (64 at launch, docs/06 1), in the order of the docs/06 1 table.
+ * Every indexable URL path (65 at launch, docs/06 1), in the order of the docs/06 1 table.
  * Never includes /studio or /api. Used by the sitemap and the tests.
  */
 export function allPublicPaths(): string[] {

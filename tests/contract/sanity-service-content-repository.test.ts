@@ -65,7 +65,7 @@ describe('SanityServiceContentRepository caching and degradation', () => {
     fetchMock.mockRejectedValue(Object.assign(new Error('boom https://x'), { statusCode: 503 }));
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const list = await new SanityServiceContentRepository().listAll();
-    expect(list).toHaveLength(8);
+    expect(list).toHaveLength(9);
     expect(list.every((s) => s.source === 'fallback')).toBe(true);
     expect(cacheLife.mock.calls).toEqual([['minutes']]);
     const logged = warn.mock.calls.map((c) => String(c[0])).join('\n');
@@ -85,7 +85,7 @@ describe('SanityServiceContentRepository caching and degradation', () => {
     fetchMock.mockResolvedValue(sanityDocs({ affidavit: { title: 'x', shortDescription: 'PRIVATE-TEXT' } }));
     const list = await new SanityServiceContentRepository().listAll();
     expect(list.find((s) => s.key === 'affidavit')?.source).toBe('fallback');
-    expect(list.filter((s) => s.source === 'sanity')).toHaveLength(7);
+    expect(list.filter((s) => s.source === 'sanity')).toHaveLength(8);
     expect(cacheLife.mock.calls).toEqual([['days']]);
     const lines = warn.mock.calls.map((c) => String(c[0]));
     expect(lines.some((l) => l.includes('sanity.coreService.invalid') && l.includes('"service":"affidavit"'))).toBe(true);

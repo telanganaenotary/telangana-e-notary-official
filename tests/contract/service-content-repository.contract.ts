@@ -18,9 +18,9 @@ export interface PausedVariant {
  */
 export function describeServiceContentRepository(name: string, makeRepo: MakeRepo, paused?: PausedVariant): void {
   describe(`ServiceContentRepository contract: ${name}`, () => {
-    it('listAll returns exactly 8 valid entries, one per service key', async () => {
+    it('listAll returns exactly 9 valid entries, one per service key', async () => {
       const list = await (await makeRepo()).listAll();
-      expect(list).toHaveLength(8);
+      expect(list).toHaveLength(9);
       expect([...list.map((s) => s.key)].sort()).toEqual([...SERVICE_KEYS].sort());
       for (const service of list) {
         const result = CoreServiceContent.safeParse(service);
@@ -64,7 +64,7 @@ export function describeServiceContentRepository(name: string, makeRepo: MakeRep
       it('includes paused services in listAll and getByKey', async () => {
         const repo = await paused.make();
         const list = await repo.listAll();
-        expect(list).toHaveLength(8);
+        expect(list).toHaveLength(9);
         expect(list.find((s) => s.key === paused.key)?.isActive).toBe(false);
         expect((await repo.getByKey(paused.key))?.isActive).toBe(false);
       });

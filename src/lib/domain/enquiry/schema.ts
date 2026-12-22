@@ -412,6 +412,68 @@ export const AdvocateNoticeDetails = obj({
   ),
 });
 
+// ---------------------------------------------------------------------------------------------
+// 9. pan-card: NSDL (Protean) PAN support and guidance (owner request 2026-12). Only a new PAN or a
+//    correction, for an individual or a business. Never a PAN, Aadhaar or OTP value: the free-text
+//    notes reject PAN-like and Aadhaar-like values through `Text`, and no other field takes text.
+// ---------------------------------------------------------------------------------------------
+
+export const PAN_REQUEST_TYPES = ["new_pan", "correction"] as const;
+export const PAN_APPLICANT_TYPES = ["individual", "business"] as const;
+export const PAN_BUSINESS_TYPES = ["company", "firm_llp", "trust", "huf", "society_association", "other"] as const;
+export const PAN_CORRECTION_FIELDS = [
+  "name",
+  "dob_or_registration",
+  "fathers_name",
+  "address",
+  "photo_signature",
+  "contact_details",
+] as const;
+/** Details that exist only on an individual's PAN record. */
+export const PAN_INDIVIDUAL_ONLY_FIELDS = ["fathers_name", "photo_signature"] as const satisfies readonly (typeof PAN_CORRECTION_FIELDS)[number][];
+
+interface PanCardInput {
+  readonly requestType: (typeof PAN_REQUEST_TYPES)[number];
+  readonly applicantType: (typeof PAN_APPLICANT_TYPES)[number];
+  readonly businessType?: string | undefined;
+  readonly detailsToCorrect?: readonly string[] | undefined;
+}
+
+/**
+ * Cross-field rules: a business names its type (an individual sends none); a correction names at
+ * least one detail (a new PAN sends none); a business cannot correct individual-only details.
+ */
+export function panCardRules(details: PanCardInput, ctx: z.RefinementCtx): void {
+  const issue = (path: string, message: ErrorKey) => ctx.addIssue({ code: "custom", path: [path], message });
+
+  if (details.applicantType === "business" && details.businessType === undefined) issue("businessType", "errors.field.required");
+  if (details.applicantType === "individual" && details.businessType !== undefined) issue("businessType", "errors.field.invalid");
+
+  const fields = details.detailsToCorrect;
+  if (details.requestType === "correction" && (fields === undefined || fields.length === 0)) {
+    issue("detailsToCorrect", "errors.field.required");
+  }
+  if (details.requestType === "new_pan" && fields !== undefined) issue("detailsToCorrect", "errors.field.invalid");
+  if (
+    details.applicantType === "business" &&
+    fields?.some((field) => (PAN_INDIVIDUAL_ONLY_FIELDS as readonly string[]).includes(field))
+  ) {
+    issue("detailsToCorrect", "errors.field.invalid");
+  }
+}
+
+export const PanCardDetails = obj({
+  requestType: oneOf(PAN_REQUEST_TYPES),
+  applicantType: oneOf(PAN_APPLICANT_TYPES),
+  businessType: oneOf(PAN_BUSINESS_TYPES).optional(),
+  detailsToCorrect: z
+    .array(oneOf(PAN_CORRECTION_FIELDS), INVALID)
+    .max(PAN_CORRECTION_FIELDS.length, INVALID)
+    .refine((list) => new Set(list).size === list.length, INVALID)
+    .optional(),
+  notes: Text(0, 500, { multiline: true }).optional(),
+}).superRefine(panCardRules);
+
 /**
  * `notarise-now` is in person only. A person in India must pick a date and a slot. A person abroad
  * may leave both out (the office calls back in the chosen IST window), but if one is given the other
@@ -447,6 +509,7 @@ export const EnquiryRequest = z.discriminatedUnion(
     obj({ service: z.literal("legal-suggestion"), ...envelope, details: LegalSuggestionDetails }),
     obj({ service: z.literal("hire-an-advocate"), ...envelope, details: HireAdvocateDetails }),
     obj({ service: z.literal("advocate-notice"), ...envelope, details: AdvocateNoticeDetails }),
+    obj({ service: z.literal("pan-card"), ...envelope, details: PanCardDetails }),
   ],
   INVALID,
 );
@@ -465,6 +528,7 @@ export type MeeSevaDetails = z.output<typeof MeeSevaDetails>;
 export type LegalSuggestionDetails = z.output<typeof LegalSuggestionDetails>;
 export type HireAdvocateDetails = z.output<typeof HireAdvocateDetails>;
 export type AdvocateNoticeDetails = z.output<typeof AdvocateNoticeDetails>;
+export type PanCardDetails = z.output<typeof PanCardDetails>;
 export type Contact = z.output<typeof Contact>;
 export type Consent = z.output<typeof Consent>;
 

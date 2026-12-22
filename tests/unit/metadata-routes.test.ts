@@ -34,11 +34,11 @@ describe('robots.ts (T9.41)', async () => {
 describe('sitemap.ts (T9.42)', async () => {
   const { default: sitemap } = await import('@/app/sitemap');
 
-  it('lists exactly the 64 public URLs, absolute and unique, never /studio or /api', async () => {
+  it('lists exactly the 65 public URLs, absolute and unique, never /studio or /api', async () => {
     const entries = await sitemap();
     const urls = entries.map((e) => e.url);
-    expect(urls).toHaveLength(64);
-    expect(new Set(urls).size).toBe(64);
+    expect(urls).toHaveLength(65);
+    expect(new Set(urls).size).toBe(65);
     expect(urls).toEqual(allPublicPaths().map(absoluteUrl));
     for (const url of urls) {
       expect(url.startsWith('http')).toBe(true);
@@ -64,8 +64,9 @@ describe('sitemap.ts (T9.42)', async () => {
       const at = (path: string) => entries.find((e) => e.url === absoluteUrl(path))?.lastModified;
       expect(at('/services/e-bond-paper')).toEqual(new Date('2026-12-10T08:00:00Z'));
       expect(at('/services/advocate-notice')).toEqual(new Date('2026-12-17T08:00:00Z'));
-      expect(at('/')).toEqual(new Date('2026-12-17T08:00:00Z'));
-      expect(at('/services')).toEqual(new Date('2026-12-17T08:00:00Z'));
+      expect(at('/services/pan-card')).toEqual(new Date('2026-12-18T08:00:00Z'));
+      expect(at('/')).toEqual(new Date('2026-12-18T08:00:00Z'));
+      expect(at('/services')).toEqual(new Date('2026-12-18T08:00:00Z'));
       expect(at('/about')).toBeUndefined();
       expect(at('/legal/privacy')).toBeUndefined();
     } finally {

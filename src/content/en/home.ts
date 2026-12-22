@@ -15,17 +15,21 @@ export const home = {
       "Remote help with stamp paper, affidavits, deeds, agreements, notary appointments and MeeSeva paperwork for working professionals across Telangana and NRIs abroad.",
   },
 
-  // TODO(owner): confirm the "prepared remotely" wording and the in-person notarisation sentence
-  // (docs/05: any mention of notarisation must say it happens in person before a Notary).
+  // Client-confirmed H1 (2026-12-22, docs/11 Amendment A9), set in sentence case. "Doorstep" means
+  // delivery only: signing and notarisation happen in person at a place and time agreed with the
+  // customer, and hard copies go to addresses in India (legal/service-delivery.ts).
   hero: {
     eyebrow: "Across Telangana & for NRIs worldwide",
     // The H1 size in hero.tsx (H1_SIZE) is fitted to `titleHighlight`; re-measure it if either changes.
-    title: "Telangana legal paperwork, prepared remotely.",
-    titleHighlight: "prepared remotely.",
+    // U+00A0 before the en dash keeps the dash on the line with "paperwork"; it looks identical.
+    title: "Telangana legal paperwork\u00a0\u2013 at your doorstep.",
+    titleHighlight: "at your doorstep.",
     // One sentence: the request steps (enquiry, call-back, payment, delivery) are on the File
-    // movement note beside it (PAGE_PLAN-07 T3).
+    // movement note beside it (PAGE_PLAN-07 T3). It names the carrier, so "doorstep" is a concrete
+    // promise; MeeSeva help is left out because it is not delivered. Client-approved 2026-12-22,
+    // with the price ending in place of the suggested "professional, trustworthy" line (docs/11 A9).
     subline:
-      "Stamp paper, affidavits, deeds and MeeSeva paperwork for busy professionals and NRIs who cannot visit an office.",
+      "Stamp paper, affidavits, deeds and agreements, arranged over a call and sent to you by India Speed Post or courier, with the price confirmed before you pay.",
     // Shown as a note under the CTAs, above the fold on phones. docs/05: in person.
     notarisationNote: "Any notarisation is done in person before a Notary.",
     primaryCta: { label: "Explore services", href: "/services" },
@@ -34,7 +38,7 @@ export const home = {
       // U+2011 (non-breaking hyphen) keeps "call-back" on one line; it looks identical.
       { icon: "callback", label: "Phone & WhatsApp call\u2011back" },
       { icon: "payment", label: "Secure Razorpay payment link" },
-      { icon: "delivery", label: "Soft copy & Speed Post delivery" },
+      { icon: "delivery", label: "Speed Post or courier delivery, charged extra" },
     ],
     lifecycle: {
       label: "File movement",
@@ -75,8 +79,20 @@ export const home = {
   services: {
     heading: "Services handled end-to-end",
     intro:
-      "Eight services, each with a plain note on what we do, which papers we need and how fees work. Stamp duty is always shown at its government face value.",
-    viewAll: { label: "Compare all 8 services and fees", href: "/services" },
+      "Nine services, each with a plain note on what we do, which papers we need and how fees work. Stamp duty is always shown at its government face value.",
+    viewAll: { label: "Compare all 9 services and fees", href: "/services" },
+    // One action per card (owner request, 2026-12). /services keeps the generic "Start request".
+    ctas: {
+      "e-bond-paper": "Request stamp paper",
+      "notarise-now": "Book an appointment",
+      "document-drafting": "Request a draft",
+      affidavit: "Request an affidavit",
+      "meeseva-application": "Check your documents",
+      "legal-suggestion": "Request a consultation",
+      "hire-an-advocate": "Send a request",
+      "advocate-notice": "Request a notice",
+      "pan-card": "Get PAN support",
+    },
   },
 
   finder: {
@@ -103,7 +119,8 @@ export const home = {
   // amounts. TODO(owner): confirm the stamp text "CHECKED" (docs/11 §10.3 approved list).
   howItWorks: {
     eyebrow: "How it works",
-    heading: "From online enquiry to doorstep delivery",
+    // Not "doorstep": the hero H1 already says it (docs/11 A9).
+    heading: "From online enquiry to your door",
     intro:
       "You know the scope and the price before you pay. When a document needs notarisation, you sign in person before a Notary appointed under the Notaries Act, 1952, at a place and time we confirm with you.",
     steps: [
@@ -185,7 +202,8 @@ export const home = {
       points: [
         "WhatsApp call-back in your time zone",
         "Affidavits, powers of attorney and relinquishment deeds",
-        "Razorpay payment link and courier delivery",
+        // Hard copies ship to addresses in India only (legal/service-delivery.ts, docs/11 A9).
+        "Razorpay payment link; hard copy to an address in India",
       ],
       cta: { label: "Explore NRI services", href: "/nri-services" },
       photoAlt: "A person abroad on a video call about their documents",

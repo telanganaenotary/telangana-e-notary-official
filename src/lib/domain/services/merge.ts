@@ -2,7 +2,7 @@ import { CoreServiceContent } from "./content-schema";
 import { SERVICE_KEYS, type ServiceKey } from "./keys";
 
 // Merge of Sanity documents with the static fallback (docs/03 A3 rule 3). Pure: no I/O, no logging.
-// Always returns exactly 8 services, so even a Sanity dataset edited through the API cannot break a page.
+// Always returns exactly 9 services, so even a Sanity dataset edited through the API cannot break a page.
 //   valid document      -> used as is, source 'sanity'
 //   missing or invalid  -> fallback entry, source 'fallback', and one issue for the caller to log
 // Issues carry Zod paths only, never field values (docs/01 A4.3).
@@ -18,7 +18,7 @@ export interface MergeIssue {
 }
 
 export interface MergeResult {
-  /** Exactly 8 entries, sorted by displayOrder, then SERVICE_KEYS order. */
+  /** Exactly 9 entries, sorted by displayOrder, then SERVICE_KEYS order. */
   readonly services: readonly CoreServiceContent[];
   readonly issues: readonly MergeIssue[];
 }

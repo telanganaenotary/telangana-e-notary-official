@@ -16,7 +16,7 @@ export const contact = {
     heading: "Office",
     addressLabel: "Address",
     hoursLabel: "Support hours",
-    hoursValue: "Monday to Saturday, 10:00 to 19:00 IST",
+    hoursValue: "Monday to Saturday, 10:00 AM to 8:00 PM IST",
     pinLabel: "PIN code",
   },
   emails: {

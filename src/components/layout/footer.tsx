@@ -4,7 +4,6 @@ import { SERVICE_KEYS, serviceHref } from "@/lib/domain/services/keys";
 import { GuillocheDivider } from "@/components/ui/guilloche";
 import { Container } from "./container";
 import { SealRing } from "./seal-ring";
-import { SignatureStroke } from "./signature-stroke";
 import { FooterWordmark } from "./wordmark";
 
 // Footer (docs/02 §4.1, docs/11 §6): navy surface with services, documents, legal, support hours and
@@ -13,8 +12,7 @@ import { FooterWordmark } from "./wordmark";
 // data-surface="dark" switches the focus ring to teal-300 (globals.css).
 //
 // Decorative layer (all aria-hidden, docs/11 §6): guilloche band on the top edge, the seal with a
-// text ring that turns with the page scroll, a signature stroke that draws beside the copyright,
-// and the oversized wordmark that rises into view at the bottom. All copy below is unchanged.
+// text ring that turns with the page scroll, and the oversized wordmark that rises into view at the bottom. All copy below is unchanged.
 // Text colours: navy-100 on navy-900 (12.6:1) and white on navy-900 (14.8:1).
 
 interface FooterProps {
@@ -87,13 +85,13 @@ export function Footer({ dict, serviceLabels, email, sealRingText }: FooterProps
 
         <section
           aria-labelledby="footer-disclaimer"
-          className="mt-12 grid gap-8 border-t border-navy-800 pt-8 text-small lg:grid-cols-12 lg:gap-8"
+          className="mt-12 flex flex-col gap-6 border-t border-navy-800 pt-8 text-small lg:flex-row lg:items-end lg:justify-between lg:gap-12"
         >
-          <div className="lg:col-span-8">
+          <div className="lg:flex-1">
             <h2 id="footer-disclaimer" className={HEADING}>
               {dict.disclaimerHeading}
             </h2>
-            <div className="mt-3 flex max-w-prose flex-col gap-3">
+            <div className="mt-3 flex flex-col gap-3">
               {dict.disclaimer.map((p) => (
                 <p key={p}>{p}</p>
               ))}
@@ -104,10 +102,7 @@ export function Footer({ dict, serviceLabels, email, sealRingText }: FooterProps
               </p>
             </div>
           </div>
-          <div className="flex flex-col items-start gap-2 lg:col-span-4 lg:items-end lg:justify-end">
-            <SignatureStroke late className="h-auto w-40 md:w-48" />
-            <p>{dict.copyright}</p>
-          </div>
+          <p className="lg:shrink-0 lg:whitespace-nowrap">{dict.copyright}</p>
         </section>
       </Container>
       <Container className="pb-3">

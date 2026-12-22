@@ -3,9 +3,11 @@ import { common } from "../content/en/common";
 import { SERVICE_KEYS, coreServiceDocId } from "../lib/domain/services/keys";
 import { CORE_SERVICE_TYPE } from "./constants";
 
-// Desk structure (docs/03 §2.3): a single "8 Core Services" section with the 8 fixed documents
+// Desk structure (docs/03 §2.3): a single "9 Core Services" section with the 9 fixed documents
 // in canonical SERVICE_KEYS order. No generic document-type lists, so there is no "create" pane.
 // Item titles use the static service labels; Day 4 can switch them to SERVICES_FALLBACK titles.
+
+const SECTION_TITLE = `${SERVICE_KEYS.length} Core Services`;
 
 export const structure: StructureResolver = (S) =>
   S.list()
@@ -14,11 +16,11 @@ export const structure: StructureResolver = (S) =>
     .items([
       S.listItem()
         .id("core-services")
-        .title("8 Core Services")
+        .title(SECTION_TITLE)
         .child(
           S.list()
             .id("core-services-list")
-            .title("8 Core Services")
+            .title(SECTION_TITLE)
             .items(
               SERVICE_KEYS.map((key, i) =>
                 S.listItem()

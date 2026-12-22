@@ -18,6 +18,11 @@ import { ServiceIcon } from "./service-icon";
 // Editorial details: a teal hairline at the top-left edge that extends on hover/focus, and a 6 px
 // crimson seal dot that appears on hover/focus (the only crimson on the card). The lift is
 // `motion-safe` only; under reduced motion the border and shadow still change.
+//
+// `variant="paper"` (home page only, owner request 2026-12): the same card on a warm paper tone
+// (`--color-paper`) with a white inner hairline, the H3 heading scale and a quieter sub-label. The
+// icon-chip and seal-dot rings switch to the paper colour so no white halo shows. Art, hover, focus,
+// paused state and the one-link pattern are unchanged. /services uses the default variant.
 
 interface ServiceCardProps {
   serviceKey: ServiceKey;
@@ -31,13 +36,20 @@ interface ServiceCardProps {
   /** Decorative scene shown across the top of the card. */
   art?: ServiceArt;
   className?: string;
+  /** "paper" for the home page cards; the default keeps the /services card unchanged. */
+  variant?: "default" | "paper";
 }
 
-export function ServiceCard({ serviceKey, title, subLabel, isActive, pausedLabel, ctaLabel, art, className }: ServiceCardProps) {
+/** The home H3 scale (src/components/home/classes.ts), repeated so this folder stays independent. */
+const PAPER_TITLE = "text-[clamp(1.25rem,1.1rem+0.6vw,1.5rem)] leading-tight font-semibold tracking-[-0.015em]";
+
+export function ServiceCard({ serviceKey, title, subLabel, isActive, pausedLabel, ctaLabel, art, className, variant = "default" }: ServiceCardProps) {
+  const paper = variant === "paper";
   return (
     <article
       className={[
-        "group relative flex flex-col rounded-2xl border border-navy-900/10 bg-surface p-5 shadow-sm transition-[translate,border-color,box-shadow] duration-300 ease-out sm:p-6",
+        "group relative flex flex-col rounded-2xl border border-navy-900/10 p-5 shadow-sm transition-[translate,border-color,box-shadow] duration-300 ease-out sm:p-6",
+        paper ? "bg-paper inset-ring-1 inset-ring-white" : "bg-surface",
         "hover:border-teal-700/40 hover:shadow-md focus-within:border-teal-700/40 focus-within:shadow-md motion-safe:hover:-translate-y-1 motion-safe:focus-within:-translate-y-1",
         "focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus",
         art ? "hover:shadow-lg focus-within:shadow-lg" : null,
@@ -73,7 +85,7 @@ export function ServiceCard({ serviceKey, title, subLabel, isActive, pausedLabel
         aria-hidden="true"
         className={[
           "absolute top-5 right-5 z-10 size-1.5 rounded-full bg-seal opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100",
-          art ? "ring-2 ring-surface" : null,
+          art ? (paper ? "ring-2 ring-paper" : "ring-2 ring-surface") : null,
         ]
           .filter(Boolean)
           .join(" ")}
@@ -82,7 +94,7 @@ export function ServiceCard({ serviceKey, title, subLabel, isActive, pausedLabel
         <span
           className={[
             "flex size-12 items-center justify-center rounded-xl bg-teal-50 ring-1 ring-teal-700/15 ring-inset",
-            art ? "shadow-[0_0_0_4px_var(--color-surface),0_6px_16px_-6px_rgb(15_41_66/0.35)]" : null,
+            art ? (paper ? "shadow-[0_0_0_4px_var(--color-paper),0_6px_16px_-6px_rgb(15_41_66/0.35)]" : "shadow-[0_0_0_4px_var(--color-surface),0_6px_16px_-6px_rgb(15_41_66/0.35)]") : null,
           ]
             .filter(Boolean)
             .join(" ")}
@@ -91,7 +103,7 @@ export function ServiceCard({ serviceKey, title, subLabel, isActive, pausedLabel
         </span>
         {isActive ? null : <Badge tone="notice">{pausedLabel}</Badge>}
       </div>
-      <h3 className="mt-4 text-h3 font-semibold text-navy-900">
+      <h3 className={paper ? `mt-4 ${PAPER_TITLE} text-navy-900` : "mt-4 text-h3 font-semibold text-navy-900"}>
         <Link
           href={serviceHref(serviceKey)}
           className="no-underline after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:outline-none"
@@ -99,7 +111,7 @@ export function ServiceCard({ serviceKey, title, subLabel, isActive, pausedLabel
           {title}
         </Link>
       </h3>
-      <p className="mt-1.5 text-text-secondary">{subLabel}</p>
+      <p className={paper ? "mt-2 text-text-muted" : "mt-1.5 text-text-secondary"}>{subLabel}</p>
       <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-small font-semibold text-teal-700">
         {ctaLabel}
         <ArrowRightIcon className="size-4 transition-transform duration-300 motion-safe:group-hover:translate-x-1 motion-safe:group-focus-within:translate-x-1" />

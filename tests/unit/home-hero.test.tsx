@@ -41,6 +41,16 @@ describe('home hero (docs/11 Amendment A2, section 1)', () => {
     expect(out).toMatch(new RegExp(`<span class="text-teal-700 [^"]*box-decoration-break:clone[^"]*">${esc(hero.titleHighlight)}</span>`));
   });
 
+  it('uses the client-confirmed H1 in sentence case, with the dash and the teal phrase held in place', () => {
+    // Client-confirmed H1 (docs/11 Amendment A9). U+00A0 before the en dash keeps it off the start
+    // of a line; `whitespace-nowrap` keeps "at your doorstep." on one line.
+    expect(hero.title).toBe('Telangana legal paperwork\u00a0\u2013 at your doorstep.');
+    expect(hero.titleHighlight).toBe('at your doorstep.');
+    expect(hero.title).toContain(`\u00a0\u2013 ${hero.titleHighlight}`);
+    expect(out).toMatch(new RegExp(`<span class="text-teal-700 [^"]*whitespace-nowrap[^"]*">${esc(hero.titleHighlight)}</span>`));
+    expect(JSON.stringify(hero)).not.toMatch(/remotely/i);
+  });
+
   it('falls back to the plain title when the highlight is missing', () => {
     expect(splitTitle('Plain title', 'absent')).toEqual(['Plain title', '', '']);
     expect(splitTitle('Plain title', '')).toEqual(['Plain title', '', '']);
@@ -86,6 +96,23 @@ describe('home hero (docs/11 Amendment A2, section 1)', () => {
       expect(out).toContain(esc(item.label));
       expect(out).toContain(`data-icon="${item.icon}"`);
     }
+  });
+
+  it('backs the doorstep promise with how delivery works (delivery only, hard copy within India)', () => {
+    // docs/11 A9: the lead and one assurance name the carrier and the extra charge.
+    expect(hero.subline).toMatch(/Speed Post or courier/);
+    // The price is confirmed before payment (client-approved ending, docs/11 A9).
+    expect(hero.subline).toMatch(/, with the price confirmed before you pay\.$/);
+    const delivery = hero.assurances.find((item) => item.icon === 'delivery');
+    expect(delivery?.label).toMatch(/charged extra/);
+    // "How it works" no longer repeats the H1.
+    expect(home.howItWorks.heading).not.toMatch(/doorstep/i);
+    // Hard copies go to an address in India; nothing promises delivery abroad.
+    expect(home.audiences.nri.points.some((p) => /in India/.test(p))).toBe(true);
+    const copy = JSON.stringify([hero, home.audiences.nri]);
+    expect(copy).not.toMatch(/international courier|delivered abroad|worldwide delivery|deliver(?:y|ed)? overseas/i);
+    // Notarisation is never offered at the doorstep.
+    expect(copy).not.toMatch(/(?:home|doorstep) (?:visit|notari)/i);
   });
 
   it('keeps the H1 column free of motion classes and inline styles (LCP stays static text)', () => {

@@ -3,7 +3,7 @@ import { SERVICES_FALLBACK } from "../src/data/services-fallback";
 import { buildCoreServiceSeedDocuments } from "../src/sanity/seed-documents";
 import { SANITY_API_VERSION } from "../src/sanity/env";
 
-// Seeds the 8 coreService documents from SERVICES_FALLBACK (docs/03 A3 rule 2, tracker T4.16).
+// Seeds the 9 coreService documents from SERVICES_FALLBACK (docs/03 A3 rule 2, tracker T4.16).
 //
 //   npx sanity exec scripts/seed-core-services.ts --with-user-token
 //

@@ -38,6 +38,8 @@
   --color-white: #ffffff;
   --color-surface: #ffffff;
   --color-surface-alt: #f8fafc;
+  /* Warm paper: the home service cards only (ServiceCard variant="paper"). Contrast in docs/02 §1.2. */
+  --color-paper: #fffdf8;
 
   /* semantic */
   --color-text: #0f2942;

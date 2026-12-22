@@ -1,4 +1,4 @@
-// Static content for the 8 core services (docs/03 A3 fallback contract).
+// Static content for the 9 core services (docs/03 A3 fallback contract).
 //
 // 1. Served whenever Sanity is unconfigured, unreachable, or holds a missing or invalid document.
 // 2. Seed source: scripts/seed-core-services.ts writes each entry with createIfNotExists, so a re-run
@@ -365,6 +365,64 @@ export const SERVICES_FALLBACK: Readonly<Record<ServiceKey, FallbackEntry>> = {
       title: "Legal or public notice by an advocate",
       description:
         "Request a legal or public notice drafted and issued by an independent advocate after reviewing your facts. You approve the final text.",
+    },
+  },
+
+  // 9th service (owner request 2026-12): NSDL PAN support and guidance only. NSDL e-Governance is now
+  // Protean eGov Technologies; PAN is allotted by the Income Tax Department. No affiliation claim, and
+  // the form never takes a PAN, Aadhaar or OTP value (docs/plans/nsdl-9th-service-draft.md).
+  "pan-card": {
+    key: "pan-card",
+    slug: "pan-card",
+    title: "NSDL PAN Card",
+    shortDescription:
+      "Support and guidance for new PAN and PAN correction, for individuals and businesses. Applications are filed through official NSDL (Protean) channels.",
+    description: paragraphs("pan-card", [
+      "Tell us whether you need a new PAN or a correction to your existing PAN details, and whether it is for an individual or a business. We call you back and explain which documents you need.",
+      "We guide you through the NSDL (now Protean) PAN application and help you prepare the form and the supporting documents. The application is filed through official NSDL (Protean) channels, and the Income Tax Department decides whether a PAN is allotted or corrected.",
+      "Any OTP or e-Sign step is completed by you on the NSDL (Protean) site. We never ask for your OTP, Aadhaar number or PAN number.",
+    ]),
+    turnaround: { label: "Usually within one working day after your documents are complete", typicalWorkingDays: 1 },
+    feeGuidance: [
+      government("PAN application fee", "Paid at actuals. It differs for e-PAN, a physical card and an overseas address"),
+      operator("Service charge", "Confirmed with you before payment"),
+      delivery(),
+    ],
+    feeNote: FEE_NOTE,
+    requiredProofs: [
+      usually("Proof of identity", "Of the applicant, or of the authorised signatory for a business"),
+      usually("Proof of address"),
+      usually("Proof of date of birth or date of registration"),
+      ifApplicable("Two recent passport-size colour photographs", "For an individual applying on paper"),
+      ifApplicable("Business registration document", "For example an incorporation certificate, partnership deed or trust deed"),
+      ifApplicable("Your existing PAN card", "For a correction. Keep it ready for the call; do not type the number in the form"),
+      ifApplicable("Proof of the corrected detail", "For example a marriage certificate or gazette notification for a name change"),
+    ],
+    faqs: [
+      faq(
+        "Is this the NSDL website?",
+        "No. Telangana e-Notary is an independent private service. We provide support and guidance, and the application is filed through official NSDL (Protean) channels.",
+      ),
+      faq("Do you issue the PAN?", "No. The Income Tax Department allots PAN. We help with the application and the documents only."),
+      faq(
+        "Will you ask for my OTP?",
+        "No. Any OTP or e-Sign step is completed by you on the NSDL (Protean) site. Never share an OTP with anyone.",
+      ),
+      faq(
+        "Can a business apply?",
+        "Yes. Companies, firms, LLPs, trusts and other entities can apply for a new PAN or a correction. We confirm the documents on the call.",
+      ),
+      faq(
+        "Can I correct only one detail?",
+        "Yes. Choose the details you want corrected and we tell you which proof each one needs.",
+      ),
+    ],
+    isActive: true,
+    displayOrder: 9,
+    seo: {
+      title: "NSDL PAN card support in Telangana",
+      description:
+        "Support and guidance for new PAN and PAN correction for individuals and businesses. Not affiliated with NSDL (Protean) or the Income Tax Department.",
     },
   },
 };

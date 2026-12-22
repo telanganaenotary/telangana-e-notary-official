@@ -1,7 +1,7 @@
 import type { CommonDictionary } from "@/lib/i18n/types";
 
 // Site-wide English copy (structure.md §4). Header and footer service labels are static here,
-// never Sanity data, so only the 11 service-tagged routes revalidate on a publish (tech.md §2).
+// never Sanity data, so only the 12 service-tagged routes revalidate on a publish (tech.md §2).
 // Copy rules: the banned-word list in tech.md §6 applies to this file (BCI Rule 36).
 
 export const common = {
@@ -30,6 +30,7 @@ export const common = {
     "legal-suggestion": "Legal Suggestion",
     "hire-an-advocate": "Hire an Advocate",
     "advocate-notice": "General Notice by Advocate",
+    "pan-card": "NSDL PAN Card",
   },
 
   header: {
@@ -71,14 +72,12 @@ export const common = {
     },
     contactHeading: "Contact",
     hoursLabel: "Support hours",
-    hoursValue: "Monday to Saturday, 10:00 to 19:00 IST",
+    hoursValue: "Monday to Saturday, 10:00 AM to 8:00 PM IST",
     emailLabel: "Email",
     grievance: { label: "Grievance officer", href: "/legal/grievance" },
     disclaimerHeading: "Disclaimer",
     disclaimer: [
-      "Telangana e-Notary is an independent private service that helps people across Telangana, and NRIs abroad, with legal documentation remotely. This is not a website of the Government of India, the Government of Telangana, the Registration & Stamps Department, MeeSeva or any court.",
-      "We provide remote document preparation and application-assistance services. Notarial acts are performed only in person by a Notary appointed under the Notaries Act, 1952; we do not offer online or remote notarisation. Non-judicial stamp paper is sold at its government face value by a licensed stamp vendor. Legal advice and representation are provided only by independent advocates enrolled with a State Bar Council. Government applications are filed only through official channels, and government fees are paid to the department concerned.",
-      "Submitting a request does not guarantee approval, registration or any particular outcome. Information on this website is general and is not legal advice. \u201ce-Notary\u201d is part of our brand name and does not mean that documents are notarised online.",
+      "Telangana e-Notary is an independent private service. It is not a website of the Government of India, the Government of Telangana, MeeSeva or any court. Notarial acts are performed only in person by a Notary appointed under the Notaries Act, 1952; we do not offer online notarisation. Information here is general and is not legal advice.",
     ],
     disclaimerLink: { label: "Read the full disclaimer", href: "/legal/disclaimer" },
     copyright: "\u00a9 2026 Telangana e-Notary",

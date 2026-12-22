@@ -7,6 +7,8 @@ Outcome vs. this draft:
 - T3: the lead is 16 px below 480 px (18 px from there), so the H1 stays the LCP element at 320 px.
 - T6: fact values use `body-lg` (18 px), not a new 20 px `stat` token: at 20 px "USA · UAE · UK · Canada" wrapped in the two-column band at 1280. No new token.
 - Known, out of scope: from 768 px the LCP element is the stamp-paper image, not the H1 (unchanged by this plan).
+- 2026-12-22 (docs/11 A9): the client confirmed the H1 "Telangana legal paperwork – at your doorstep.". The highlight "at your doorstep." measures 8.06 em (was 9.09 em for "prepared remotely."), so `H1_SIZE` and `max-w-[9.5em]` stay. The shape is "Telangana legal / paperwork – / at your doorstep." at all 8 test widths, with the phrase held by `whitespace-nowrap` and the dash by U+00A0. The size curve is the same as before. Evidence: `docs/plans/screens/09-hero-h1/`.
+- Known, accepted for launch (2026-12-22, docs/11 A9 §5): with the longer A9 lead, the LCP element at 320 px is the lead paragraph (5 lines, ~1.1–1.4 s locally), not the H1; the H1 is still the LCP at 360 px. CLS 0. Follow-up after launch: find why the lead paints later than the H1 (likely when the body font loads) and fix it within the docs/06 §6 preload budget, keeping the approved copy.
 Scope: typography, type scale and vertical rhythm of the home hero (§ 00) only: the copy column, the
 "File movement" note and the facts band. No change to motion, art geometry, colours or other sections.
 Governing documents: docs/02 §2 (type scale), docs/11 (A2–A7), PAGE_PLAN-02-hero.md, PAGE_PLAN-03-hero-stamp-loop.md, docs/05 (notarisation wording).
@@ -136,8 +138,8 @@ The hero rules applied to every page. Fonts are unchanged (Noto Serif headings, 
 
 | Change | Where | Before ? after |
 |---|---|---|
-| Page title size | `--text-h1` token (all 14 interior H1s) | 28�40 px, lh 1.2 ? 30�48 px, lh 1.1, tracking -0.025em in the token |
-| Section heading size | `--text-h2` token | 22�30 px, lh 1.25 ? 24�32 px, lh 1.2, tracking -0.02em in the token (H1 : H2 = 1.5) |
+| Page title size | `--text-h1` token (all 14 interior H1s) | 28�40 px, lh 1.2 ? 30�48 px, lh 1.1, tracking -0.025em in the token |
+| Section heading size | `--text-h2` token | 22�30 px, lh 1.25 ? 24�32 px, lh 1.2, tracking -0.02em in the token (H1 : H2 = 1.5) |
 | Per-H1 `tracking-[-0.02em]` | 14 files | Removed; the token carries the tracking |
 | Heading ? lead gap | Page headers (`gap-3` ? `gap-4`, legal `gap-2` ? `gap-3`) and the prose sections with an H2 in About, Contact, NRI and legal pages | 12 ? 16 px |
 | Small serif headings ? sans | Process step titles (17 px serif 700, off-scale ? 18 px sans 600), library-hub card labels (14/16 px serif ? sans) | One serif headline per block; serif only = 20 px |

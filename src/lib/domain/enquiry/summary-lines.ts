@@ -7,7 +7,7 @@ import { DENOMINATIONS } from "@/data/stamp/denominations";
 import { GENDERS, RELATIONS } from "@/data/stamp/relations";
 import { assertNever } from "@/lib/assert-never";
 import { formatInternational } from "@/lib/phone";
-import type { CollectionMethod, EnquiryRequest } from "./schema";
+import type { CollectionMethod, EnquiryRequest, PanCardDetails } from "./schema";
 
 // Human-readable lines for an enquiry (docs/03 A4.1 `summary`). Used by the admin email, the
 // 429 and 503 summaries and the fallback dialog. Labels are English. Values are already sanitised
@@ -30,6 +30,28 @@ const COLLECTION_LABELS: Readonly<Record<CollectionMethod, string>> = {
   courier_speed_post: "Doorstep delivery by India Speed Post or courier (delivery charges extra)",
   in_person_office: "Collect at the office",
   authorised_person: "Authorised representative collects",
+};
+
+/** Admin-facing PAN labels. A missing key is a type error, so every option is covered. */
+const PAN_REQUEST_LABELS: Readonly<Record<PanCardDetails["requestType"], string>> = {
+  new_pan: "New PAN",
+  correction: "PAN correction",
+};
+const PAN_BUSINESS_LABELS: Readonly<Record<NonNullable<PanCardDetails["businessType"]>, string>> = {
+  company: "Company",
+  firm_llp: "Partnership firm or LLP",
+  trust: "Trust",
+  huf: "HUF",
+  society_association: "Society or association",
+  other: "Other",
+};
+const PAN_CORRECTION_LABELS: Readonly<Record<NonNullable<PanCardDetails["detailsToCorrect"]>[number], string>> = {
+  name: "Name",
+  dob_or_registration: "Date of birth or registration",
+  fathers_name: "Father's name",
+  address: "Address",
+  photo_signature: "Photo or signature",
+  contact_details: "Mobile or email",
 };
 
 const district = (id: string): string => TELANGANA_DISTRICT_LABELS[id as TelanganaDistrictId] ?? id;
@@ -133,7 +155,7 @@ function eBondLines(d: Extract<EnquiryRequest, { service: "e-bond-paper" }>["det
   return lines;
 }
 
-/** Service-specific lines. Exhaustive over the 8 services. */
+/** Service-specific lines. Exhaustive over the 9 services. */
 function detailLines(request: EnquiryRequest): SummaryLine[] {
   switch (request.service) {
     case "e-bond-paper":
@@ -244,6 +266,16 @@ function detailLines(request: EnquiryRequest): SummaryLine[] {
         { label: "Publication", value: humanise(notice.publication) },
         { label: "District", value: notice.district },
         { label: "Brief facts", value: notice.briefFacts },
+      ];
+    }
+    case "pan-card": {
+      const d = request.details;
+      return [
+        { label: "PAN request", value: PAN_REQUEST_LABELS[d.requestType] },
+        { label: "Applicant", value: d.applicantType === "business" ? "Business" : "Individual" },
+        ...optional("Business type", d.businessType === undefined ? undefined : PAN_BUSINESS_LABELS[d.businessType]),
+        ...optional("Details to correct", d.detailsToCorrect?.map((field) => PAN_CORRECTION_LABELS[field]).join(", ")),
+        ...optional("Notes", d.notes),
       ];
     }
     default:

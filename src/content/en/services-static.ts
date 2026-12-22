@@ -8,7 +8,7 @@ export const servicesStatic = {
     meta: {
       title: "Our services",
       description:
-        "Stamp paper, notary appointments, document drafting, affidavits, MeeSeva paperwork and independent advocate requests, handled remotely across Telangana and for NRIs.",
+        "Stamp paper, notary appointments, drafting, affidavits, MeeSeva paperwork, NSDL PAN support and advocate requests, handled remotely across Telangana and for NRIs.",
     },
     title: "Our services",
     intro:
@@ -55,6 +55,11 @@ export const servicesStatic = {
       subLabel: "Legal or public notice drafted and issued only by an advocate after their review",
       statutoryNote:
         "A legal or public notice is drafted, signed and issued only by an advocate after reviewing your facts and documents, and only after you approve the final text. Statutory time limits may apply; the advocate will confirm them.",
+    },
+    "pan-card": {
+      subLabel: "Support and guidance for new PAN and PAN correction. Not affiliated with NSDL (Protean) or the Income Tax Department.",
+      statutoryNote:
+        "PAN is allotted by the Income Tax Department. Applications are processed by Protean eGov Technologies Ltd (formerly NSDL e-Governance). Telangana e-Notary is an independent private service that provides support and guidance only. It is not affiliated with NSDL, Protean or the Income Tax Department. We never ask for your OTP, Aadhaar number or PAN number. Government fees are paid at actuals. Requirements can change; the live NSDL (Protean) application site is final.",
     },
   },
 

@@ -59,7 +59,7 @@ export const forms = {
       timeZone: { label: "Time zone", hint: "For example Asia/Dubai.", why: "To call you at a sensible hour." },
       callbackWindow: {
         label: "When should we call you back? (India time)",
-        why: "Our support team works Monday to Saturday, 10 AM to 7 PM IST.",
+        why: "Our support team works Monday to Saturday, 10:00 AM to 8:00 PM IST.",
       },
     },
     preferredContact: { call: "Phone call", whatsapp: "WhatsApp", email: "Email" },
@@ -316,12 +316,48 @@ export const forms = {
     },
   },
 
+  pan: {
+    fields: {
+      requestType: { label: "What do you need?" },
+      applicantType: { label: "Who is the PAN for?" },
+      businessType: { label: "Type of business" },
+      detailsToCorrect: {
+        label: "Which details need correcting?",
+        hint: "Choose all that apply. We tell you which proof each one needs.",
+      },
+      notes: {
+        label: "Anything else we should know?",
+        hint: "Optional. Do not enter your PAN, Aadhaar number or any OTP.",
+      },
+    },
+    requestType: { new_pan: "A new PAN", correction: "A correction to my PAN details" },
+    applicantType: { individual: "An individual", business: "A business" },
+    businessType: {
+      company: "Company",
+      firm_llp: "Partnership firm or LLP",
+      trust: "Trust",
+      huf: "Hindu Undivided Family (HUF)",
+      society_association: "Society or association",
+      other: "Something else",
+    },
+    detailsToCorrect: {
+      name: "Name",
+      dob_or_registration: "Date of birth or date of registration",
+      fathers_name: "Father\u2019s name",
+      address: "Address",
+      photo_signature: "Photo or signature",
+      contact_details: "Mobile number or email",
+    },
+    guidanceNote:
+      "We provide support and guidance for NSDL (Protean) PAN applications. Any OTP or e-Sign step is completed by you on the NSDL (Protean) site. We never ask for your OTP, Aadhaar number or PAN number.",
+  },
+
   success: {
     heading: "We have received your request",
     bodyTemplate: "Your reference number is {ref}. Please keep it for any follow-up.",
     duplicateTemplate: "We already have this request. Your reference number is {ref}.",
     nextSteps:
-      "We will call you back during support hours (Monday to Saturday, 10 AM to 7 PM IST): a phone call in India, or a WhatsApp call or message if you live abroad. Secure online payment via Razorpay link sent after consultation and scope confirmation. Soft copy shared online; hard copy dispatched via India Speed Post or courier (delivery charges extra).",
+      "We will call you back during support hours (Monday to Saturday, 10:00 AM to 8:00 PM IST): a phone call in India, or a WhatsApp call or message if you live abroad. Secure online payment via Razorpay link sent after consultation and scope confirmation. Soft copy shared online; hard copy dispatched via India Speed Post or courier (delivery charges extra).",
     keepRef: "Keep this reference number for any follow-up.",
     newRequest: "Send another request",
     refLabel: "Your reference number",
@@ -334,7 +370,7 @@ export const forms = {
       "Our team handles the work and delivers a soft copy by email or WhatsApp, and a hard copy by India Speed Post or courier.",
     ],
     officeHoursLabel: "Support hours",
-    officeHours: "Monday to Saturday, 10 AM to 7 PM IST",
+    officeHours: "Monday to Saturday, 10:00 AM to 8:00 PM IST",
   },
 
   failure: {

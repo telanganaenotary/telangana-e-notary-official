@@ -21,7 +21,7 @@ describe('mergeServiceContent', () => {
   it('uses valid Sanity documents and reports no issues', () => {
     const { services, issues } = mergeServiceContent(allDocs(), SERVICES_FALLBACK);
     expect(issues).toEqual([]);
-    expect(services).toHaveLength(8);
+    expect(services).toHaveLength(9);
     expect(services.every((s) => s.source === 'sanity')).toBe(true);
     expect(services[0]?.title).toBe('Sanity e-bond-paper');
   });
@@ -52,11 +52,11 @@ describe('mergeServiceContent', () => {
     expect(affidavit?.feeGuidance).toEqual([]);
   });
 
-  it('returns 8 fallback entries when there are no documents', () => {
+  it('returns 9 fallback entries when there are no documents', () => {
     const { services, issues } = mergeServiceContent([], SERVICES_FALLBACK);
-    expect(services).toHaveLength(8);
+    expect(services).toHaveLength(9);
     expect(services.every((s) => s.source === 'fallback')).toBe(true);
-    expect(issues.map((i) => i.kind)).toEqual(Array(8).fill('missing'));
+    expect(issues.map((i) => i.kind)).toEqual(Array(SERVICE_KEYS.length).fill('missing'));
     expect(services.map((s) => s.key)).toEqual([...SERVICE_KEYS]);
   });
 
@@ -65,7 +65,7 @@ describe('mergeServiceContent', () => {
     const { services, issues } = mergeServiceContent(docs, SERVICES_FALLBACK);
     expect(issues).toEqual([{ key: 'notarise-now', kind: 'missing', zodPaths: [] }]);
     expect(services.find((s) => s.key === 'notarise-now')?.source).toBe('fallback');
-    expect(services.filter((s) => s.source === 'sanity')).toHaveLength(7);
+    expect(services.filter((s) => s.source === 'sanity')).toHaveLength(8);
   });
 
   it('falls back for an invalid document and reports Zod paths without values', () => {
@@ -101,7 +101,7 @@ describe('mergeServiceContent', () => {
     const docs: unknown[] = [null, 'x', 42, [], { key: 'nope' }, { title: 'no key' }, ...allDocs()];
     const { services, issues } = mergeServiceContent(docs, SERVICES_FALLBACK);
     expect(issues).toEqual([]);
-    expect(services).toHaveLength(8);
+    expect(services).toHaveLength(9);
   });
 
   it('keeps the first document when a key appears twice', () => {
@@ -111,7 +111,7 @@ describe('mergeServiceContent', () => {
   });
 
   it('sorts by displayOrder, then by SERVICE_KEYS order on ties', () => {
-    const docs = SERVICE_KEYS.map((k, i) => sanityDoc(k, { displayOrder: 8 - i }));
+    const docs = SERVICE_KEYS.map((k, i) => sanityDoc(k, { displayOrder: SERVICE_KEYS.length - i }));
     const reversed = mergeServiceContent(docs, SERVICES_FALLBACK).services.map((s) => s.key);
     expect(reversed).toEqual([...SERVICE_KEYS].reverse());
 

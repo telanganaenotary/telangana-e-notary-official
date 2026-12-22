@@ -1,15 +1,20 @@
-import { common } from "@/content/en/common";
 import { orPending, SITE } from "@/data/site";
 import type { LegalDocument } from "@/lib/i18n/types";
 
 import { DISCLAIMER_VERSION } from "./versions";
 
 // Site-wide disclaimer (docs/05 2.1) and government-affiliation rules (docs/05 9).
-// The three footer paragraphs are reused here, so the two cannot drift. The legal-name attribution
+// The legal-name attribution
 // is added here only: the footer, header and home page carry no legal name (docs/11 positioning note).
 // Draft copy: a Telangana-enrolled advocate must review it before launch (docs/05 header).
 
-const [who, services, outcome] = common.footer.disclaimer;
+// The footer carries a shortened version (common.footer.disclaimer), so the full paragraphs live here.
+const who =
+  "Telangana e-Notary is an independent private service that helps people across Telangana, and NRIs abroad, with legal documentation remotely. This is not a website of the Government of India, the Government of Telangana, the Registration & Stamps Department, MeeSeva or any court.";
+const services =
+  "We provide remote document preparation and application-assistance services. Notarial acts are performed only in person by a Notary appointed under the Notaries Act, 1952; we do not offer online or remote notarisation. Non-judicial stamp paper is sold at its government face value by a licensed stamp vendor. Legal advice and representation are provided only by independent advocates enrolled with a State Bar Council. Government applications are filed only through official channels, and government fees are paid to the department concerned.";
+const outcome =
+  "Submitting a request does not guarantee approval, registration or any particular outcome. Information on this website is general and is not legal advice. \u201ce-Notary\u201d is part of our brand name and does not mean that documents are notarised online.";
 
 export const disclaimer = {
   version: DISCLAIMER_VERSION,

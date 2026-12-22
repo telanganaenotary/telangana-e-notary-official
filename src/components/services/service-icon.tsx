@@ -85,6 +85,17 @@ const GLYPHS: Readonly<Record<ServiceKey, ReactNode>> = {
       <circle className="duo-d" cx="16" cy="20.5" r="1.6" />
     </>
   ),
+  // An application form with a photo box and character boxes (NSDL PAN support). No card, no logo.
+  "pan-card": (
+    <>
+      <rect className="duo-b" x="9" y="7.5" width="17" height="21" rx="3" />
+      <rect className="duo-l" x="5.5" y="4.5" width="19" height="23" rx="2.25" />
+      <rect className="duo-a" x="15.5" y="8" width="5.5" height="6.5" rx="1" />
+      <circle className="duo-d" cx="18.25" cy="10.6" r="1.2" />
+      <path className="duo-l" d="M9 9h4M9 12.5h4" />
+      <path className="duo-a" d="M9 18h12v4H9ZM12 18v4M15 18v4M18 18v4" />
+    </>
+  ),
 };
 
 export function ServiceIcon({ serviceKey, className }: { serviceKey: ServiceKey; className?: string }) {

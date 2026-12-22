@@ -10,7 +10,7 @@ import type { NavLink } from "@/lib/i18n/types";
 import { buildBreadcrumbListJsonLd } from "@/lib/seo/jsonld";
 import { STATIC_PATHS } from "@/lib/seo/urls";
 
-// Body of /services: breadcrumbs, intro and the 8 service cards in fixed order (docs/02 4.2).
+// Body of /services: breadcrumbs, intro and the 9 service cards in fixed order (docs/02 4.2).
 
 export function renderServicesIndex({ lang, services }: { lang: Locale; services: readonly CoreServiceContent[] }) {
   const { common, servicesStatic } = getDictionary(lang);

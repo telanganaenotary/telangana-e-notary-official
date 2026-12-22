@@ -42,7 +42,7 @@ export function adminEnquirySubject(record: EnquiryRecord): string {
  * `buildSummaryLines` starts with the contact lines (Name, Phone in international format, optional
  * Email, Location, Preferred contact, Preferred language). They form the contact block, so the
  * wording matches the summary exactly. The rest are the request details. Together they are every
- * summary line, once. tests/unit/emails.test.tsx checks that none is lost for all 8 services.
+ * summary line, once. tests/unit/emails.test.tsx checks that none is lost for all 9 services.
  */
 const contactLineCount = (record: EnquiryRecord): number => (record.customer.email ? 6 : 5);
 
