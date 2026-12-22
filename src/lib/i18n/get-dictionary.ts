@@ -6,6 +6,7 @@ import { errors } from "@/content/en/errors";
 import { errorPage } from "@/content/en/error-page";
 import { forms } from "@/content/en/forms";
 import { home } from "@/content/en/home";
+import { legality } from "@/content/en/legality";
 import { disclaimer } from "@/content/en/legal/disclaimer";
 import { grievance } from "@/content/en/legal/grievance";
 import { privacy } from "@/content/en/legal/privacy";
@@ -24,6 +25,7 @@ const en = {
   about,
   contact,
   nri,
+  legality,
   meeseva,
   documents,
   servicesStatic,

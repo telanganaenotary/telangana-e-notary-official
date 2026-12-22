@@ -245,58 +245,142 @@ export function MeridianScene({
   );
 }
 
-/** Document folio, envelope with a courier tag and a parcel on a dashed route: dispatch. */
-export function DispatchScene() {
+/** A gentle guilloche wave across [x0, x1] at height y: the security band on stamp paper. */
+function wave(x0: number, x1: number, y: number, amp: number, half = 6): string {
+  const steps = Math.floor((x1 - x0) / half);
+  return `M${x0} ${y}q${half / 2} ${-amp} ${half} 0` + `t${half} 0`.repeat(Math.max(0, steps - 1));
+}
+
+/**
+ * Format library: "Legal document formats ready to prepare". Static on purpose (no motion classes):
+ * the audience scenes above it move, this one is a still. Left, a format index lists the four
+ * catalogue kinds (labels from the dictionary) with one selected; a dashed line carries it to the
+ * draft in the centre: a stamp-paper sheet with a guilloche band, clause bars, a signature line and
+ * an empty dashed seal ring (the seal is applied in person, never online). Right, a format checklist
+ * card ("we check it with you first") and a resting fountain pen. Drawn on a 21:9 view box to
+ * match the frame, so nothing is cropped. Placeholder bars only: no legible legal text.
+ */
+export function FormatLibraryScene({ labels }: { labels: readonly string[] }) {
+  const selected = 1;
+  const rowY = (i: number) => 88 + i * 28;
+  const join = rowY(selected) + 12;
   return (
-    <svg viewBox="0 0 480 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" className={SCENE}>
+    <svg viewBox="0 0 560 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" className={SCENE}>
       <defs>
-        <linearGradient id="scene-dispatch-bg" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#F8FAFC" />
-          <stop offset="1" stopColor="#F1F5FA" />
+        <linearGradient id="scene-formats-bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#FFFFFF" />
+          <stop offset="1" stopColor="#E6EDF5" />
         </linearGradient>
+        <radialGradient id="scene-formats-glow" cx="0.54" cy="0.45" r="0.5">
+          <stop offset="0" stopColor="#0D9488" stopOpacity="0.14" />
+          <stop offset="1" stopColor="#0D9488" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="scene-formats-floor" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#0F2942" stopOpacity="0.16" />
+          <stop offset="1" stopColor="#0F2942" stopOpacity="0" />
+        </radialGradient>
       </defs>
-      <rect width="480" height="270" fill="url(#scene-dispatch-bg)" />
-      <g className="stroke-navy-900/5" strokeWidth={1}>
-        <path d="M0 45H480M0 90H480M0 135H480M0 180H480M0 225H480M60 0V270M120 0V270M180 0V270M240 0V270M300 0V270M360 0V270M420 0V270" />
+      <rect width="560" height="240" fill="url(#scene-formats-bg)" />
+      <rect width="560" height="240" fill="url(#scene-formats-glow)" />
+      <g className="stroke-navy-900/4" strokeWidth={1}>
+        <path d="M0 40H560M0 80H560M0 120H560M0 160H560M0 200H560M40 0V240M80 0V240M120 0V240M160 0V240M200 0V240M240 0V240M280 0V240M320 0V240M360 0V240M400 0V240M440 0V240M480 0V240M520 0V240" />
       </g>
+      <ellipse cx="110" cy="214" rx="92" ry="9" fill="url(#scene-formats-floor)" />
+      <ellipse cx="350" cy="226" rx="170" ry="11" fill="url(#scene-formats-floor)" />
 
-      {/* Dispatch route */}
-      <path d="M24 214C120 214 150 168 228 168S352 120 456 104" fill="none" className="stroke-teal-700/50" strokeWidth={2} strokeDasharray="6 7" strokeLinecap="round" />
-      <path d="m446 97 11 7-12 5" fill="none" className="stroke-teal-700" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+      {/* Format index: the four catalogue kinds, one selected */}
+      <rect x="33" y="41" width="160" height="168" rx="12" className="fill-navy-900/6" />
+      <rect x="30" y="36" width="160" height="168" rx="12" className="fill-white stroke-navy-900/10" />
+      <rect x="46" y="52" width="20" height="20" rx="6" className="fill-teal-50 stroke-teal-700/25" />
+      <path d="M51.5 57.5h9M51.5 62h9M51.5 66.5h5" className="stroke-teal-700" strokeWidth={1.5} strokeLinecap="round" />
+      <rect x="74" y="55" width="66" height="6" rx="3" className="fill-navy-900/70" />
+      <rect x="74" y="65" width="40" height="4" rx="2" className="fill-navy-900/20" />
+      <path d="M30 80h160" className="stroke-border-subtle" strokeWidth={1} />
+      {labels.slice(0, 4).map((label, i) => {
+        const y = rowY(i);
+        const on = i === selected;
+        return (
+          <g key={label}>
+            <rect x="40" y={y} width="140" height="24" rx="7" className={on ? "fill-teal-50 stroke-teal-700/45" : "fill-surface-alt"} />
+            <rect x="48" y={y + 5} width="14" height="14" rx="4" className={on ? "fill-teal-700" : "fill-teal-700/15"} />
+            <path d={`M51.5 ${y + 10}h7M51.5 ${y + 14}h4.5`} className={on ? "stroke-white" : "stroke-teal-700/70"} strokeWidth={1.5} strokeLinecap="round" />
+            <text x="70" y={y + 16.5} className={`${on ? "fill-teal-800" : "fill-navy-900"} font-sans`} fontSize="12" fontWeight="600">
+              {label}
+            </text>
+            {on ? <path d={`m166 ${y + 8} 4 4-4 4`} fill="none" className="stroke-teal-700" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" /> : null}
+          </g>
+        );
+      })}
 
-      {/* Folio with sheets */}
-      <g transform="rotate(-5 170 140)">
-        <rect x="104" y="66" width="140" height="150" rx="6" className="fill-navy-900/10" transform="translate(5 6)" />
-        <rect x="116" y="58" width="120" height="150" rx="3" className="fill-white stroke-border-subtle" />
-        <Bars rows={[[130, 76, 70], [130, 90, 92], [130, 104, 80]]} />
-        <path d="M104 92a6 6 0 0 1 6-6h40l8 10h80a6 6 0 0 1 6 6v108a6 6 0 0 1-6 6H110a6 6 0 0 1-6-6Z" className="fill-navy-100 stroke-navy-900/15" />
-        <rect x="124" y="176" width="56" height="18" rx="3" className="fill-white/80" />
-        <Bars rows={[[130, 183, 44]]} className="fill-navy-900/25" h={4} />
+      {/* The selected format carried to the draft */}
+      <path d={`M180 ${join}C204 ${join} 200 104 222 104`} fill="none" className="stroke-teal-700/60" strokeWidth={1.75} strokeDasharray="4 4" strokeLinecap="round" />
+      <circle cx="180" cy={join} r="3" className="fill-teal-700" />
+      <circle cx="224" cy="104" r="3.5" className="fill-white stroke-teal-700" strokeWidth={1.5} />
+
+      {/* Draft on stamp paper: backing sheet, then the front sheet */}
+      <g transform="rotate(4 300 120)">
+        <rect x="226" y="24" width="150" height="196" rx="4" className="fill-white stroke-border-subtle" />
       </g>
-
-      {/* Envelope */}
-      <g transform="rotate(6 300 168)">
-        <rect x="236" y="118" width="140" height="92" rx="5" className="fill-navy-900/10" transform="translate(5 6)" />
-        <rect x="236" y="118" width="140" height="92" rx="5" className="fill-white stroke-border-subtle" />
-        <path d="m238 121 68 46 68-46" fill="none" className="stroke-navy-900/20" strokeWidth={1.5} />
-        <rect x="348" y="128" width="18" height="22" rx="2" className="fill-teal-50 stroke-teal-700/50" strokeDasharray="2 2" />
-        <Bars rows={[[252, 180, 64], [252, 192, 44]]} className="fill-navy-900/15" h={4} />
+      <rect x="230" y="28" width="150" height="200" rx="4" className="fill-navy-900/5" />
+      <rect x="227" y="24" width="150" height="200" rx="4" className="fill-navy-900/6" />
+      <rect x="224" y="20" width="150" height="200" rx="4" className="fill-white stroke-navy-900/12" />
+      <path d="M228 20h142a4 4 0 0 1 4 4v26H224V24a4 4 0 0 1 4-4Z" className="fill-teal-50" />
+      <g fill="none" className="stroke-teal-700/30" strokeWidth={1}>
+        <path d={wave(230, 368, 29, 4)} />
+        <path d={wave(230, 368, 35, -4)} />
+        <path d={wave(230, 368, 41, 4)} />
       </g>
+      <circle cx="299" cy="35" r="10" className="fill-white stroke-teal-700/45" strokeWidth={1.25} />
+      <circle cx="299" cy="35" r="5" className="fill-teal-700/20 stroke-teal-700/50" strokeWidth={1} />
+      <path d="M224 50h150" className="stroke-teal-700/25" strokeWidth={1} />
+      {/* Crimson ribbon bookmark and a paper clip */}
+      <path d="M350 20v26l6-5 6 5V20Z" className="fill-seal" />
+      <path d="M242 42V16a5 5 0 0 1 10 0v26a7.5 7.5 0 0 1-15 0V22" fill="none" className="stroke-navy-800/70" strokeWidth={2} strokeLinecap="round" />
 
-      {/* Courier tag on a crimson string */}
-      <path d="M244 134c-14 6-22 18-24 32" fill="none" className="stroke-seal" strokeWidth={1.75} strokeLinecap="round" />
-      <g transform="rotate(-14 214 196)">
-        <path d="M196 166h36a5 5 0 0 1 5 5v44a5 5 0 0 1-5 5h-36a5 5 0 0 1-5-5v-44l5-5Z" className="fill-teal-50 stroke-teal-700" strokeWidth={1.5} />
-        <circle cx="214" cy="176" r="3.5" className="fill-white stroke-teal-700" strokeWidth={1.5} />
-        <Bars rows={[[201, 190, 26], [201, 200, 18], [201, 209, 22]]} className="fill-teal-700/40" h={3.5} />
-      </g>
+      <rect x="264" y="62" width="70" height="7" rx="3.5" className="fill-navy-900/70" />
+      <rect x="279" y="74" width="40" height="3" rx="1.5" className="fill-navy-900/25" />
+      {[100, 84, 96, 76, 90].map((w, i) => {
+        const y = 92 + i * 15;
+        return (
+          <g key={y}>
+            <circle cx="239" cy={y + 2.5} r="2.5" className="fill-teal-700/55" />
+            <rect x="247" y={y} width={w} height="5" rx="2.5" className="fill-navy-900/12" />
+          </g>
+        );
+      })}
+      <path d="M238 204h54" className="stroke-navy-900/30" strokeWidth={1.25} />
+      <path d="M241 199c4-8 8-13 11-11s-3 11 1 9 6-9 9-7-1 7 3 6 5-5 8-4 3 3 8 1" fill="none" className="stroke-navy-800" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="318" cy="196" r="14" fill="none" className="stroke-navy-900/30" strokeWidth={1.25} strokeDasharray="3 3" />
+      <circle cx="318" cy="196" r="8" fill="none" className="stroke-navy-900/15" strokeWidth={1} />
 
-      {/* Parcel */}
-      <g>
-        <path d="M384 128 420 112l36 16-36 16Z" className="fill-navy-800" />
-        <path d="M384 128v44l36 16v-44Z" className="fill-navy-900" />
-        <path d="M456 128v44l-36 16v-44Z" className="fill-navy-800" />
-        <path d="m402 120 36 16v14" fill="none" className="stroke-teal-brand" strokeWidth={5} />
+      {/* Format checklist: "we check it with you first" */}
+      <rect x="362" y="117" width="132" height="96" rx="10" className="fill-navy-900/7" />
+      <rect x="356" y="110" width="132" height="96" rx="10" className="fill-white stroke-navy-900/10" />
+      <rect x="368" y="122" width="20" height="20" rx="6" className="fill-teal-50 stroke-teal-700/25" />
+      <path d="m373 132 3.5 3.5 7-7" fill="none" className="stroke-teal-700" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="396" y="125" width="58" height="5" rx="2.5" className="fill-navy-900/60" />
+      <rect x="396" y="135" width="36" height="3.5" rx="1.75" className="fill-navy-900/20" />
+      <path d="M356 150h132" className="stroke-border-subtle" strokeWidth={1} />
+      {[72, 58, 66].map((w, i) => {
+        const cy = 163 + i * 15;
+        const done = i < 2;
+        return (
+          <g key={cy}>
+            <circle cx="373" cy={cy} r="5.5" className={done ? "fill-teal-700" : "fill-white stroke-teal-700/60"} strokeWidth={1.25} />
+            {done ? <path d={`m370.5 ${cy} 1.8 1.8 3.4-3.6`} fill="none" className="stroke-white" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" /> : null}
+            <rect x="385" y={cy - 2.5} width={w} height="5" rx="2.5" className={done ? "fill-navy-900/15" : "fill-navy-900/8"} />
+          </g>
+        );
+      })}
+
+      {/* Fountain pen at rest */}
+      <g transform="rotate(-22 466 58)">
+        <rect x="423" y="58.5" width="104" height="11" rx="5.5" className="fill-navy-900/10" />
+        <rect x="420" y="52.5" width="104" height="11" rx="5.5" className="fill-navy-900" />
+        <path d="M420 53 398 58l22 5Z" className="fill-navy-800" />
+        <path d="M398 58h9" className="stroke-teal-300" strokeWidth={1.25} strokeLinecap="round" />
+        <rect x="492" y="51.5" width="5" height="13" rx="1" className="fill-teal-brand" />
+        <rect x="500" y="49" width="20" height="3.5" rx="1.75" className="fill-navy-800" />
       </g>
     </svg>
   );

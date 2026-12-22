@@ -41,6 +41,7 @@ export const common = {
       { label: "Documents", href: "/documents" },
       { label: "MeeSeva", href: "/meeseva-checklist" },
       { label: "NRI", href: "/nri-services" },
+      { label: "Legality", href: "/legality" },
     ],
     menuLabel: "Menu",
     cta: { label: "Start a request", href: "/services" },
@@ -62,6 +63,7 @@ export const common = {
     legal: {
       heading: "Legal",
       links: [
+        { label: "Legality", href: "/legality" },
         { label: "Disclaimer", href: "/legal/disclaimer" },
         { label: "Privacy notice", href: "/legal/privacy" },
         { label: "Terms of use", href: "/legal/terms" },

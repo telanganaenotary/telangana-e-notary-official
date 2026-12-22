@@ -141,6 +141,7 @@ export type HomeIconName =
   | "ration"
   | "municipal"
   | "registration"
+  | "education"
   | "clock"
   | "mail";
 
@@ -244,8 +245,7 @@ export interface HomeDictionary {
   library: {
     heading: string;
     body: string;
-    /** `{count}` is the live number of titles of that kind in the catalogue. */
-    countTemplate: string;
+    /** No counts on the home page (owner decision): each kind shows its label and a short detail only. */
     kinds: readonly { kind: CatalogueKind; icon: HomeIconName; label: string; detail: string }[];
     cta: NavLink;
     photoAlt: string;
@@ -309,6 +309,49 @@ export interface NriDictionary {
   catalogue: { heading: string; intro: string };
   cta: NavLink;
   caution: string;
+}
+
+// ---------------------------------------------------------------------------
+// Legality (/legality): the laws behind each service and how the business follows them.
+// ---------------------------------------------------------------------------
+
+export interface LegalityLaw {
+  /** Anchor id for the "On this page" list. Lowercase, hyphenated, unique on the page. */
+  id: string;
+  title: string;
+  /** Which services this law covers, in plain words. */
+  appliesTo: string;
+  says: readonly string[];
+  weFollow: readonly string[];
+}
+
+export interface LegalityDictionary {
+  meta: PageMeta;
+  title: string;
+  subtitle: string;
+  lead: string;
+  tocLabel: string;
+  modes: {
+    id: string;
+    heading: string;
+    intro: string;
+    online: { title: string; items: readonly string[] };
+    inPerson: { title: string; items: readonly string[] };
+  };
+  laws: {
+    id: string;
+    heading: string;
+    intro: string;
+    appliesToLabel: string;
+    saysLabel: string;
+    weFollowLabel: string;
+    items: readonly LegalityLaw[];
+  };
+  remote: { id: string } & TextBlock;
+  related: { id: string; heading: string; links: readonly NavLink[] };
+  caution: string;
+  cta: NavLink;
+  secondaryCta: NavLink;
 }
 
 // ---------------------------------------------------------------------------

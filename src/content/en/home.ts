@@ -215,9 +215,8 @@ export const home = {
   library: {
     heading: "Legal document formats ready to prepare",
     body: "Browse by type, open a category and request the title you need. The receiving office decides the format, so we check it with you first.",
-    countTemplate: "{count} titles",
     kinds: [
-      { kind: "affidavit", icon: "affidavit", label: "Affidavits", detail: "14 categories, India and NRI" },
+      { kind: "affidavit", icon: "affidavit", label: "Affidavits", detail: "Identity, education, property and NRI" },
       { kind: "deed", icon: "deed", label: "Deeds", detail: "Property, power of attorney, family" },
       { kind: "agreement", icon: "agreement", label: "Agreements", detail: "Rental, business, loan" },
       { kind: "nri", icon: "globe", label: "NRI formats", detail: "Deeds and agreements for NRIs" },
@@ -227,7 +226,7 @@ export const home = {
   },
 
   meesevaHub: {
-    heading: "9 MeeSeva document checklists",
+    heading: "MeeSeva Guidance and Support",
     body: "Tick off what you already have before you apply. For anything missing, choose \u201cNeed help\u201d and our team calls you back.",
     demo: {
       caption: "How the checklist works",
@@ -242,9 +241,9 @@ export const home = {
       { id: "revenue", icon: "land-records", label: "Revenue" },
       { id: "civil-supplies", icon: "ration", label: "Civil Supplies" },
       { id: "municipal-administration", icon: "municipal", label: "Municipal" },
-      { id: "registration-stamps", icon: "registration", label: "Registration & Stamps" },
+      { id: "education-employment", icon: "education", label: "Education, Employment & Scholarships" },
     ],
-    cta: { label: "Open all 9 checklists", href: "/meeseva-checklist" },
+    cta: { label: "Open all checklists", href: "/meeseva-checklist" },
   },
 
   faq: {

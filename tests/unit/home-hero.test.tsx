@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { DeskScene, DispatchScene, MeridianScene } from '@/components/home/editorial-scenes';
+import { DeskScene, FormatLibraryScene, MeridianScene } from '@/components/home/editorial-scenes';
 import { HomeHero, splitTitle } from '@/components/home/hero';
 import { HomeIcon } from '@/components/home/home-icons';
 import { MediaFrame } from '@/components/home/media-frame';
@@ -423,7 +423,7 @@ describe('editorial photos and scenes (docs/11 Amendment A2, §10.7)', () => {
   const scenes = [
     html(<DeskScene />),
     html(<MeridianScene {...home.audiences.nri.sceneLabels} />),
-    html(<DispatchScene />),
+    html(<FormatLibraryScene labels={home.library.kinds.map((k) => k.label)} />),
   ];
 
   it('are decorative SVG with no raster, filter, emblem or serial-like numbers', () => {

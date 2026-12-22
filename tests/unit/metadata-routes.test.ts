@@ -34,11 +34,11 @@ describe('robots.ts (T9.41)', async () => {
 describe('sitemap.ts (T9.42)', async () => {
   const { default: sitemap } = await import('@/app/sitemap');
 
-  it('lists exactly the 65 public URLs, absolute and unique, never /studio or /api', async () => {
+  it('lists exactly the 66 public URLs, absolute and unique, never /studio or /api', async () => {
     const entries = await sitemap();
     const urls = entries.map((e) => e.url);
-    expect(urls).toHaveLength(65);
-    expect(new Set(urls).size).toBe(65);
+    expect(urls).toHaveLength(66);
+    expect(new Set(urls).size).toBe(66);
     expect(urls).toEqual(allPublicPaths().map(absoluteUrl));
     for (const url of urls) {
       expect(url.startsWith('http')).toBe(true);

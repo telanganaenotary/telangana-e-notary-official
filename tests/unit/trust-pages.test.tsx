@@ -11,6 +11,7 @@ import { LEGAL_SLUGS, legalPath } from '@/lib/seo/urls';
 import { renderAbout } from '@/views/about';
 import { renderContact } from '@/views/contact';
 import { renderLegalPage } from '@/views/legal-page';
+import { renderLegality } from '@/views/legality';
 import SiteError from '@/app/(site)/error';
 import NotFound from '@/app/(site)/not-found';
 
@@ -87,6 +88,38 @@ describe('about page (T9.11)', () => {
     expect(out).not.toContain(SITE.address.streetAddress);
     expect(out).toContain(dict.about.cta.href);
     expect(jsonLdTypes(out)).toEqual(['BreadcrumbList']);
+  });
+});
+
+describe('legality page', () => {
+  const out = html(renderLegality({ lang: DEFAULT_LOCALE }));
+  const { legality } = dict;
+
+  it('renders one H1, every law card with both columns, the remote-notarisation answer and a breadcrumb trail', () => {
+    expect(out.match(/<h1[ >]/g)).toHaveLength(1);
+    expect(out).toContain(legality.subtitle);
+    for (const law of legality.laws.items) {
+      expect(out).toContain(`id="${law.id}"`);
+      expect(out).toContain(`href="#${law.id}"`);
+      for (const line of [...law.says, ...law.weFollow]) expect(out, law.id).toContain(html(<>{line}</>));
+    }
+    expect(out).toContain(legality.remote.heading);
+    expect(out).toContain(legality.caution);
+    expect(out).toContain('aria-current="page"');
+    expect(jsonLdTypes(out)).toEqual(['BreadcrumbList']);
+  });
+
+  it('keeps notarisation in person and leaks no phone number or click-to-chat link', () => {
+    const text = JSON.stringify(legality);
+    expect(text).toContain('Notary appointed under the Notaries Act, 1952');
+    expect(text).not.toMatch(/\b(we|you can) (notarise|notarize) online\b/i);
+    expect(out).not.toMatch(INDIAN_MOBILE);
+    expect(out).not.toMatch(/wa\.me|api\.whatsapp\.com/);
+  });
+
+  it('is linked from the header navigation and the footer legal column', () => {
+    expect(common.header.nav).toContainEqual({ label: 'Legality', href: '/legality' });
+    expect(common.footer.legal.links).toContainEqual({ label: 'Legality', href: '/legality' });
   });
 });
 

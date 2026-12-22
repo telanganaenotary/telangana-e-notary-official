@@ -87,6 +87,10 @@ export function nriMetadata(lang: Locale = DEFAULT_LOCALE): Metadata {
   return staticPageMetadata(STATIC_PATHS.nriServices, getDictionary(lang).nri.meta, lang);
 }
 
+export function legalityMetadata(lang: Locale = DEFAULT_LOCALE): Metadata {
+  return staticPageMetadata(STATIC_PATHS.legality, getDictionary(lang).legality.meta, lang);
+}
+
 export function servicesIndexMetadata(lang: Locale = DEFAULT_LOCALE): Metadata {
   return staticPageMetadata(STATIC_PATHS.services, getDictionary(lang).servicesStatic.index.meta, lang);
 }

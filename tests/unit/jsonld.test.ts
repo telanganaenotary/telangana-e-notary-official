@@ -21,6 +21,7 @@ import {
   documentKindMetadata,
   documentsHubMetadata,
   homeMetadata,
+  legalityMetadata,
   legalMetadata,
   meesevaDepartmentMetadata,
   meesevaIndexMetadata,
@@ -51,14 +52,14 @@ function typesIn(value: unknown, out: string[] = []): string[] {
 describe('allPublicPaths (T9.1)', () => {
   const paths = allPublicPaths();
 
-  it('lists exactly the 65 public URLs of docs/06 section 1, without duplicates', () => {
-    expect(paths).toHaveLength(65);
-    expect(new Set(paths).size).toBe(65);
+  it('lists exactly the 66 public URLs (docs/06 section 1 plus /legality), without duplicates', () => {
+    expect(paths).toHaveLength(66);
+    expect(new Set(paths).size).toBe(66);
   });
 
   it('breaks down per route family as in the docs/06 table', () => {
     const count = (re: RegExp) => paths.filter((p) => re.test(p)).length;
-    expect(paths.filter((p) => ['/', '/about', '/contact', '/nri-services', '/services', '/documents', '/meeseva-checklist'].includes(p))).toHaveLength(7);
+    expect(paths.filter((p) => ['/', '/about', '/contact', '/nri-services', '/legality', '/services', '/documents', '/meeseva-checklist'].includes(p))).toHaveLength(8);
     expect(count(/^\/services\/[^/]+$/)).toBe(9);
     expect(count(/^\/documents\/[^/]+$/)).toBe(4);
     expect(count(/^\/documents\/[^/]+\/[^/]+$/)).toBe(30);
@@ -181,6 +182,7 @@ describe('metadata builders (T9.2)', () => {
     ['/about', aboutMetadata()],
     ['/contact', contactMetadata()],
     ['/nri-services', nriMetadata()],
+    ['/legality', legalityMetadata()],
     ['/services', servicesIndexMetadata()],
     ['/services/affidavit', serviceMetadata('affidavit', { title: 'Affidavit in Sirpur Kagaznagar', description: 'Help preparing an affidavit for use in Telangana, with a call back to confirm details.' })],
     ['/documents', documentsHubMetadata()],

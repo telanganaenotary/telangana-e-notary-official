@@ -120,7 +120,7 @@ describe('home (T9.22 to T9.24, docs/11 Amendment A2)', () => {
     expect(out).toContain('type="submit"');
   });
 
-  it('links every shortcut, library kind and department to a real page with live counts', () => {
+  it('links every shortcut, library kind and department to a real page, with no title counts', () => {
     const categoryPaths = new Set(CATALOGUE_CATEGORIES.map((c) => `/documents/${CATALOGUE_KIND_SEGMENTS[c.kind]}/${c.slug}`));
     const departmentPaths = new Set(MEESEVA_DEPARTMENTS.map((d) => `/meeseva-checklist/${d.id}`));
     for (const s of home.finder.shortcuts) {
@@ -128,11 +128,17 @@ describe('home (T9.22 to T9.24, docs/11 Amendment A2)', () => {
       expect(out).toContain(`href="${s.href}"`);
     }
     for (const kind of CATALOGUE_KINDS) {
-      const total = ALL_CATALOGUE_ITEMS.filter((i) => i.kind === kind).length;
       expect(out).toContain(`href="/documents/${CATALOGUE_KIND_SEGMENTS[kind]}"`);
-      expect(out).toContain(`${total} titles`);
     }
-    for (const d of home.meesevaHub.departments) expect(departmentPaths.has(`/meeseva-checklist/${d.id}`), d.id).toBe(true);
+    // Owner decision: the home page shows no catalogue or department counts.
+    expect(out).not.toMatch(/\d+\s+titles/);
+    expect(home.meesevaHub.heading).not.toMatch(/\d/);
+    expect(home.meesevaHub.cta.label).not.toMatch(/\d/);
+    for (const k of home.library.kinds) expect(k.detail).not.toMatch(/\d/);
+    for (const d of home.meesevaHub.departments) {
+      expect(departmentPaths.has(`/meeseva-checklist/${d.id}`), d.id).toBe(true);
+      expect(out).toContain(`href="/meeseva-checklist/${d.id}"`);
+    }
     expect(out).toContain(`href="${home.audiences.nri.cta.href}"`);
     expect(out).toContain(`href="${home.meesevaHub.cta.href}"`);
   });

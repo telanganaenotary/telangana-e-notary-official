@@ -12,7 +12,6 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { ServiceCard } from "@/components/services/service-card";
 import { ArrowRightIcon } from "@/components/ui/icons";
 import { staggerIndex } from "@/components/ui/reveal";
-import { ALL_CATALOGUE_ITEMS } from "@/data/catalogue";
 import { CATALOGUE_KIND_SEGMENTS } from "@/data/catalogue/categories";
 import { SERVICE_ART } from "@/data/service-media";
 import { SITE } from "@/data/site";
@@ -43,7 +42,6 @@ export function renderHome({ lang, services }: { lang: Locale; services: readonl
   });
   const kinds: LibraryKindLink[] = home.library.kinds.map((k) => ({
     href: `/documents/${CATALOGUE_KIND_SEGMENTS[k.kind]}`,
-    count: ALL_CATALOGUE_ITEMS.filter((item) => item.kind === k.kind).length,
     icon: k.icon,
     label: k.label,
     detail: k.detail,
