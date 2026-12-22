@@ -533,7 +533,13 @@
     --fx: -32%;
     --fy: -14%;
     --fr: -6deg;
-    --z: 0;
+  }
+  /* Front sheet: above the agreement's ink stamp (90). Its lift shadow sits just under it. */
+  .doc-stamppaper {
+    --z: 100;
+  }
+  .paper-lift {
+    --z: 96;
   }
   .doc-affidavit {
     --fx: 12px;
@@ -550,6 +556,13 @@
   }
   .doc-sheet {
     --z: 40;
+  }
+  /* Agreement fan (sheet and its ink stamp together): turned clockwise about its bottom edge, so
+     the title clears the stamp paper when it pulls out. Its own layer, because the loop animates
+     `.loop-sheet`'s rotate. */
+  .doc-agreement {
+    rotate: 7deg;
+    transform-origin: 50% 100%;
   }
   .doc-stamp {
     --z: 90;
@@ -908,8 +921,8 @@
     animation-delay: 230ms;
   }
 
-  /* Pointer depth (desktop fine pointers). ±5° tilt; layers at translateZ 0/20/40 (sheets), 70
-     (note), 90 (stamp), each scaled back so the resting size is unchanged; a sheen follows the
+  /* Pointer depth (desktop fine pointers). ±5° tilt; layers at translateZ 20/40/100 (affidavit,
+     agreement, stamp paper), 70 (note), 90 (stamp), each scaled back so the resting size is unchanged; a sheen follows the
      pointer on the agreement. The loop wrappers keep the 3D context so depth sorting still works. */
   @media (hover: hover) and (pointer: fine) {
     .doc-desk {
@@ -919,14 +932,15 @@
     .doc-tilt,
     .doc-settle,
     .loop-paper,
-    .loop-sheet {
+    .loop-sheet,
+    .doc-agreement {
       transform-style: preserve-3d;
     }
     .doc-tilt {
       transform: rotateX(calc(var(--ly, 0) * -5deg)) rotateY(calc(var(--lx, 0) * 5deg));
       transition: transform 600ms var(--ease-out);
     }
-    :is(.doc-stamppaper, .doc-affidavit, .doc-sheet, .doc-stamp) {
+    :is(.doc-stamppaper, .paper-lift, .doc-affidavit, .doc-sheet, .doc-stamp) {
       transform: translateZ(calc(var(--z) * 1px)) scale(calc(1 - var(--z) / 1200));
     }
     .doc-slip {
