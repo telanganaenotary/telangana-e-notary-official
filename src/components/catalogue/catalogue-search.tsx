@@ -60,9 +60,22 @@ interface CatalogueSearchProps {
   kind?: CatalogueKind;
   hub: DocumentsDictionary["hub"];
   category: DocumentsDictionary["category"];
+  /** "command": the larger command-bar input with a search glyph, used in page heroes (PAGE_PLAN-10). */
+  variant?: "default" | "command";
 }
 
-export function CatalogueSearch({ kind, hub, category }: CatalogueSearchProps) {
+/** Decorative magnifier for the command-bar input (inline, so no icon module joins this island). */
+function Magnifier() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" focusable="false" className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-text-muted">
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </svg>
+  );
+}
+
+export function CatalogueSearch({ kind, hub, category, variant = "default" }: CatalogueSearchProps) {
+  const command = variant === "command";
   const initialQuery = useSyncExternalStore(noSubscribe, readQuery, () => "");
   const [typed, setTyped] = useState<string | null>(null);
   const query = typed ?? initialQuery;
@@ -126,21 +139,32 @@ export function CatalogueSearch({ kind, hub, category }: CatalogueSearchProps) {
     <div>
       <form role="search" onSubmit={(event) => event.preventDefault()}>
         <Field id="catalogue-search" label={hub.searchLabel} hint={hub.searchHint}>
-          {(control) => (
-            <TextInput
-              {...control}
-              type="search"
-              name="q"
-              value={query}
-              autoComplete="off"
-              enterKeyHint="search"
-              onFocus={ensureLoaded}
-              onChange={(event) => {
-                ensureLoaded();
-                setTyped(event.target.value);
-              }}
-            />
-          )}
+          {(control) => {
+            const input = (
+              <TextInput
+                {...control}
+                type="search"
+                name="q"
+                value={query}
+                autoComplete="off"
+                enterKeyHint="search"
+                className={command ? "min-h-14! rounded-xl! pr-4! pl-12! shadow-sm" : undefined}
+                onFocus={ensureLoaded}
+                onChange={(event) => {
+                  ensureLoaded();
+                  setTyped(event.target.value);
+                }}
+              />
+            );
+            return command ? (
+              <div className="relative">
+                <Magnifier />
+                {input}
+              </div>
+            ) : (
+              input
+            );
+          }}
         </Field>
       </form>
 

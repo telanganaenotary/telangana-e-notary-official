@@ -16,6 +16,8 @@ export const common = {
 
   breadcrumbs: { label: "Breadcrumb", home: "Home" },
   legalVersionTemplate: "Version {version}. Last updated {date}.",
+  onThisPage: "On this page",
+  pageLoading: "Loading the page\u2026",
 
   // docs/05 §2.2
   nonAffiliation: "Independent private service. Not a Government of Telangana website.",

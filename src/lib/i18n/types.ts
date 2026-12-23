@@ -21,6 +21,10 @@ export interface CommonDictionary {
   breadcrumbs: { label: string; home: string };
   /** Legal page header line. Template with `{version}` and `{date}`. */
   legalVersionTemplate: string;
+  /** Label of the in-page navigation on long pages (legal pages, MeeSeva departments). */
+  onThisPage: string;
+  /** Screen-reader text of the page skeleton shown while a dynamic route streams in. */
+  pageLoading: string;
   nonAffiliation: string;
   /** Static header and footer service labels (tech.md Â§2). Not Sanity data. */
   serviceLabels: Readonly<Record<ServiceKey, string>>;

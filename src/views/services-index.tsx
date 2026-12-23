@@ -1,55 +1,106 @@
-import { Breadcrumbs } from "@/components/layout/breadcrumbs";
+import Link from "next/link";
+import { HomeIcon } from "@/components/home/home-icons";
 import { Container } from "@/components/layout/container";
+import { ARROW_NUDGE, CARD, EYEBROW, H3, ICON_TILE, TILE_ARROW } from "@/components/layout/page-classes";
+import { PageHero } from "@/components/layout/page-hero";
 import { JsonLd } from "@/components/seo/json-ld";
+import { ProcessSteps } from "@/components/services/process-steps";
 import { ServiceCard } from "@/components/services/service-card";
+import { ArrowRightIcon } from "@/components/ui/icons";
+import { staggerIndex } from "@/components/ui/reveal";
+import { SERVICE_ART } from "@/data/service-media";
 import { SERVICE_KEYS } from "@/lib/domain/services/keys";
 import type { CoreServiceContent } from "@/lib/domain/services/content-schema";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/i18n/locales";
-import type { NavLink } from "@/lib/i18n/types";
+import type { HomeIconName, NavLink } from "@/lib/i18n/types";
 import { buildBreadcrumbListJsonLd } from "@/lib/seo/jsonld";
 import { STATIC_PATHS } from "@/lib/seo/urls";
 
-// Body of /services: breadcrumbs, intro and the 9 service cards in fixed order (docs/02 4.2).
+// Body of /services (docs/02 §4.2, PAGE_PLAN-10 §3): a PageHero with the five-step flow (the home
+// page's "How it works" copy), the 9 service cards with their art in fixed order (3 / 2 / 1
+// columns), then two cross-links to the document library and the MeeSeva checklists (home copy).
+// /services keeps the default white card and the generic "Start request" cue.
+
+function CrossLink({ icon, heading, body, link }: { icon: HomeIconName; heading: string; body: string; link: NavLink }) {
+  return (
+    <li className={`group relative flex gap-4 p-5 sm:p-6 ${CARD} transition-[border-color,box-shadow,translate] duration-300 hover:border-teal-700/40 hover:shadow-md focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus motion-safe:hover:-translate-y-0.5`}>
+      <span className={`${ICON_TILE} size-12`}>
+        <HomeIcon name={icon} className="size-7" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <h2 className={`${H3} text-navy-900`}>{heading}</h2>
+        <p className="mt-1.5 text-text-secondary">{body}</p>
+        <p className="mt-4 flex items-center justify-between gap-3">
+          <Link href={link.href} className="font-semibold text-teal-700 no-underline after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:outline-none">
+            {link.label}
+          </Link>
+          <span aria-hidden="true" className={TILE_ARROW}>
+            <ArrowRightIcon className={ARROW_NUDGE} />
+          </span>
+        </p>
+      </div>
+    </li>
+  );
+}
 
 export function renderServicesIndex({ lang, services }: { lang: Locale; services: readonly CoreServiceContent[] }) {
-  const { common, servicesStatic } = getDictionary(lang);
+  const { common, servicesStatic, home } = getDictionary(lang);
   const { index } = servicesStatic;
   const byKey = new Map(services.map((service) => [service.key, service]));
   const crumbs: NavLink[] = [
     { label: common.breadcrumbs.home, href: STATIC_PATHS.home },
     { label: index.title, href: STATIC_PATHS.services },
   ];
+  const cards = SERVICE_KEYS.flatMap((key) => {
+    const service = byKey.get(key);
+    return service ? [{ key, service }] : [];
+  });
 
   return (
-    <Container className="py-10 md:py-14">
+    <>
       <JsonLd data={buildBreadcrumbListJsonLd(crumbs)} />
-      <Breadcrumbs label={common.breadcrumbs.label} items={crumbs} />
-      <div className="mt-6 flex flex-col gap-6">
-        <header className="flex flex-col gap-4">
-          <h1 className="text-h1 font-semibold text-text">{index.title}</h1>
-          <p className="max-w-prose text-body-lg text-text-secondary">{index.intro}</p>
-        </header>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {SERVICE_KEYS.flatMap((key) => {
-            const service = byKey.get(key);
-            if (!service) return [];
-            return [
-              <li key={key} className="flex">
-                <ServiceCard
-                  serviceKey={key}
-                  title={service.title}
-                  subLabel={servicesStatic.services[key].subLabel}
-                  isActive={service.isActive}
-                  pausedLabel={servicesStatic.ui.card.pausedBadge}
-                  ctaLabel={servicesStatic.ui.card.cta}
-                  className="w-full"
-                />
-              </li>,
-            ];
-          })}
+      <PageHero
+        breadcrumbLabel={common.breadcrumbs.label}
+        crumbs={crumbs}
+        title={index.title}
+        lead={index.intro}
+        aside={
+          <div className={`${CARD} p-5 sm:p-7`}>
+            <p className={`${EYEBROW} text-teal-700`}>{home.howItWorks.eyebrow}</p>
+            <p className={`${H3} mt-2 font-display text-navy-900`}>{home.howItWorks.heading}</p>
+            <ProcessSteps steps={home.howItWorks.steps} className="mt-6" />
+          </div>
+        }
+      />
+
+      <Container className="py-12 md:py-16">
+        <ul className="reveal-stagger grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {cards.map(({ key, service }, i) => (
+            <li key={key} className="flex" style={staggerIndex(i % 3)}>
+              <ServiceCard
+                serviceKey={key}
+                title={service.title}
+                subLabel={servicesStatic.services[key].subLabel}
+                isActive={service.isActive}
+                pausedLabel={servicesStatic.ui.card.pausedBadge}
+                ctaLabel={servicesStatic.ui.card.cta}
+                art={SERVICE_ART[key]}
+                className="w-full"
+              />
+            </li>
+          ))}
         </ul>
+      </Container>
+
+      <div className="border-t border-navy-900/8 bg-surface-alt py-12 md:py-16">
+        <Container>
+          <ul className="reveal grid gap-5 md:grid-cols-2">
+            <CrossLink icon="deed" heading={home.library.heading} body={home.library.body} link={home.library.cta} />
+            <CrossLink icon="land-records" heading={home.meesevaHub.heading} body={home.meesevaHub.body} link={home.meesevaHub.cta} />
+          </ul>
+        </Container>
       </div>
-    </Container>
+    </>
   );
 }

@@ -1,15 +1,22 @@
 import { NotarisationNotice } from "@/components/compliance/notarisation-notice";
 import { StatutoryNote } from "@/components/compliance/statutory-note";
 import { ServiceFormLoader } from "@/components/forms/service-form-loader";
-import { Breadcrumbs } from "@/components/layout/breadcrumbs";
+import { HomeIcon } from "@/components/home/home-icons";
 import { Container } from "@/components/layout/container";
+import { ARROW_NUDGE, CTA_PRIMARY, EYEBROW } from "@/components/layout/page-classes";
+import { ScrollProgress } from "@/components/layout/scroll-progress";
+import { SectionHeading } from "@/components/layout/section-heading";
 import { JsonLd } from "@/components/seo/json-ld";
 import { FeeGuidance } from "@/components/services/fee-guidance";
 import { PausedNotice } from "@/components/services/paused-notice";
+import { ProcessSteps } from "@/components/services/process-steps";
+import { RequestActionBar } from "@/components/services/request-action-bar";
 import { RequiredProofs } from "@/components/services/required-proofs";
 import { ServiceDescription } from "@/components/services/service-description";
 import { ServiceFaq } from "@/components/services/service-faq";
 import { ServiceHero } from "@/components/services/service-hero";
+import { ArrowRightIcon } from "@/components/ui/icons";
+import { SERVICE_ART } from "@/data/service-media";
 import { SITE } from "@/data/site";
 import type { CoreServiceContent } from "@/lib/domain/services/content-schema";
 import type { ServiceKey } from "@/lib/domain/services/keys";
@@ -20,16 +27,22 @@ import type { NavLink, ServicesStaticDictionary } from "@/lib/i18n/types";
 import { buildBreadcrumbListJsonLd, buildServiceJsonLd } from "@/lib/seo/jsonld";
 import { servicePath, STATIC_PATHS } from "@/lib/seo/urls";
 
-// Body of /services/[slug] (docs/02 4.3): breadcrumbs, H1 block, the statutory note, then a 7/5
-// split (description, proofs and FAQs beside a sticky fee panel), then the enquiry form at #request.
-// A paused service keeps its page (HTTP 200, indexable) and shows PausedNotice instead of the form.
+// Body of /services/[slug] (docs/02 §4.3, PAGE_PLAN-10 §3):
+//   1 ServiceHero: H1, description, turnaround and the call-back CTA, with the service art from lg.
+//   2 The statutory note(s) as margin notes, then a 7/5 split: description, the numbered proofs
+//     ledger and the FAQ cards beside the fee memo (sticky on screens at least 50 rem tall, so a tall
+//     panel is never cut off). Below lg the fee memo stacks right under the notes (docs/02 §4.3).
+//   3 The request band at #request: the five steps and the support hours beside the form card.
+// A CSS-only action bar follows the reader on phones until the form comes into view. A paused
+// service keeps its page (HTTP 200, indexable) and shows PausedNotice instead of the form, with no
+// call-back links.
 
-/** Services whose page carries the in-person notarisation notice (docs/05 2.1, Notaries Act 1952). */
+/** Services whose page carries the in-person notarisation notice (docs/05 §2.1, Notaries Act 1952). */
 const NOTARISATION_NOTICE_SERVICES: readonly ServiceKey[] = ["notarise-now", "affidavit"];
 
 /**
  * The statutory note for a service. An authorised MeeSeva centre swaps the first sentence of the
- * MeeSeva note for the authorised-centre sentence (docs/05 2.3). Until SITE.meesevaAuthorisedCentreId
+ * MeeSeva note for the authorised-centre sentence (docs/05 §2.3). Until SITE.meesevaAuthorisedCentreId
  * is set, the note is used as written.
  */
 export function statutoryNoteFor(key: ServiceKey, dict: ServicesStaticDictionary, centreId: string | null = SITE.meesevaAuthorisedCentreId): string {
@@ -40,9 +53,10 @@ export function statutoryNoteFor(key: ServiceKey, dict: ServicesStaticDictionary
 }
 
 export function renderServiceDetail({ lang, service }: { lang: Locale; service: CoreServiceContent }) {
-  const { common, forms, errors, servicesStatic, meeseva } = getDictionary(lang);
+  const { common, forms, errors, servicesStatic, meeseva, home } = getDictionary(lang);
   const { ui } = servicesStatic;
   const key = service.key;
+  const active = service.isActive;
   const crumbs: NavLink[] = [
     { label: common.breadcrumbs.home, href: STATIC_PATHS.home },
     { label: servicesStatic.index.title, href: STATIC_PATHS.services },
@@ -50,49 +64,116 @@ export function renderServiceDetail({ lang, service }: { lang: Locale; service: 
   ];
 
   return (
-    <Container className="py-10 md:py-14">
+    <div className="action-scope">
       <JsonLd data={[buildServiceJsonLd({ name: service.title, description: service.shortDescription, path: servicePath(key) }), buildBreadcrumbListJsonLd(crumbs)]} />
-      <Breadcrumbs label={common.breadcrumbs.label} items={crumbs} />
+      <ScrollProgress />
 
-      <div className="mt-6 flex flex-col gap-6">
-        <ServiceHero
-          title={service.title}
-          description={service.shortDescription}
-          turnaround={service.turnaround.label}
-          turnaroundLabel={ui.hero.turnaroundLabel}
-          ctaLabel={ui.hero.cta}
-          showCta={service.isActive}
-        />
-        <StatutoryNote>{statutoryNoteFor(key, servicesStatic)}</StatutoryNote>
-        {NOTARISATION_NOTICE_SERVICES.includes(key) ? <NotarisationNotice text={forms.notarise.inPersonNote} /> : null}
+      <ServiceHero
+        title={service.title}
+        description={service.shortDescription}
+        turnaround={service.turnaround.label}
+        turnaroundLabel={ui.hero.turnaroundLabel}
+        ctaLabel={ui.hero.cta}
+        showCta={active}
+        serviceKey={key}
+        art={SERVICE_ART[key]}
+        breadcrumbLabel={common.breadcrumbs.label}
+        crumbs={crumbs}
+      />
 
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
-          {/* On mobile the fee panel stacks under the H1 block; on lg it sits in the right 5 columns. */}
-          <aside aria-label={ui.fees.heading} className="rounded-card border border-border-subtle bg-surface-alt p-5 lg:sticky lg:top-24 lg:col-span-5 lg:col-start-8 lg:row-start-1">
-            <FeeGuidance lines={service.feeGuidance} {...(service.feeNote ? { serviceNote: service.feeNote } : {})} feeNote={servicesStatic.feeNote} dict={ui.fees} locale={lang} />
+      <Container className="py-12 md:py-16">
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-x-12 lg:gap-y-12">
+          <div className="flex flex-col gap-3 lg:col-span-7">
+            <StatutoryNote>{statutoryNoteFor(key, servicesStatic)}</StatutoryNote>
+            {NOTARISATION_NOTICE_SERVICES.includes(key) ? <NotarisationNotice text={forms.notarise.inPersonNote} /> : null}
+          </div>
+
+          <aside
+            aria-label={ui.fees.heading}
+            className="lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:self-start lg:[@media(min-height:50rem)]:sticky lg:[@media(min-height:50rem)]:top-24"
+          >
+            <div className="overflow-hidden rounded-3xl border border-navy-900/10 bg-white shadow-card">
+              <div className="p-5 sm:p-7">
+                <FeeGuidance lines={service.feeGuidance} {...(service.feeNote ? { serviceNote: service.feeNote } : {})} feeNote={servicesStatic.feeNote} dict={ui.fees} locale={lang} />
+              </div>
+              {active ? (
+                <div className="border-t border-border-subtle bg-surface-alt px-5 py-4 sm:px-7">
+                  <a href="#request" className={`${CTA_PRIMARY} group w-full`}>
+                    {ui.hero.cta}
+                    <ArrowRightIcon className={ARROW_NUDGE} />
+                  </a>
+                </div>
+              ) : null}
+            </div>
           </aside>
-          <div className="flex min-w-0 flex-col gap-8 lg:col-span-7 lg:col-start-1 lg:row-start-1">
+
+          <div className="flex min-w-0 flex-col gap-14 lg:col-span-7 lg:row-start-2">
             <ServiceDescription value={service.description} />
             <RequiredProofs proofs={service.requiredProofs} reminder={servicesStatic.proofsReminder} dict={ui.proofs} />
             <ServiceFaq faqs={service.faqs} heading={ui.faqHeading} />
           </div>
         </div>
+      </Container>
 
-        {service.isActive ? (
-          <ServiceFormLoader
-            service={key}
-            forms={forms}
-            errors={errors}
-            servicesStatic={{ bciGate: servicesStatic.bciGate, eBondDeclaration: servicesStatic.eBondDeclaration }}
-            meeseva={meeseva.checklist}
-            backHref={STATIC_PATHS.services}
-          />
-        ) : (
-          <div id="request" className="scroll-mt-24">
-            <PausedNotice {...(service.pausedMessage ? { message: service.pausedMessage } : {})} dict={ui.paused} />
+      {active ? <RequestActionBar label={ui.hero.cta} /> : null}
+
+      <section aria-labelledby="request-heading" className="action-target border-t border-navy-900/8 bg-surface-alt py-14 md:py-20">
+        {/* DOM order heading, form, steps: phones meet the form right after the heading; from lg the
+            steps and hours sit under the heading, sticky beside the form. */}
+        <Container className="grid gap-8 lg:grid-cols-12 lg:gap-x-12 lg:gap-y-8">
+          <SectionHeading id="request-heading" title={forms.common.requestHeading} className="lg:col-span-4 lg:row-start-1" />
+
+          <div className="min-w-0 lg:col-span-8 lg:col-start-5 lg:row-span-2 lg:row-start-1">
+            <div className="rounded-3xl border border-navy-900/10 bg-white p-5 shadow-card sm:p-8 lg:p-10">
+              {active ? (
+                <ServiceFormLoader
+                  service={key}
+                  forms={forms}
+                  errors={errors}
+                  servicesStatic={{ bciGate: servicesStatic.bciGate, eBondDeclaration: servicesStatic.eBondDeclaration }}
+                  meeseva={meeseva.checklist}
+                  backHref={STATIC_PATHS.services}
+                  labelledBy="request-heading"
+                />
+              ) : (
+                <div id="request" className="scroll-mt-24">
+                  <PausedNotice {...(service.pausedMessage ? { message: service.pausedMessage } : {})} dict={ui.paused} />
+                </div>
+              )}
+            </div>
           </div>
-        )}
-      </div>
-    </Container>
+
+          <div className="flex flex-col gap-8 lg:sticky lg:top-24 lg:col-span-4 lg:row-start-2 lg:self-start">
+            <div>
+              <p className={`${EYEBROW} text-text-muted`}>{home.howItWorks.eyebrow}</p>
+              <ProcessSteps steps={home.howItWorks.steps} className="mt-4" />
+            </div>
+            <dl className="flex flex-col gap-4 border-t border-border-subtle pt-6">
+              <div className="flex items-start gap-3">
+                <HomeIcon name="clock" className="mt-0.5 size-6" />
+                <div>
+                  <dt className={`${EYEBROW} text-text-muted`}>{common.footer.hoursLabel}</dt>
+                  <dd className="mt-0.5 font-semibold text-navy-900">{common.footer.hoursValue}</dd>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <HomeIcon name="mail" className="mt-0.5 size-6" />
+                <div className="min-w-0">
+                  <dt className={`${EYEBROW} text-text-muted`}>{common.footer.emailLabel}</dt>
+                  <dd className="mt-0.5">
+                    <a
+                      href={`mailto:${SITE.email.support}`}
+                      className="-my-3 inline-block py-3 font-semibold [overflow-wrap:anywhere] text-teal-700 underline underline-offset-4 hover:text-teal-800"
+                    >
+                      {SITE.email.support}
+                    </a>
+                  </dd>
+                </div>
+              </div>
+            </dl>
+          </div>
+        </Container>
+      </section>
+    </div>
   );
 }

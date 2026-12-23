@@ -367,11 +367,12 @@ describe('NRI page (T9.39, T9.40)', () => {
     expect(out).toContain(esc(dict.nri.caution));
   });
 
-  it('lists every NRI-relevant catalogue title once, as ItemRows in a <ul>', () => {
+  it('lists every NRI-relevant catalogue title once, as ItemRows grouped by kind', () => {
     expect(items.length).toBe(ALL_CATALOGUE_ITEMS.filter((i) => i.nriRelevant).length);
     expect(items.length).toBeGreaterThan(20);
     expect(count(out, /<li id="/g)).toBe(items.length);
-    expect(out).toMatch(/<ul class="flex flex-col gap-3"><li id="/);
+    // PAGE_PLAN-10: one list per kind, two columns from lg; titles are h4 under the kind's h3.
+    expect(out).toMatch(/<ul class="mt-5 grid gap-3 lg:grid-cols-2"><li id="/);
     for (const item of items) expect(out).toContain(`<li id="${item.id}"`);
   });
 

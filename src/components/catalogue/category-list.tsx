@@ -1,13 +1,16 @@
 import Link from "next/link";
+import { ARROW_NUDGE, CARD_INTERACTIVE, SERIAL, STRETCHED_LINK, TILE_ARROW } from "@/components/layout/page-classes";
+import { ArrowRightIcon } from "@/components/ui/icons";
 import { ALL_CATALOGUE_ITEMS } from "@/data/catalogue";
 import { CATALOGUE_CATEGORIES, CATALOGUE_KIND_SEGMENTS } from "@/data/catalogue/categories";
 import type { CatalogueKind } from "@/data/catalogue/types";
 import { fillTemplate } from "@/lib/forms/helpers";
 import type { DocumentsDictionary } from "@/lib/i18n/types";
 
-// CategoryList (docs/02 4.4). The categories of one kind as links to their hubs, each with its title
-// count. Server Component: it reads the static catalogue, so do not import it from a Client Component.
-// Like ServiceCard, the whole card is one link (the title link is stretched over the card).
+// CategoryList (docs/02 §4.4, PAGE_PLAN-10). The categories of one kind as numbered paper cards,
+// each with its title count and an arrow badge. Server Component: it reads the static catalogue, so
+// do not import it from a Client Component. Like ServiceCard, the whole card is one link (the title
+// link is stretched over the card), and the serial is decorative.
 
 interface CategoryListProps {
   kind: CatalogueKind;
@@ -23,22 +26,25 @@ export function CategoryList({ kind, dict, className }: CategoryListProps) {
   }
 
   return (
-    <ul className={["grid gap-4 sm:grid-cols-2", className].filter(Boolean).join(" ")}>
-      {categories.map((category) => (
+    <ul className={["reveal-stagger grid gap-4 md:grid-cols-2 lg:grid-cols-3", className].filter(Boolean).join(" ")}>
+      {categories.map((category, index) => (
         <li
           key={category.id}
-          className="relative flex flex-col gap-2 rounded-card border border-border-subtle bg-white p-5 shadow-card focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus hover:border-border-control"
+          className={`relative group flex flex-col rounded-2xl border border-navy-900/10 bg-white p-5 shadow-sm sm:p-6 ${CARD_INTERACTIVE}`}
         >
-          <h3 className="text-h3 font-semibold text-text">
-            <Link
-              href={`/documents/${CATALOGUE_KIND_SEGMENTS[kind]}/${category.slug}`}
-              className="no-underline after:absolute after:inset-0 after:rounded-card after:content-[''] focus-visible:outline-none"
-            >
+          <span aria-hidden="true" className={SERIAL}>
+            {String(index + 1).padStart(2, "0")}
+          </span>
+          <h3 className="mt-2 font-display text-xl leading-snug font-semibold text-navy-900">
+            <Link href={`/documents/${CATALOGUE_KIND_SEGMENTS[kind]}/${category.slug}`} className={STRETCHED_LINK}>
               {category.title}
             </Link>
           </h3>
-          <p className="text-small font-semibold text-text-muted">
-            {fillTemplate(dict.itemCountTemplate, { count: counts.get(category.id) ?? 0 })}
+          <p className="mt-auto flex items-center justify-between gap-3 pt-5">
+            <span className="text-small font-semibold text-text-muted">{fillTemplate(dict.itemCountTemplate, { count: counts.get(category.id) ?? 0 })}</span>
+            <span aria-hidden="true" className={TILE_ARROW}>
+              <ArrowRightIcon className={ARROW_NUDGE} />
+            </span>
           </p>
         </li>
       ))}
