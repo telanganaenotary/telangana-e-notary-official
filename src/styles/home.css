@@ -1016,6 +1016,35 @@
       --cv-h: 1000px;
     }
   }
+
+  /* ---- Hero, "one line, one object, one action" (docs/plans/HOME-REDESIGN-2026-12.md). ---- */
+  /* First screen: from lg on screens at least 40 rem tall, it fills the window less the header and
+     a 6 rem peek, so the sheet's top edge always shows at the bottom as a scroll hint. */
+  @media (min-width: 64rem) and (min-height: 40rem) {
+    .hero-first {
+      min-height: calc(100svh - 4rem - 6rem);
+      justify-content: center;
+    }
+  }
+  /* Airmail label: navy and teal chevrons around a white card (no crimson: D6). */
+  .sheet-airmail {
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--color-navy-800) 0 10px,
+      var(--color-white) 10px 18px,
+      var(--color-teal-700) 18px 28px,
+      var(--color-white) 28px 36px
+    );
+    box-shadow: 0 1px 1px rgb(15 41 66 / 0.08), 0 10px 20px -12px rgb(15 41 66 / 0.35);
+  }
+  /* The affidavit behind leans out to the left. */
+  .sheet-back {
+    rotate: -1.6deg;
+  }
+  /* The ripple ring rests hidden; the ambient loop shows it at each re-press (motion block). */
+  .sheet-ripple {
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

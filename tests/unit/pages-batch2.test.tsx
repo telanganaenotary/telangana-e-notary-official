@@ -94,17 +94,19 @@ describe('home (T9.22 to T9.24, docs/11 Amendment A2)', () => {
     const rest = visible.slice(0, heroStart) + visible.slice(heroEnd);
     expect(rest).not.toMatch(/>\s*0[1-9]\s*</);
     expect(rest).not.toMatch(/>\s*[1-5]\s*<\/span>/);
-    // In the hero, the only serials are the decorative SD-8 ledger numerals (aria-hidden).
+    // In the hero, the only serials are the decorative register step numerals 01–04 (aria-hidden).
     expect([...heroHtml.matchAll(/<span([^>]*)>\s*(0[1-9])\s*</g)].map((m) => [m[1]?.includes('aria-hidden="true"'), m[2]])).toEqual([
       [true, '01'],
       [true, '02'],
+      [true, '03'],
+      [true, '04'],
     ]);
     expect(heroHtml).not.toMatch(/>\s*[1-5]\s*<\/span>/);
   });
 
   it('has the lifecycle list, the 5 process stations and 6 native FAQ items', () => {
-    // Ordered lists: the routing-slip lifecycle and the process stations (the denomination ruler was removed).
-    expect(count(out, /<ol[ >]/g)).toBe(2);
+    // Ordered lists: the hero sheet's clauses and register, and the process stations.
+    expect(count(out, /<ol[ >]/g)).toBe(3);
     expect(home.howItWorks.steps).toHaveLength(5);
     for (const step of home.howItWorks.steps) expect(out).toContain(esc(step.title));
     expect(count(out, 'class="process-step ')).toBe(5);
@@ -166,7 +168,8 @@ describe('home (T9.22 to T9.24, docs/11 Amendment A2)', () => {
       expect(tag).toMatch(/width="\d+" height="\d+"/);
     }
     const editorial = imgs.filter((tag) => !tag.includes('src="/stamp-paper-sample.webp"') && !tag.includes('src="/media/services/'));
-    expect(count(out, 'src="/stamp-paper-sample.webp"')).toBe(1);
+    // The hero's stamp paper is now drawn (docs/plans/HOME-REDESIGN-2026-12.md Task 5): no photo.
+    expect(count(out, 'src="/stamp-paper-sample.webp"')).toBe(0);
     for (const tag of editorial) {
       expect(tag).toMatch(/alt="[^"]+"/);
       expect(tag).toMatch(/loading="lazy"/);

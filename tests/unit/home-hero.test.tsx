@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { DeskScene, FormatLibraryScene, MeridianScene } from '@/components/home/editorial-scenes';
 import { HomeHero, splitTitle } from '@/components/home/hero';
+import { HeroSheet } from '@/components/home/hero-sheet';
 import { HomeIcon } from '@/components/home/home-icons';
 import { MediaFrame } from '@/components/home/media-frame';
 import { ProcessFlow } from '@/components/home/process-flow';
@@ -87,12 +88,14 @@ describe('home hero, "one line, one object, one action" (docs/plans/HOME-REDESIG
     expect(out).toMatch(/<div class="mx-auto w-full max-w-\[1200px\] px-4 md:px-6 hero-first flex flex-col /);
   });
 
-  it('crimson stays inside the stage art (docs/11 D6)', () => {
+  it('crimson stays on the sheet artwork and never colours text (docs/11 D6)', () => {
     expect(out).not.toMatch(/\b(?:bg|text|border|fill|stroke)-seal\b/);
-    const stack = out.slice(out.indexOf('class="doc-stack '), out.indexOf('class="doc-slip '));
-    const desk = out.slice(out.indexOf('class="doc-panel '), out.indexOf('class="doc-stack '));
-    expect(stack).toMatch(/\b(?:fill|stroke|bg|border)-crimson-700\b/);
-    expect(out.replace(stack, '').replace(desk, '')).not.toMatch(/crimson/);
+    const sheet = out.slice(out.indexOf('class="hero-sheet '));
+    expect(sheet).toMatch(/\b(?:fill|stroke|bg|border)-crimson-700\b/);
+    expect(out.slice(0, out.indexOf('class="hero-sheet '))).not.toMatch(/crimson/);
+    // Text utilities never use crimson. The guilloche band's mask takes its colour from
+    // `currentColor` (artwork, not text), and the stamp's SVG text is a fill.
+    expect(out.replace(/class="doc-band [^"]*"/g, '')).not.toMatch(/\btext-crimson-/);
   });
 
   it('shows the three assurances with dual-tone icons', () => {
@@ -186,7 +189,69 @@ describe('hero content guard (docs/plans/HOME-REDESIGN-2026-12.md)', () => {
 
   it('keeps the decorative art words in use', () => {
     const { art } = lifecycle;
-    for (const word of [art.sheetTitle, art.affidavitTitle, art.stampText, ...art.deskStamp]) expect(out).toContain(esc(word));
+    for (const word of [art.sheetTitle, art.affidavitTitle, art.stampText, art.stampPaper.band, art.stampPaper.words, ...art.deskStamp]) {
+      expect(out).toContain(esc(word));
+    }
+  });
+});
+
+describe('hero sheet, the one object (docs/plans/HOME-REDESIGN-2026-12.md, Task 5)', () => {
+  const sheet = html(<HeroSheet hero={hero} />);
+  const at = (s: string) => sheet.indexOf(s);
+
+  it('carries the four content blocks as real HTML in DOM order', () => {
+    const order = ['class="sheet-denomination ', 'class="sheet-clauses ', 'class="sheet-airmail ', 'class="sheet-register '];
+    const positions = order.map(at);
+    expect(positions.every((p) => p > 0)).toBe(true);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+    // Clauses: the three assurances as an ordered list; the register: the 4 steps, labelled by its caption.
+    const clauses = sheet.slice(at('class="sheet-clauses '), at('class="sheet-airmail '));
+    expect(clauses.match(/<li /g)).toHaveLength(3);
+    expect(sheet).toContain('<ol aria-labelledby="hero-register-caption"');
+    const register = sheet.slice(at('class="sheet-register '));
+    const steps = hero.lifecycle.steps.map((s) => register.indexOf(esc(s)));
+    expect(steps.every((p) => p > 0)).toBe(true);
+    expect([...steps].sort((a, b) => a - b)).toEqual(steps);
+    expect(register.match(/class="reg-tick /g)).toHaveLength(4);
+    // The denomination box is a definition list with the range from the stamp data.
+    expect(sheet).toMatch(/<dl class="sheet-denomination [^"]*"><dt /);
+  });
+
+  it('keeps every SVG and every art word decorative', () => {
+    for (const tag of sheet.match(/<svg[^>]*>/g) ?? []) expect(tag).toContain('aria-hidden="true"');
+    const { art } = hero.lifecycle;
+    const band = /<div aria-hidden="true" class="sheet-band [^"]*">([\s\S]*?)<\/div>/.exec(sheet)?.[1] ?? '';
+    for (const word of [art.stampPaper.band, art.stampPaper.words, ...art.deskStamp]) expect(band, word).toContain(esc(word));
+    expect(sheet).toMatch(new RegExp(`<p aria-hidden="true" class="[^"]*">${esc(art.sheetTitle)}</p>`));
+    expect(sheet).toMatch(new RegExp(`<div aria-hidden="true" class="sheet-back [^"]*"><span [^>]*>${esc(art.affidavitTitle)}</span></div>`));
+    expect(sheet).toMatch(/<div aria-hidden="true" class="relative flex [^"]*"><svg[\s\S]*class="sheet-stamp /);
+    // The reference chip is decorative too (the format, not a number).
+    for (const m of sheet.matchAll(new RegExp(`<p ([^>]*)>${esc(art.refChip)}</p>`, 'g'))) expect(m[1]).toContain('aria-hidden="true"');
+  });
+
+  it('follows D8: no emblem, state words, script, serials or codes; SVG art within 10 KB', () => {
+    expect(sheet).not.toMatch(/emblem|ashoka|lion|\bindia\b|bharat|government|revenue|serial|hologram|barcode|\bqr\b|e-stamp/i);
+    expect(sheet).not.toMatch(/[\u0900-\u097F\u0C00-\u0C7F]/);
+    expect(sheet).not.toMatch(/<img|<image|\/_next\/image/);
+    const svgBytes = (sheet.match(/<svg[\s\S]*?<\/svg>/g) ?? []).reduce((n, s) => n + Buffer.byteLength(s), 0);
+    expect(svgBytes).toBeGreaterThan(0);
+    expect(svgBytes).toBeLessThanOrEqual(10 * 1024);
+    expect(['DRAFT PREPARED', 'READY FOR NOTARY']).toContain(hero.lifecycle.art.stampText);
+  });
+
+  it('shows the reference chip as the placeholder format only', () => {
+    expect(hero.lifecycle.art.refChip).toBe('Ref \u00b7 TEN-YYMMDD-XXXXX');
+    expect(sheet).toContain(esc(hero.lifecycle.art.refChip));
+  });
+
+  it('renders the control slot inside the register header', () => {
+    const withControl = html(<HeroSheet hero={hero} control={<button type="button">x</button>} />);
+    const register = withControl.slice(withControl.indexOf('class="sheet-register '));
+    expect(register.indexOf('<button type="button">x</button>')).toBeLessThan(register.indexOf('<ol '));
+  });
+
+  it('keeps the sheet unchanged', () => {
+    expect(sheet).toMatchSnapshot();
   });
 });
 
@@ -328,40 +393,6 @@ describe('living document (docs/11 Amendment A3)', () => {
   it('lights a teal bar on each row with its tick, and keeps the stamp text approved', () => {
     expect(slip.match(/class="doc-bar [^"]*bg-teal-700"/g)).toHaveLength(4);
     expect(['DRAFT PREPARED', 'READY FOR NOTARY']).toContain(hero.lifecycle.art.stampText);
-  });
-
-  it('wraps the art in the HeroStage island, with a pause toggle and a real-text caption', () => {
-    expect(out).toContain('class="hero-stage');
-    // No pointer-driven tilt (owner, 2026-12): no island, no wrapper.
-    expect(out).not.toContain('pointer-tilt');
-    expect(existsSync(join(process.cwd(), 'src/components/home/pointer-tilt.tsx'))).toBe(false);
-    const { pause, play } = hero.lifecycle.motion;
-    // One accessible name, the paused state in aria-pressed (APG toggle button); hidden until live.
-    expect(out).toMatch(new RegExp(`<button type="button" class="hero-toggle [^"]*size-11[^"]*" aria-label="${pause}" aria-pressed="false" title="${pause}"`));
-    expect(play).toBe('Play animation');
-    expect(out).not.toMatch(/hero-replay|Replay animation/);
-    // No corner caption and no colour bar on the desk (owner, 2026-12).
-    expect(out).not.toMatch(/hero-note|desk-colour-bar|Illustration only/);
-    expect(out).not.toContain('data-live');
-    const island = read('src/components/home/hero-stage.tsx');
-    expect(island.startsWith('"use client";')).toBe(true);
-    expect(island).toContain('prefers-reduced-motion: reduce');
-    // Start on view below lg (within 10 % of a screen below the fold, PAGE_PLAN-09 M3), pause only
-    // when fully off screen and in hidden tabs; never a timer loop.
-    expect(island).toContain('IntersectionObserver');
-    expect(island).toContain('rootMargin: "0px 0px 10% 0px"');
-    expect(island).toContain('innerHeight * 1.1');
-    expect(island).toContain('document.hidden || !visible');
-    expect(island).toContain('document.hidden');
-    expect(island).toContain('visibilitychange');
-    expect(island).toContain('dataset.hold');
-    expect(island).toContain('aria-pressed={paused}');
-    expect(island).not.toMatch(/setInterval|setTimeout|requestAnimationFrame|getAnimations/);
-    const css = read('src/styles/home.css');
-    expect(css).toMatch(/\.hero-stage\[data-reset="all"\] \*:not\(\.doc-panel\),\s*\.hero-stage\[data-reset="stamp"\] :is\(\.doc-stamp \.stamp, \.doc-ripple, \.doc-settle\) \{\s*animation: none !important;/);
-    expect(css).toMatch(/\.hero-stage\[data-hold\] \* \{\s*animation-play-state: paused !important;/);
-    // Pausing holds the pose; the scroll-linked layers keep following the scroll.
-    expect(css).toMatch(/\.hero-stage:is\(\[data-paused\], \[data-off\]\) \*:not\(\.doc-stack, \.doc-slip\) \{\s*animation-play-state: paused !important;/);
   });
 
   it('keeps the scene (paper stack, stamp, ribbon, clip and note) unchanged', () => {

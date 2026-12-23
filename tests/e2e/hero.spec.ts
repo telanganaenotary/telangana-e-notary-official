@@ -58,6 +58,36 @@ test.describe('hero first screen', () => {
   });
 });
 
+test.describe('hero sheet layout', () => {
+  test.use({ reducedMotion: 'reduce' });
+  for (const width of [320, 360, 768, 1024, 1440]) {
+    test(`sheet blocks never overlap and the page never overflows at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/', { waitUntil: 'networkidle' });
+      await page.evaluate(() => document.fonts.ready);
+      const result = await page.evaluate(() => {
+        const sel = ['.sheet-denomination', '.sheet-clauses', '.sheet-airmail', '.sheet-register', '.sheet-stamp'];
+        const boxes = sel.map((s) => ({ s, r: document.querySelector(s)?.getBoundingClientRect() }));
+        const hits: string[] = [];
+        for (const [i, a] of boxes.entries()) {
+          if (!a.r?.width) hits.push(`${a.s} missing`);
+          for (const b of boxes.slice(i + 1)) {
+            if (!a.r || !b.r) continue;
+            const x = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+            const y = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+            if (x > 1 && y > 1) hits.push(`${a.s} × ${b.s}`);
+          }
+        }
+        const sheet = document.querySelector('.sheet-paper')?.getBoundingClientRect();
+        return { hits, scrollWidth: document.documentElement.scrollWidth, vw: document.documentElement.clientWidth, sheetRight: sheet?.right ?? 0 };
+      });
+      expect(result.hits).toEqual([]);
+      expect(result.scrollWidth).toBeLessThanOrEqual(result.vw);
+      expect(result.sheetRight).toBeLessThanOrEqual(result.vw);
+    });
+  }
+});
+
 test.describe('hero LCP', () => {
   for (const width of [360, 1440]) {
     test(`the LCP element is the H1 at ${width}px`, async ({ page }) => {

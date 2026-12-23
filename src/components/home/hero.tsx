@@ -3,9 +3,7 @@ import { Container } from "@/components/layout/container";
 import { ArrowRightIcon, InfoIcon } from "@/components/ui/icons";
 import type { HomeDictionary } from "@/lib/i18n/types";
 import { CTA_PRIMARY, EYEBROW } from "./classes";
-import { HomeIcon } from "./home-icons";
-import { HeroStage } from "./hero-stage";
-import { DocumentFacts, LivingDocument } from "./living-document";
+import { HeroSheet } from "./hero-sheet";
 
 // Home hero, "one line, one object, one action" (docs/plans/HOME-REDESIGN-2026-12.md §C, Task 4).
 // First screen: one full-width column with only the eyebrow, the H1, the lead, one primary action
@@ -14,8 +12,8 @@ import { DocumentFacts, LivingDocument } from "./living-document";
 // the whole container instead of half of it.
 // The H1, lead and actions never animate: the H1 text stays the LCP element (360 px and up). The
 // signature stroke under "at your doorstep." is decorative SVG (aria-hidden).
-// Below the first screen: the rest of the hero content. Task 4 keeps the previous stage, facts and
-// assurances here unchanged; Task 5 replaces them with the single stamp-paper sheet.
+// Below the first screen: the one object, a stamp-paper sheet carrying every other hero fact
+// (hero-sheet.tsx). Its top edge peeks into the first screen.
 // Branding is "Telangana e-Notary" only: no business legal name or street address (owner rule).
 type Hero = HomeDictionary["hero"];
 
@@ -102,23 +100,11 @@ export function HomeHero({ hero }: { hero: Hero }) {
         </div>
       </Container>
 
-      {/* Task 4 only: the previous hero content, stacked under the first screen until the sheet
-          (Task 5) replaces it. Nothing is removed. */}
-      <Container className="grid gap-10 pb-16 md:pb-20 lg:grid-cols-12 lg:items-start">
-        <ul className="grid gap-3 lg:col-span-4 lg:pt-10">
-          {hero.assurances.map((item) => (
-            <li key={item.label} className="trust-item flex items-center gap-3 text-body leading-snug font-medium text-balance text-navy-900">
-              <HomeIcon name={item.icon} className="size-6" />
-              <span>{item.label}</span>
-            </li>
-          ))}
-        </ul>
-        <div className="mx-auto w-full min-w-0 max-w-[40rem] lg:col-span-8">
-          <HeroStage labels={hero.lifecycle.motion} caption={<DocumentFacts facts={hero.lifecycle.facts} />}>
-            <LivingDocument lifecycle={hero.lifecycle} />
-          </HeroStage>
-        </div>
-      </Container>
+      {/* The one object: the stamp-paper sheet with every other hero fact. Its top edge peeks into
+          the first screen (home.css `.hero-first`). */}
+      <div className="sheet-track px-4 pt-6 pb-16 md:px-6 md:pb-24">
+        <HeroSheet hero={hero} />
+      </div>
     </section>
   );
 }
