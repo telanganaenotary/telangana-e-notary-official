@@ -538,6 +538,23 @@ export interface FormsDictionary {
     change: string;
   };
 
+  /** Applicant details, asked first on six services (client request 2026-12). The name is the contact full name. */
+  applicant: {
+    heading: string;
+    intro: string;
+    fields: Fields<"relation" | "relativeName" | "gender" | "address">;
+  };
+
+  /**
+   * "How do you want to get this?" (client request 2026-12): the last question on seven services,
+   * just before consent. Option keys match `DELIVERY_METHODS` in the enquiry schema.
+   */
+  delivery: {
+    label: string;
+    hint: string;
+    options: Options<"soft_copy_and_doorstep" | "soft_copy_only">;
+  };
+
   contact: {
     heading: string;
     intro: string;
@@ -594,15 +611,6 @@ export interface FormsDictionary {
       | "representativeName"
       | "representativeDesignation"
       | "organisationAddress"
-      | "gender"
-      | "relation"
-      | "relativeName"
-      | "addressLine1"
-      | "villageTown"
-      | "mandal"
-      | "addressDistrict"
-      | "addressState"
-      | "pin"
       | "stampCategory"
       | "denomination"
       | "otherAmount"
@@ -611,12 +619,10 @@ export interface FormsDictionary {
       | "purpose"
       | "placeState"
       | "placeDistrict"
-      | "collection"
       | "declaration"
     >;
     purchaseFor: Options<"self" | "another_individual" | "organisation">;
     denominationKind: Options<"preset" | "other" | "help_me_decide">;
-    collection: Options<"courier_speed_post" | "in_person_office" | "authorised_person">;
     reviewHeading: string;
     reviewIntro: string;
     /** Template with `{amount}` and `{quantity}`. */
@@ -645,30 +651,46 @@ export interface FormsDictionary {
     fields: Fields<
       | "catalogueItem"
       | "customTitle"
-      | "partiesCount"
+      | "partyFullName"
+      | "partyRelation"
+      | "partyRelativeName"
+      | "partyAge"
+      | "partyAddress"
       | "involvesImmovableProperty"
       | "propertyDistrict"
       | "briefFacts"
       | "needs"
     >;
     needs: Options<"stampPaper" | "notarisation" | "registrationGuidance">;
+    parties: {
+      heading: string;
+      intro: string;
+      first: string;
+      second: string;
+      /** Template with `{number}` (3 onwards). */
+      otherTemplate: string;
+      add: string;
+      remove: string;
+      limitReached: string;
+    };
   };
 
   affidavit: {
     fields: Fields<
-      "catalogueItem" | "customTitle" | "receivingAuthority" | "purpose" | "deponentIsApplicant" | "executionPlace" | "needStampPaper"
+      "catalogueItem" | "customTitle" | "purpose" | "deponentIsApplicant" | "executionPlace" | "denomination"
     >;
     executionPlace: Options<"office_india" | "abroad_consulate" | "abroad_notary_apostille" | "not_sure">;
   };
 
   meeseva: {
-    fields: Fields<"department" | "service" | "checklist" | "preferredVisit" | "notes">;
+    fields: Fields<"department" | "service" | "checklist" | "fscNumber" | "notes">;
     checklistAnswer: Options<"have" | "need_help">;
-    preferredVisit: Options<"visit_office" | "callback_first">;
     incompleteNote: string;
   };
 
   advocate: {
+    /** Advocate notice: the parties block that takes the place of the full name. */
+    noticeParties: { heading: string; intro: string };
     fields: Fields<
       | "issueArea"
       | "briefFacts"

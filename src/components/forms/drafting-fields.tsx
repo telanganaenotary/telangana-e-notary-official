@@ -2,6 +2,7 @@
 
 import { useFormContext, useWatch } from "react-hook-form";
 import { useEnquiryForm } from "@/components/forms/enquiry-form-context";
+import { partyFieldLabel } from "@/components/forms/drafting-parties";
 import { CataloguePicker, labelLookup, YesNoField } from "@/components/forms/field-controls";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, TextInput } from "@/components/ui/field";
@@ -13,6 +14,7 @@ import type { FormsDictionary } from "@/lib/i18n/types";
 // DraftingFields (docs/03 A5.3 #3). The document is a deed, agreement or NRI title picked from the
 // catalogue (`?item=` from a catalogue page pre-selects it, see ServiceForm), or a custom title. One of
 // the two is required. The kinds here are the ones the schema accepts (`isKind(['deed','agreement','nri'])`).
+// The parties are a separate block (DraftingParties), placed right after the contact full name.
 
 export const DRAFTING_KINDS: readonly CatalogueKind[] = ["deed", "agreement", "nri"];
 
@@ -21,10 +23,9 @@ const NEEDS = ["stampPaper", "notarisation", "registrationGuidance"] as const;
 /** Visible names for the error summary, by form path. */
 export function draftingFieldLabel(forms: FormsDictionary): (path: string) => string | undefined {
   const f = forms.drafting.fields;
-  return labelLookup({
+  const known = labelLookup({
     "details.catalogueItemId": f.catalogueItem.label,
     "details.customTitle": f.customTitle.label,
-    "details.partiesCount": f.partiesCount.label,
     "details.involvesImmovableProperty": f.involvesImmovableProperty.label,
     "details.propertyDistrict": f.propertyDistrict.label,
     "details.briefFacts": f.briefFacts.label,
@@ -33,6 +34,7 @@ export function draftingFieldLabel(forms: FormsDictionary): (path: string) => st
     "details.needs.notarisation": forms.drafting.needs.notarisation,
     "details.needs.registrationGuidance": forms.drafting.needs.registrationGuidance,
   });
+  return (path) => known(path) ?? partyFieldLabel(forms, path);
 }
 
 export function DraftingFields() {
@@ -50,11 +52,6 @@ export function DraftingFields() {
         {(control_) => <TextInput {...control_} autoComplete="off" {...register("details.customTitle")} />}
       </Field>
 
-      <Field id={fieldId("details.partiesCount")} label={f.partiesCount.label} hint={f.partiesCount.hint} error={fieldError("details.partiesCount")} requiredLabel={required}>
-        {(control_) => (
-          <TextInput {...control_} inputMode="numeric" autoComplete="off" className="max-w-32" {...register("details.partiesCount", { valueAsNumber: true })} />
-        )}
-      </Field>
 
       <YesNoField path="details.involvesImmovableProperty" copy={f.involvesImmovableProperty} />
 

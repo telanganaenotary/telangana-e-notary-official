@@ -7,7 +7,7 @@ import { DENOMINATIONS } from "@/data/stamp/denominations";
 import { GENDERS, RELATIONS } from "@/data/stamp/relations";
 import { assertNever } from "@/lib/assert-never";
 import { formatInternational } from "@/lib/phone";
-import type { CollectionMethod, EnquiryRequest, PanCardDetails } from "./schema";
+import type { Applicant, DeliveryMethod, DraftingParty, EnquiryRequest, PanCardDetails } from "./schema";
 
 // Human-readable lines for an enquiry (docs/03 A4.1 `summary`). Used by the admin email, the
 // 429 and 503 summaries and the fallback dialog. Labels are English. Values are already sanitised
@@ -25,11 +25,10 @@ const humanise = (id: string): string => {
   const text = id.replaceAll("_", " ").replaceAll("-", " ");
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
-/** Admin-facing delivery labels: the courier option names the extra charge so the quote includes it. */
-const COLLECTION_LABELS: Readonly<Record<CollectionMethod, string>> = {
-  courier_speed_post: "Doorstep delivery by India Speed Post or courier (delivery charges extra)",
-  in_person_office: "Collect at the office",
-  authorised_person: "Authorised representative collects",
+/** Admin-facing delivery labels: the doorstep option names the extra charge so the quote includes it. */
+const DELIVERY_LABELS: Readonly<Record<DeliveryMethod, string>> = {
+  soft_copy_and_doorstep: "Soft copy + doorstep delivery by India Post (delivery charges extra)",
+  soft_copy_only: "Soft copy only",
 };
 
 /** Admin-facing PAN labels. A missing key is a type error, so every option is covered. */
@@ -56,6 +55,28 @@ const PAN_CORRECTION_LABELS: Readonly<Record<NonNullable<PanCardDetails["details
 
 const district = (id: string): string => TELANGANA_DISTRICT_LABELS[id as TelanganaDistrictId] ?? id;
 const state = (id: string): string => INDIAN_STATE_LABELS[id as IndianStateId] ?? id;
+/** "First party", "Second party", then "Party 3" onwards (document drafting, advocate notice). */
+const partyLabel = (index: number): string => (index === 0 ? "First party" : index === 1 ? "Second party" : `Party ${index + 1}`);
+
+/** Applicant details asked first on six services: relation and relative, gender, address on one line. */
+function applicantLines(a: Applicant): SummaryLine[] {
+  return [
+    { label: "Relation", value: `${lookup(RELATIONS, a.relation)} ${a.relativeName}` },
+    { label: "Gender", value: lookup(GENDERS, a.gender) },
+    { label: "Applicant address", value: a.address.replace(/\s*\n\s*/g, ", ") },
+  ];
+}
+
+/** The party count, then one line per party: name, relation and relative, age, address. */
+function partyLines(parties: readonly DraftingParty[]): SummaryLine[] {
+  return [
+    { label: "Parties", value: String(parties.length) },
+    ...parties.map((party, index) => ({
+      label: partyLabel(index),
+      value: `${party.fullName}, ${lookup(RELATIONS, party.relation)} ${party.relativeName}, age ${party.age}, ${party.address.replace(/\s*\n\s*/g, ", ")}`,
+    })),
+  ];
+}
 
 export type Residency =
   | { readonly kind: "india"; readonly district: string }
@@ -116,15 +137,6 @@ function eBondLines(d: Extract<EnquiryRequest, { service: "e-bond-paper" }>["det
       return assertNever(buyer);
   }
 
-  const a = d.applicant;
-  const address = [a.address.line1, a.address.villageTown, a.address.mandal, a.address.district, state(a.address.state), a.address.pin]
-    .filter(Boolean)
-    .join(", ");
-  lines.push(
-    { label: "Gender", value: lookup(GENDERS, a.gender) },
-    { label: "Relation", value: `${lookup(RELATIONS, a.relation)} ${a.relativeName}` },
-    { label: "Applicant address", value: address },
-  );
 
   const s = d.stamp;
   const den = s.denomination;
@@ -146,10 +158,9 @@ function eBondLines(d: Extract<EnquiryRequest, { service: "e-bond-paper" }>["det
   lines.push(
     { label: "Stamp category", value: lookup(STAMP_CATEGORIES, s.category) },
     { label: "Quantity", value: String(s.quantity) },
-    { label: "Document type", value: s.documentType.label },
-    { label: "Purpose", value: s.purpose },
+    ...optional("Document type", s.documentType?.label),
+    ...optional("Purpose", s.purpose),
     { label: "Place of use", value: `${s.placeOfUse.district}, ${state(s.placeOfUse.state)}` },
-    { label: "Delivery", value: COLLECTION_LABELS[d.collection] },
     { label: "Declaration accepted", value: yesNo(d.declarationAccepted) },
   );
   return lines;
@@ -180,7 +191,7 @@ function detailLines(request: EnquiryRequest): SummaryLine[] {
       ].filter(Boolean);
       return [
         { label: "Document", value: catalogueTitle(d.catalogueItemId, d.customTitle) },
-        { label: "Parties", value: String(d.partiesCount) },
+        ...partyLines(d.parties),
         { label: "Immovable property", value: yesNo(d.involvesImmovableProperty) },
         ...optional("Property district", d.propertyDistrict),
         { label: "Brief facts", value: d.briefFacts },
@@ -191,11 +202,10 @@ function detailLines(request: EnquiryRequest): SummaryLine[] {
       const d = request.details;
       return [
         { label: "Affidavit", value: catalogueTitle(d.catalogueItemId, d.customTitle) },
-        { label: "Receiving authority", value: d.receivingAuthority },
         { label: "Purpose", value: d.purpose },
         { label: "Deponent is the applicant", value: yesNo(d.deponentIsApplicant) },
         { label: "Execution place", value: humanise(d.executionPlace) },
-        { label: "Needs stamp paper", value: yesNo(d.needStampPaper) },
+        { label: "Affidavit denomination", value: `Rs. ${DENOMINATIONS.find((entry) => entry.id === d.denomination)?.faceValueInr ?? d.denomination}` },
       ];
     }
     case "meeseva-application": {
@@ -210,7 +220,7 @@ function detailLines(request: EnquiryRequest): SummaryLine[] {
         { label: "Department", value: department?.title ?? d.departmentId },
         { label: "Service", value: service?.title ?? d.serviceId },
         { label: "Checklist", value: answers.join("; ") },
-        { label: "Preferred visit", value: humanise(d.preferredVisit) },
+        ...optional("FSC number", d.fscNumber),
         ...optional("Notes", d.notes),
       ];
     }
@@ -245,6 +255,7 @@ function detailLines(request: EnquiryRequest): SummaryLine[] {
       const common: SummaryLine[] = [
         { label: "BCI acknowledged", value: yesNo(d.bciAcknowledged) },
         { label: "Advocate review acknowledged", value: yesNo(d.advocateReviewAcknowledged) },
+        ...partyLines(d.parties),
       ];
       if (notice.kind === "legal_notice") {
         return [
@@ -283,7 +294,11 @@ function detailLines(request: EnquiryRequest): SummaryLine[] {
   }
 }
 
-/** The lines for a parsed request: contact block, then the service details. */
+/** The lines for a parsed request: contact block, then the service details, then the delivery choice. */
 export function buildSummaryLines(request: EnquiryRequest): readonly SummaryLine[] {
-  return [...contactLines(request.contact), ...detailLines(request)];
+  // The applicant details come straight after the contact block, before the service details.
+  const applicant = "applicant" in request.details ? applicantLines(request.details.applicant) : [];
+  // The delivery choice is the last question on seven services, so it is the last line too.
+  const delivery = "delivery" in request.details ? [{ label: "Delivery", value: DELIVERY_LABELS[request.details.delivery] }] : [];
+  return [...contactLines(request.contact), ...applicant, ...detailLines(request), ...delivery];
 }

@@ -21,11 +21,12 @@
     "sourcePath": "/services/affidavit"
   },
   "details": {
+    "applicant": { "relation": "daughter_of", "relativeName": "Venkat Rao", "gender": "female", "address": "2-4-6 Main Road, Adilabad, Telangana 504001" },
     "catalogueItemId": "aff-identity-general-affidavit-sworn-declaration-of-facts",
-    "receivingAuthority": "Sub-Registrar Office, Adilabad",
     "purpose": "Sworn declaration of facts needed for a government application",
     "deponentIsApplicant": true,
     "executionPlace": "office_india",
-    "needStampPaper": true
+    "denomination": "inr-50",
+    "delivery": "soft_copy_only"
   }
 }

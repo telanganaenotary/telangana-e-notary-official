@@ -114,8 +114,10 @@ The Data Fiduciary is **Shree Krishna Non Judicial Stamp** (proprietor Ranjeet Y
 |---|---|---|---|---|
 | Name, phone, email (optional), preferred contact and language | All forms | Respond to the request, call back | Admin mailbox, archive mailbox, admin WhatsApp chat | Resend, Meta, Vercel (transit) |
 | District / country of residence, time zone | All forms | Routing, call-back time | Admin and archive mailboxes | Resend |
-| Relation, relative's name, postal address, gender | e-bond-paper | Vendor register fields for the stamp sale | Admin and archive mailboxes | Resend |
+| Applicant's relation, relative's name, gender, address (one free-text box; client request 2026-12) | e-bond-paper, notarise-now, document-drafting, affidavit, meeseva-application, pan-card | Papers in the applicant's name; vendor register fields for the stamp sale | Admin and archive mailboxes | Resend |
 | Organisation and representative details | e-bond-paper (organisation) | Same | Admin and archive mailboxes | Resend |
+| Each party's name, relation, relative's name, age, residential address (no Aadhaar or other ID numbers; client decision 2026-12, option A) | document-drafting, advocate-notice (the first party's name is also the requester's name there) | Prepare the draft or brief the advocate with the correct party details | Admin and archive mailboxes | Resend |
+| Food Security Card (ration card) number, optional (client request 2026-12; Aadhaar-like values are refused) | meeseva-application | Prepare the MeeSeva paperwork | Admin and archive mailboxes | Resend |
 | Free-text facts about a matter | drafting, affidavit, advocate services | Prepare the document / brief the advocate | Admin and archive mailboxes | Resend |
 | Consent proof (timestamp, policy version, notice hash, opt-ins) | All forms | Demonstrate consent (s.6(10)) | Admin and archive mailboxes (in each alert email) | Resend |
 | Customer acknowledgement | Forms with an email or WhatsApp opt-in | Confirm receipt | Customer's own inbox / WhatsApp | Resend, Meta |

@@ -26,10 +26,10 @@ export const home = {
     titleHighlight: "at your doorstep.",
     // One sentence: the request steps (enquiry, call-back, payment, delivery) are on the File
     // movement note beside it (PAGE_PLAN-07 T3). It names the carrier, so "doorstep" is a concrete
-    // promise; MeeSeva help is left out because it is not delivered. Client-approved 2026-12-22,
-    // with the price ending in place of the suggested "professional, trustworthy" line (docs/11 A9).
+    // promise; MeeSeva help is left out because it is not delivered. Client-approved 2026-12-22;
+    // the client later asked to drop the "price confirmed before you pay" ending (docs/11 A9).
     subline:
-      "Stamp paper, affidavits, deeds and agreements, arranged over a call and sent to you by India Speed Post or courier, with the price confirmed before you pay.",
+      "Stamp paper, affidavits, deeds and agreements, arranged over a call and sent to you by India Speed Post or courier.",
     // Shown as a note under the CTAs, above the fold on phones. docs/05: in person.
     notarisationNote: "Any notarisation is done in person before a Notary.",
     primaryCta: { label: "Explore services", href: "/services" },

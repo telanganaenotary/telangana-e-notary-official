@@ -7,7 +7,7 @@ import { DENOMINATION_IDS } from '@/data/stamp/denominations';
 import { isErrorKey } from '@/lib/domain/enquiry/error-keys';
 import { newEnquiryRef } from '@/lib/domain/enquiry/reference';
 import {
-  COLLECTION_METHODS,
+  DELIVERY_METHODS,
   EnquiryRequest,
   EnquiryResponse,
   isWorkingDayWithin60DaysIST,
@@ -62,17 +62,17 @@ const meeseva = (() => {
   return { department, service };
 })();
 
-const address = () => ({
-  line1: '12-3-45 Main Road',
-  villageTown: 'Sirpur Kagaznagar',
-  district: 'Komaram Bheem Asifabad',
-  state: 'telangana',
-  pin: '504296',
+/** Applicant details (client request 2026-12): asked first on six services. */
+const applicant = () => ({
+  relation: 'wife_of',
+  relativeName: 'Ravi Rao',
+  gender: 'female',
+  address: '12-3-45 Main Road, Sirpur Kagaznagar, Komaram Bheem Asifabad, Telangana 504296',
 });
 
 const eBondDetails = (): Json => ({
   purchaseFor: { kind: 'self' },
-  applicant: { gender: 'female', relation: 'wife_of', relativeName: 'Ravi Rao', address: address() },
+  applicant: applicant(),
   stamp: {
     category: 'non-judicial',
     denomination: { kind: 'preset', id: 'inr-100' },
@@ -81,39 +81,49 @@ const eBondDetails = (): Json => ({
     purpose: 'Rental agreement for a shop in Sirpur Kagaznagar',
     placeOfUse: { state: 'telangana', district: 'Komaram Bheem Asifabad' },
   },
-  collection: 'in_person_office',
   declarationAccepted: true,
+  delivery: 'soft_copy_and_doorstep',
 });
 
 const DETAILS: Record<ServiceKey, () => Json> = {
   'e-bond-paper': eBondDetails,
   'notarise-now': () => ({
+    applicant: applicant(),
     documentKind: 'affidavit',
     documentStatus: 'ready_printed',
     signatories: 2,
     preferredDate: istDate(1), // Saturday 19 Dec
     preferredSlot: '10-12',
+    delivery: 'soft_copy_only',
   }),
   'document-drafting': () => ({
+    applicant: applicant(),
     catalogueItemId: firstOfKind('deed'),
-    partiesCount: 2,
+    parties: [
+      { fullName: 'Ravi Kumar', relation: 'son_of', relativeName: 'Ramesh Kumar', age: 45, address: '5-6-7 Station Road, Mancherial' },
+      { fullName: 'Lakshmi Devi', relation: 'wife_of', relativeName: 'Suresh Rao', age: 38, address: '12-3 Market Street, Sirpur Kagaznagar' },
+    ],
     involvesImmovableProperty: false,
     briefFacts: 'Gift of a vehicle between two family members.',
     needs: { stampPaper: true, notarisation: false, registrationGuidance: false },
+    delivery: 'soft_copy_and_doorstep',
   }),
   affidavit: () => ({
+    applicant: applicant(),
     catalogueItemId: firstOfKind('affidavit'),
-    receivingAuthority: 'Passport Seva Kendra',
     purpose: 'Name correction on an application form',
     deponentIsApplicant: true,
     executionPlace: 'office_india',
-    needStampPaper: true,
+    denomination: 'inr-100',
+    delivery: 'soft_copy_only',
   }),
   'meeseva-application': () => ({
+    applicant: applicant(),
     departmentId: meeseva.department.id,
     serviceId: meeseva.service.id,
     checklist: Object.fromEntries(meeseva.service.checklist.map((item, i) => [item.id, i % 2 === 0 ? 'have' : 'need_help'])),
-    preferredVisit: 'visit_office',
+    fscNumber: 'FSN578059416777',
+    delivery: 'soft_copy_only',
   }),
   'legal-suggestion': () => ({
     bciAcknowledged: true,
@@ -134,6 +144,10 @@ const DETAILS: Record<ServiceKey, () => Json> = {
   'advocate-notice': () => ({
     bciAcknowledged: true,
     advocateReviewAcknowledged: true,
+    parties: [
+      { fullName: 'Asha Rao', relation: 'daughter_of', relativeName: 'Venkat Rao', age: 41, address: '2-4-6 Main Road, Adilabad' },
+      { fullName: 'Ravi Kumar', relation: 'son_of', relativeName: 'Ramesh Kumar', age: 45, address: '5-6-7 Station Road, Mancherial' },
+    ],
     notice: {
       kind: 'legal_notice',
       topic: 'cheque_dishonour',
@@ -143,14 +157,20 @@ const DETAILS: Record<ServiceKey, () => Json> = {
       amountInr: 150000,
       briefFacts: 'A cheque given for a loan was returned unpaid by the bank.',
     },
+    delivery: 'soft_copy_and_doorstep',
   }),
   'pan-card': () => ({
+    applicant: applicant(),
     requestType: 'new_pan',
     applicantType: 'individual',
+    delivery: 'soft_copy_only',
   }),
 };
 
 const payload = (service: ServiceKey, details: Json = DETAILS[service]()): Json => ({ service, ...envelope(), details });
+
+/** The seven services that end with "How do you want to get this?" (client request 2026-12). */
+const DELIVERY_SERVICES = ['e-bond-paper', 'notarise-now', 'document-drafting', 'affidavit', 'meeseva-application', 'advocate-notice', 'pan-card'] as const;
 
 function parse(value: unknown) {
   return EnquiryRequest.safeParse(value);
@@ -200,29 +220,39 @@ describe('EnquiryRequest: happy path for each service', () => {
     expect(parse(base).success).toBe(true);
   });
 
-  it('accepts optional fields: email, utm, mandal', () => {
+  it('accepts optional fields: email, utm', () => {
     const base = payload('e-bond-paper');
     (base.contact as Json).email = 'asha@example.com';
     (base.meta as Json).utm = { source: 'google', medium: 'cpc', campaign: 'winter' };
-    const details = base.details as Json;
-    ((details.applicant as Json).address as Json).mandal = 'Kagaznagar';
     expect(parse(base).success).toBe(true);
   });
 
-  it('accepts every e-bond delivery option, with doorstep delivery listed first', () => {
-    expect(COLLECTION_METHODS).toEqual(['courier_speed_post', 'in_person_office', 'authorised_person']);
-    for (const collection of COLLECTION_METHODS) {
-      const base = payload('e-bond-paper');
-      (base.details as Json).collection = collection;
-      const result = parse(base);
-      expect(result.success, collection).toBe(true);
-      if (result.success && result.data.service === 'e-bond-paper') expect(result.data.details.collection).toBe(collection);
+  it('offers exactly two delivery options, soft copy with doorstep delivery first', () => {
+    expect(DELIVERY_METHODS).toEqual(['soft_copy_and_doorstep', 'soft_copy_only']);
+  });
+
+  it.each(DELIVERY_SERVICES)('%s accepts both delivery options', (service) => {
+    for (const delivery of DELIVERY_METHODS) {
+      const result = parse(withDetails(service, { delivery }));
+      expect(result.success, delivery).toBe(true);
+      if (result.success && 'delivery' in result.data.details) expect(result.data.details.delivery).toBe(delivery);
     }
   });
 
-  it('rejects an unknown e-bond delivery option', () => {
-    expect(messages(withDetails('e-bond-paper', { collection: 'drone' }))).toEqual(['errors.field.invalid']);
-    expect(issuePaths(withDetails('e-bond-paper', { collection: 'drone' }))).toEqual(['details.collection']);
+  it.each(DELIVERY_SERVICES)('%s requires a delivery choice and rejects an unknown one', (service) => {
+    const { delivery: _d, ...missing } = DETAILS[service]();
+    void _d;
+    expect(messages(payload(service, missing))).toEqual(['errors.field.required']);
+    expect(issuePaths(payload(service, missing))).toEqual(['details.delivery']);
+    expect(messages(withDetails(service, { delivery: 'drone' }))).toEqual(['errors.field.invalid']);
+  });
+
+  it.each(['legal-suggestion', 'hire-an-advocate'] as const)('%s has no delivery question', (service) => {
+    expect(messages(withDetails(service, { delivery: 'soft_copy_only' }))).toEqual(['errors.field.unknown']);
+  });
+
+  it('no longer accepts the old e-bond collection field', () => {
+    expect(messages(withDetails('e-bond-paper', { collection: 'in_person_office' }))).toEqual(['errors.field.unknown']);
   });
 });
 
@@ -237,11 +267,11 @@ describe('EnquiryRequest: rejection', () => {
   });
 
   it('reports a missing field as required and a wrong value as invalid', () => {
-    const { receivingAuthority: _r, ...missing } = DETAILS.affidavit();
+    const { purpose: _r, ...missing } = DETAILS.affidavit();
     void _r;
     expect(messages(payload('affidavit', missing))).toEqual(['errors.field.required']);
-    expect(issuePaths(payload('affidavit', missing))).toEqual(['details.receivingAuthority']);
-    expect(messages(withDetails('affidavit', { receivingAuthority: 42 }))).toEqual(['errors.field.invalid']);
+    expect(issuePaths(payload('affidavit', missing))).toEqual(['details.purpose']);
+    expect(messages(withDetails('affidavit', { purpose: 42 }))).toEqual(['errors.field.invalid']);
     const { details: _d, ...noDetails } = payload('affidavit');
     void _d;
     expect(messages(noDetails)).toEqual(['errors.field.required']);
@@ -312,7 +342,7 @@ describe('EnquiryRequest: rejection', () => {
     const aadhaarLike = 'my number is 2345 6789 0123';
     const panLike = 'ABCPE1234F';
     expect(messages(withDetails('affidavit', { purpose: aadhaarLike }))).toContain('errors.text.governmentId');
-    expect(messages(withDetails('affidavit', { receivingAuthority: panLike }))).toContain('errors.text.governmentId');
+    expect(messages(withDetails('affidavit', { customTitle: panLike }))).toContain('errors.text.governmentId');
     expect(messages(withDetails('legal-suggestion', { briefFacts: `${aadhaarLike} for the file` }))).toContain('errors.text.governmentId');
     const base = payload('affidavit');
     (base.meta as Json).utm = { source: panLike };
@@ -468,12 +498,12 @@ describe('e-bond-paper: stamp.denomination (3 branches, docs/03 A5.3 #1)', () =>
     expect(parse(withDenomination({ kind: 'other' })).success).toBe(false);
   });
 
-  it.each([10, 11, 250, 499, 1500, 25_000, 500_000])('accepts a manual amount of %d', (amountInr) => {
+  it.each([10, 11, 250, 499, 999, 1_000])('accepts a manual amount of %d', (amountInr) => {
     expect(parse(withDenomination({ kind: 'other', amountInr })).success).toBe(true);
   });
 
-  it.each([9, 0, -10, 500_001, 1_000_000, 10.5, Number.NaN, Infinity])('rejects a manual amount of %s', (amountInr) => {
-    expect(messages(withDenomination({ kind: 'other', amountInr }))).toContain('errors.amount.invalid');
+  it.each([9, 0, -10, 1_001, 1500, 500_000, 10.5, Number.NaN, Infinity])('rejects a manual amount of %s', (amountInr) => {
+    expect(messages(withDenomination({ kind: 'other', amountInr }))).toContain('errors.stampAmount.invalid');
   });
 
   it('rejects a manual amount given as text', () => {
@@ -492,25 +522,22 @@ describe('e-bond-paper: stamp.denomination (3 branches, docs/03 A5.3 #1)', () =>
     expect(parse(withDenomination({ kind: 'custom', amountInr: 100 })).success).toBe(false);
   });
 
-  it('checks category, quantity, declaration and PIN', () => {
+  it('checks category, quantity and declaration', () => {
     expect(parse(withStamp({ category: 'judicial' })).success).toBe(true);
     expect(parse(withStamp({ category: 'special-adhesive' })).success).toBe(true);
     expect(parse(withStamp({ category: 'e-stamp' })).success).toBe(false);
-    for (const quantity of [0, 11, 1.5, '2']) {
+    for (const quantity of [0, -1, 10_000, 1.5, '2']) {
       expect(messages(withStamp({ quantity })), String(quantity)).toContain('errors.quantity.invalid');
     }
     expect(parse(withStamp({ quantity: 1 })).success).toBe(true);
     expect(parse(withStamp({ quantity: 10 })).success).toBe(true);
+    // No visible upper limit: large orders are accepted up to the 9,999 sanity cap.
+    expect(parse(withStamp({ quantity: 11 })).success).toBe(true);
+    expect(parse(withStamp({ quantity: 9_999 })).success).toBe(true);
 
     const declined = eBondDetails();
     declined.declarationAccepted = false;
     expect(messages(payload('e-bond-paper', declined))).toContain('errors.declaration.required');
-
-    for (const pin of ['012345', '12345', '5042961', 'abcdef', '']) {
-      const details = eBondDetails();
-      ((details.applicant as Json).address as Json).pin = pin;
-      expect(messages(payload('e-bond-paper', details)), pin).toContain('errors.pin.invalid');
-    }
   });
 
   it('accepts a catalogue ID on the document type and rejects an unknown one', () => {
@@ -518,6 +545,20 @@ describe('e-bond-paper: stamp.denomination (3 branches, docs/03 A5.3 #1)', () =>
     expect(messages(withStamp({ documentType: { catalogueId: 'agr-does-not-exist', label: 'Agreement' } }))).toContain(
       'errors.catalogue.invalid',
     );
+  });
+
+  it('treats the document type and the purpose as optional (client request)', () => {
+    const details = eBondDetails();
+    const stamp = { ...(details.stamp as Json) };
+    delete stamp.documentType;
+    delete stamp.purpose;
+    details.stamp = stamp;
+    expect(parse(payload('e-bond-paper', details)).success).toBe(true);
+    // A blank document box reaches the server as an empty object.
+    expect(parse(withStamp({ documentType: {} })).success).toBe(true);
+    // When given, they are still checked.
+    expect(messages(withStamp({ purpose: 'short' }))).toContain('errors.text.tooShort');
+    expect(messages(withStamp({ documentType: { label: 'A' } }))).toContain('errors.text.tooShort');
   });
 });
 
@@ -624,11 +665,35 @@ describe('document-drafting and affidavit', () => {
   });
 
   it('drafting: bounds on parties and facts', () => {
-    expect(parse(withDetails('document-drafting', { partiesCount: 0 })).success).toBe(false);
-    expect(parse(withDetails('document-drafting', { partiesCount: 21 })).success).toBe(false);
+    const party = { fullName: 'Ravi Kumar', relation: 'son_of', relativeName: 'Ramesh Kumar', age: 45, address: '5-6-7 Station Road, Mancherial' };
+    const parties = (n: number) => Array.from({ length: n }, () => ({ ...party }));
+    expect(parse(withDetails('document-drafting', { parties: parties(2) })).success).toBe(true);
+    expect(parse(withDetails('document-drafting', { parties: parties(10) })).success).toBe(true);
+    expect(messages(withDetails('document-drafting', { parties: parties(1) }))).toContain('errors.field.required');
+    expect(parse(withDetails('document-drafting', { parties: parties(11) })).success).toBe(false);
+    // The old count field is gone.
+    expect(messages(withDetails('document-drafting', { partiesCount: 2 }))).toContain('errors.field.unknown');
     expect(parse(withDetails('document-drafting', { briefFacts: 'short' })).success).toBe(false);
     expect(parse(withDetails('document-drafting', { briefFacts: 'x'.repeat(1001) })).success).toBe(false);
     expect(parse(withDetails('document-drafting', { involvesImmovableProperty: true, propertyDistrict: 'Asifabad' })).success).toBe(true);
+  });
+
+  it('drafting: checks every party field and takes no ID numbers', () => {
+    const party = { fullName: 'Ravi Kumar', relation: 'son_of', relativeName: 'Ramesh Kumar', age: 45, address: '5-6-7 Station Road, Mancherial' };
+    const withParty = (patch: Json) => withDetails('document-drafting', { parties: [party, { ...party, ...patch }] });
+    for (const age of [0, 121, 30.5, '30', Number.NaN]) {
+      expect(messages(withParty({ age })), String(age)).toContain('errors.age.invalid');
+    }
+    expect(parse(withParty({ age: 1 })).success).toBe(true);
+    expect(parse(withParty({ age: 120 })).success).toBe(true);
+    expect(parse(withParty({ relation: 'cousin_of' })).success).toBe(false);
+    expect(messages(withParty({ fullName: 'Ravi 2' }))).toContain('errors.name.invalid');
+    expect(messages(withParty({ relativeName: 'www.example.com' }))).toContain('errors.name.invalid');
+    expect(messages(withParty({ address: 'short' }))).toContain('errors.text.tooShort');
+    expect(issuePaths(withParty({ address: undefined }))).toContain('details.parties.1.address');
+    // An Aadhaar-like number typed into the address is refused, and an Aadhaar field is unknown.
+    expect(messages(withParty({ address: 'House 5, Station Road, 2345 6789 0123' }))).toContain('errors.text.governmentId');
+    expect(messages(withParty({ aadhaarNumber: '234567890123' }))).toContain('errors.field.unknown');
   });
 
   it('affidavit: needs a catalogue item or a custom title, and the item must be an affidavit', () => {
@@ -639,6 +704,90 @@ describe('document-drafting and affidavit', () => {
     expect(messages(withDetails('affidavit', { catalogueItemId: firstOfKind('deed') }))).toContain('errors.catalogue.invalid');
     expect(parse(withDetails('affidavit', { executionPlace: 'abroad_consulate' })).success).toBe(true);
     expect(parse(withDetails('affidavit', { executionPlace: 'home' })).success).toBe(false);
+  });
+});
+
+describe('meeseva-application: optional FSC number', () => {
+  it('accepts it blank or as printed on the card, and refuses anything else', () => {
+    const { fscNumber: _f, ...noFsc } = DETAILS['meeseva-application']();
+    void _f;
+    expect(parse(payload('meeseva-application', noFsc)).success).toBe(true);
+    for (const fscNumber of ['FSN578059416777', 'TAP 0123 4567', 'WAP-123/45']) {
+      expect(parse(withDetails('meeseva-application', { fscNumber })).success, fscNumber).toBe(true);
+    }
+    expect(messages(withDetails('meeseva-application', { fscNumber: 'FSN@123' }))).toContain('errors.fsc.invalid');
+    expect(messages(withDetails('meeseva-application', { fscNumber: 'AB1' }))).toContain('errors.text.tooShort');
+    // An Aadhaar-like number is refused, as in every free-text field.
+    expect(messages(withDetails('meeseva-application', { fscNumber: '2345 6789 0123' }))).toContain('errors.text.governmentId');
+    expect(messages(withDetails('meeseva-application', { fscNumber: '234567890123' }))).toContain('errors.text.governmentId');
+    expect(messages(withDetails('meeseva-application', { fscNumber: 'ABCPE1234F' }))).toContain('errors.text.governmentId');
+    // The removed question is now an unknown key.
+    expect(messages(withDetails('meeseva-application', { preferredVisit: 'visit_office' }))).toContain('errors.field.unknown');
+  });
+});
+
+describe('applicant details (client request 2026-12)', () => {
+  const APPLICANT_SERVICES = ['e-bond-paper', 'notarise-now', 'document-drafting', 'affidavit', 'meeseva-application', 'pan-card'] as const;
+
+  it.each(APPLICANT_SERVICES)('%s requires relation, relative, gender and address', (service) => {
+    const details = DETAILS[service]();
+    delete details.applicant;
+    expect(issuePaths(payload(service, details))).toContain('details.applicant');
+    for (const field of ['relation', 'relativeName', 'gender', 'address']) {
+      const partial = DETAILS[service]();
+      delete (partial.applicant as Json)[field];
+      expect(issuePaths(payload(service, partial)), `${service} ${field}`).toContain(`details.applicant.${field}`);
+    }
+  });
+
+  it('takes the address as one text box and checks the values', () => {
+    const withApplicant = (patch: Json) => withDetails('affidavit', { applicant: { ...(DETAILS.affidavit().applicant as Json), ...patch } });
+    expect(parse(withApplicant({ address: 'House 5,\nStation Road,\nMancherial 504208' })).success).toBe(true);
+    expect(messages(withApplicant({ address: 'short' }))).toContain('errors.text.tooShort');
+    expect(messages(withApplicant({ address: 'House 5, 2345 6789 0123' }))).toContain('errors.text.governmentId');
+    expect(parse(withApplicant({ gender: 'unknown' })).success).toBe(false);
+    expect(parse(withApplicant({ relation: 'friend_of' })).success).toBe(false);
+    expect(messages(withApplicant({ relativeName: 'Ravi 2' }))).toContain('errors.name.invalid');
+    expect(messages(withApplicant({ pin: '504296' }))).toContain('errors.field.unknown');
+  });
+
+  it.each(['legal-suggestion', 'hire-an-advocate', 'advocate-notice'] as const)('%s takes no applicant block', (service) => {
+    expect(messages(withDetails(service, { applicant: DETAILS.affidavit().applicant }))).toContain('errors.field.unknown');
+  });
+});
+
+describe('advocate-notice: parties (client request 2026-12)', () => {
+  const party = { fullName: 'Asha Rao', relation: 'daughter_of', relativeName: 'Venkat Rao', age: 41, address: '2-4-6 Main Road, Adilabad' };
+  const publicNotice = { kind: 'public_notice', topic: 'name_change', publication: 'both', district: 'Adilabad', briefFacts: 'Change of name after marriage, published in two dailies.' };
+
+  it('a legal notice needs the first and second party', () => {
+    expect(messages(withDetails('advocate-notice', { parties: [party] }))).toContain('errors.field.required');
+    expect(issuePaths(withDetails('advocate-notice', { parties: [party] }))).toContain('details.parties');
+    expect(parse(withDetails('advocate-notice', { parties: [party, party] })).success).toBe(true);
+  });
+
+  it('a public notice needs only the first party', () => {
+    expect(parse(withDetails('advocate-notice', { parties: [party], notice: publicNotice })).success).toBe(true);
+    expect(parse(withDetails('advocate-notice', { parties: [], notice: publicNotice })).success).toBe(false);
+  });
+
+  it('checks the party fields like document drafting and takes no ID numbers', () => {
+    expect(messages(withDetails('advocate-notice', { parties: [party, { ...party, age: 0 }] }))).toContain('errors.age.invalid');
+    expect(messages(withDetails('advocate-notice', { parties: [party, { ...party, aadhaar: '234567890123' }] }))).toContain('errors.field.unknown');
+  });
+});
+
+describe('affidavit: denomination (client request 2026-12)', () => {
+  it('takes one of the six stamp values and is required', () => {
+    for (const denomination of DENOMINATION_IDS) {
+      expect(parse(withDetails('affidavit', { denomination })).success, denomination).toBe(true);
+    }
+    expect(parse(withDetails('affidavit', { denomination: 'inr-2000' })).success).toBe(false);
+    const { denomination: _d, ...none } = DETAILS.affidavit();
+    void _d;
+    expect(issuePaths(payload('affidavit', none))).toContain('details.denomination');
+    expect(messages(withDetails('affidavit', { receivingAuthority: 'Passport Seva Kendra' }))).toContain('errors.field.unknown');
+    expect(messages(withDetails('affidavit', { needStampPaper: true }))).toContain('errors.field.unknown');
   });
 });
 
@@ -840,15 +989,15 @@ describe('text handling inside the schema', () => {
   });
 
   it('flattens line breaks in single-line fields', () => {
-    const result = parse(withDetails('affidavit', { receivingAuthority: 'Passport\nSeva  Kendra' }));
+    const result = parse(withDetails('affidavit', { customTitle: 'Affidavit of\nname  change' }));
     expect(result.success).toBe(true);
     if (result.success && result.data.service === 'affidavit') {
-      expect(result.data.details.receivingAuthority).toBe('Passport Seva Kendra');
+      expect(result.data.details.customTitle).toBe('Affidavit of name change');
     }
   });
 
   it('measures length after sanitising, so invisible characters do not count', () => {
-    expect(parse(withDetails('affidavit', { receivingAuthority: 'A\u200B\u200B' })).success).toBe(false); // 1 visible character, min 2
+    expect(parse(withDetails('affidavit', { customTitle: 'AB\u200B\u200B' })).success).toBe(false); // 2 visible characters, min 3
   });
 
   it('accepts Telugu and Hindi names with joiners', () => {

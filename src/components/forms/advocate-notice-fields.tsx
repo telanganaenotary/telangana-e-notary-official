@@ -1,6 +1,7 @@
 "use client";
 
 import { useFormContext } from "react-hook-form";
+import { DraftingParties, defaultParties, partyFieldLabel } from "@/components/forms/drafting-parties";
 import { useEnquiryForm } from "@/components/forms/enquiry-form-context";
 import { BciAcknowledgedField, labelLookup, useWatched } from "@/components/forms/field-controls";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -8,6 +9,7 @@ import { Field, TextInput } from "@/components/ui/field";
 import { RadioGroup } from "@/components/ui/radio-group";
 import { Select } from "@/components/ui/select";
 import { TextArea } from "@/components/ui/textarea";
+import { MIN_NOTICE_PARTIES } from "@/lib/domain/enquiry/schema";
 import { fieldId, type EnquiryFormValues } from "@/lib/forms/helpers";
 import type { FormsDictionary } from "@/lib/i18n/types";
 
@@ -16,7 +18,8 @@ import type { FormsDictionary } from "@/lib/i18n/types";
 // branch's keys are dropped before the request is sent (`shouldUnregister`). The bank return memo date
 // is asked only for a dishonoured cheque. The person confirms that the notice is issued only after an
 // advocate reviews it and they approve the final text (`advocateReviewAcknowledged`). Reached only
-// through the BCI gate (docs/05 2.4).
+// through the BCI gate (docs/05 2.4). The parties (NoticeParties) replace the contact full name
+// (client request 2026-12): ServiceForm puts them in the full-name slot of the contact block.
 
 export const NOTICE_KINDS = ["legal_notice", "public_notice"] as const;
 export const LEGAL_NOTICE_TOPICS = [
@@ -35,10 +38,27 @@ const PUBLICATIONS = ["telugu_daily", "english_daily", "both", "advise_me"] as c
 const KIND = "details.notice.kind";
 const TOPIC = "details.notice.topic";
 
+/** Default `details` for the notice form: two blank parties (a legal notice needs both). */
+export function defaultNoticeParties() {
+  return defaultParties();
+}
+
+/**
+ * The parties, shown in place of the full name. A legal notice needs the first and second party; a
+ * public notice (name change, lost document) needs only the first, so the second can be removed.
+ */
+export function NoticeParties() {
+  const { forms } = useEnquiryForm();
+  const kind = useWatched(KIND, "legal_notice");
+  const p = forms.advocate.noticeParties;
+  const minParties = kind === "public_notice" ? MIN_NOTICE_PARTIES.public_notice : MIN_NOTICE_PARTIES.legal_notice;
+  return <DraftingParties heading={p.heading} intro={p.intro} minParties={minParties} />;
+}
+
 /** Visible names for the error summary, by form path. */
 export function advocateNoticeFieldLabel(forms: FormsDictionary): (path: string) => string | undefined {
   const f = forms.advocate.fields;
-  return labelLookup({
+  const known = labelLookup({
     "details.bciAcknowledged": forms.advocate.bciAcknowledged,
     "details.advocateReviewAcknowledged": forms.advocate.advocateReviewAcknowledged,
     "details.notice": f.noticeKind.label,
@@ -53,6 +73,7 @@ export function advocateNoticeFieldLabel(forms: FormsDictionary): (path: string)
     "details.notice.publication": f.publication.label,
     "details.notice.district": f.publicNoticeDistrict.label,
   });
+  return (path) => known(path) ?? partyFieldLabel(forms, path, forms.advocate.noticeParties.heading);
 }
 
 function BriefFacts() {

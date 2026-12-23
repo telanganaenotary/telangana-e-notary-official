@@ -2,9 +2,10 @@
 
 import { useMemo } from "react";
 import { BciAcknowledgementGate } from "@/components/compliance/bci-acknowledgement-gate";
-import { AdvocateNoticeFields, advocateNoticeFieldLabel } from "@/components/forms/advocate-notice-fields";
+import { AdvocateNoticeFields, advocateNoticeFieldLabel, defaultNoticeParties, NoticeParties } from "@/components/forms/advocate-notice-fields";
 import { AffidavitFields, AFFIDAVIT_KINDS, affidavitFieldLabel } from "@/components/forms/affidavit-fields";
 import { DraftingFields, DRAFTING_KINDS, draftingFieldLabel } from "@/components/forms/drafting-fields";
+import { DraftingParties, defaultParties } from "@/components/forms/drafting-parties";
 import { EBondStepper, eBondFieldLabel } from "@/components/forms/e-bond/e-bond-stepper";
 import { EnquiryForm } from "@/components/forms/enquiry-form";
 import { HireAdvocateFields, hireAdvocateFieldLabel } from "@/components/forms/hire-advocate-fields";
@@ -27,6 +28,10 @@ import type { ErrorsDictionary, FormsDictionary, MeeSevaDictionary, ServicesStat
 //   itself stays static and cacheable. An ID that is unknown or of the wrong kind for the service is
 //   ignored.
 // - No server modules: dictionaries arrive as props from the page, like `EnquiryForm`.
+// - Six services start with the applicant details (`applicant`, client request 2026-12): e-Bond,
+//   notarise, drafting, affidavit, MeeSeva and PAN. The three advocate services do not.
+// - Seven services end with `delivery` ("How do you want to get this?", client request 2026-12): the
+//   six above and the advocate notice. Legal suggestion and hire an advocate do not.
 
 export interface ServiceFormProps {
   service: ServiceKey;
@@ -92,10 +97,11 @@ export function defaultDetailsFor(service: ServiceKey, item?: CatalogueItem): Re
         },
       };
     case "document-drafting":
+      return { parties: defaultParties(), ...(item ? { catalogueItemId: item.id } : {}) };
     case "affidavit":
       return item ? { catalogueItemId: item.id } : {};
     case "advocate-notice":
-      return { bciAcknowledged: true, notice: { kind: "legal_notice" } };
+      return { bciAcknowledged: true, parties: defaultNoticeParties(), notice: { kind: "legal_notice" } };
     case "legal-suggestion":
     case "hire-an-advocate":
       return { bciAcknowledged: true };
@@ -117,31 +123,31 @@ function FormFor({ service, forms, errors, servicesStatic, meeseva }: ServiceFor
   switch (service) {
     case "e-bond-paper":
       return (
-        <EnquiryForm service={service} stepped fieldLabel={eBondFieldLabel(forms)} {...common}>
+        <EnquiryForm service={service} stepped applicant delivery fieldLabel={eBondFieldLabel(forms)} {...common}>
           <EBondStepper declaration={servicesStatic.eBondDeclaration} />
         </EnquiryForm>
       );
     case "notarise-now":
       return (
-        <EnquiryForm service={service} fieldLabel={notariseFieldLabel(forms)} {...common}>
+        <EnquiryForm service={service} applicant delivery fieldLabel={notariseFieldLabel(forms)} {...common}>
           <NotariseFields />
         </EnquiryForm>
       );
     case "document-drafting":
       return (
-        <EnquiryForm service={service} fieldLabel={draftingFieldLabel(forms)} {...common}>
+        <EnquiryForm service={service} applicant delivery fieldLabel={draftingFieldLabel(forms)} afterFullName={<DraftingParties />} {...common}>
           <DraftingFields />
         </EnquiryForm>
       );
     case "affidavit":
       return (
-        <EnquiryForm service={service} fieldLabel={affidavitFieldLabel(forms)} {...common}>
+        <EnquiryForm service={service} applicant delivery fieldLabel={affidavitFieldLabel(forms)} {...common}>
           <AffidavitFields />
         </EnquiryForm>
       );
     case "meeseva-application":
       return (
-        <EnquiryForm service={service} fieldLabel={meesevaFieldLabel(forms)} {...common}>
+        <EnquiryForm service={service} applicant delivery fieldLabel={meesevaFieldLabel(forms)} {...common}>
           <MeeSevaFields checklist={meeseva} />
         </EnquiryForm>
       );
@@ -159,13 +165,13 @@ function FormFor({ service, forms, errors, servicesStatic, meeseva }: ServiceFor
       );
     case "advocate-notice":
       return (
-        <EnquiryForm service={service} fieldLabel={advocateNoticeFieldLabel(forms)} {...common}>
+        <EnquiryForm service={service} fieldLabel={advocateNoticeFieldLabel(forms)} afterFullName={<NoticeParties />} fullNameFromFirstParty delivery {...common}>
           <AdvocateNoticeFields />
         </EnquiryForm>
       );
     case "pan-card":
       return (
-        <EnquiryForm service={service} fieldLabel={panCardFieldLabel(forms)} {...common}>
+        <EnquiryForm service={service} applicant delivery fieldLabel={panCardFieldLabel(forms)} {...common}>
           <PanCardFields />
         </EnquiryForm>
       );

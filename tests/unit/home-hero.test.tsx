@@ -101,8 +101,9 @@ describe('home hero (docs/11 Amendment A2, section 1)', () => {
   it('backs the doorstep promise with how delivery works (delivery only, hard copy within India)', () => {
     // docs/11 A9: the lead and one assurance name the carrier and the extra charge.
     expect(hero.subline).toMatch(/Speed Post or courier/);
-    // The price is confirmed before payment (client-approved ending, docs/11 A9).
-    expect(hero.subline).toMatch(/, with the price confirmed before you pay\.$/);
+    // The client removed the "price confirmed before you pay" ending (docs/11 A9).
+    expect(hero.subline).toMatch(/Speed Post or courier\.$/);
+    expect(hero.subline).not.toMatch(/price confirmed/i);
     const delivery = hero.assurances.find((item) => item.icon === 'delivery');
     expect(delivery?.label).toMatch(/charged extra/);
     // "How it works" no longer repeats the H1.

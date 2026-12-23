@@ -168,13 +168,19 @@ const envelope = { contact: Contact, consent: Consent, meta: SubmissionMeta } as
 
 export const Relation = oneOf(["son_of", "daughter_of", "wife_of", "husband_of", "care_of"]);
 
-export const PostalAddress = obj({
-  line1: Text(3, 120),
-  villageTown: Text(2, 60),
-  mandal: Text(2, 60).optional(),
-  district: Text(2, 60),
-  state: oneOf(INDIAN_STATES_AND_UTS),
-  pin: z.string(msg("errors.pin.invalid")).regex(/^[1-9]\d{5}$/, msg("errors.pin.invalid")),
+export const Gender = oneOf(["male", "female", "other"]);
+
+/**
+ * Applicant details (client request 2026-12), asked first on six services: e-bond-paper, notarise-now,
+ * document-drafting, affidavit, meeseva-application and pan-card. The applicant's name is
+ * `contact.fullName`. The address is one free-text box (it replaced the separate line, village,
+ * mandal, district, state and PIN fields of the e-Bond form). `Text` refuses Aadhaar-like values.
+ */
+export const Applicant = obj({
+  relation: Relation,
+  relativeName: PersonName,
+  gender: Gender,
+  address: Text(10, 300, { multiline: true }),
 });
 
 export const PurchaseFor = z.discriminatedUnion(
@@ -198,35 +204,38 @@ export const StampDenomination = z.discriminatedUnion(
   "kind",
   [
     obj({ kind: z.literal("preset"), id: oneOf(DENOMINATION_IDS) }),
-    obj({ kind: z.literal("other"), amountInr: integer(10, 500_000, "errors.amount.invalid") }),
+    obj({ kind: z.literal("other"), amountInr: integer(10, 1_000, "errors.stampAmount.invalid") }),
     obj({ kind: z.literal("help_me_decide") }),
   ],
   INVALID,
 );
 
-/** How the stamp paper reaches the purchaser. `courier_speed_post` first: it is the default for remote customers. */
-export const COLLECTION_METHODS = ["courier_speed_post", "in_person_office", "authorised_person"] as const;
-export type CollectionMethod = (typeof COLLECTION_METHODS)[number];
+/**
+ * "How do you want to get this?" (client request 2026-12): the last question on seven services
+ * (e-bond-paper, notarise-now, document-drafting, affidavit, meeseva-application, advocate-notice,
+ * pan-card). It replaced the e-Bond "How should we deliver it?" question and its office-collection
+ * options. Doorstep delivery is by India Post, and its charge is extra (service delivery policy).
+ */
+export const DELIVERY_METHODS = ["soft_copy_and_doorstep", "soft_copy_only"] as const;
+export type DeliveryMethod = (typeof DELIVERY_METHODS)[number];
+export const Delivery = oneOf(DELIVERY_METHODS);
 
 export const EBondDetails = obj({
+  applicant: Applicant,
   purchaseFor: PurchaseFor,
-  applicant: obj({
-    gender: oneOf(["male", "female", "other"]),
-    relation: Relation,
-    relativeName: PersonName,
-    address: PostalAddress,
-  }),
   stamp: obj({
     category: oneOf(STAMP_CATEGORY_IDS),
     denomination: StampDenomination,
-    quantity: integer(1, 10, "errors.quantity.invalid"),
-    documentType: obj({ catalogueId: CatalogueIdSchema.optional(), label: Text(2, 80) }),
-    purpose: Text(10, 500, { multiline: true }),
+    // No upper limit is shown to the customer; 9,999 is only a sanity cap on the request size.
+    quantity: integer(1, 9_999, "errors.quantity.invalid"),
+    // Both optional (client request): left blank, they are settled on the call. A blank document box
+    // reaches the server as `{}` (dropEmpty keeps the object), so the label is optional inside too.
+    documentType: obj({ catalogueId: CatalogueIdSchema.optional(), label: Text(2, 80).optional() }).optional(),
+    purpose: Text(10, 500, { multiline: true }).optional(),
     placeOfUse: obj({ state: oneOf(INDIAN_STATES_AND_UTS), district: Text(2, 60) }),
   }),
-  // Doorstep delivery is the primary option (docs/11 positioning note); collection stays available.
-  collection: oneOf(COLLECTION_METHODS),
   declarationAccepted: mustBeTrue("errors.declaration.required"),
+  delivery: Delivery,
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -252,6 +261,7 @@ export function isWorkingDayWithin60DaysIST(date: string, now: Date = new Date()
 }
 
 export const NotariseDetails = obj({
+  applicant: Applicant,
   documentKind: oneOf(["affidavit", "agreement", "declaration", "true_copy_attestation", "power_of_attorney", "other"]),
   documentStatus: oneOf(["ready_printed", "need_drafting", "need_stamp_paper"]),
   signatories: integer(1, 10),
@@ -261,6 +271,7 @@ export const NotariseDetails = obj({
   preferredDate: isoDate().refine((date) => isWorkingDayWithin60DaysIST(date), msg("errors.date.workingDay")).optional(),
   preferredSlot: oneOf(["10-12", "12-14", "14-16", "16-19"]).optional(),
   notes: Text(0, 500, { multiline: true }).optional(),
+  delivery: Delivery,
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -271,24 +282,49 @@ const hasTitle = (d: { catalogueItemId?: string | undefined; customTitle?: strin
   Boolean(d.catalogueItemId || d.customTitle);
 const titleRequired = { path: ["customTitle"], error: "errors.document.titleRequired" satisfies ErrorKey };
 
+/**
+ * One party to a deed or agreement. No identity numbers: Aadhaar and similar details are taken on the
+ * call or at signing, never on the website (product guardrail 3). `Text` already refuses an
+ * Aadhaar-like or PAN-like value typed into the address.
+ */
+export const DraftingParty = obj({
+  fullName: PersonName,
+  relation: Relation,
+  relativeName: PersonName,
+  age: integer(1, 120, "errors.age.invalid"),
+  address: Text(10, 240, { multiline: true }),
+});
+
+/** First and second party are always asked for; "+ Add another party" allows up to this many in total. */
+export const MIN_DRAFTING_PARTIES = 2;
+export const MAX_DRAFTING_PARTIES = 10;
+
 export const DraftingDetails = obj({
+  applicant: Applicant,
   catalogueItemId: CatalogueIdSchema.refine(isKind(["deed", "agreement", "nri"]), msg("errors.catalogue.invalid")).optional(),
   customTitle: Text(3, 80).optional(),
-  partiesCount: integer(1, 20),
+  parties: z
+    .array(DraftingParty, INVALID)
+    .min(MIN_DRAFTING_PARTIES, msg("errors.field.required"))
+    .max(MAX_DRAFTING_PARTIES, msg("errors.field.invalid")),
   involvesImmovableProperty: bool(),
   propertyDistrict: Text(2, 60).optional(),
   briefFacts: Text(10, 1000, { multiline: true }),
   needs: obj({ stampPaper: bool(), notarisation: bool(), registrationGuidance: bool() }),
+  delivery: Delivery,
 }).refine(hasTitle, titleRequired);
 
 export const AffidavitDetails = obj({
+  applicant: Applicant,
   catalogueItemId: CatalogueIdSchema.refine(isKind(["affidavit"]), msg("errors.catalogue.invalid")).optional(),
   customTitle: Text(3, 80).optional(),
-  receivingAuthority: Text(2, 120),
   purpose: Text(10, 500, { multiline: true }),
   deponentIsApplicant: bool(),
   executionPlace: oneOf(["office_india", "abroad_consulate", "abroad_notary_apostille", "not_sure"]),
-  needStampPaper: bool(),
+  // Client request 2026-12: the stamp value for the affidavit, from the six owner-confirmed presets
+  // (Rs. 10 to Rs. 1,000). It replaces "Who will receive it?" and "Do you need stamp paper?".
+  denomination: oneOf(DENOMINATION_IDS),
+  delivery: Delivery,
 }).refine(hasTitle, titleRequired);
 
 // ---------------------------------------------------------------------------------------------
@@ -326,12 +362,35 @@ export function checklistCoversEveryItemOfService(details: MeeSevaChecklistInput
   }
 }
 
+/** Letters and digits as printed on the card, with optional spaces, hyphens or slashes between them. */
+const FSC_NUMBER = /^[A-Za-z0-9]+(?:[ /-][A-Za-z0-9]+)*$/;
+/** The whole value is an Aadhaar-shaped (12 digits, 2-9 first, optional 4-4-4 grouping) or PAN-shaped ID. */
+const BARE_GOVERNMENT_ID = [/^[2-9]\d{3}[ -]?\d{4}[ -]?\d{4}$/, /^[A-Z]{3}[ABCFGHLJPT][A-Z]\d{4}[A-Z]$/i] as const;
+
 export const MeeSevaDetails = obj({
+  applicant: Applicant,
   departmentId: oneOf(MEESEVA_DEPARTMENT_IDS),
   serviceId: z.string(INVALID).max(80, INVALID),
   checklist: z.record(z.string(INVALID).max(80, INVALID), oneOf(["have", "need_help"]), INVALID),
-  preferredVisit: oneOf(["visit_office", "callback_first"]),
+  // Client request 2026-12: optional Food Security Card (ration card) number. It replaces "What would
+  // you like next?". FSC reference numbers carry 12 digits after a letter prefix (for example
+  // FSN578059416777), so the free-text Aadhaar screen would refuse them. Instead the whole value is
+  // checked: a bare 12-digit Aadhaar-shaped number, or a PAN-shaped value, is still refused.
+  fscNumber: z
+    .string(INVALID)
+    .max(120, msg("errors.text.tooLong"))
+    .transform((value) => sanitizeText(value))
+    .pipe(
+      z
+        .string()
+        .min(4, msg("errors.text.tooShort"))
+        .max(30, msg("errors.text.tooLong"))
+        .refine((value) => !BARE_GOVERNMENT_ID.some((pattern) => pattern.test(value)), msg("errors.text.governmentId"))
+        .refine((value) => FSC_NUMBER.test(value), msg("errors.fsc.invalid")),
+    )
+    .optional(),
   notes: Text(0, 500, { multiline: true }).optional(),
+  delivery: Delivery,
 }).superRefine(checklistCoversEveryItemOfService);
 
 // ---------------------------------------------------------------------------------------------
@@ -375,8 +434,15 @@ export const HireAdvocateDetails = obj({
   languages: z.array(oneOf(["en", "te", "hi", "ur"]), INVALID).min(1, INVALID).max(4, INVALID),
 });
 
+/** A legal notice is between two parties; a public notice (name change, lost document) may have one. */
+export const MIN_NOTICE_PARTIES = { legal_notice: 2, public_notice: 1 } as const;
+
 export const AdvocateNoticeDetails = obj({
   bciAcknowledged: mustBeTrue("errors.bci.required"),
+  // Client request 2026-12: the parties replace the contact full name on this form. The first party's
+  // name is sent as `contact.fullName` (EnquiryForm `fullNameFromFirstParty`). Same party fields as
+  // document drafting, and the same "no ID numbers" rule.
+  parties: z.array(DraftingParty, INVALID).min(1, msg("errors.field.required")).max(MAX_DRAFTING_PARTIES, msg("errors.field.invalid")),
   // "Issued only after an advocate reviews it and I approve the final text."
   advocateReviewAcknowledged: mustBeTrue("errors.advocateReview.required"),
   notice: z.discriminatedUnion(
@@ -410,6 +476,11 @@ export const AdvocateNoticeDetails = obj({
     ],
     INVALID,
   ),
+  delivery: Delivery,
+}).superRefine((details, ctx) => {
+  if (details.parties.length < MIN_NOTICE_PARTIES[details.notice.kind]) {
+    ctx.addIssue({ code: "custom", path: ["parties"], message: "errors.field.required" satisfies ErrorKey });
+  }
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -463,6 +534,7 @@ export function panCardRules(details: PanCardInput, ctx: z.RefinementCtx): void 
 }
 
 export const PanCardDetails = obj({
+  applicant: Applicant,
   requestType: oneOf(PAN_REQUEST_TYPES),
   applicantType: oneOf(PAN_APPLICANT_TYPES),
   businessType: oneOf(PAN_BUSINESS_TYPES).optional(),
@@ -472,6 +544,7 @@ export const PanCardDetails = obj({
     .refine((list) => new Set(list).size === list.length, INVALID)
     .optional(),
   notes: Text(0, 500, { multiline: true }).optional(),
+  delivery: Delivery,
 }).superRefine(panCardRules);
 
 /**
@@ -523,6 +596,8 @@ export type EnquiryServiceKey = EnquiryRequest["service"];
 export type EBondDetails = z.output<typeof EBondDetails>;
 export type NotariseDetails = z.output<typeof NotariseDetails>;
 export type DraftingDetails = z.output<typeof DraftingDetails>;
+export type DraftingParty = z.output<typeof DraftingParty>;
+export type Applicant = z.output<typeof Applicant>;
 export type AffidavitDetails = z.output<typeof AffidavitDetails>;
 export type MeeSevaDetails = z.output<typeof MeeSevaDetails>;
 export type LegalSuggestionDetails = z.output<typeof LegalSuggestionDetails>;

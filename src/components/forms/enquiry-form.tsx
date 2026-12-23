@@ -3,8 +3,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { FormProvider, useForm, type FieldErrors, type Resolver } from "react-hook-form";
+import { ApplicantFields, applicantFieldLabels } from "@/components/forms/applicant-fields";
 import { ConsentBlock } from "@/components/forms/consent-block";
 import { ContactFields, CONTACT_DEFAULTS } from "@/components/forms/contact-fields";
+import { DeliveryField, deliveryFieldLabels } from "@/components/forms/delivery-field";
 import { EnquiryFormContext } from "@/components/forms/enquiry-form-context";
 import { ErrorSummary, type ErrorSummaryItem } from "@/components/forms/error-summary";
 import { FallbackSummaryDialog } from "@/components/forms/fallback-summary-dialog";
@@ -62,6 +64,32 @@ interface EnquiryFormProps {
    * follows, hidden until the stepper reaches its last step (`setShellHidden` from `useEnquiryForm()`).
    */
   stepped?: boolean;
+  /** Service fields placed straight after the contact full name, inside the contact block. */
+  afterFullName?: ReactNode;
+  /**
+   * The form has no full name field: `contact.fullName` is the first party's name
+   * (`details.parties.0.fullName`), and `afterFullName` sits where the name would be (advocate notice).
+   */
+  fullNameFromFirstParty?: boolean;
+  /**
+   * The request starts with the applicant details (ApplicantFields: full name, relation, gender,
+   * address), and the contact block leaves its name field out. A non-stepped form renders the block
+   * first, then `afterFullName`; a stepped form (e-Bond) renders it in its own first step.
+   */
+  applicant?: boolean;
+  /**
+   * End the request with "How do you want to get this?" (DeliveryField, `details.delivery`), placed
+   * after every other field and before consent. A stepped form shows it in its last step.
+   */
+  delivery?: boolean;
+}
+
+/** The first party's name, if the details carry one. */
+function firstPartyName(details: unknown): string | undefined {
+  if (typeof details !== "object" || details === null || !("parties" in details) || !Array.isArray(details.parties)) return undefined;
+  const first: unknown = details.parties[0];
+  if (typeof first !== "object" || first === null || !("fullName" in first)) return undefined;
+  return typeof first.fullName === "string" ? first.fullName : undefined;
 }
 
 function memberFor(service: ServiceKey) {
@@ -89,7 +117,7 @@ function collectErrors(errors: FieldErrors, prefix = ""): [string, string][] {
 
 const COUNT_OF_MINUTES = (seconds: number): number => Math.max(1, Math.ceil(seconds / 60));
 
-export function EnquiryForm({ service, forms, errors, children, defaultDetails, fieldLabel, id = "request", stepped = false }: EnquiryFormProps) {
+export function EnquiryForm({ service, forms, errors, children, defaultDetails, fieldLabel, id = "request", stepped = false, afterFullName, fullNameFromFirstParty = false, applicant = false, delivery = false }: EnquiryFormProps) {
   const member = useMemo(() => memberFor(service), [service]);
   const [shellHidden, setShellHidden] = useState(stepped);
   /** Bumped by "new request" so a stepper starts again at its first step. */
@@ -144,9 +172,15 @@ export function EnquiryForm({ service, forms, errors, children, defaultDetails, 
       void _ignored;
       void _meta;
       const cleaned = dropEmpty(rest) ?? {};
+      if (fullNameFromFirstParty) {
+        // The name the admin and the acknowledgement use is the first party's. When it is blank the
+        // party field reports the error, so the hidden contact name is left out of the summary below.
+        const name = firstPartyName(cleaned.details);
+        cleaned.contact = { ...cleaned.contact, ...(name ? { fullName: name } : {}) };
+      }
       return { ...cleaned, service, meta: buildMeta() };
     },
-    [buildMeta, service],
+    [buildMeta, service, fullNameFromFirstParty],
   );
 
   // The schema is the authority. The cast is on our own resolver type: react-hook-form's generics
@@ -190,14 +224,18 @@ export function EnquiryForm({ service, forms, errors, children, defaultDetails, 
         "contact.residency.country": contact.country.label,
         "contact.residency.timeZone": contact.timeZone.label,
         "contact.residency.callbackWindowIst": contact.callbackWindow.label,
+        ...(applicant ? applicantFieldLabels(forms) : {}),
+        ...(delivery ? deliveryFieldLabels(forms) : {}),
       };
       return known[path] ?? fieldLabel?.(path);
     },
-    [forms, fieldLabel],
+    [forms, fieldLabel, applicant, delivery],
   );
 
   function toItems(entries: readonly (readonly [string, string])[]): ErrorSummaryItem[] {
-    return entries.map(([path, key]) => {
+    // Without a name field, a name error is already shown on the first party's name.
+    const shown = fullNameFromFirstParty ? entries.filter(([path]) => path !== "contact.fullName") : entries;
+    return shown.map(([path, key]) => {
       if (path === "meta.turnstileToken") return { id: "meta-turnstileToken", message: forms.turnstile.pending };
       if (path.startsWith("meta.") || path === "service" || path === "_form") {
         return { id: id, message: errorText(errors, path === "meta.hp" ? "errors.submission.invalid" : key) };
@@ -304,9 +342,10 @@ export function EnquiryForm({ service, forms, errors, children, defaultDetails, 
     formRef.current?.scrollIntoView({ block: "start" });
   }
 
-  /** Consent, honeypot, Turnstile, the data warning and the submit button: always the end of the form. */
+  /** The delivery choice (if any), consent, honeypot, Turnstile, the data warning and the submit button: always the end of the form. */
   const tail = (
     <>
+      {delivery ? <DeliveryField /> : null}
       <ConsentBlock />
       <HoneypotField label={forms.honeypot.label} />
       <TurnstileField
@@ -361,13 +400,21 @@ export function EnquiryForm({ service, forms, errors, children, defaultDetails, 
               <>
                 <Fragment key={epoch}>{children}</Fragment>
                 <div hidden={shellHidden} className="flex flex-col gap-8">
-                  <ContactFields />
+                  <ContactFields hideFullName={applicant} />
                   {tail}
                 </div>
               </>
             ) : (
               <>
-                <ContactFields />
+                {applicant ? (
+                  <>
+                    <ApplicantFields />
+                    {afterFullName}
+                    <ContactFields hideFullName />
+                  </>
+                ) : (
+                  <ContactFields afterFullName={afterFullName} hideFullName={fullNameFromFirstParty} />
+                )}
                 {children}
                 {tail}
               </>

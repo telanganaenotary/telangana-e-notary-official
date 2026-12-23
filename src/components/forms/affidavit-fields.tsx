@@ -5,14 +5,17 @@ import { useEnquiryForm } from "@/components/forms/enquiry-form-context";
 import { CataloguePicker, labelLookup, YesNoField } from "@/components/forms/field-controls";
 import { Field, TextInput } from "@/components/ui/field";
 import { RadioGroup } from "@/components/ui/radio-group";
+import { Select } from "@/components/ui/select";
 import { TextArea } from "@/components/ui/textarea";
 import type { CatalogueKind } from "@/data/catalogue/types";
+import { DENOMINATIONS } from "@/data/stamp/denominations";
 import { fieldId, type EnquiryFormValues } from "@/lib/forms/helpers";
 import type { FormsDictionary } from "@/lib/i18n/types";
 
 // AffidavitFields (docs/03 A5.3 #4). An affidavit title from the catalogue (`?item=` pre-selects it) or
 // a custom title; one of the two is required. Where it will be signed matters for NRIs: before an
-// Indian consulate, or before a notary abroad with an apostille (docs/06 NRI hub).
+// Indian consulate, or before a notary abroad with an apostille (docs/06 NRI hub). The last field is the
+// affidavit's stamp value, from the six presets (Rs. 10 to Rs. 1,000; client request 2026-12).
 
 export const AFFIDAVIT_KINDS: readonly CatalogueKind[] = ["affidavit"];
 
@@ -24,11 +27,10 @@ export function affidavitFieldLabel(forms: FormsDictionary): (path: string) => s
   return labelLookup({
     "details.catalogueItemId": f.catalogueItem.label,
     "details.customTitle": f.customTitle.label,
-    "details.receivingAuthority": f.receivingAuthority.label,
     "details.purpose": f.purpose.label,
     "details.deponentIsApplicant": f.deponentIsApplicant.label,
     "details.executionPlace": f.executionPlace.label,
-    "details.needStampPaper": f.needStampPaper.label,
+    "details.denomination": f.denomination.label,
   });
 }
 
@@ -46,9 +48,6 @@ export function AffidavitFields() {
         {(control) => <TextInput {...control} autoComplete="off" {...register("details.customTitle")} />}
       </Field>
 
-      <Field id={fieldId("details.receivingAuthority")} label={f.receivingAuthority.label} hint={f.receivingAuthority.hint} error={fieldError("details.receivingAuthority")} requiredLabel={required}>
-        {(control) => <TextInput {...control} autoComplete="off" {...register("details.receivingAuthority")} />}
-      </Field>
 
       <Field id={fieldId("details.purpose")} label={f.purpose.label} hint={f.purpose.why} error={fieldError("details.purpose")} requiredLabel={required}>
         {(control) => <TextArea {...control} rows={4} {...register("details.purpose")} />}
@@ -66,7 +65,18 @@ export function AffidavitFields() {
         inputProps={register("details.executionPlace")}
       />
 
-      <YesNoField path="details.needStampPaper" copy={f.needStampPaper} />
+      <Field id={fieldId("details.denomination")} label={f.denomination.label} hint={f.denomination.hint} error={fieldError("details.denomination")} requiredLabel={required}>
+        {(control) => (
+          <Select {...control} className="max-w-56" defaultValue="" {...register("details.denomination")}>
+            <option value="">{forms.common.selectPlaceholder}</option>
+            {DENOMINATIONS.map((denomination) => (
+              <option key={denomination.id} value={denomination.id}>
+                {denomination.label}
+              </option>
+            ))}
+          </Select>
+        )}
+      </Field>
     </div>
   );
 }
