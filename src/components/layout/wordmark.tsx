@@ -1,39 +1,11 @@
-// Brand wordmark `TELANGANA e-NOTARY` (the one permitted hard-coded string, structure.md §4), drawn
-// with the geometry of the supplied lockup (public/brand/logo.svg: text from x 228, both lines and
-// the teal bar 386 units wide). SVG text uses the self-hosted Roboto Slab through `font-display`.
-// `textLength` pins every line to its box, so a font swap never changes the layout (CLS).
-// All variants are decorative: the surrounding link or landmark carries the accessible name.
+// Footer brand wordmark `TELANGANA e-NOTARY` (the one permitted hard-coded string, structure.md §4),
+// set as SVG text in the display font (Fraunces, through `font-display`). The header shows the
+// supplied logo artwork instead (brand-logo.tsx). `textLength` pins every line to its box, so a font
+// swap never changes the layout (CLS). Decorative: the surrounding landmark carries the name.
 
 const TEXT = "font-display";
 const BRAND = "TELANGANA";
 const PRODUCT = "e-NOTARY";
-
-/** Two-line header wordmark with the teal bar. Pair with <Seal> at the same height. */
-export function LockupWordmark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="228 4 386 192" width="386" height="192" aria-hidden="true" focusable="false" className={className}>
-      <text x="228" y="96" textLength="386" lengthAdjust="spacing" fontSize="50" fontWeight="700" className={`${TEXT} fill-navy-900`}>
-        {BRAND}
-      </text>
-      <text x="228" y="156" textLength="386" lengthAdjust="spacing" fontSize="68" fontWeight="800" className={`${TEXT} fill-navy-900`}>
-        {PRODUCT}
-      </text>
-      <rect x="228" y="170" width="386" height="9" rx="1" className="fill-teal-700" />
-    </svg>
-  );
-}
-
-/** Short header wordmark below 360 px: `e-NOTARY` and the teal bar. */
-export function ShortWordmark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="226 104 390 78" width="390" height="78" aria-hidden="true" focusable="false" className={className}>
-      <text x="228" y="156" textLength="386" lengthAdjust="spacing" fontSize="68" fontWeight="800" className={`${TEXT} fill-navy-900`}>
-        {PRODUCT}
-      </text>
-      <rect x="228" y="170" width="386" height="9" rx="1" className="fill-teal-700" />
-    </svg>
-  );
-}
 
 /**
  * Oversized footer wordmark: stacked below md (same proportions as the lockup), one line from md.

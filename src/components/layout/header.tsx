@@ -1,27 +1,25 @@
 import Link from "next/link";
 import type { CommonDictionary } from "@/lib/i18n/types";
 import { ButtonLink } from "@/components/ui/button";
-import { Seal } from "@/components/ui/seal";
+import { BrandLogo } from "./brand-logo";
 import { Container } from "./container";
 import { MobileNav } from "./mobile-nav";
-import { LockupWordmark, ShortWordmark } from "./wordmark";
 
 // Header (docs/02 §4.1, docs/11 D1): white, sticky, 64 px. Nothing in it animates on load (it is
 // above the fold); its bottom hairline and a soft shadow live in .site-header::after (motion.css),
 // which fades them in over the first 8 px of scroll where scroll timelines are supported.
-// Logo (docs/02 §3): full lockup from 360 px (seal + two-line wordmark, 145 px wide, above the
-// 140 px minimum), seal + short wordmark below that. The link's aria-label names the brand; the
-// SVGs are decorative. Desktop nav + "Start a request" at lg; below lg the MobileNav island.
+// Logo (docs/11 D3 as amended, docs/plans/HOME-REDESIGN-2026-12.md Task 3): the supplied lockup
+// (seal + wordmark + teal bar) at every width, 44 px tall = 144 px wide, above the 140 px minimum
+// in docs/02 §3. It fits beside the 44 px Menu button at 320 px. The link's aria-label names the
+// brand; the SVG is decorative. Desktop nav + "Start a request" at lg; below lg the MobileNav island.
 // Static labels only (tech.md §2).
 
 export function Header({ dict }: { dict: CommonDictionary["header"] }) {
   return (
     <header className="site-header sticky top-0 z-40 bg-white">
       <Container className="relative flex h-16 items-center justify-between gap-4">
-        <Link href="/" aria-label={dict.homeLabel} className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-control">
-          <Seal className="size-10 shrink-0 min-[360px]:size-11.5" />
-          <LockupWordmark className="hidden h-11.5 w-auto min-[360px]:block" />
-          <ShortWordmark className="h-6 w-auto min-[360px]:hidden" />
+        <Link href="/" aria-label={dict.homeLabel} className="flex min-h-11 shrink-0 items-center rounded-control">
+          <BrandLogo className="h-11 w-auto" />
         </Link>
 
         <nav aria-label={dict.navLabel} className="hidden lg:block">
