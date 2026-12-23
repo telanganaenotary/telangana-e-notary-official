@@ -89,8 +89,8 @@
 
 /* Font families point at the next/font CSS variables set on <html> (src/app/fonts.ts). */
 @theme inline {
-  --font-display: var(--font-noto-serif), ui-serif, Georgia, serif;
-  --font-sans: var(--font-noto-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
