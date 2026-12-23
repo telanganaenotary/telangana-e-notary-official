@@ -116,12 +116,14 @@ export function LibraryHub({ library, kinds, meesevaHub, checklist }: LibraryHub
                     href={kind.href}
                     className="group grid w-full grid-cols-[auto_minmax(0,1fr)_auto] content-center items-center gap-x-3.5 rounded-2xl border border-navy-900/10 bg-surface-alt p-4 no-underline transition-[background-color,border-color,box-shadow,translate] duration-200 hover:border-teal-700/40 hover:bg-white hover:shadow-card motion-safe:hover:-translate-y-0.5"
                   >
-                    <span className={`${ICON_TILE} row-span-2 size-12`}>
+                    <span className={`${ICON_TILE} size-12 [grid-area:1/1/3/2]`}>
                       <HomeIcon name={kind.icon} className="size-7" />
                     </span>
-                    <span className="col-start-2 row-start-1 font-semibold text-navy-900">{kind.label}</span>
-                    <span className="col-span-2 col-start-2 row-start-2 mt-0.5 text-small text-text-muted md:col-span-1">{kind.detail}</span>
-                    <span className="col-start-3 row-start-1 md:row-span-2">
+                    {/* Explicit grid areas: `row-span-*` resets `row-start-*` in Tailwind, which scattered
+                        the parts at md+. From md this matches the original flex tile exactly. */}
+                    <span className="font-semibold text-navy-900 [grid-area:1/2/2/3]">{kind.label}</span>
+                    <span className="mt-0.5 text-small text-text-muted [grid-area:2/2/3/4] md:[grid-area:2/2/3/3]">{kind.detail}</span>
+                    <span className="[grid-area:1/3/2/4] md:[grid-area:1/3/3/4]">
                       <TileArrow />
                     </span>
                   </Link>
