@@ -2,14 +2,14 @@ import Link from "next/link";
 import { ARROW_NUDGE, CARD_INTERACTIVE, ICON_TILE, SERIAL, STRETCHED_LINK, TILE_ARROW } from "@/components/layout/page-classes";
 import { ArrowRightIcon } from "@/components/ui/icons";
 import { MEESEVA_DEPARTMENTS } from "@/data/meeseva/departments";
-import { fillTemplate } from "@/lib/forms/helpers";
 import type { MeeSevaDictionary } from "@/lib/i18n/types";
 import { DepartmentIcon } from "./department-icon";
 
 // DepartmentGrid (docs/02 §4.5, PAGE_PLAN-10). The 9 MeeSeva departments as paper cards with their
 // dual-tone glyph and an SD-8 serial. Each card is one link (the title link is stretched over the
-// card), so the accessible name is the department title and the count and call to action are not
-// extra tab stops. Server Component: reads the static directory.
+// card), so the accessible name is the department title and the call to action is not an extra tab
+// stop. No service counts are shown (owner decision 2026-12-23). Server Component: reads the static
+// directory.
 
 interface DepartmentGridProps {
   dict: MeeSevaDictionary["index"];
@@ -35,7 +35,6 @@ export function DepartmentGrid({ dict, className }: DepartmentGridProps) {
               {department.title}
             </Link>
           </h3>
-          <p className="mt-1.5 text-small font-semibold text-text-muted">{fillTemplate(dict.serviceCountTemplate, { count: department.services.length })}</p>
           <p aria-hidden="true" className="mt-auto flex items-center justify-between gap-3 pt-5 font-semibold text-teal-700">
             {dict.openChecklist}
             <span className={TILE_ARROW}>

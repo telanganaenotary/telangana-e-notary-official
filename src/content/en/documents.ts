@@ -14,21 +14,21 @@ export const documents = {
     lead: "Search for the title you need, or browse by type. The receiving office decides the format it accepts, so check it before you draft.",
     searchLabel: "Search document titles",
     searchHint: "For example: rent agreement, income affidavit, power of attorney",
-    resultsCountTemplate: "{count} results",
+    resultsFound: "Matching titles are listed below.",
     noResults: "No titles match your search. Try a shorter word, or request a custom document from the service page.",
     kindsHeading: "Browse by type",
     loading: "Loading titles\u2026",
     loadFailed: "The titles could not load. Please reload the page and try again.",
-    moreResultsTemplate: "Showing the first {shown} of {count}. Type more words to narrow the list.",
+    moreResults: "Showing the first matches. Type more words to narrow the list.",
   },
 
   kinds: {
     affidavit: {
       tabLabel: "Affidavits",
       meta: {
-        title: "Affidavit titles: 14 categories for India and NRIs",
+        title: "Affidavit titles for India and NRIs",
         description:
-          "Browse affidavit titles in 14 categories, from name and identity to property, education, banking, passports and court use, including NRI affidavits.",
+          "Browse affidavit titles by category, from name and identity to property, education, banking, passports and court use, including NRI affidavits.",
       },
       title: "Affidavits",
       lead: "An affidavit is a sworn statement of facts. Browse the categories to find the title closest to your purpose, then check the receiving authority\u2019s format.",
@@ -39,7 +39,7 @@ export const documents = {
       meta: {
         title: "Deed titles: property, power of attorney and family",
         description:
-          "Browse deed titles in 5 categories: property and land, power of attorney, partnership, family and succession, and financial and security deeds.",
+          "Browse deed titles by category: property and land, power of attorney, partnership, family and succession, and financial and security deeds.",
       },
       title: "Deeds",
       lead: "Deeds record transfers, authority and arrangements. Stamp duty and registration depend on the State and the facts, so confirm both before signing.",
@@ -50,7 +50,7 @@ export const documents = {
       meta: {
         title: "Agreement titles: rental, loan, business and more",
         description:
-          "Browse agreement titles in 10 categories, including property, rental and lease, loan, business, employment, family, education and digital agreements.",
+          "Browse agreement titles by category, including property, rental and lease, loan, business, employment, family, education and digital agreements.",
       },
       title: "Agreements",
       lead: "Agreements record the terms between parties. Pick the closest title, then tell us the facts on the call-back and we prepare a draft.",
@@ -61,7 +61,7 @@ export const documents = {
       meta: {
         title: "NRI deed and agreement titles",
         description:
-          "Twenty deed and agreement titles commonly used by NRIs for property, power of attorney, family, banking and sponsorship matters in India.",
+          "Deed and agreement titles commonly used by NRIs for property, power of attorney, family, banking and sponsorship matters in India.",
       },
       title: "NRI documents",
       lead: "Titles commonly used by Non-Resident Indians. Documents signed abroad may need notarisation, apostille or consular attestation, and Indian stamping.",
@@ -88,6 +88,5 @@ export const documents = {
     },
     verifyNote:
       "This list helps you identify the likely title. Stamp duty, registration and the format the receiving authority accepts depend on the document and the State, so confirm them first.",
-    itemCountTemplate: "{count} titles",
   },
 } as const satisfies DocumentsDictionary;

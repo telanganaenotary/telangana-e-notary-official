@@ -27,17 +27,17 @@ export const servicesStatic = {
         "Notarisation happens in person before a Notary appointed under the Notaries Act, 1952, who verifies your identity and records the act in the notarial register. Every signatory must appear in person. We prepare the papers and confirm the place and time with you. No document is notarised online.",
     },
     "document-drafting": {
-      subLabel: "Draft preparation for 150+ deeds and agreements plus 20 NRI titles",
+      subLabel: "Draft preparation for deeds and agreements, including documents for NRIs",
       statutoryNote:
         "We prepare drafts based on the details you give us. Some documents must be executed on stamp paper, signed by hand and registered at the Sub-Registrar office. Electronic signatures are not valid for powers of attorney, wills, trusts or property sale and conveyance documents. For complex matters, please consult an advocate.",
     },
     affidavit: {
-      subLabel: "300+ India and NRI affidavit titles in 14 categories",
+      subLabel: "Affidavit titles for India and NRIs, grouped by purpose",
       statutoryNote:
         "An affidavit is a sworn statement of facts. It does not by itself create legal rights and is not a substitute for a certificate or court order. The receiving authority decides the format it accepts. Making a false statement on oath is an offence.",
     },
     "meeseva-application": {
-      subLabel: "Paperwork help for 9 departments. Applications are filed through official MeeSeva channels.",
+      subLabel: "Paperwork help for MeeSeva services across departments. Applications are filed through official MeeSeva channels.",
       statutoryNote:
         "We help you prepare documents for MeeSeva services. Applications are filed through official MeeSeva channels, and the department concerned decides the outcome. Government fees are paid at actuals. Requirements can change; the live MeeSeva screen is final.",
     },

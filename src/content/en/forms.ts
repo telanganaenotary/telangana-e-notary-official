@@ -29,7 +29,7 @@ export const forms = {
   },
 
   picker: {
-    countTemplate: "{count} matches",
+    resultsFound: "Matching titles are listed below.",
     noResults: "No titles match. Type the name in the box below instead.",
     selectedLabel: "Selected",
     change: "Change",

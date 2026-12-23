@@ -4,7 +4,7 @@ import { ItemRow } from "@/components/catalogue/item-row";
 import { KIND_ICON } from "@/components/catalogue/kind-switcher";
 import { HomeIcon } from "@/components/home/home-icons";
 import { Container } from "@/components/layout/container";
-import { ARROW_LINK, ARROW_NUDGE, CARD, CHIP, CHIP_NAVY, CTA_PRIMARY, EYEBROW, ICON_TILE, SECTION_Y, TILE_ARROW } from "@/components/layout/page-classes";
+import { ARROW_LINK, ARROW_NUDGE, CARD, CHIP, CHIP_NAVY, CTA_PRIMARY, ICON_TILE, SECTION_Y, TILE_ARROW } from "@/components/layout/page-classes";
 import { PageHero } from "@/components/layout/page-hero";
 import { ScrollProgress } from "@/components/layout/scroll-progress";
 import { SectionHeading } from "@/components/layout/section-heading";
@@ -16,7 +16,6 @@ import { ALL_CATALOGUE_ITEMS } from "@/data/catalogue";
 import { CATALOGUE_CATEGORIES, CATALOGUE_KINDS } from "@/data/catalogue/categories";
 import type { CatalogueItem, CatalogueKind } from "@/data/catalogue/types";
 import { serviceHref, type ServiceKey } from "@/lib/domain/services/keys";
-import { fillTemplate } from "@/lib/forms/helpers";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/i18n/locales";
 import type { HomeIconName, NavLink } from "@/lib/i18n/types";
@@ -205,7 +204,6 @@ export function renderNri({ lang }: { lang: Locale }) {
                   <a href={`#${groupId(group.kind)}`} className={`${CHIP} ${CHIP_NAVY} min-h-11 bg-white py-1.5 pr-4 pl-2 no-underline hover:ring-teal-700/30`}>
                     <HomeIcon name={KIND_ICON[group.kind]} className="size-7" />
                     {documents.kinds[group.kind].tabLabel}
-                    <span className="text-text-muted tabular-nums">{group.items.length}</span>
                   </a>
                 </li>
               ))}
@@ -214,11 +212,10 @@ export function renderNri({ lang }: { lang: Locale }) {
           <div className="mt-10 flex flex-col gap-12">
             {groups.map((group) => (
               <section key={group.kind} aria-labelledby={groupId(group.kind)} className="cv-auto">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border-subtle pb-3">
+                <div className="border-b border-border-subtle pb-3">
                   <h3 id={groupId(group.kind)} className="scroll-mt-24 font-display text-2xl leading-tight font-semibold text-navy-900">
                     {documents.kinds[group.kind].tabLabel}
                   </h3>
-                  <p className={`${EYEBROW} text-text-muted`}>{fillTemplate(documents.category.itemCountTemplate, { count: group.items.length })}</p>
                 </div>
                 <ul className="mt-5 grid gap-3 lg:grid-cols-2">
                   {group.items.map((item) => (

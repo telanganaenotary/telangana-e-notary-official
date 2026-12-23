@@ -291,25 +291,23 @@ describe('service detail (T9.27)', () => {
 });
 
 describe('documents hub, kind and category pages (T9.29 to T9.34)', () => {
-  it('the hub has the search box, and a link with the title count for each of the 4 kinds', () => {
+  it('the hub has the search box, and a link for each of the 4 kinds with no title counts', () => {
     const out = html(renderDocumentsHub({ lang }));
     expect(count(out, /<h1[ >]/g)).toBe(1);
     expect(out).toContain('role="search"');
     expect(out).toContain(esc(dict.documents.hub.searchLabel));
-    for (const kind of CATALOGUE_KINDS) {
-      const total = ALL_CATALOGUE_ITEMS.filter((i) => i.kind === kind).length;
-      expect(out).toContain(`${total} titles`);
-      expect(out).toContain(esc(dict.documents.kinds[kind].tabLabel));
-    }
+    for (const kind of CATALOGUE_KINDS) expect(out).toContain(esc(dict.documents.kinds[kind].tabLabel));
+    expect(out).not.toMatch(/\d+\s+titles/);
     expect(ldTypes(out)).toEqual(['BreadcrumbList']);
   });
 
-  it.each(CATALOGUE_KINDS)('the %s index lists every category with its count', (kind) => {
+  it.each(CATALOGUE_KINDS)('the %s index lists every category, with no counts', (kind) => {
     const out = html(renderDocumentsKind({ lang, kind }));
     const categories = CATALOGUE_CATEGORIES.filter((c) => c.kind === kind);
     expect(count(out, /<h1[ >]/g)).toBe(1);
     for (const c of categories) expect(out).toContain(esc(c.title));
     expect(count(out, /<li class="relative/g)).toBe(categories.length);
+    expect(out).not.toMatch(/\d+\s+titles/);
     expect(ldTypes(out)).toEqual(['BreadcrumbList']);
   });
 
@@ -322,7 +320,8 @@ describe('documents hub, kind and category pages (T9.29 to T9.34)', () => {
     expect(count(out, /<li id="/g)).toBe(items.length);
     for (const item of items) expect(out).toContain(`<li id="${item.id}"`);
     expect(out).toMatch(/<ul class="flex flex-col gap-3"><li id="/);
-    expect(count(out, `${items.length} titles`)).toBe(1);
+    expect(out).not.toMatch(/\d+\s+titles/);
+    expect(out).toContain(esc(dict.documents.kinds[category.kind].tabLabel));
     expect(ldTypes(out)).toEqual(['BreadcrumbList']);
     expect(out).toContain('"position":4');
   });
@@ -348,6 +347,7 @@ describe('MeeSeva pages (T9.35 to T9.38)', () => {
     const identity = department.services.flatMap((s) => s.checklist).filter((i) => i.identityDocument).length;
     expect(count(out, esc(dict.meeseva.checklist.identityReminder))).toBe(identity);
     expect(out).toContain('Checklist last reviewed 14 December 2026');
+    expect(out).not.toMatch(/\d+\s+services/);
     expect(out).toContain('href="/services/meeseva-application#request"');
     expect(out).not.toContain('type="radio"');
     expect(ldTypes(out)).toEqual(['BreadcrumbList']);
@@ -374,6 +374,7 @@ describe('NRI page (T9.39, T9.40)', () => {
     // PAGE_PLAN-10: one list per kind, two columns from lg; titles are h4 under the kind's h3.
     expect(out).toMatch(/<ul class="mt-5 grid gap-3 lg:grid-cols-2"><li id="/);
     for (const item of items) expect(out).toContain(`<li id="${item.id}"`);
+    expect(out).not.toMatch(/\d+\s+titles/);
   });
 
   it('orders titles by kind, then category', () => {

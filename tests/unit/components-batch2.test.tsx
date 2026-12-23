@@ -54,12 +54,11 @@ describe('catalogue components', () => {
     expect(requestHref({ id: 'a b&c', serviceKey: 'affidavit' })).toBe('/services/affidavit?item=a%20b%26c#request');
   });
 
-  it('CategoryList links every category of the kind with its title count', () => {
-    const out = html(<CategoryList kind="affidavit" dict={documents.category} />);
+  it('CategoryList links every category of the kind, with no title counts', () => {
+    const out = html(<CategoryList kind="affidavit" />);
     expect(out.match(/<li /g)).toHaveLength(14);
     expect(out).toContain('href="/documents/affidavits/');
-    const total = [...out.matchAll(/(\d+) titles/g)].reduce((sum, m) => sum + Number(m[1]), 0);
-    expect(total).toBe(ALL_CATALOGUE_ITEMS.filter((i) => i.kind === 'affidavit').length);
+    expect(out).not.toMatch(/\d+\s+titles/);
   });
 
   it('CatalogueSearch renders a labelled search input and a polite status region, and no catalogue data', () => {
@@ -80,11 +79,12 @@ describe('catalogue components', () => {
 });
 
 describe('MeeSeva components', () => {
-  it('DepartmentGrid links all 9 departments', () => {
+  it('DepartmentGrid links all 9 departments, with no service counts', () => {
     const out = html(<DepartmentGrid dict={meeseva.index} />);
     expect(MEESEVA_DEPARTMENTS).toHaveLength(9);
     for (const d of MEESEVA_DEPARTMENTS) expect(out).toContain(`href="/meeseva-checklist/${d.slug}"`);
     expect(out.match(/<li /g)).toHaveLength(9);
+    expect(out).not.toMatch(/\d+\s+services/);
   });
 
   const service = MEESEVA_DEPARTMENTS.flatMap((d) => d.services).find((s) => s.checklist.some((c) => c.identityDocument))!;

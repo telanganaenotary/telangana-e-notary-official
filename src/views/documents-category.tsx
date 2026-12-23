@@ -8,18 +8,16 @@ import { PageHero } from "@/components/layout/page-hero";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Alert } from "@/components/ui/alert";
-import { ALL_CATALOGUE_ITEMS } from "@/data/catalogue";
 import { CATALOGUE_CATEGORIES } from "@/data/catalogue/categories";
 import type { CatalogueCategory, CatalogueItem } from "@/data/catalogue/types";
-import { fillTemplate } from "@/lib/forms/helpers";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/i18n/locales";
 import type { NavLink } from "@/lib/i18n/types";
 import { buildBreadcrumbListJsonLd } from "@/lib/seo/jsonld";
 import { documentCategoryPath, documentKindPath, STATIC_PATHS } from "@/lib/seo/urls";
 
-// Body of /documents/[kind]/[category] (docs/06 §1, PAGE_PLAN-10 §3): the category intro and title
-// count in the hero, then an 8/4 split. Left: the verify note and every title as an ItemRow card. Each
+// Body of /documents/[kind]/[category] (docs/06 §1, PAGE_PLAN-10 §3): the category intro and a
+// chip naming the kind in the hero (no title counts, owner decision 2026-12-23), then an 8/4 split. Left: the verify note and every title as an ItemRow card. Each
 // <li> has id = item.id, so a link to `#<id>` lands on the title. Right (sticky from lg; after the
 // list on phones): the other categories of the same kind, the current one marked. There is one hub
 // per category rather than one URL per title (docs/06 §1: avoids ~470 thin pages).
@@ -35,8 +33,6 @@ export function renderDocumentsCategory({ lang, category, items }: { lang: Local
     { label: category.title, href: documentCategoryPath(category.kind, category.slug) },
   ];
   const siblings = CATALOGUE_CATEGORIES.filter((c) => c.kind === category.kind).toSorted((a, b) => a.order - b.order);
-  const counts = new Map<string, number>();
-  for (const item of ALL_CATALOGUE_ITEMS) if (item.kind === category.kind) counts.set(item.categoryId, (counts.get(item.categoryId) ?? 0) + 1);
 
   return (
     <>
@@ -44,7 +40,7 @@ export function renderDocumentsCategory({ lang, category, items }: { lang: Local
       <PageHero breadcrumbLabel={common.breadcrumbs.label} crumbs={crumbs} kicker={kindCopy.tabLabel} title={category.title} lead={category.intro}>
         <p className={`${CHIP} ${CHIP_NAVY} py-1`}>
           <HomeIcon name={KIND_ICON[category.kind]} className="-ml-1 size-6" />
-          {fillTemplate(dict.itemCountTemplate, { count: items.length })}
+          {kindCopy.tabLabel}
         </p>
       </PageHero>
 
@@ -82,9 +78,6 @@ export function renderDocumentsCategory({ lang, category, items }: { lang: Local
                           ].join(" ")}
                         >
                           <span className="min-w-0">{c.title}</span>
-                          <span aria-hidden="true" className="shrink-0 tabular-nums text-text-muted">
-                            {counts.get(c.id) ?? 0}
-                          </span>
                         </Link>
                       </li>
                     );

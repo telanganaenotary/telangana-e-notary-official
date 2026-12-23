@@ -3,7 +3,7 @@ import { StatutoryNote } from "@/components/compliance/statutory-note";
 import { HomeIcon } from "@/components/home/home-icons";
 import { Container } from "@/components/layout/container";
 import { OnThisPage } from "@/components/layout/on-this-page";
-import { ARROW_NUDGE, CHIP, CHIP_NAVY, CHIP_QUIET, CTA_PRIMARY, EYEBROW, ICON_TILE, SERIAL } from "@/components/layout/page-classes";
+import { ARROW_NUDGE, CHIP, CHIP_QUIET, CTA_PRIMARY, EYEBROW, ICON_TILE, SERIAL } from "@/components/layout/page-classes";
 import { PageHero } from "@/components/layout/page-hero";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { DepartmentIcon } from "@/components/meeseva/department-icon";
@@ -21,7 +21,7 @@ import { buildBreadcrumbListJsonLd } from "@/lib/seo/jsonld";
 import { meesevaDepartmentPath, STATIC_PATHS } from "@/lib/seo/urls";
 
 // Body of /meeseva-checklist/[department] (docs/02 §4.5, PAGE_PLAN-10 §3). Hero: title, intro, the
-// review date and service count, and the static MeeSeva note. Body: a 4/8 split. Left (sticky from
+// review date (no service count, owner decision 2026-12-23), and the static MeeSeva note. Body: a 4/8 split. Left (sticky from
 // lg): "On this page" with every service, and the continue card (the documents reminder and the CTA
 // to the MeeSeva request form). Right: one card per service with its static document checklist in
 // two columns from md. Below lg the services list is a disclosure above the cards and the continue
@@ -62,10 +62,6 @@ export function renderMeeSevaDepartment({ lang, department }: { lang: Locale; de
         aside={<StatutoryNote className="shadow-card">{meeseva.staticNote}</StatutoryNote>}
       >
         <div className="flex flex-wrap gap-2">
-          <p className={`${CHIP} ${CHIP_NAVY} py-1`}>
-            <DepartmentIcon id={department.id} className="-ml-1 size-6" />
-            {fillTemplate(meeseva.index.serviceCountTemplate, { count: department.services.length })}
-          </p>
           <p className={`${CHIP} ${CHIP_QUIET} py-1`}>
             <HomeIcon name="clock" className="-ml-1 size-6" />
             {fillTemplate(meeseva.reviewedLabel, { date: formatIsoDate(meeseva.reviewedOn, lang) })}

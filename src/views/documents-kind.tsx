@@ -15,7 +15,7 @@ import { documentKindPath, STATIC_PATHS } from "@/lib/seo/urls";
 
 // Body of /documents/[kind] (docs/02 §4.4, PAGE_PLAN-10 §3): the kind switcher and a search over
 // this kind's titles in the hero (the same CatalogueSearch island as the hub, scoped with `kind`), then
-// the kind's categories as numbered cards with their title counts.
+// the kind's categories as numbered cards (no title counts, owner decision 2026-12-23).
 
 export function renderDocumentsKind({ lang, kind }: { lang: Locale; kind: CatalogueKind }) {
   const { common, documents } = getDictionary(lang);
@@ -46,7 +46,7 @@ export function renderDocumentsKind({ lang, kind }: { lang: Locale; kind: Catalo
       <section aria-labelledby="kind-categories" className="py-12 md:py-16">
         <Container>
           <SectionHeading id="kind-categories" title={copy.categoriesHeading} />
-          <CategoryList kind={kind} dict={documents.category} className="mt-8" />
+          <CategoryList kind={kind} className="mt-8" />
         </Container>
       </section>
     </>

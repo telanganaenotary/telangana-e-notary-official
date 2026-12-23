@@ -414,7 +414,7 @@ export interface MeeSevaDictionary {
   reviewedLabel: string;
   /** ISO date from MEESEVA_REVIEWED_ON. */
   reviewedOn: string;
-  index: { departmentsHeading: string; openChecklist: string; serviceCountTemplate: string };
+  index: { departmentsHeading: string; openChecklist: string };
   department: {
     metaTitleTemplate: string;
     metaDescriptionTemplate: string;
@@ -447,14 +447,15 @@ export interface DocumentsDictionary {
     lead: string;
     searchLabel: string;
     searchHint: string;
-    resultsCountTemplate: string;
+    /** Announced when a search has results. No count: the site shows no catalogue totals (owner decision 2026-12-23). */
+    resultsFound: string;
     noResults: string;
     kindsHeading: string;
     /** Shown while a kind's titles load on first focus. */
     loading: string;
     loadFailed: string;
-    /** Template with {shown} and {count}. */
-    moreResultsTemplate: string;
+    /** Shown when more results match than are listed. No count. */
+    moreResults: string;
   };
   kinds: Readonly<
     Record<
@@ -472,7 +473,6 @@ export interface DocumentsDictionary {
     hintsHeading: string;
     hints: Readonly<Record<ExecutionHint, string>>;
     verifyNote: string;
-    itemCountTemplate: string;
   };
 }
 
@@ -531,8 +531,8 @@ export interface FormsDictionary {
 
   /** Catalogue title picker used by the drafting and affidavit forms. */
   picker: {
-    /** Template with {count}. */
-    countTemplate: string;
+    /** Announced when the search has results. No count (owner decision 2026-12-23). */
+    resultsFound: string;
     noResults: string;
     selectedLabel: string;
     change: string;

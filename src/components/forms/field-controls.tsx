@@ -9,7 +9,7 @@ import { RadioGroup } from "@/components/ui/radio-group";
 import { ALL_CATALOGUE_ITEMS, getItem } from "@/data/catalogue";
 import type { CatalogueKind } from "@/data/catalogue/types";
 import { buildIndex, search } from "@/lib/catalogue/search";
-import { fieldId, fillTemplate, type EnquiryFormValues } from "@/lib/forms/helpers";
+import { fieldId, type EnquiryFormValues } from "@/lib/forms/helpers";
 import type { FieldCopy } from "@/lib/i18n/types";
 
 // Controls shared by the Batch 3 field groups (docs/02 A5). Both bind to react-hook-form through
@@ -85,7 +85,7 @@ function PickerBody({ path, kinds, copy, value, onChange, onBlur, error }: Picke
     );
   }
 
-  const status = query.trim().length >= MIN_QUERY ? (results.length === 0 ? forms.picker.noResults : fillTemplate(forms.picker.countTemplate, { count: results.length })) : "";
+  const status = query.trim().length >= MIN_QUERY ? (results.length === 0 ? forms.picker.noResults : forms.picker.resultsFound) : "";
 
   return (
     <div ref={box} className="flex flex-col gap-2">

@@ -5,13 +5,13 @@ import { Field, TextInput } from "@/components/ui/field";
 import type { CatalogueItem, CatalogueKind } from "@/data/catalogue/types";
 import { track } from "@/lib/analytics/track";
 import type { CatalogueSearchIndex } from "@/lib/catalogue/search";
-import { fillTemplate } from "@/lib/i18n/fill-template";
 import type { DocumentsDictionary } from "@/lib/i18n/types";
 
 // CatalogueSearch (docs/02 A5). A labelled search box over the catalogue titles.
 // - The titles are NOT in the page bundle: each kind's data file is loaded with a dynamic import() on
 //   the first focus or keystroke (or on mount when the URL already carries `?q=`).
-// - Typing is debounced by 150 ms. The result count is announced through an aria-live region.
+// - Typing is debounced by 150 ms. An aria-live region announces that results arrived, without a count
+//   (the site shows no catalogue totals, owner decision 2026-12-23).
 // - `?q=` is read in the browser only, so the page itself stays static. Nothing is written back to the URL.
 // - Analytics: one `catalogue_search { kind }` per kind per visit, never the search term (docs/04 A10.2).
 //   With `kind` set, that is the kind searched. On the all-kinds hub it is the kind of the first result.
@@ -131,7 +131,7 @@ export function CatalogueSearch({ kind, hub, category, variant = "default" }: Ca
     if (load.status === "failed") status = hub.loadFailed;
     else if (load.status !== "ready") status = hub.loading;
     else if (results.length === 0) status = hub.noResults;
-    else status = fillTemplate(hub.resultsCountTemplate, { count: results.length });
+    else status = hub.resultsFound;
   }
   const shown = results.slice(0, MAX_RESULTS);
 
@@ -178,9 +178,7 @@ export function CatalogueSearch({ kind, hub, category, variant = "default" }: Ca
             <SearchResults items={shown} dict={category} />
           </Suspense>
           {results.length > shown.length ? (
-            <p className="mt-3 text-text-muted">
-              {fillTemplate(hub.moreResultsTemplate, { shown: shown.length, count: results.length })}
-            </p>
+            <p className="mt-3 text-text-muted">{hub.moreResults}</p>
           ) : null}
         </>
       ) : null}
