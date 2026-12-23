@@ -45,15 +45,17 @@ export function DocumentFinder({ finder }: { finder: Finder }) {
         <p id="home-finder-shortcuts" className="text-xs font-semibold tracking-widest text-text-muted uppercase">
           {finder.shortcutsLabel}
         </p>
-        <ul className="mt-3 grid grid-cols-2 gap-2">
+        <ul className="mt-3 grid grid-cols-2 gap-2 max-lg:auto-rows-fr max-[359px]:grid-cols-1">
           {finder.shortcuts.map((item) => (
             <li key={item.href} className="flex">
+              {/* Equal rows, a 20 px icon and balanced labels below 400 px, so no chip runs to three
+                  lines from 360 px and the grid stays even (PAGE_PLAN-09 S2). */}
               <Link
                 href={item.href}
-                className="flex min-h-12 w-full items-center gap-2 rounded-xl border border-navy-900/10 bg-surface-alt px-2.5 py-2 text-small leading-tight font-semibold text-navy-900 no-underline transition-colors hover:border-teal-700/40 hover:bg-teal-50"
+                className="flex min-h-12 w-full items-center gap-2 rounded-xl border border-navy-900/10 bg-surface-alt px-2.5 py-2 text-small leading-tight font-semibold text-navy-900 no-underline transition-colors hover:border-teal-700/40 hover:bg-teal-50 max-[399px]:gap-1.5 max-[399px]:px-2"
               >
-                <HomeIcon name={item.icon} className="size-6" />
-                <span className="min-w-0">{item.label}</span>
+                <HomeIcon name={item.icon} className="size-6 max-[399px]:size-5" />
+                <span className="min-w-0 text-balance">{item.label}</span>
               </Link>
             </li>
           ))}

@@ -72,22 +72,28 @@ export function renderHome({ lang, services }: { lang: Locale; services: readonl
             </p>
           </div>
 
-          <ul className="reveal-stagger grid content-start gap-4 sm:grid-cols-2 lg:col-span-8">
-            {cards.map(({ key, service }, index) => (
-              <li key={key} className="flex" style={staggerIndex(index % 2)}>
-                <ServiceCard
-                  serviceKey={key}
-                  title={service.title}
-                  subLabel={servicesStatic.services[key].subLabel}
-                  isActive={service.isActive}
-                  pausedLabel={servicesStatic.ui.card.pausedBadge}
-                  ctaLabel={home.services.ctas[key]}
-                  art={SERVICE_ART[key]}
-                  variant="paper"
-                  className="w-full"
-                />
-              </li>
-            ))}
+          {/* One column below md (PAGE_PLAN-09 S1: two columns at 480–767 px crushed the text);
+              the ninth card fills the last two-column row at 768–1023 px (D3). */}
+          <ul className="reveal-stagger grid content-start gap-4 md:grid-cols-2 lg:col-span-8">
+            {cards.map(({ key, service }, index) => {
+              const last = index === cards.length - 1 && cards.length % 2 === 1;
+              return (
+                <li key={key} className={last ? "flex md:col-span-2 lg:col-span-1" : "flex"} style={staggerIndex(index % 2)}>
+                  <ServiceCard
+                    serviceKey={key}
+                    title={service.title}
+                    subLabel={servicesStatic.services[key].subLabel}
+                    isActive={service.isActive}
+                    pausedLabel={servicesStatic.ui.card.pausedBadge}
+                    ctaLabel={home.services.ctas[key]}
+                    art={SERVICE_ART[key]}
+                    variant="paper"
+                    wideAtMd={last}
+                    className="w-full"
+                  />
+                </li>
+              );
+            })}
           </ul>
         </Container>
       </section>

@@ -7,9 +7,10 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 // data attributes on the stage:
 // - `data-live` when motion is allowed. It shows the Pause/Play toggle and enables the loop, so
 //   without JS, or under reduced motion, nothing loops. Cleared if reduced motion is switched on.
-// - `data-hold` below lg while less than 30 % of the art is visible at hydration: the intro is
-//   reset and held at its start, then released at 30 % (the loop starts after the release).
-// - `data-paused` from the toggle, `data-off` while the art is under 10 % visible or the tab is
+// - `data-hold` below lg while the art is more than 10 % of a screen's height below the fold at
+//   hydration: the intro is reset and held at its start, then released as soon as the art comes
+//   within that distance of the screen (the loop starts after the release). PAGE_PLAN-09 M3.
+// - `data-paused` from the toggle, `data-off` while the art is fully off screen or the tab is
 //   hidden. Both set `animation-play-state: paused`, so the scene keeps its current pose. Coming
 //   back on screen resumes, unless the visitor paused.
 // - `data-tap`: a click or tap on the stamp replays the intro stamp, ripple and settle once.
@@ -51,32 +52,41 @@ export function HeroStage({ children, className, caption, labels }: HeroStagePro
     const reduce = matchMedia(REDUCE);
     const art = el.querySelector<HTMLElement>(".doc-desk") ?? el;
     const stamp = el.querySelector(".doc-stamp");
-    let ratio = 1;
+    let visible = true;
 
     const live = () => flag(el, "live", !reduce.matches);
-    const sync = () => flag(el, "off", document.hidden || ratio < 0.1);
+    const sync = () => flag(el, "off", document.hidden || !visible);
     const tap = () => {
       el.dataset.tap = "";
       reset(el, "stamp");
     };
 
     live();
-    if (!reduce.matches && matchMedia(BELOW_LG).matches) {
-      const box = art.getBoundingClientRect();
-      const visible = Math.max(0, Math.min(box.bottom, innerHeight) - Math.max(box.top, 0)) / (box.height || 1);
-      if (visible < 0.3) {
-        el.dataset.hold = "";
-        reset(el, "all");
-      }
+    // Below lg the intro waits until the desk is about to come into view, then plays as it scrolls
+    // in (PAGE_PLAN-09 M3). It starts the moment any part of the desk is on screen, or within 10 %
+    // of a screen's height below the fold, so the panel never shows empty while the papers wait.
+    let release: IntersectionObserver | undefined;
+    if (!reduce.matches && matchMedia(BELOW_LG).matches && art.getBoundingClientRect().top > innerHeight * 1.1) {
+      el.dataset.hold = "";
+      reset(el, "all");
+      release = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry?.isIntersecting) return;
+          delete el.dataset.hold;
+          release?.disconnect();
+        },
+        { rootMargin: "0px 0px 10% 0px" },
+      );
+      release.observe(art);
     }
     const io = new IntersectionObserver(
       ([entry]) => {
         if (!entry) return;
-        ratio = entry.intersectionRatio;
-        if (ratio >= 0.3) delete el.dataset.hold;
+        // Paused only when the art is fully off screen: a peeking desk keeps playing its intro.
+        visible = entry.isIntersecting;
         sync();
       },
-      { threshold: [0, 0.1, 0.3] },
+      { threshold: 0 },
     );
     io.observe(art);
     stamp?.addEventListener("click", tap);
@@ -84,6 +94,7 @@ export function HeroStage({ children, className, caption, labels }: HeroStagePro
     reduce.addEventListener("change", live);
     return () => {
       io.disconnect();
+      release?.disconnect();
       stamp?.removeEventListener("click", tap);
       document.removeEventListener("visibilitychange", sync);
       reduce.removeEventListener("change", live);

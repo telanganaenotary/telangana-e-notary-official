@@ -16,7 +16,8 @@ import { SealRule } from "./seal-rule";
 // (journey-desk.tsx), so every paper reads as part of its step. From lg the rows zig-zag across the
 // cord, following who acts: "You" steps put the text on the left and the paper on the right; "Our
 // team" steps swap sides, so the file visibly passes back and forth. Below lg the cord runs down the
-// left edge and each paper sits under its step's text.
+// left edge and each paper sits under its step's text, alternating left ("You") and right ("Our
+// team") inside the text column.
 //
 // Scroll (home.css, scroll timelines, motion allowed): the cord threads down as the reader scrolls,
 // reaching each eyelet as its row nears the middle of the screen; each row's text rises in, its
@@ -80,7 +81,9 @@ export function ProcessFlow({ how }: { how: HowItWorks }) {
                     </div>
                   </div>
 
-                  <div className={`relative flex lg:row-start-1 ${flip ? "lg:col-start-1 lg:justify-end lg:pr-6" : "lg:col-start-3 lg:justify-start lg:pl-6"}`}>
+                  {/* Below lg the papers alternate inside the text column: "You" papers on the left
+                      (by the cord), "Our team" papers on the right (PAGE_PLAN-09 W1). */}
+                  <div className={`relative flex lg:row-start-1 ${flip ? "max-lg:justify-end lg:col-start-1 lg:justify-end lg:pr-6" : "lg:col-start-3 lg:justify-start lg:pl-6"}`}>
                     <StepPaper scene={how.scene} index={index} side={flip ? "left" : "right"} />
                   </div>
                 </li>

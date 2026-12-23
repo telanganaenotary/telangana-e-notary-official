@@ -148,13 +148,21 @@ describe('home (T9.22 to T9.24, docs/11 Amendment A2)', () => {
     expect(count(out, 'data-media="photo"')).toBe(photos);
     expect(count(out, 'data-media="scene"')).toBe(3 - photos);
     // Editorial photos only: the hero's stamp-paper sheet is a decorative image (alt="") above the fold.
-    // Service-card art is decorative too (the card title names the service): alt="", lazy, sized.
+    // Service-card art is decorative too (the card title names the service): alt="", sized. SVG art
+    // (7–10 KB) loads eagerly at low priority so no box is empty while scrolling; raster art is lazy
+    // with an 800 px phone copy (PAGE_PLAN-09 I1).
     const imgs = out.match(/<img[^>]*>/g) ?? [];
     const cardArt = imgs.filter((tag) => tag.includes('src="/media/services/'));
     expect(cardArt).toHaveLength(9);
     for (const tag of cardArt) {
       expect(tag).toContain('alt=""');
-      expect(tag).toMatch(/loading="lazy"/);
+      expect(tag).toContain('fetchPriority="low"');
+      if (tag.includes('.svg"')) {
+        expect(tag).toMatch(/loading="eager"/);
+      } else {
+        expect(tag).toMatch(/loading="lazy"/);
+        expect(tag).toMatch(/srcSet="\/media\/services\/[\w-]+-800\.webp 800w, \/media\/services\/[\w-]+\.webp 1600w"/);
+      }
       expect(tag).toMatch(/width="\d+" height="\d+"/);
     }
     const editorial = imgs.filter((tag) => !tag.includes('src="/stamp-paper-sample.webp"') && !tag.includes('src="/media/services/'));

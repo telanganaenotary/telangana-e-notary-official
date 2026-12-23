@@ -22,7 +22,8 @@ import { ServiceIcon } from "./service-icon";
 // `variant="paper"` (home page only, owner request 2026-12): the same card on a warm paper tone
 // (`--color-paper`) with a white inner hairline, the H3 heading scale and a quieter sub-label. The
 // icon-chip and seal-dot rings switch to the paper colour so no white halo shows. Art, hover, focus,
-// paused state and the one-link pattern are unchanged. /services uses the default variant.
+// paused state and the one-link pattern are unchanged. /services uses the default variant. Below md
+// the paper card's title and CTA gaps are 2–4 px tighter (PAGE_PLAN-09 S3).
 
 interface ServiceCardProps {
   serviceKey: ServiceKey;
@@ -38,13 +39,22 @@ interface ServiceCardProps {
   className?: string;
   /** "paper" for the home page cards; the default keeps the /services card unchanged. */
   variant?: "default" | "paper";
+  /**
+   * Home only (PAGE_PLAN-09 D3): the card fills a two-column row at 768–1023 px with the art beside
+   * the text, so the ninth card is not left alone in the last row. Other widths are unchanged.
+   */
+  wideAtMd?: boolean;
 }
 
 /** The home H3 scale (src/components/home/classes.ts), repeated so this folder stays independent. */
 const PAPER_TITLE = "text-[clamp(1.25rem,1.1rem+0.6vw,1.5rem)] leading-tight font-semibold tracking-[-0.015em]";
 
-export function ServiceCard({ serviceKey, title, subLabel, isActive, pausedLabel, ctaLabel, art, className, variant = "default" }: ServiceCardProps) {
+/** Card width for `sizes`: one column below md, two from md, about 380 px in the lg column. */
+const ART_SIZES = "(min-width: 64rem) 380px, (min-width: 48rem) 50vw, calc(100vw - 2rem)";
+
+export function ServiceCard({ serviceKey, title, subLabel, isActive, pausedLabel, ctaLabel, art, className, variant = "default", wideAtMd = false }: ServiceCardProps) {
   const paper = variant === "paper";
+  const wide = wideAtMd && art !== undefined;
   return (
     <article
       className={[
@@ -53,21 +63,36 @@ export function ServiceCard({ serviceKey, title, subLabel, isActive, pausedLabel
         "hover:border-teal-700/40 hover:shadow-md focus-within:border-teal-700/40 focus-within:shadow-md motion-safe:hover:-translate-y-1 motion-safe:focus-within:-translate-y-1",
         "focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus",
         art ? "hover:shadow-lg focus-within:shadow-lg" : null,
+        wide ? "md:max-lg:grid md:max-lg:grid-cols-2 md:max-lg:grid-rows-[auto_auto_1fr_auto] md:max-lg:gap-x-6" : null,
         className,
       ]
         .filter(Boolean)
         .join(" ")}
     >
       {art ? (
-        <div className="relative -mx-5 -mt-5 aspect-2/1 overflow-hidden rounded-t-[calc(var(--radius-2xl)-1px)] bg-navy-50 sm:-mx-6 sm:-mt-6">
-          {/* Plain img on purpose: static file, next/image is banned (tech.md §8). Decorative: the title names the service. */}
+        <div
+          className={[
+            "relative -mx-5 -mt-5 aspect-2/1 overflow-hidden rounded-t-[calc(var(--radius-2xl)-1px)] bg-navy-50 sm:-mx-6 sm:-mt-6",
+            wide
+              ? "md:max-lg:row-span-4 md:max-lg:-my-6 md:max-lg:me-0 md:max-lg:aspect-auto md:max-lg:rounded-tr-none md:max-lg:rounded-bl-[calc(var(--radius-2xl)-1px)]"
+              : null,
+          ]
+            .filter(Boolean)
+            .join(" ")}
+        >
+          {/* Plain img on purpose: static file, next/image is banned (tech.md §8). Decorative: the title names the service.
+              SVG art is 7–10 KB, so it loads with the page and the box is never empty while the
+              reader scrolls (PAGE_PLAN-09 I1); raster art stays lazy and picks the 800 px copy on phones. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={art.src}
+            srcSet={art.small ? `${art.small.src} ${art.small.width}w, ${art.src} ${art.width}w` : undefined}
+            sizes={art.small ? (wide ? `(min-width: 48rem) and (max-width: 63.99rem) 50vw, ${ART_SIZES}` : ART_SIZES) : undefined}
             width={art.width}
             height={art.height}
             alt=""
-            loading="lazy"
+            loading={art.small ? "lazy" : "eager"}
+            fetchPriority="low"
             decoding="async"
             className={[
               "size-full object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.04] motion-safe:group-focus-within:scale-[1.04]",
@@ -90,7 +115,7 @@ export function ServiceCard({ serviceKey, title, subLabel, isActive, pausedLabel
           .filter(Boolean)
           .join(" ")}
       />
-      <div className={art ? "relative z-10 -mt-7 flex items-end justify-between gap-3" : "flex items-start gap-3"}>
+      <div className={art ? `relative z-10 -mt-7 flex items-end justify-between gap-3${wide ? " md:max-lg:mt-0" : ""}` : "flex items-start gap-3"}>
         <span
           className={[
             "flex size-12 items-center justify-center rounded-xl bg-teal-50 ring-1 ring-teal-700/15 ring-inset",
@@ -103,7 +128,7 @@ export function ServiceCard({ serviceKey, title, subLabel, isActive, pausedLabel
         </span>
         {isActive ? null : <Badge tone="notice">{pausedLabel}</Badge>}
       </div>
-      <h3 className={paper ? `mt-4 ${PAPER_TITLE} text-navy-900` : "mt-4 text-h3 font-semibold text-navy-900"}>
+      <h3 className={paper ? `mt-3.5 md:mt-4 ${PAPER_TITLE} text-navy-900` : "mt-4 text-h3 font-semibold text-navy-900"}>
         <Link
           href={serviceHref(serviceKey)}
           className="no-underline after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:outline-none"
@@ -112,7 +137,7 @@ export function ServiceCard({ serviceKey, title, subLabel, isActive, pausedLabel
         </Link>
       </h3>
       <p className={paper ? "mt-2 text-text-muted" : "mt-1.5 text-text-secondary"}>{subLabel}</p>
-      <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-small font-semibold text-teal-700">
+      <span className={`mt-auto inline-flex items-center gap-1.5 text-small font-semibold text-teal-700 ${paper ? "pt-4 md:pt-5" : "pt-5"}`}>
         {ctaLabel}
         <ArrowRightIcon className="size-4 transition-transform duration-300 motion-safe:group-hover:translate-x-1 motion-safe:group-focus-within:translate-x-1" />
       </span>

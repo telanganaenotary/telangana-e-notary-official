@@ -94,7 +94,7 @@ export function HomeHero({ hero }: { hero: Hero }) {
             {/* docs/05: the in-person rule sits right under the actions, above the fold on a 360 × 740 phone. */}
             <p className="mt-4 flex max-w-[34rem] items-start gap-2 text-small text-text-secondary">
               <InfoIcon className="mt-0.5 size-4 shrink-0 text-teal-700" />
-              <span className="text-pretty">{hero.notarisationNote}</span>
+              <span className="text-balance">{hero.notarisationNote}</span>
             </p>
           </div>
 

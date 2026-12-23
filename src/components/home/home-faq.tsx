@@ -39,7 +39,8 @@ export function HomeFaq({ faq, hours, email }: HomeFaqProps) {
               <div className="min-w-0">
                 <dt className={`${EYEBROW} text-text-muted`}>{faq.emailLabel}</dt>
                 <dd className="mt-0.5">
-                  <a href={`mailto:${email}`} className="text-small font-semibold [overflow-wrap:anywhere] text-teal-700 sm:text-body underline underline-offset-4 hover:text-teal-800">
+                  {/* -my-3 + py-3 makes a 44 px tap target without moving the layout (PAGE_PLAN-09 F1). */}
+                  <a href={`mailto:${email}`} className="-my-3 inline-block py-3 text-small font-semibold [overflow-wrap:anywhere] text-teal-700 sm:text-body underline underline-offset-4 hover:text-teal-800">
                     {email}
                   </a>
                 </dd>

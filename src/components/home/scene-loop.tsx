@@ -65,7 +65,7 @@ export function SceneLoop({ children, labels }: SceneLoopProps) {
       {children}
       <button
         type="button"
-        className="scene-toggle absolute right-2.5 bottom-2.5 z-10 inline-flex size-10 items-center justify-center rounded-full bg-navy-950/70 text-white ring-1 ring-white/25 ring-inset transition-colors hover:bg-navy-900 sm:right-3 sm:bottom-3"
+        className="scene-toggle absolute right-2.5 bottom-2.5 z-10 inline-flex size-11 items-center justify-center rounded-full bg-navy-950/70 text-white ring-1 ring-white/25 ring-inset transition-colors hover:bg-navy-900 sm:right-3 sm:bottom-3"
         aria-label={labels.pause}
         aria-pressed={paused}
         title={paused ? labels.play : labels.pause}

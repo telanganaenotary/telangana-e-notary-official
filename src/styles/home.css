@@ -876,6 +876,14 @@
     position: relative;
     --t0: 0;
     --t1: 0.42;
+    /* Landing side (StepPaper sets both): below lg the papers alternate inside the text column, from
+       lg they zig-zag across the cord; each lands from the side it sits on. */
+    --fx: var(--fx-sm, 0.8);
+  }
+  @media (min-width: 64rem) {
+    .journey-art {
+      --fx: var(--fx-lg, 0.8);
+    }
   }
   .j-pop {
     transform-box: fill-box;
@@ -984,19 +992,20 @@
     content-visibility: auto;
     contain-intrinsic-size: auto var(--cv-h, 1800px);
   }
-  /* Placeholder heights measured at 320-390 / 768 / 1024+ px (screens/05-home-editorial/measure.mjs). */
+  /* Placeholder heights: medians of the real heights measured at 320-700 / 768-900 / 1024+ px
+     (PAGE_PLAN-09 M5). A close guess keeps the scrollbar and scroll position steady on phones. */
   .home-cv-audiences {
-    --cv-h: 1700px;
+    --cv-h: 1750px;
   }
   .home-cv-library {
-    --cv-h: 1950px;
+    --cv-h: 1990px;
   }
   @media (min-width: 48rem) {
     .home-cv-audiences {
-      --cv-h: 1790px;
+      --cv-h: 1900px;
     }
     .home-cv-library {
-      --cv-h: 1690px;
+      --cv-h: 1790px;
     }
   }
   @media (min-width: 64rem) {
@@ -1127,8 +1136,8 @@
   .hero-stage[data-reset="stamp"] :is(.doc-stamp .stamp, .doc-ripple, .doc-settle) {
     animation: none !important;
   }
-  /* Held below lg until 30 % of the art is in view: paused at the start, so hidden by the
-     backwards fill (the island only sets this after it has checked visibility). */
+  /* Held below lg until the art is within 10 % of a screen below the fold: paused at the start, so
+     hidden by the backwards fill (the island only sets this after it has checked the position). */
   .hero-stage[data-hold] * {
     animation-play-state: paused !important;
   }
@@ -1221,6 +1230,18 @@
       animation: j-drift linear both;
       animation-timeline: --row;
       animation-range: cover 0% cover 100%;
+    }
+    /* Below lg (PAGE_PLAN-09 M1, M4): the step text is opaque after 20 % of the screen's height of
+       travel, and the drift is halved so a paper never crowds its own text or the next step. */
+    @media (max-width: 63.99rem) {
+      .journey-drift {
+        --drift: 1.125rem;
+      }
+    }
+    @media (max-width: 47.99rem) {
+      .journey-text {
+        animation-range: entry 0% entry 20vh;
+      }
     }
 
     /* Audience desk scene: every layer follows the scene's own view timeline. The card and the

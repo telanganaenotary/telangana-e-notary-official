@@ -78,7 +78,7 @@ describe('home hero (docs/11 Amendment A2, section 1)', () => {
     expect(hero.subline.split(/(?<=\.)\s+/)).toHaveLength(1);
     expect(out).toContain(`<p class="mt-6 max-w-[34rem] text-body text-text-secondary sm:text-body-lg">${esc(hero.subline)}</p>`);
     const ctas = out.indexOf('min-[40rem]:flex-row">');
-    const note = out.indexOf(`<span class="text-pretty">${esc(hero.notarisationNote)}</span>`);
+    const note = out.indexOf(`<span class="text-balance">${esc(hero.notarisationNote)}</span>`);
     expect(note).toBeGreaterThan(ctas);
     expect(note).toBeLessThan(out.indexOf('class="trust-item '));
     expect(out).toMatch(/<p class="mt-4 flex max-w-\[34rem\] items-start gap-2 text-small text-text-secondary"><svg [^>]*aria-hidden="true"/);
@@ -210,7 +210,9 @@ describe('living document (docs/11 Amendment A3)', () => {
 
   it('shows the stamp paper as a plain, decorative local image that fills the sheet', () => {
     const img = /<div class="doc-stamppaper [^"]*">(<img [^>]*>)<\/div>/.exec(doc)?.[1] ?? '';
-    expect(img).toMatch(/^<img src="\/stamp-paper-sample\.webp" width="1686" height="2368" alt="" decoding="async" fetchPriority="low" draggable="false" class="[^"]*h-full w-full object-cover[^"]*"\/?>$/);
+    expect(img).toMatch(/^<img src="\/stamp-paper-sample\.webp" srcSet="\/stamp-paper-sample-840\.webp 840w, \/stamp-paper-sample\.webp 1686w" sizes="\(min-width: 64rem\) 50vw, [^"]+" width="1686" height="2368" alt="" decoding="async" fetchPriority="low" draggable="false" class="[^"]*h-full w-full object-cover[^"]*"\/?>$/);
+    // PAGE_PLAN-09 I2: the phone copy exists and keeps the sheet's proportions.
+    expect(existsSync(join(process.cwd(), 'public', 'stamp-paper-sample-840.webp'))).toBe(true);
     expect(existsSync(join(process.cwd(), 'public', 'stamp-paper-sample.webp'))).toBe(true);
     // Close to the sheet's 210 × 297 box, so object-cover crops under 1 %.
     expect(1686 / 2368).toBeCloseTo(210 / 297, 2);
@@ -254,8 +256,8 @@ describe('living document (docs/11 Amendment A3)', () => {
     // Band: Teal-50 to Navy-100 gradient, rounded only at the bottom, no top border (it joins the panel).
     expect(facts).toMatch(/^<div class="facts-band [^"]*rounded-b-2xl[^"]*border-t-0[^"]*bg-\[linear-gradient\(100deg,var\(--color-teal-50\),var\(--color-navy-100\)\)\]/);
     expect(facts).toMatch(/^<div class="[^"]*lg:-mr-\[var\(--hero-bleed,0px\)\]/);
-    expect(facts).toMatch(/<dl class="grid [^"]*sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">/);
-    expect(facts).toMatch(/class="[^"]*border-t border-navy-900\/10[^"]*sm:border-l[^"]*"/);
+    expect(facts).toMatch(/<dl class="grid [^"]*md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">/);
+    expect(facts).toMatch(/class="[^"]*border-t border-navy-900\/10[^"]*md:border-l[^"]*"/);
     // SD-8: decorative serials 01 / 02 and one drawn hairline per fact.
     expect([...facts.matchAll(/<span aria-hidden="true" class="text-small [^"]*text-teal-700[^"]*">(\d\d)<\/span>/g)].map((m) => m[1])).toEqual(['01', '02']);
     expect(facts.match(/class="ledger-rule /g)).toHaveLength(2);
@@ -310,10 +312,12 @@ describe('living document (docs/11 Amendment A3)', () => {
     const island = read('src/components/home/hero-stage.tsx');
     expect(island.startsWith('"use client";')).toBe(true);
     expect(island).toContain('prefers-reduced-motion: reduce');
-    // Start on view below lg (30 %), off-screen pause under 10 % and in hidden tabs; never a timer loop.
+    // Start on view below lg (within 10 % of a screen below the fold, PAGE_PLAN-09 M3), pause only
+    // when fully off screen and in hidden tabs; never a timer loop.
     expect(island).toContain('IntersectionObserver');
-    expect(island).toContain('threshold: [0, 0.1, 0.3]');
-    expect(island).toContain('ratio < 0.1');
+    expect(island).toContain('rootMargin: "0px 0px 10% 0px"');
+    expect(island).toContain('innerHeight * 1.1');
+    expect(island).toContain('document.hidden || !visible');
     expect(island).toContain('document.hidden');
     expect(island).toContain('visibilitychange');
     expect(island).toContain('dataset.hold');
@@ -368,7 +372,10 @@ describe('how it works (PAGE_PLAN-08, owner redesign 2026-12)', () => {
       const side = i % 2 === 0 ? 'right' : 'left';
       expect(text).toContain(i % 2 === 0 ? 'lg:col-start-1' : 'lg:col-start-3');
       expect(how.steps[i]?.by).toBe(i % 2 === 0 ? 'You' : 'Our team');
-      expect(row).toMatch(new RegExp(`--fx:${side === 'left' ? '-0.8' : '0.8'}`));
+      expect(row).toMatch(new RegExp(`--fx-lg:${side === 'left' ? '-0.8' : '0.8'}`));
+      // Below lg the papers alternate on the other side and land from it (PAGE_PLAN-09 W1).
+      expect(row).toMatch(new RegExp(`--fx-sm:${side === 'left' ? '0.8' : '-0.8'}`));
+      expect(row.includes('max-lg:justify-end')).toBe(side === 'left');
     }
   });
 
