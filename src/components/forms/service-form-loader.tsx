@@ -39,6 +39,8 @@ interface PlaceholderContextValue {
   forms: FormsDictionary;
   onStart?: () => void;
   loading: boolean;
+  /** Id of a heading outside the loader that names the request block; the placeholder then has no H2 of its own. */
+  labelledBy?: string;
 }
 
 const PlaceholderContext = createContext<PlaceholderContextValue | null>(null);
@@ -47,20 +49,22 @@ const PlaceholderContext = createContext<PlaceholderContextValue | null>(null);
 function FormPlaceholder() {
   const ctx = useContext(PlaceholderContext);
   if (!ctx) return null;
-  const { service, forms, onStart, loading } = ctx;
+  const { service, forms, onStart, loading, labelledBy } = ctx;
   return (
     <section
       id="request"
-      aria-labelledby="request-placeholder-heading"
+      aria-labelledby={labelledBy ?? "request-placeholder-heading"}
       aria-busy={loading || undefined}
       data-service={service}
       style={{ minHeight: `${PLACEHOLDER_MIN_HEIGHT_REM[service]}rem` }}
       className="scroll-mt-24"
     >
-      <h2 id="request-placeholder-heading" className="text-h2 font-semibold text-text">
-        {forms.common.requestHeading}
-      </h2>
-      <p aria-live="polite" className="mt-3 min-h-6 text-text-secondary">
+      {labelledBy ? null : (
+        <h2 id="request-placeholder-heading" className="text-h2 font-semibold text-text">
+          {forms.common.requestHeading}
+        </h2>
+      )}
+      <p aria-live="polite" className={`${labelledBy ? "" : "mt-3 "}min-h-6 text-text-secondary`}>
         {loading ? forms.common.formLoading : ""}
       </p>
       <button type="button" onClick={onStart} className={buttonClasses("primary", "mt-3")}>
@@ -79,7 +83,12 @@ const ServiceForm = dynamic(() => import("@/components/forms/service-form").then
 const NEAR_VIEWPORT = "600px 0px";
 const REQUEST_HASH = "#request";
 
-export function ServiceFormLoader(props: ServiceFormProps) {
+export interface ServiceFormLoaderProps extends ServiceFormProps {
+  /** Id of the visible heading that names the request block (the service page's request band). */
+  labelledBy?: string;
+}
+
+export function ServiceFormLoader({ labelledBy, ...props }: ServiceFormLoaderProps) {
   const [load, setLoad] = useState(false);
   const shell = useRef<HTMLDivElement>(null);
   const focusShell = useRef(false);
@@ -129,7 +138,7 @@ export function ServiceFormLoader(props: ServiceFormProps) {
   }
 
   return (
-    <PlaceholderContext.Provider value={{ service: props.service, forms: props.forms, onStart, loading: load }}>
+    <PlaceholderContext.Provider value={{ service: props.service, forms: props.forms, onStart, loading: load, ...(labelledBy ? { labelledBy } : {}) }}>
       <div ref={shell} tabIndex={-1} className="focus:outline-none" onFocusCapture={() => setLoad(true)}>
         {load ? <ServiceForm {...props} /> : <FormPlaceholder />}
       </div>

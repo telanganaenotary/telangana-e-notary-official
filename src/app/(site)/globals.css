@@ -5,6 +5,8 @@
 @import "../../styles/duo-icons.css";
 /* Home page set-pieces: hero lifecycle diagram, process rail, editorial cards (docs/11 Amendment A2). */
 @import "../../styles/home.css";
+/* Internal pages: page hero surface, mobile action bar (PAGE_PLAN-10). */
+@import "../../styles/pages.css";
 
 /*
  * Design tokens (docs/02 §1.3). Tailwind's default palette is removed so that only the

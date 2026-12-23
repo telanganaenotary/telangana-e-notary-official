@@ -1,0 +1,110 @@
+/*
+ * Internal pages (PAGE_PLAN-10). Decorative surfaces of the page hero and the service page's mobile
+ * action bar. Same rules as motion.css: tokens only, compositor properties only, and every animation
+ * sits inside a `prefers-reduced-motion: no-preference` block or is a functional show/hide.
+ */
+@layer components {
+  /* ---- Page hero: ruled "pleading paper". Faint 32 px rules that fade out towards the bottom. ---- */
+  .page-hero-rules {
+    background-image: linear-gradient(to bottom, rgb(15 41 66 / 0.05) 1px, transparent 1px);
+    background-size: 100% 2rem;
+    background-position: 0 1.25rem;
+    -webkit-mask-image: linear-gradient(to bottom, #000 10%, transparent 85%);
+    mask-image: linear-gradient(to bottom, #000 10%, transparent 85%);
+  }
+
+  /* ---- Service page action bar (docs/02 §4.3). Hidden unless the browser can tie it to the scroll:
+     it appears after the first screen and leaves as soon as the request form comes into view, so it
+     never covers a form control. Below lg only. ---- */
+  .action-bar {
+    display: none;
+  }
+
+  /* ---- Long lists: skip rendering offscreen cards (docs/11 §7 rule 9). ---- */
+  .cv-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 40rem;
+  }
+
+  /* ---- Navy ink band on internal pages (NRI): the footer's 4 % paper grain, no glow. ---- */
+  .nri-band-grain {
+    background-color: var(--color-navy-100);
+    opacity: 0.04;
+    -webkit-mask: url("/brand/pattern/grain.svg") repeat;
+    mask: url("/brand/pattern/grain.svg") repeat;
+  }
+}
+
+@keyframes bar-in {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+  to {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+@keyframes bar-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes bar-rise {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@supports (timeline-scope: --a) and (animation-timeline: view()) {
+  @media (max-width: 63.99rem) {
+    .action-scope {
+      timeline-scope: --request;
+    }
+    .action-target {
+      view-timeline-name: --request;
+    }
+    .action-bar {
+      display: block;
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 40;
+      pointer-events: none;
+      animation: bar-in linear both;
+      animation-timeline: scroll(root);
+      animation-range: 50svh 70svh;
+    }
+    .action-bar-panel {
+      pointer-events: auto;
+      padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+      background: rgb(255 255 255 / 0.96);
+      border-top: 1px solid var(--color-border-subtle);
+      box-shadow: 0 -8px 24px -12px rgb(15 41 66 / 0.25);
+      animation: bar-out linear both;
+      animation-timeline: --request;
+      animation-range: entry 0% entry 15%;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (timeline-scope: --a) and (animation-timeline: view()) {
+    @media (max-width: 63.99rem) {
+      .action-bar {
+        animation: bar-in linear both, bar-rise linear both;
+        animation-timeline: scroll(root), scroll(root);
+        animation-range: 50svh 70svh, 50svh 70svh;
+      }
+    }
+  }
+}
+
+@media print {
+  .action-bar,
+  .page-hero-rules {
+    display: none !important;
+  }
+}

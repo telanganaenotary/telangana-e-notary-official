@@ -8,7 +8,7 @@ export const meeseva = {
   meta: {
     title: "MeeSeva document checklists",
     description:
-      "Check which documents you need for Telangana MeeSeva services across 9 departments. Tick what you have, and our team calls you back to help with the rest.",
+      "Check which documents you need for Telangana MeeSeva services across departments. Tick what you have, and our team calls you back to help with the rest.",
   },
   title: "MeeSeva document checklists",
   lead: "Find your service, check which documents you need, and tell us which ones you need help with. Our team calls you back and helps you prepare, wherever you are in Telangana. You do not upload anything here.",
@@ -22,7 +22,6 @@ export const meeseva = {
   index: {
     departmentsHeading: "Departments",
     openChecklist: "View checklists",
-    serviceCountTemplate: "{count} services",
   },
 
   department: {

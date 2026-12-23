@@ -155,7 +155,7 @@ export const SERVICES_FALLBACK: Readonly<Record<ServiceKey, FallbackEntry>> = {
     slug: "document-drafting",
     title: "Generate Document",
     shortDescription:
-      "Draft preparation for more than 150 deeds and agreements, plus 20 NRI document titles.",
+      "Draft preparation for deeds and agreements used in India, including NRI documents.",
     description: paragraphs("document-drafting", [
       "Choose a deed or agreement from the catalogue, or tell us what you need. We call you back and prepare a draft from the details you give us.",
       "Some documents must be executed on stamp paper, signed by hand and registered at the Sub-Registrar office. We tell you what applies to yours.",
@@ -193,7 +193,7 @@ export const SERVICES_FALLBACK: Readonly<Record<ServiceKey, FallbackEntry>> = {
     seo: {
       title: "Deed and agreement drafting in Telangana",
       description:
-        "Remote draft preparation for 150+ deeds and agreements and 20 NRI titles. We confirm stamp and registration steps with you.",
+        "Remote draft preparation for deeds, agreements and NRI documents. We confirm stamp and registration steps with you.",
     },
   },
 
@@ -201,7 +201,7 @@ export const SERVICES_FALLBACK: Readonly<Record<ServiceKey, FallbackEntry>> = {
     key: "affidavit",
     slug: "affidavit",
     title: "Affidavit",
-    shortDescription: "Affidavit preparation for more than 300 India and NRI titles across 14 categories.",
+    shortDescription: "Affidavit preparation for India and NRI needs, from name and identity to property, education and court use.",
     description: paragraphs("affidavit", [
       "Pick an affidavit title from the catalogue, or describe what you need. We prepare the draft from your facts.",
       "An affidavit is a sworn statement of facts. The authority that receives it decides the format and the stamp paper value it accepts, so please tell us where it will be used.",
@@ -232,7 +232,7 @@ export const SERVICES_FALLBACK: Readonly<Record<ServiceKey, FallbackEntry>> = {
     seo: {
       title: "Affidavit preparation across Telangana",
       description:
-        "Affidavit drafting for 300+ India and NRI titles in 14 categories. Tell us where it will be used and we confirm the format and stamp value.",
+        "Affidavit drafting for India and NRI needs. Tell us where it will be used and we confirm the format and stamp value.",
     },
   },
 
@@ -241,7 +241,7 @@ export const SERVICES_FALLBACK: Readonly<Record<ServiceKey, FallbackEntry>> = {
     slug: "meeseva-application",
     title: "MeeSeva Application",
     shortDescription:
-      "Paperwork help for 9 departments. Applications are filed through official MeeSeva channels.",
+      "Paperwork help for MeeSeva services across departments. Applications are filed through official MeeSeva channels.",
     description: paragraphs("meeseva-application", [
       "Choose a department and service, and tick the documents you already have. We call you back and help you prepare the rest.",
       "We help you prepare documents for MeeSeva services. Applications are filed through official MeeSeva channels, and the department concerned decides the outcome.",

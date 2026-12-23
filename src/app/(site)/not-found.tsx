@@ -1,26 +1,33 @@
 import Link from "next/link";
-import { Container } from "@/components/layout/container";
+import { ARROW_NUDGE, TILE_ARROW } from "@/components/layout/page-classes";
+import { PageHero } from "@/components/layout/page-hero";
+import { ArrowRightIcon } from "@/components/ui/icons";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
 
-// Site 404 inside the (site) layout, so it keeps the header, footer and non-affiliation strip.
-// Unmatched URLs outside any route are handled by src/app/global-not-found.tsx.
+// Site 404 inside the (site) layout, so it keeps the header and footer (PAGE_PLAN-10: the internal
+// page hero, then the way-out links as arrow tiles). Unmatched URLs outside any route are handled by
+// src/app/global-not-found.tsx.
 
 export default function NotFound() {
   const { notFound } = getDictionary(DEFAULT_LOCALE).common;
   return (
-    <Container className="py-12 md:py-20">
-      <h1 className="text-h1 font-semibold text-text">{notFound.title}</h1>
-      <p className="mt-4 max-w-prose text-body-lg text-text-secondary">{notFound.body}</p>
-      <ul className="mt-6 flex flex-col gap-2">
+    <PageHero breadcrumbLabel="" crumbs={[]} title={notFound.title} lead={notFound.body}>
+      <ul className="grid max-w-3xl gap-3 sm:grid-cols-3">
         {notFound.links.map((link) => (
-          <li key={link.href}>
-            <Link href={link.href} className="inline-flex min-h-11 items-center font-semibold text-teal-700 underline underline-offset-4 hover:text-teal-800">
-              {link.label}
+          <li key={link.href} className="flex">
+            <Link
+              href={link.href}
+              className="group flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl border border-navy-900/10 bg-white px-4 py-3 font-semibold text-navy-900 no-underline shadow-sm transition-[border-color,box-shadow] duration-300 hover:border-teal-700/40 hover:shadow-md"
+            >
+              <span className="min-w-0">{link.label}</span>
+              <span aria-hidden="true" className={TILE_ARROW}>
+                <ArrowRightIcon className={ARROW_NUDGE} />
+              </span>
             </Link>
           </li>
         ))}
       </ul>
-    </Container>
+    </PageHero>
   );
 }

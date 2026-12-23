@@ -232,15 +232,18 @@ describe('service components', () => {
     expect(out).toContain('<strong>&lt;b&gt;x&lt;/b&gt;</strong>');
   });
 
-  it('FeeGuidance renders scoped table headers, payee and the static note', () => {
+  it('FeeGuidance lists each fee line with an explicit payee and amount, and the static note', () => {
     const lines: FeeLine[] = [
       { label: 'Stamp value', payableTo: 'government', amountType: 'actuals' },
       { label: 'Service charge', payableTo: 'operator', amountType: 'on_request', note: 'Confirmed first' },
       { label: 'Drafting', payableTo: 'operator', amountType: 'from', amountMin: 100000 },
     ];
     const out = html(<FeeGuidance lines={lines} serviceNote="Note." feeNote={servicesStatic.feeNote} dict={ui.fees} />);
-    expect(out.match(/<th scope="col"/g)).toHaveLength(3);
-    expect(out.match(/<th scope="row"/g)).toHaveLength(3);
+    // PAGE_PLAN-10: a labelled list (the 3-column table wrapped every cell in the 400 px panel).
+    expect(out).toContain(`<ul aria-label="${ui.fees.caption}"`);
+    expect(out.match(/<li /g)).toHaveLength(3);
+    expect(out.match(new RegExp(`<dt[^>]*>${ui.fees.columns.paidTo}</dt>`, 'g'))).toHaveLength(3);
+    expect(out.match(new RegExp(`<dt[^>]*>${ui.fees.columns.amount}</dt>`, 'g'))).toHaveLength(3);
     expect(out).toContain('The government department');
     expect(out).toContain('At actuals');
     expect(out).toContain('Shared when we call you back');
@@ -249,9 +252,9 @@ describe('service components', () => {
     expect(out).toContain('Note.');
   });
 
-  it('FeeGuidance with no lines still shows the static note and no table', () => {
+  it('FeeGuidance with no lines still shows the static note and no list', () => {
     const out = html(<FeeGuidance lines={[]} feeNote={servicesStatic.feeNote} dict={ui.fees} />);
-    expect(out).not.toContain('<table');
+    expect(out).not.toContain('<ul');
     expect(out).toContain('Secure online payment via Razorpay link sent after consultation and scope confirmation.');
   });
 

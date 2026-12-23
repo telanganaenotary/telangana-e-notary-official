@@ -5,13 +5,13 @@ import { Field, TextInput } from "@/components/ui/field";
 import type { CatalogueItem, CatalogueKind } from "@/data/catalogue/types";
 import { track } from "@/lib/analytics/track";
 import type { CatalogueSearchIndex } from "@/lib/catalogue/search";
-import { fillTemplate } from "@/lib/i18n/fill-template";
 import type { DocumentsDictionary } from "@/lib/i18n/types";
 
 // CatalogueSearch (docs/02 A5). A labelled search box over the catalogue titles.
 // - The titles are NOT in the page bundle: each kind's data file is loaded with a dynamic import() on
 //   the first focus or keystroke (or on mount when the URL already carries `?q=`).
-// - Typing is debounced by 150 ms. The result count is announced through an aria-live region.
+// - Typing is debounced by 150 ms. An aria-live region announces that results arrived, without a count
+//   (the site shows no catalogue totals, owner decision 2026-12-23).
 // - `?q=` is read in the browser only, so the page itself stays static. Nothing is written back to the URL.
 // - Analytics: one `catalogue_search { kind }` per kind per visit, never the search term (docs/04 A10.2).
 //   With `kind` set, that is the kind searched. On the all-kinds hub it is the kind of the first result.
@@ -60,9 +60,22 @@ interface CatalogueSearchProps {
   kind?: CatalogueKind;
   hub: DocumentsDictionary["hub"];
   category: DocumentsDictionary["category"];
+  /** "command": the larger command-bar input with a search glyph, used in page heroes (PAGE_PLAN-10). */
+  variant?: "default" | "command";
 }
 
-export function CatalogueSearch({ kind, hub, category }: CatalogueSearchProps) {
+/** Decorative magnifier for the command-bar input (inline, so no icon module joins this island). */
+function Magnifier() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" focusable="false" className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-text-muted">
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </svg>
+  );
+}
+
+export function CatalogueSearch({ kind, hub, category, variant = "default" }: CatalogueSearchProps) {
+  const command = variant === "command";
   const initialQuery = useSyncExternalStore(noSubscribe, readQuery, () => "");
   const [typed, setTyped] = useState<string | null>(null);
   const query = typed ?? initialQuery;
@@ -118,7 +131,7 @@ export function CatalogueSearch({ kind, hub, category }: CatalogueSearchProps) {
     if (load.status === "failed") status = hub.loadFailed;
     else if (load.status !== "ready") status = hub.loading;
     else if (results.length === 0) status = hub.noResults;
-    else status = fillTemplate(hub.resultsCountTemplate, { count: results.length });
+    else status = hub.resultsFound;
   }
   const shown = results.slice(0, MAX_RESULTS);
 
@@ -126,21 +139,32 @@ export function CatalogueSearch({ kind, hub, category }: CatalogueSearchProps) {
     <div>
       <form role="search" onSubmit={(event) => event.preventDefault()}>
         <Field id="catalogue-search" label={hub.searchLabel} hint={hub.searchHint}>
-          {(control) => (
-            <TextInput
-              {...control}
-              type="search"
-              name="q"
-              value={query}
-              autoComplete="off"
-              enterKeyHint="search"
-              onFocus={ensureLoaded}
-              onChange={(event) => {
-                ensureLoaded();
-                setTyped(event.target.value);
-              }}
-            />
-          )}
+          {(control) => {
+            const input = (
+              <TextInput
+                {...control}
+                type="search"
+                name="q"
+                value={query}
+                autoComplete="off"
+                enterKeyHint="search"
+                className={command ? "min-h-14! rounded-xl! pr-4! pl-12! shadow-sm" : undefined}
+                onFocus={ensureLoaded}
+                onChange={(event) => {
+                  ensureLoaded();
+                  setTyped(event.target.value);
+                }}
+              />
+            );
+            return command ? (
+              <div className="relative">
+                <Magnifier />
+                {input}
+              </div>
+            ) : (
+              input
+            );
+          }}
         </Field>
       </form>
 
@@ -154,9 +178,7 @@ export function CatalogueSearch({ kind, hub, category }: CatalogueSearchProps) {
             <SearchResults items={shown} dict={category} />
           </Suspense>
           {results.length > shown.length ? (
-            <p className="mt-3 text-text-muted">
-              {fillTemplate(hub.moreResultsTemplate, { shown: shown.length, count: results.length })}
-            </p>
+            <p className="mt-3 text-text-muted">{hub.moreResults}</p>
           ) : null}
         </>
       ) : null}

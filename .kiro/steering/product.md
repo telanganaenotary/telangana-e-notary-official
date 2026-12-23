@@ -29,15 +29,17 @@ The brand name contains "eNotary". India has no legal framework for remote or on
 |---|---|---|---|---|
 | 1 | `e-bond-paper` | Generate e-Bond Paper | Request non-judicial stamp paper from a licensed stamp vendor. Not generated online. | Stamp request form that mirrors the Telangana Registration & Stamps "Sale of Stamps" vendor screen |
 | 2 | `notarise-now` | Notarise Now | Book in-person notarisation. No online notarisation. | Appointment request |
-| 3 | `document-drafting` | Generate Document | Draft preparation for 150+ deeds and agreements plus 20 NRI titles | Drafting enquiry linked to a catalogue item |
-| 4 | `affidavit` | Affidavit | 300+ India and NRI affidavit titles in 14 categories | Affidavit enquiry linked to a catalogue item |
-| 5 | `meeseva-application` | MeeSeva Application | Paperwork help for 9 departments. Applications are filed through official MeeSeva channels. | Interactive document checklist that must be completed before the form submits |
+| 3 | `document-drafting` | Generate Document | Draft preparation for deeds and agreements, including documents for NRIs | Drafting enquiry linked to a catalogue item |
+| 4 | `affidavit` | Affidavit | Affidavit titles for India and NRIs, grouped by purpose | Affidavit enquiry linked to a catalogue item |
+| 5 | `meeseva-application` | MeeSeva Application | Paperwork help for MeeSeva services across departments. Applications are filed through official MeeSeva channels. | Interactive document checklist that must be completed before the form submits |
 | 6 | `legal-suggestion` | Legal Suggestion | Request a consultation with an independent advocate. Not legal advice. | Consultation request after the BCI acknowledgement |
 | 7 | `hire-an-advocate` | Hire an Advocate | Connect with an independent advocate. No ratings or rankings. | Consultation request after the BCI acknowledgement |
 | 8 | `advocate-notice` | General Notice by Advocate | Legal or public notice drafted and issued only by an advocate after their review | Notice request after the BCI acknowledgement |
 | 9 | `pan-card` | NSDL PAN Card | Support and guidance for new PAN and PAN correction. Not affiliated with NSDL (Protean) or the Income Tax Department. | PAN enquiry: new PAN or correction, individual or business. Never a PAN, Aadhaar or OTP value |
 
 Slugs and `serviceKey`s are code constants. They never change in the CMS. Changing one means a code change plus a 308 redirect.
+
+**No sub-service counts (owner decision 2026-12-23).** The site never shows how many titles, categories, departments or MeeSeva services sit inside the core services: no "24 services", "150+", "14 categories" or "N results". "9 core services" is allowed. The MeeSeva checklist progress line ("3 of 7 documents answered") is allowed, because it tracks the visitor's own form. `tests/unit/no-catalogue-counts.test.ts` guards the copy.
 
 ## Target personas
 

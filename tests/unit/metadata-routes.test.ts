@@ -119,11 +119,21 @@ describe('manifest.ts and icon.svg (T9.43, T9.44)', async () => {
   });
 });
 
+/**
+ * The dynamic pages return `<Suspense fallback><Content params/></Suspense>` (Next 16 needs a boundary
+ * around `params`). This runs the inner Content component, so a test sees what the boundary renders
+ * or the notFound() it throws.
+ */
+function content(element: unknown): Promise<unknown> {
+  const suspense = element as { type: unknown; props: { fallback?: unknown; children: { type: (p: unknown) => Promise<unknown>; props: unknown } } };
+  expect(suspense.props.fallback, 'fallback').toBeDefined();
+  return suspense.props.children.type(suspense.props.children.props);
+}
 describe('dynamic routes: params, not-found and metadata (T9.28, T9.32, T9.34, T9.38)', () => {
   it('/services/[slug] prerenders all 8 slugs, 404s an unknown one first, and builds metadata', async () => {
     const page = await import('@/app/(site)/services/[slug]/page');
     expect(page.generateStaticParams()).toEqual(SERVICE_KEYS.map((slug) => ({ slug })));
-    await expect(page.default(props<typeof page.default>({ slug: 'nope' }))).rejects.toMatchObject({ digest: notFoundDigest });
+    await expect(content(page.default(props<typeof page.default>({ slug: 'nope' })))).rejects.toMatchObject({ digest: notFoundDigest });
     await expect(page.generateMetadata(props<typeof page.generateMetadata>({ slug: 'nope' }))).rejects.toMatchObject({ digest: notFoundDigest });
 
     const meta = await page.generateMetadata(props<typeof page.generateMetadata>({ slug: 'affidavit' }));
@@ -164,7 +174,7 @@ describe('dynamic routes: params, not-found and metadata (T9.28, T9.32, T9.34, T
     const page = await import('@/app/(site)/services/[slug]/page');
     repo.current = { listAll: async () => [], getByKey: async () => undefined };
     try {
-      await expect(page.default(props<typeof page.default>({ slug: 'affidavit' }))).rejects.toMatchObject({ digest: notFoundDigest });
+      await expect(content(page.default(props<typeof page.default>({ slug: 'affidavit' })))).rejects.toMatchObject({ digest: notFoundDigest });
     } finally {
       repo.current = new StaticServiceContentRepository();
     }
@@ -173,7 +183,7 @@ describe('dynamic routes: params, not-found and metadata (T9.28, T9.32, T9.34, T
   it('/documents/[kind] prerenders the 4 kinds and 404s an unknown one', async () => {
     const page = await import('@/app/(site)/documents/[kind]/page');
     expect(page.generateStaticParams().map((p) => p.kind)).toEqual(['affidavits', 'deeds', 'agreements', 'nri']);
-    await expect(page.default(props<typeof page.default>({ kind: 'wills' }))).rejects.toMatchObject({ digest: notFoundDigest });
+    await expect(content(page.default(props<typeof page.default>({ kind: 'wills' })))).rejects.toMatchObject({ digest: notFoundDigest });
     const meta = await page.generateMetadata(props<typeof page.generateMetadata>({ kind: 'deeds' }));
     expect(meta.alternates?.canonical).toBe(absoluteUrl('/documents/deeds'));
   });
@@ -186,11 +196,11 @@ describe('dynamic routes: params, not-found and metadata (T9.28, T9.32, T9.34, T
     expect(new Set(params.map((p) => `${p.kind}/${p.category}`)).size).toBe(30);
     const first = params[0];
     expect(first).toBeDefined();
-    await expect(page.default(props<typeof page.default>({ kind: 'wills', category: 'x' }))).rejects.toMatchObject({ digest: notFoundDigest });
-    await expect(page.default(props<typeof page.default>({ kind: 'affidavits', category: 'nope' }))).rejects.toMatchObject({ digest: notFoundDigest });
+    await expect(content(page.default(props<typeof page.default>({ kind: 'wills', category: 'x' })))).rejects.toMatchObject({ digest: notFoundDigest });
+    await expect(content(page.default(props<typeof page.default>({ kind: 'affidavits', category: 'nope' })))).rejects.toMatchObject({ digest: notFoundDigest });
     // A real category under the wrong kind is also unknown.
     const deed = params.find((p) => p.kind === 'deeds');
-    await expect(page.default(props<typeof page.default>({ kind: 'affidavits', category: deed?.category ?? '' }))).rejects.toMatchObject({ digest: notFoundDigest });
+    await expect(content(page.default(props<typeof page.default>({ kind: 'affidavits', category: deed?.category ?? '' })))).rejects.toMatchObject({ digest: notFoundDigest });
     const meta = await page.generateMetadata(props<typeof page.generateMetadata>(first as Record<string, string>));
     expect(meta.alternates?.canonical).toBe(absoluteUrl(`/documents/${first?.kind}/${first?.category}`));
   });
@@ -198,7 +208,7 @@ describe('dynamic routes: params, not-found and metadata (T9.28, T9.32, T9.34, T
   it('/meeseva-checklist/[department] prerenders the 9 departments and 404s an unknown one', async () => {
     const page = await import('@/app/(site)/meeseva-checklist/[department]/page');
     expect(page.generateStaticParams()).toEqual(MEESEVA_DEPARTMENT_IDS.map((department) => ({ department })));
-    await expect(page.default(props<typeof page.default>({ department: 'nope' }))).rejects.toMatchObject({ digest: notFoundDigest });
+    await expect(content(page.default(props<typeof page.default>({ department: 'nope' })))).rejects.toMatchObject({ digest: notFoundDigest });
     const meta = await page.generateMetadata(props<typeof page.generateMetadata>({ department: 'revenue' }));
     expect(meta.alternates?.canonical).toBe(absoluteUrl('/meeseva-checklist/revenue'));
   });
