@@ -31,14 +31,18 @@ const hero = home.hero;
 const out = html(<HomeHero hero={hero} />);
 const svgTags = (markup: string) => markup.match(/<svg[^>]*>/g) ?? [];
 
-describe('home hero (docs/11 Amendment A2, section 1)', () => {
-  it('renders one H1 with the teal highlight phrase from home.ts', () => {
+describe('home hero, "one line, one object, one action" (docs/plans/HOME-REDESIGN-2026-12.md)', () => {
+  it('renders one H1 with the teal highlight phrase and a decorative signature stroke', () => {
     expect(out.match(/<h1[ >]/g)).toHaveLength(1);
     expect(hero.title).toContain(hero.titleHighlight);
     const [before, highlight, after] = splitTitle(hero.title, hero.titleHighlight);
     expect(`${before}${highlight}${after}`).toBe(hero.title);
-    expect(out).toMatch(new RegExp(`<h1 id="home-hero" class="mt-4 max-w-\\[9\\.5em\\] [^"]*font-semibold tracking-\\[-0\\.025em\\] text-navy-900">`));
-    expect(out).toMatch(new RegExp(`<span class="text-teal-700 [^"]*box-decoration-break:clone[^"]*">${esc(hero.titleHighlight)}</span>`));
+    // Fraunces 500 at the fitted display size, tight tracking.
+    expect(out).toMatch(/<h1 id="home-hero" class="mt-5 [^"]*lg:text-\[clamp\(3\.5rem,[^"]*leading-\[1\.02\] font-medium tracking-\[-0\.02em\] text-navy-900[^"]*">/);
+    expect(out).toMatch(new RegExp(`<span class="relative inline-block whitespace-nowrap text-teal-700">${esc(hero.titleHighlight)}<svg [^>]*aria-hidden="true"[^>]*class="hero-sign `));
+    // The H1's accessible text is exactly the title (the stroke has no text).
+    const h1 = /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(out)?.[1] ?? '';
+    expect(h1.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '')).toBe(esc(hero.title).replace(/&#x27;/g, "'"));
   });
 
   it('uses the client-confirmed H1 in sentence case, with the dash and the teal phrase held in place', () => {
@@ -47,7 +51,6 @@ describe('home hero (docs/11 Amendment A2, section 1)', () => {
     expect(hero.title).toBe('Telangana legal paperwork\u00a0\u2013 at your doorstep.');
     expect(hero.titleHighlight).toBe('at your doorstep.');
     expect(hero.title).toContain(`\u00a0\u2013 ${hero.titleHighlight}`);
-    expect(out).toMatch(new RegExp(`<span class="text-teal-700 [^"]*whitespace-nowrap[^"]*">${esc(hero.titleHighlight)}</span>`));
     expect(JSON.stringify(hero)).not.toMatch(/remotely/i);
   });
 
@@ -56,38 +59,40 @@ describe('home hero (docs/11 Amendment A2, section 1)', () => {
     expect(splitTitle('Plain title', '')).toEqual(['Plain title', '', '']);
   });
 
-  it('has an uppercase eyebrow (no § numeral, no drawn rule), crimson only in the stage art, the sub-line and two 48 px CTAs', () => {
-    expect(out).toMatch(new RegExp(`<p class="text-xs font-semibold tracking-widest uppercase[^"]*text-teal-700">${esc(hero.eyebrow)}</p>`));
-    expect(out).not.toContain('hero-rule');
-    expect(out).not.toMatch(/tabular-nums">§ 00/);
+  it('keeps the first screen to five items: eyebrow, H1, lead, one button plus a text link, the note', () => {
+    const first = out.slice(0, out.indexOf('</div></div></div>') + 1);
+    expect(first).toMatch(new RegExp(`<p class="text-xs font-semibold tracking-widest uppercase[^"]*text-teal-700">${esc(hero.eyebrow)}</p>`));
+    expect(first).toContain(`<p class="max-w-[34rem] text-body text-text-secondary sm:text-body-lg lg:col-span-6">${esc(hero.subline)}</p>`);
+    expect(hero.subline.split(/(?<=\.)\s+/)).toHaveLength(1);
+    // One filled button; "Browse documents" is a quieter underlined text link, both 48 px tall.
+    expect(first).toMatch(new RegExp(`<a href="${hero.primaryCta.href}" class="[^"]*min-h-12[^"]*bg-teal-700[^"]*btn-ink[^"]*">${esc(hero.primaryCta.label)}<svg`));
+    expect(first).toMatch(new RegExp(`<a href="${hero.secondaryCta.href}" class="[^"]*min-h-12[^"]*underline[^"]*">${esc(hero.secondaryCta.label)}</a>`));
+    expect(first.match(/bg-teal-700/g)).toHaveLength(1);
+    expect(first).not.toMatch(/btn-draw|rounded-xl border/);
+    // docs/05: the in-person note sits right under the actions.
+    const note = first.indexOf(`<span class="text-balance">${esc(hero.notarisationNote)}</span>`);
+    expect(note).toBeGreaterThan(first.indexOf(`href="${hero.secondaryCta.href}"`));
+    expect(first).toMatch(/<p class="flex items-start gap-2 text-body text-text-secondary"><svg [^>]*aria-hidden="true"/);
+    // Nothing else on the first screen: no assurances, facts, art or lifecycle note.
+    expect(first).not.toMatch(/trust-item|hero-stage|facts-band|doc-|<img/);
+    // Four text sizes: 12 px caps label, the display H1, the 18 px lead, 16 px UI text.
+    const sizes = new Set([...first.matchAll(/\btext-(body-lg|body|xs|small|h[1-3]|display)\b/g)].map((m) => m[1]));
+    expect([...sizes].sort()).toEqual(['body', 'body-lg', 'xs']);
+  });
+
+  it('is one full-width column (no split layout, no pleading margin)', () => {
+    const first = out.slice(0, out.indexOf('</div></div></div>') + 1);
+    expect(out).toMatch(/^<section aria-labelledby="home-hero" class="hero overflow-clip bg-white">/);
+    expect(first).not.toMatch(/pleading-margin|hero-bleed|lg:grid-cols-\[minmax\(28rem,6fr\)_6fr\]|hero-copy/);
+    expect(out).toMatch(/<div class="mx-auto w-full max-w-\[1200px\] px-4 md:px-6 hero-first flex flex-col /);
+  });
+
+  it('crimson stays inside the stage art (docs/11 D6)', () => {
     expect(out).not.toMatch(/\b(?:bg|text|border|fill|stroke)-seal\b/);
-    // docs/11 D6: crimson only inside the paper stack (stamp, stamp paper, bookmark) and, as light
-    // tints, in the desk backdrop under it.
     const stack = out.slice(out.indexOf('class="doc-stack '), out.indexOf('class="doc-slip '));
     const desk = out.slice(out.indexOf('class="doc-panel '), out.indexOf('class="doc-stack '));
     expect(stack).toMatch(/\b(?:fill|stroke|bg|border)-crimson-700\b/);
     expect(out.replace(stack, '').replace(desk, '')).not.toMatch(/crimson/);
-    // Stacked full width below 640 px, one row from 640 px (prompt 03 §6.2).
-    expect(out).toMatch(/<div class="mt-8 flex max-w-\[34rem\] flex-col gap-3 whitespace-nowrap min-\[40rem\]:flex-row">/);
-    expect(out.match(/min-\[40rem\]:flex-auto lg:px-5/g)).toHaveLength(2);
-    // Micro-interactions: navy ink sweep on the primary CTA, border draw on the secondary.
-    expect(out).toMatch(/<a href="\/services" class="[^"]*btn-ink[^"]*"/);
-    expect(out).toMatch(/<a href="\/documents" class="[^"]*btn-draw[^"]*"/);
-    // One lead paragraph (16 px below 480 px so the H1 stays the LCP element), then the in-person
-    // notarisation note under the CTAs (PAGE_PLAN-07 T3).
-    expect(hero.subline.split(/(?<=\.)\s+/)).toHaveLength(1);
-    expect(out).toContain(`<p class="mt-6 max-w-[34rem] text-body text-text-secondary sm:text-body-lg">${esc(hero.subline)}</p>`);
-    const ctas = out.indexOf('min-[40rem]:flex-row">');
-    const note = out.indexOf(`<span class="text-balance">${esc(hero.notarisationNote)}</span>`);
-    expect(note).toBeGreaterThan(ctas);
-    expect(note).toBeLessThan(out.indexOf('class="trust-item '));
-    expect(out).toMatch(/<p class="mt-4 flex max-w-\[34rem\] items-start gap-2 text-small text-text-secondary"><svg [^>]*aria-hidden="true"/);
-    for (const cta of [hero.primaryCta, hero.secondaryCta]) {
-      expect(out).toMatch(new RegExp(`<a href="${cta.href}" class="[^"]*min-h-12[^"]*rounded-xl`));
-      expect(out).toContain(esc(cta.label));
-    }
-    expect(out).toMatch(/<a href="\/services" class="[^"]*bg-teal-700[^"]*"/);
-    expect(out).toMatch(/<a href="\/documents" class="[^"]*border-navy-900\/20[^"]*"/);
   });
 
   it('shows the three assurances with dual-tone icons', () => {
@@ -96,6 +101,8 @@ describe('home hero (docs/11 Amendment A2, section 1)', () => {
       expect(out).toContain(esc(item.label));
       expect(out).toContain(`data-icon="${item.icon}"`);
     }
+    // "call-back" never breaks across lines: a non-breaking hyphen in the copy.
+    expect(hero.assurances[0]?.label).toContain('call\u2011back');
   });
 
   it('backs the doorstep promise with how delivery works (delivery only, hard copy within India)', () => {
@@ -116,12 +123,12 @@ describe('home hero (docs/11 Amendment A2, section 1)', () => {
     expect(copy).not.toMatch(/(?:home|doorstep) (?:visit|notari)/i);
   });
 
-  it('keeps the H1 column free of motion classes and inline styles (LCP stays static text)', () => {
-    const left = out.slice(0, out.indexOf('hero-stage'));
-    expect(left).toContain('<h1');
-    const classes = [...left.matchAll(/class="([^"]*)"/g)].map((m) => m[1]).join(' ');
+  it('keeps the first screen free of motion classes and inline styles (LCP stays static text)', () => {
+    const first = out.slice(0, out.indexOf('</div></div></div>') + 1);
+    expect(first).toContain('<h1');
+    const classes = [...first.matchAll(/class="([^"]*)"/g)].map((m) => m[1]).join(' ');
     expect(classes).not.toMatch(/\b(?:reveal|reveal-stagger|doc-line|doc-sign|doc-tick|doc-sheet|doc-stamp|stamp)\b/);
-    expect(left).not.toMatch(/style="/);
+    expect(first).not.toMatch(/style="/);
   });
 
   it('never shows the business legal name, the street address or the old spelling', () => {
@@ -137,23 +144,49 @@ describe('home hero (docs/11 Amendment A2, section 1)', () => {
     for (const s of mentions) expect(s).toMatch(/in person before a Notary/);
     expect(JSON.stringify(hero)).not.toMatch(/remote assistance|handled remotely|online notari/i);
   });
+});
 
-  it('uses a 6fr/6fr top-aligned grid from lg (copy >= 28 rem), the SD-1 pleading margin and the stage bleed', () => {
-    expect(out).toMatch(/^<section aria-labelledby="home-hero" class="pleading-margin hero-bleed overflow-clip bg-white">/);
-    expect(out).toMatch(/<div class="[^"]*lg:grid-cols-\[minmax\(28rem,6fr\)_6fr\] lg:items-start[^"]*">/);
-    expect(out).not.toContain('lg:items-center');
-    expect(out).toMatch(/<div class="hero-copy max-lg:contents [^"]*lg:pt-6">/);
-    expect(out).toMatch(/<div class="mx-auto w-full min-w-0 max-w-\[34rem\] lg:max-w-none">/);
+// Content guard for the whole redesign (Hard requirement 1): every visible hero string still
+// renders on the home page, whatever the composition.
+describe('hero content guard (docs/plans/HOME-REDESIGN-2026-12.md)', () => {
+  const text = out.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  const { lifecycle } = hero;
+  const first = DENOMINATIONS[0];
+  const last = DENOMINATIONS.at(-1) ?? first;
+  const strings = [
+    hero.eyebrow,
+    hero.subline,
+    hero.notarisationNote,
+    hero.primaryCta.label,
+    hero.secondaryCta.label,
+    ...hero.assurances.map((a) => a.label),
+    lifecycle.label,
+    lifecycle.caption,
+    ...lifecycle.steps,
+    lifecycle.art.refChip,
+    lifecycle.facts.stampPaper.label,
+    lifecycle.facts.stampPaper.unit,
+    lifecycle.facts.stampPaper.note,
+    `${first.label}\u2013${last.label}`,
+    lifecycle.facts.nriDesk.label,
+    ...lifecycle.facts.nriDesk.countries,
+    lifecycle.facts.nriDesk.link.label,
+  ];
+
+  it.each(strings)('renders "%s"', (s) => {
+    expect(text).toContain(esc(s));
   });
 
-  it('lists the assurances after the stage on phones without moving them in the DOM', () => {
-    const list = /<ul class="([^"]*)">/.exec(out.slice(out.indexOf('hero-copy')))?.[1] ?? '';
-    expect(list).toContain('max-lg:order-last');
-    expect(out.indexOf(esc(hero.assurances[0]?.label ?? ''))).toBeLessThan(out.indexOf('class="hero-stage'));
-    expect(out.match(/class="trust-item /g)).toHaveLength(3);
-    expect(out).toMatch(/class="trust-item [^"]*text-balance/);
-    // "call-back" never breaks across lines: a non-breaking hyphen in the copy.
-    expect(hero.assurances[0]?.label).toContain('call\u2011back');
+  it('renders the title and keeps both hero links', () => {
+    for (const part of splitTitle(hero.title, hero.titleHighlight).filter(Boolean)) expect(out).toContain(esc(part));
+    expect(out).toContain(`href="${hero.primaryCta.href}"`);
+    expect(out).toContain(`href="${hero.secondaryCta.href}"`);
+    expect(out).toContain(`href="${lifecycle.facts.nriDesk.link.href}"`);
+  });
+
+  it('keeps the decorative art words in use', () => {
+    const { art } = lifecycle;
+    for (const word of [art.sheetTitle, art.affidavitTitle, art.stampText, ...art.deskStamp]) expect(out).toContain(esc(word));
   });
 });
 
