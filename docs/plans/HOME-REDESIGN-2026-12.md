@@ -2,7 +2,16 @@
 
 This document holds the full context of the home page redesign so that any new chat session can continue the work. Read it together with `docs/11-UI-MOTION-STANDARD.md`, `docs/06-SEO-AND-PERFORMANCE.md` and `.kiro/steering/{product,tech,structure}.md`.
 
-Status: **Phase 1 (typography system + hero) in progress.** See the Progress log at the end.
+Status: **Phase 1 (typography system + hero) paused after Task 5 (commit `8e6b42e`).** See "Resume here" and the Progress log at the end.
+
+### Resume here (next session)
+
+1. Start with **Task 6** (scroll motion and the ambient loop), then **Task 7** (dead-code removal, PAGE_PLAN-11, docs/11 A10, full gates).
+2. Current state: `HomeHero` (`src/components/home/hero.tsx`) renders the first screen plus `HeroSheet` (`src/components/home/hero-sheet.tsx`), which is **static** and has a `control` prop slot for the Pause/Play toggle. `HeroStage` (`hero-stage.tsx`) is currently **not used**; Task 6 rewires it around `HeroSheet` (keep the toggle, off-screen/hidden-tab pause and reduced-motion switch; drop the `data-hold` logic). The sheet's motion hooks are already in the markup: `.hero-sign` (H1 stroke), `.reg-tick` (register ticks), `.sheet-sign`, `.sheet-stamp`, `.sheet-press`, `.sheet-ripple`.
+3. Unused since Task 5, to remove in Task 7 (grep first): `LivingDocument`, `DocumentFacts` (`living-document.tsx`), `desk-backdrop.tsx`, and their `.doc-*`, `.desk-*`, `.loop-*`, `.facts-band`, `.hero-bleed`, `.hero-copy` CSS in `src/styles/home.css`, plus the old `living document (docs/11 Amendment A3)` and `home.css gating` tests in `tests/unit/home-hero.test.tsx` that assert them. `hero-stamp.tsx` stays (the sheet uses it).
+4. Local verification: `npm run build`, then `npx next start -p 3100`; e2e with `E2E_BASE_URL=http://localhost:3100` and `PLAYWRIGHT_CHROMIUM_PATH="C:\Program Files\Google\Chrome\Application\chrome.exe"` (the bundled Playwright Chromium does not launch on this machine). Screens: `node scripts/home-screens.mjs <step> http://localhost:3100 /`.
+5. Known pre-existing unit failures (not from this work, not to fix here): 3 in `tests/unit/components-batch3.test.tsx` (ServiceForm delivery question / BCI gate) and 1 in `tests/unit/emails.test.tsx` ("no delivery status").
+6. Open owner questions are listed under "Open owner questions" in §E.
 
 ---
 
