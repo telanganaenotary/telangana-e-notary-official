@@ -17,10 +17,10 @@ export const CTA_ON_DARK =
 export const ARROW_LINK =
   "group inline-flex min-h-11 items-center gap-2 font-semibold text-teal-700 underline-offset-4 hover:text-teal-800 hover:underline";
 
-/** Section H2: Noto Serif 600, tight editorial tracking. Add the colour at the call site. */
-export const H2 = "text-[clamp(1.625rem,1.2rem+1.6vw,2.375rem)] leading-[1.12] font-semibold tracking-[-0.025em]";
+/** Section H2: Fraunces 500 on the shared h2 token (28 -> 44 px). Add the colour at the call site. */
+export const H2 = "text-h2 font-medium";
 
-/** Card H3. Add the colour at the call site. */
+/** Card H3: Fraunces 600. Add the colour at the call site. */
 export const H3 = "text-[clamp(1.25rem,1.1rem+0.6vw,1.5rem)] leading-tight font-semibold tracking-[-0.015em]";
 
 /** Small uppercase eyebrow. */

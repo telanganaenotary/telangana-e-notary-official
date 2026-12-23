@@ -61,19 +61,22 @@
   --breakpoint-lg: 64rem;
   --breakpoint-xl: 80rem;
 
-  /* fluid type scale (docs/02 §2); body never below 16 px */
-  --text-display: clamp(2rem, 1.4rem + 2.4vw, 3rem);
-  --text-display--line-height: 1.15;
-  /* Page titles and section headings carry their own tracking (PAGE_PLAN-07 site-wide pass):
-     interior H1 30 -> 48 px, H2 24 -> 32 px, so H1 : H2 is 1.5 on desktop. */
-  --text-h1: clamp(1.875rem, 1.25rem + 2.2vw, 3rem);
-  --text-h1--line-height: 1.1;
-  --text-h1--letter-spacing: -0.025em;
-  --text-h2: clamp(1.5rem, 1.2rem + 1vw, 2rem);
-  --text-h2--line-height: 1.2;
-  --text-h2--letter-spacing: -0.02em;
-  --text-h3: 1.25rem;
-  --text-h3--line-height: 1.3;
+  /* Fluid type scale (docs/02 §2, re-derived for Fraunces in docs/plans/HOME-REDESIGN-2026-12.md
+     Task 2); body never below 16 px. Large sizes get a lighter weight (500) and tighter tracking;
+     Fraunces' optical-size axis sharpens the contrast automatically as the size grows. */
+  /* Hero display: 44 px at 320, ~96 px at 1440, capped at 104 px. */
+  --text-display: clamp(2.75rem, 1rem + 6vw, 6.5rem);
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.035em;
+  /* Interior page titles 32 -> 60 px and section headings 28 -> 44 px: H1 : H2 ≈ 1.36 on desktop. */
+  --text-h1: clamp(2rem, 1.2rem + 2.8vw, 3.75rem);
+  --text-h1--line-height: 1.05;
+  --text-h1--letter-spacing: -0.03em;
+  --text-h2: clamp(1.75rem, 1.2rem + 1.8vw, 2.75rem);
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.025em;
+  --text-h3: 1.375rem;
+  --text-h3--line-height: 1.25;
   --text-body-lg: 1.125rem;
   --text-body-lg--line-height: 1.6;
   --text-body: 1rem;
@@ -108,14 +111,20 @@
     line-height: var(--text-body--line-height);
   }
 
-  /* Headings: Noto Serif at 600 with slightly tight tracking; components may set their own. */
+  /* Headings: Fraunces. H1 and H2 at 500 (large sizes read sharper lighter), H3 at 600; components
+     may set their own. Optical sizing follows the font size. */
   h1,
   h2,
   h3 {
     font-family: var(--font-display);
     font-weight: 600;
+    font-optical-sizing: auto;
     letter-spacing: -0.015em;
     text-wrap: balance;
+  }
+  h1,
+  h2 {
+    font-weight: 500;
   }
 
   /* WCAG 1.4.11 / 2.4.7: 3 px focus ring, 2 px offset. On navy surfaces it switches to teal-300. */

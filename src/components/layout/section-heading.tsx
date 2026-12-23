@@ -16,7 +16,8 @@ interface SectionHeadingProps {
 }
 
 export function SectionHeading({ id, title, intro, size = "section", tone = "ink", className }: SectionHeadingProps) {
-  const heading = size === "section" ? H2 : "text-h2 font-semibold";
+  // Panel headings keep the previous h2 size (24 -> 32 px), one step below a section's H2.
+  const heading = size === "section" ? H2 : "text-[clamp(1.5rem,1.2rem+1vw,2rem)] leading-tight font-medium tracking-[-0.02em]";
   const color = tone === "on-dark" ? "text-white" : "text-navy-900";
   return (
     <div className={className}>

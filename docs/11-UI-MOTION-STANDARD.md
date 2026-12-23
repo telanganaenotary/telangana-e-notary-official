@@ -129,10 +129,11 @@ Every visual idea comes from the life of a legal document: paper, ruled lines, c
 - Teal: icons, rules, large display text; CTA is `--color-teal-700` as before.
 - Subtle paper grain is allowed as one small static SVG file (`public/brand/pattern/grain.svg`) at ≤ 4 % opacity. No noise generated at runtime.
 
-### 2.3 Typography expression (fonts: Noto Serif headings at 600 + Noto Sans; Roboto Slab replaced by owner decision, 2026-12)
+### 2.3 Typography expression (fonts: Fraunces display + Geist text, 2026-12-24; replaces Noto Serif 600 + Noto Sans. See docs/plans/HOME-REDESIGN-2026-12.md)
 
-- Oversized slab numerals (clause numbers, step numbers) at `clamp(3rem, 2rem + 5vw, 6rem)`, weight 800, `--color-navy-100` fill with a navy hairline outline on hover/active.
-- Headings keep the fluid scale in docs/02 §2. Body never below 16 px.
+- Oversized numerals (clause numbers, step numbers) at `clamp(3rem, 2rem + 5vw, 6rem)` in Fraunces, weight 800, `--color-navy-100` fill with a navy hairline outline on hover/active.
+- Headings keep the fluid scale in docs/02 §2: large and light (H1/H2 at 500 with tight tracking), with Fraunces' optical sizing sharpening the contrast at large sizes. The home hero H1 uses the `display` token (44 → ~96 px). Body never below 16 px.
+- At most 4 text styles per screen in hero-type compositions (display, lead, UI label, small-caps label).
 - Use `font-variant-numeric: tabular-nums` for fees, times and ledgers.
 
 ## 3. Layout system

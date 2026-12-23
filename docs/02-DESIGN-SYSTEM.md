@@ -102,28 +102,28 @@ No dark mode in Phase 1. Remove the `prefers-color-scheme: dark` block from the 
 
 | Role | Family | Weights | Loading |
 |---|---|---|---|
-| Display / headings / wordmark-adjacent | **Noto Serif** (variable; replaced Roboto Slab by owner decision, 2026-12) | Full variable weight axis loaded; headings use 600 | `next/font/google`, `subsets: ['latin']`, `display: 'swap'`, variable `--font-roboto-slab`, `preload: true` |
-| Body / UI / forms | **Noto Sans** (variable) | Full variable weight axis loaded; design uses 400, 500, 600 | `next/font/google`, `subsets: ['latin']`, `display: 'swap'`, variable `--font-noto-sans`, `preload: true` |
-| Phase 2 Telugu | **Noto Sans Telugu** | 400, 600 | Loaded only under `/te` |
+| Display / headings / text inside SVG art | **Fraunces** (variable; replaced Noto Serif on 2026-12-24, docs/plans/HOME-REDESIGN-2026-12.md) | `wght` + `opsz` axes; H1/H2 at 500, H3 at 600. SOFT and WONK stay at 0 (not requested) | `next/font/google`, `subsets: ['latin']`, `axes: ['opsz']`, `display: 'swap'`, variable `--font-fraunces`, `preload: true` |
+| Body / UI / forms | **Geist** (variable; replaced Noto Sans on 2026-12-24) | Full weight axis; design uses 400, 500, 600 | `next/font/google`, `subsets: ['latin']`, `display: 'swap'`, variable `--font-geist`, `preload: true` |
+| Phase 2 Telugu | **Noto Serif Telugu / Noto Sans Telugu** | 400, 600 | Loaded only under `/te`, as the Telugu faces in the same fallback chains |
 
-Only the `latin` subset of each family is preloaded: 2 WOFF2 files, 68.4 KB in total, within the docs/06 §6 font budget (≤ 120 KB). `latin-ext` and `devanagari` are not preloaded; the browser fetches them on demand through `unicode-range` when a page contains those characters. `next/font/google` accepts only discrete weights or the whole variable axis, not a range such as `600 800`, so each family loads its full axis. Source of truth: `src/app/fonts.ts`.
+Only the `latin` subset of each family is preloaded: 2 WOFF2 files, 94.2 KB in total (Fraunces 65.6 KB + Geist 28.6 KB), within the docs/06 §6 font budget (≤ 120 KB, asserted per page by `scripts/check-budgets.mjs`). `latin-ext` (which holds ₹ U+20B9 in both families) and the other subsets are not preloaded; the browser fetches them on demand through `unicode-range` when a page contains those characters. `next/font/google` accepts only discrete weights or the whole variable axis, not a range such as `600 800`, so each family loads its full axis. Source of truth: `src/app/fonts.ts`.
 
-Noto Serif shares the Noto super-family with the body font and has a Telugu sibling (Noto Serif Telugu). Noto Sans has a Telugu sibling with matching metrics, so Phase 2 needs no re-layout. Both fonts are self-hosted by `next/font`, which keeps the CSP `font-src 'self'`.
+Fraunces is a high-contrast "old style" display serif whose optical-size axis sharpens the contrast as the size grows, so the large headings read modern and editorial; Geist is a crisp grotesk for UI and running text. Neither covers Telugu, so Phase 2 adds the Noto Telugu families. Both fonts are OFL and self-hosted by `next/font`, which keeps the CSP `font-src 'self'`.
 
 Fluid scale (rem at a 16 px root; body never below 16 px, because many users have low-end screens):
 
 | Token | Size | Line height | Use |
 |---|---|---|---|
-| `display` | `clamp(2rem, 1.4rem + 2.4vw, 3rem)` | 1.15 | Display headings (Noto Serif 600). The home hero H1 uses a size fitted to its title instead (`H1_SIZE` in `src/components/home/hero.tsx`: ~31 px at 320, 48 px on tablets, 58 px from 1200; docs/plans/PAGE_PLAN-07) |
-| `h1` | `clamp(1.875rem, 1.25rem + 2.2vw, 3rem)` (30 → 48 px) | 1.1, tracking -0.025em | Page titles |
-| `h2` | `clamp(1.5rem, 1.2rem + 1vw, 2rem)` (24 → 32 px) | 1.2, tracking -0.02em | Sections on interior pages (home sections use the larger `H2` class in `src/components/home/classes.ts`) |
-| `h3` | `1.25rem` | 1.3 | Cards, groups |
+| `display` | `clamp(2.75rem, 1rem + 6vw, 6.5rem)` (44 → ~96 px at 1440, max 104 px) | 1.0, tracking -0.035em | The home hero H1 (Phase 1 of the home redesign) |
+| `h1` | `clamp(2rem, 1.2rem + 2.8vw, 3.75rem)` (32 → 60 px) | 1.05, tracking -0.03em | Page titles (Fraunces 500) |
+| `h2` | `clamp(1.75rem, 1.2rem + 1.8vw, 2.75rem)` (28 → 44 px) | 1.1, tracking -0.025em | Section headings on every page, including the home `H2` class (Fraunces 500). Headings inside a panel use the previous 24 → 32 px size (`SectionHeading size="panel"`) |
+| `h3` | `1.375rem` | 1.25 | Cards, groups (Fraunces 600) |
 | `body-lg` | `1.125rem` | 1.6 | Lead paragraphs |
 | `body` | `1rem` | 1.6 | Default |
 | `small` | `0.875rem` | 1.5 | Hints, non-affiliation strip (minimum size) |
 
 Rules: one H1 per page. Headings never skip a level.
-- Serif (Noto Serif) is for headings of 20 px and up. Smaller headings and labels use Noto Sans semibold.
+- Serif (Fraunces) is for headings of 20 px and up. Smaller headings and labels use Geist semibold.
 - Labels above headings (eyebrows), footer column headings and fact labels use one style: `EYEBROW` (12 px, semibold, uppercase, `tracking-widest`), teal-700 on light surfaces and teal-300 on navy.
 - Spacing: 16 px between a heading and its first paragraph (`gap-4`) on interior pages.
 - Tracking lives in the `h1`/`h2` tokens (`--text-*--letter-spacing`), so components don't add their own. Line length 60–75 characters (`max-w-prose`).
