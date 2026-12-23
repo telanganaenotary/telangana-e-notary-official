@@ -49,7 +49,9 @@ export function MobileNav({ menuLabel, navLabel, links, cta, className }: Mobile
         {open ? <CloseIcon /> : <MenuIcon />}
         <span>{menuLabel}</span>
       </button>
-      <nav id={panelId} aria-label={navLabel} hidden={!open} className="nav-panel absolute inset-x-0 top-full border-b border-border-subtle bg-white shadow-card">
+      {/* Capped to the screen under the 64 px header and scrollable, so every link and the CTA are
+          reachable on a short landscape phone (PAGE_PLAN-09 F4). */}
+      <nav id={panelId} aria-label={navLabel} hidden={!open} className="nav-panel absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-b border-border-subtle bg-white shadow-card">
         <Container className="py-4">
           <ul className="flex flex-col">
             {links.map((l) => (

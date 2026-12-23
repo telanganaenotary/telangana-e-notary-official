@@ -280,31 +280,35 @@ function Envelope({ s }: { s: Scene["dispatch"] }) {
   );
 }
 
-/** Each step's paper, in step order: its frame (paper colour, shape, shadow), size and resting tilt. */
+/** Each step's paper, in step order: its frame (paper colour, shape, shadow), size and resting tilt.
+    `phone` is its width below lg as a share of the text column (PAGE_PLAN-09 W1), so every paper
+    keeps its proportions next to the others and leaves room for the left/right alternation. */
 const PAPERS: readonly {
   frame: string;
   size: string;
+  phone: string;
   tilt: number;
   turn: number;
   render: (scene: Scene) => ReactNode;
 }[] = [
-  { frame: `overflow-clip rounded-md bg-white ${PAPER_SHADOW}`, size: "max-w-[19rem]", tilt: -3, turn: -6, render: (s) => <EnquirySlip s={s.enquiry} /> },
-  { frame: `overflow-clip rounded-[3px] bg-amber-50 ${PAPER_SHADOW}`, size: "max-w-[16rem]", tilt: 3, turn: 7, render: (s) => <PhoneSlip s={s.phone} /> },
-  { frame: "", size: "max-w-[13.5rem]", tilt: -3, turn: -8, render: (s) => <FeeMemo s={s.fee} /> },
-  { frame: `relative rounded-[3px] bg-white ${PAPER_SHADOW}`, size: "max-w-[13rem]", tilt: 2.5, turn: 5, render: (s) => <Affidavit s={s.document} /> },
-  { frame: `rounded-[4px] ${PAPER_SHADOW}`, size: "max-w-[20rem]", tilt: -2.5, turn: 8, render: (s) => <Envelope s={s.dispatch} /> },
+  { frame: `overflow-clip rounded-md bg-white ${PAPER_SHADOW}`, size: "max-w-[19rem]", phone: "max-lg:w-[94%]", tilt: -3, turn: -6, render: (s) => <EnquirySlip s={s.enquiry} /> },
+  { frame: `overflow-clip rounded-[3px] bg-amber-50 ${PAPER_SHADOW}`, size: "max-w-[16rem]", phone: "max-lg:w-[86%]", tilt: 3, turn: 7, render: (s) => <PhoneSlip s={s.phone} /> },
+  { frame: "", size: "max-w-[13.5rem]", phone: "max-lg:w-[76%]", tilt: -3, turn: -8, render: (s) => <FeeMemo s={s.fee} /> },
+  { frame: `relative rounded-[3px] bg-white ${PAPER_SHADOW}`, size: "max-w-[13rem]", phone: "max-lg:w-[74%]", tilt: 2.5, turn: 5, render: (s) => <Affidavit s={s.document} /> },
+  { frame: `rounded-[4px] ${PAPER_SHADOW}`, size: "max-w-[20rem]", phone: "max-lg:w-[94%]", tilt: -2.5, turn: 8, render: (s) => <Envelope s={s.dispatch} /> },
 ];
 
 /**
- * The paper for step `index`. `side` is where it sits from lg: it lands from that outer side
- * towards the spine (below lg it rises from below the step's text).
+ * The paper for step `index`. `side` is where it sits from lg; below lg it sits on the opposite
+ * side of the text column (process-flow.tsx), so the papers alternate there too. It lands from the
+ * side it sits on at each width (`--fx-lg` / `--fx-sm`, home.css).
  */
 export function StepPaper({ scene, index, side }: { scene: Scene; index: number; side: "left" | "right" }) {
   const paper = PAPERS[index];
   if (!paper) return null;
-  const style = { "--fx": side === "left" ? -0.8 : 0.8, "--fy": 0.6, "--fr": `${paper.turn}deg` } as CSSProperties;
+  const style = { "--fx-lg": side === "left" ? -0.8 : 0.8, "--fx-sm": side === "left" ? 0.8 : -0.8, "--fy": 0.6, "--fr": `${paper.turn}deg` } as CSSProperties;
   return (
-    <div aria-hidden="true" className={`journey-paper w-full ${paper.size}`}>
+    <div aria-hidden="true" className={`journey-paper w-full ${paper.phone} ${paper.size}`}>
       <div className="journey-drift">
         <div className="journey-art" style={style}>
           <div className={paper.frame} style={{ transform: `rotate(${paper.tilt}deg)` }}>

@@ -18,11 +18,20 @@ export interface ServiceArt {
   src: `/media/services/${string}.${"svg" | "webp"}`;
   width: number;
   height: number;
+  /** Raster art only: an 800 × 400 copy for phones (`srcset`). SVG art needs none. */
+  small?: { src: `/media/services/${string}.webp`; width: number };
 }
 
 const svg = (key: ServiceKey): ServiceArt => ({ src: `/media/services/${key}.svg`, width: 800, height: 400 });
-/** Engraved-ink badge art with lettering (owner request, 2026-12), rendered by scripts/service-art/. */
-const ink = (key: ServiceKey): ServiceArt => ({ src: `/media/services/${key}.webp`, width: 1600, height: 800 });
+/** Engraved-ink badge art with lettering (owner request, 2026-12), rendered by scripts/service-art/.
+    The `-800` copies are the same files downscaled with Lanczos to 800 × 400, WebP quality 82
+    (PAGE_PLAN-09 I1): 15–36 KB instead of 43–133 KB on phones. Re-make them after a re-render. */
+const ink = (key: ServiceKey): ServiceArt => ({
+  src: `/media/services/${key}.webp`,
+  width: 1600,
+  height: 800,
+  small: { src: `/media/services/${key}-800.webp`, width: 800 },
+});
 
 export const SERVICE_ART: Readonly<Record<ServiceKey, ServiceArt>> = {
   "e-bond-paper": ink("e-bond-paper"),

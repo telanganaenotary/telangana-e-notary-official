@@ -47,6 +47,7 @@ function LinkList({ heading, links }: { heading: string; links: readonly NavLink
 
 export function Footer({ dict, serviceLabels, email, sealRingText }: FooterProps) {
   const services = SERVICE_KEYS.map((key) => ({ label: serviceLabels[key], href: serviceHref(key) }));
+  const at = email.indexOf("@");
 
   return (
     <footer data-surface="dark" className="site-footer overflow-clip bg-navy-900 text-navy-100">
@@ -54,11 +55,16 @@ export function Footer({ dict, serviceLabels, email, sealRingText }: FooterProps
       <Container className="pt-10 pb-8 md:pt-16">
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
           <SealRing text={sealRingText} className="mx-auto size-32 md:size-36 lg:col-span-2 lg:mx-0 lg:size-40" />
-          <div className="grid gap-10 sm:grid-cols-2 lg:col-span-10 lg:grid-cols-[1fr_1fr_1fr_1.3fr] lg:gap-8">
-            <LinkList heading={dict.servicesHeading} links={services} />
+          {/* Below 480 px: Services full width, Documents and Legal side by side, Contact full width
+              (PAGE_PLAN-09 D1, ~260 px shorter). From sm the 2 × 2 grid and from lg the four
+              columns are unchanged. */}
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:gap-x-10 lg:col-span-10 lg:grid-cols-[1fr_1fr_1fr_1.3fr] lg:gap-8">
+            <div className="col-span-2 sm:col-span-1">
+              <LinkList heading={dict.servicesHeading} links={services} />
+            </div>
             <LinkList heading={dict.documents.heading} links={dict.documents.links} />
             <LinkList heading={dict.legal.heading} links={dict.legal.links} />
-            <div>
+            <div className="col-span-2 sm:col-span-1">
               <h2 className={HEADING}>{dict.contactHeading}</h2>
               <dl className="mt-3 flex flex-col gap-3">
                 <div>
@@ -68,8 +74,18 @@ export function Footer({ dict, serviceLabels, email, sealRingText }: FooterProps
                 <div>
                   <dt className="font-semibold text-white">{dict.emailLabel}</dt>
                   <dd>
-                    <a href={`mailto:${email}`} className={`${LINK} break-all`}>
-                      {email}
+                    {/* Breaks only after the @ when the column is narrow (PAGE_PLAN-09 F1). */}
+                    <a href={`mailto:${email}`} className={LINK}>
+                      <span>
+                        {at < 0 ? (
+                          email
+                        ) : (
+                          <>
+                            {email.slice(0, at)}@<wbr />
+                            {email.slice(at + 1)}
+                          </>
+                        )}
+                      </span>
                     </a>
                   </dd>
                 </div>

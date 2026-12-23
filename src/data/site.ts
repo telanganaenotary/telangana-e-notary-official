@@ -29,7 +29,7 @@ export const SITE = {
   hours: {
     days: "Monday to Saturday",
     opens: "10:00",
-    closes: "20:00",
+    closes: "21:00",
     timeZone: "Asia/Kolkata",
   },
   // TODO(T1.10): Licence number of the non-judicial stamp vendor licence (docs/05 4).

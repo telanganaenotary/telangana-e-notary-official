@@ -17,7 +17,8 @@
     "check:public-content": "node scripts/check-public-content.mjs",
     "check:budgets": "node scripts/check-budgets.mjs",
     "budgets:record-baseline": "node scripts/check-budgets.mjs --record-baseline",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@hookform/resolvers": "7.0.21",

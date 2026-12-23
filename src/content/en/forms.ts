@@ -59,7 +59,7 @@ export const forms = {
       timeZone: { label: "Time zone", hint: "For example Asia/Dubai.", why: "To call you at a sensible hour." },
       callbackWindow: {
         label: "When should we call you back? (India time)",
-        why: "Our support team works Monday to Saturday, 10:00 AM to 8:00 PM IST.",
+        why: "Our support team works Monday to Saturday, 10:00 AM to 9:00 PM IST.",
       },
     },
     preferredContact: { call: "Phone call", whatsapp: "WhatsApp", email: "Email" },
@@ -357,7 +357,7 @@ export const forms = {
     bodyTemplate: "Your reference number is {ref}. Please keep it for any follow-up.",
     duplicateTemplate: "We already have this request. Your reference number is {ref}.",
     nextSteps:
-      "We will call you back during support hours (Monday to Saturday, 10:00 AM to 8:00 PM IST): a phone call in India, or a WhatsApp call or message if you live abroad. Secure online payment via Razorpay link sent after consultation and scope confirmation. Soft copy shared online; hard copy dispatched via India Speed Post or courier (delivery charges extra).",
+      "We will call you back during support hours (Monday to Saturday, 10:00 AM to 9:00 PM IST): a phone call in India, or a WhatsApp call or message if you live abroad. Secure online payment via Razorpay link sent after consultation and scope confirmation. Soft copy shared online; hard copy dispatched via India Speed Post or courier (delivery charges extra).",
     keepRef: "Keep this reference number for any follow-up.",
     newRequest: "Send another request",
     refLabel: "Your reference number",
@@ -370,7 +370,7 @@ export const forms = {
       "Our team handles the work and delivers a soft copy by email or WhatsApp, and a hard copy by India Speed Post or courier.",
     ],
     officeHoursLabel: "Support hours",
-    officeHours: "Monday to Saturday, 10:00 AM to 8:00 PM IST",
+    officeHours: "Monday to Saturday, 10:00 AM to 9:00 PM IST",
   },
 
   failure: {

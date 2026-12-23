@@ -275,11 +275,17 @@
     position: relative;
     isolation: isolate;
     content-visibility: auto;
-    contain-intrinsic-size: auto 1900px;
+    contain-intrinsic-size: auto 1800px;
+  }
+  /* Placeholder heights measured on the home page at 320-412 / 480-700 / 768-900 px (PAGE_PLAN-09 M5). */
+  @media (min-width: 30rem) {
+    .site-footer {
+      contain-intrinsic-size: auto 1530px;
+    }
   }
   @media (min-width: 48rem) {
     .site-footer {
-      contain-intrinsic-size: auto 1250px;
+      contain-intrinsic-size: auto 1450px;
     }
   }
   @media (min-width: 64rem) {
@@ -325,6 +331,16 @@
       animation: reveal-up linear both;
       animation-timeline: view();
       animation-range: entry calc(5% + var(--i, 0) * 4%) cover calc(28% + var(--i, 0) * 4%);
+    }
+    /* Phones and small tablets (PAGE_PLAN-09 M1, M2): the ranges above are shares of element +
+       screen height, so a 900 px card stayed ~40 % transparent while it was already being read.
+       Below md every reveal finishes after a fixed 20 % of the screen's height of travel, whatever
+       the element's height, and there is no stagger (one column: no two cards share a row). */
+    @media (max-width: 47.99rem) {
+      .reveal,
+      .reveal-stagger > * {
+        animation-range: entry 0% entry 20vh;
+      }
     }
 
     /* 5.5 Draw: start undrawn only when the scroll can draw it. */

@@ -100,8 +100,16 @@ function Agreement({ title }: { title: string }) {
   );
 }
 
-/** Front sheet: the owner's stamp-paper sample image (public/stamp-paper-sample.webp, 1686 × 2368 px). */
-const STAMP_PAPER_IMAGE = { src: "/stamp-paper-sample.webp", width: 1686, height: 2368 } as const;
+/** Front sheet: the owner's stamp-paper sample image (public/stamp-paper-sample.webp, 1686 × 2368 px),
+    with an 840 px copy for phones and tablets (PAGE_PLAN-09 I2: 133 KB instead of 298 KB). The
+    `sizes` keep the full file from lg, so the desktop hero is unchanged. */
+const STAMP_PAPER_IMAGE = {
+  src: "/stamp-paper-sample.webp",
+  width: 1686,
+  height: 2368,
+  srcSet: "/stamp-paper-sample-840.webp 840w, /stamp-paper-sample.webp 1686w",
+  sizes: "(min-width: 64rem) 50vw, (min-width: 30rem) 18rem, 50vw",
+} as const;
 
 /**
  * Front sheet: the stamp-paper sample image. A plain <img> from public/ (no next/image, no
@@ -114,6 +122,8 @@ function StampPaper() {
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={STAMP_PAPER_IMAGE.src}
+      srcSet={STAMP_PAPER_IMAGE.srcSet}
+      sizes={STAMP_PAPER_IMAGE.sizes}
       width={STAMP_PAPER_IMAGE.width}
       height={STAMP_PAPER_IMAGE.height}
       alt=""
@@ -221,9 +231,11 @@ export function LivingDocument({ lifecycle }: { lifecycle: Lifecycle }) {
       </div>
 
       {/* The note overlaps the agreement's lower left. It starts 24 % of the desk's width below the
-          stack's top, so the stamp paper's printed left column shows above it. From `sm` it breaks
-          out of the desk's left edge (4 px from lg, so the rotated note stays >= 24 px clear of the copy). */}
-      <div className="doc-slip relative z-10 col-start-1 row-start-1 mt-[24%] ml-[2%] w-[62%] self-start rounded-[3px] border border-amber-brand/30 bg-amber-50 px-3 pt-2.5 pb-2 shadow-[0_1px_1px_rgb(15_41_66/0.06),0_10px_20px_-10px_rgb(15_41_66/0.25)] max-[359px]:w-[70%] sm:-ml-2 sm:w-[52%] sm:px-4 sm:pt-3.5 md:-ml-4 lg:mt-[28%] lg:-ml-1 lg:w-[52%]">
+          stack's top, so the stamp paper's printed left column shows above it. From `md` it breaks
+          out of the desk's left edge (4 px from lg, so the rotated note stays >= 24 px clear of the copy);
+          below md it stays inside, so it keeps >= 16 px from the screen edge (PAGE_PLAN-09 H4). Below
+          480 px it is 64 % wide, so "Razorpay payment link" fits one row from 360 px (H1). */}
+      <div className="doc-slip relative z-10 col-start-1 row-start-1 mt-[24%] ml-[2%] w-[64%] self-start rounded-[3px] border border-amber-brand/30 bg-amber-50 px-3 pt-2.5 pb-2 shadow-[0_1px_1px_rgb(15_41_66/0.06),0_10px_20px_-10px_rgb(15_41_66/0.25)] max-[359px]:w-[70%] sm:w-[52%] sm:px-4 sm:pt-3.5 md:-ml-4 lg:mt-[28%] lg:-ml-1 lg:w-[52%]">
         <PaperClip />
         <p className={`${EYEBROW} text-amber-800`}>{lifecycle.label}</p>
         {/* Sans, not serif: the H1 is the hero's only serif headline (PAGE_PLAN-07 T5). */}
@@ -232,7 +244,7 @@ export function LivingDocument({ lifecycle }: { lifecycle: Lifecycle }) {
         </p>
         <ol aria-labelledby="hero-slip-caption" className="mt-2">
           {lifecycle.steps.map((step, index) => (
-            <li key={step} className="relative flex items-center justify-between gap-2.5 border-t border-amber-brand/25 py-1.5 pl-2.5 text-small leading-snug font-semibold text-navy-900 sm:gap-3 sm:py-2">
+            <li key={step} className="relative flex items-center justify-between gap-2 border-t border-amber-brand/25 py-1.5 pl-2.5 text-small leading-snug font-semibold text-navy-900 sm:gap-3 sm:py-2">
               <span aria-hidden="true" className="doc-bar absolute top-2 bottom-2 left-0 w-[3px] rounded-full bg-teal-700" style={delay(TICK_DELAYS[index] ?? 0)} />
               <span>{step}</span>
               <Tick index={index} />
@@ -263,8 +275,8 @@ const FACTS_BAND =
  * Two supporting facts as a ruled ledger (SD-8) on their own surface: a tinted band that continues
  * the desk panel, so the art and its facts read as one card, apart from the plain assurance list.
  * Each fact: serial and label, a hairline that draws in, then the value and its note or link.
- * Two columns with a vertical divider at sm–lg and from xl; stacked below sm and between lg and xl
- * (the art column is too narrow there). No icons. Values stay quieter than the H1 and the CTAs.
+ * Two columns with a vertical divider at md–lg and from xl; stacked below md and between lg and xl
+ * (the art column is too narrow there; below md the labels wrapped, PAGE_PLAN-09 H3). No icons. Values stay quieter than the H1 and the CTAs.
  * - Stamp paper: the face-value range (src/data/stamp/denominations.ts, the form's source) and the
  *   no-markup note (product guardrail 6).
  * - NRI desk: the countries as one inline list and a link to /nri-services.
@@ -289,15 +301,17 @@ export function DocumentFacts({ facts }: { facts: Lifecycle["facts"] }) {
       label: facts.nriDesk.label,
       body: (
         <>
+          {/* The separator closes each item except the last, so a wrapped line never starts with a
+              dot (PAGE_PLAN-09 H3). */}
           <ul className={`${FACT_VALUE} flex flex-wrap`}>
-            {facts.nriDesk.countries.map((country, index) => (
+            {facts.nriDesk.countries.map((country, index, all) => (
               <li key={country}>
-                {index > 0 ? (
+                {country}
+                {index < all.length - 1 ? (
                   <span aria-hidden="true" className="px-1.5 text-navy-900/35">
                     &middot;
                   </span>
                 ) : null}
-                {country}
               </li>
             ))}
           </ul>
@@ -311,14 +325,14 @@ export function DocumentFacts({ facts }: { facts: Lifecycle["facts"] }) {
   ];
   return (
     <div className={FACTS_BAND}>
-      <dl className="grid min-w-0 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+      <dl className="grid min-w-0 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
         {rows.map((row, index) => (
           <div
             key={row.label}
             className={
               index === 0
-                ? "min-w-0 pb-4 sm:pr-6 sm:pb-0 lg:pr-0 lg:pb-4 xl:pr-6 xl:pb-0"
-                : "min-w-0 border-t border-navy-900/10 pt-4 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6 lg:border-t lg:border-l-0 lg:pt-4 lg:pl-0 xl:border-t-0 xl:border-l xl:pt-0 xl:pl-6"
+                ? "min-w-0 pb-4 md:pr-6 md:pb-0 lg:pr-0 lg:pb-4 xl:pr-6 xl:pb-0"
+                : "min-w-0 border-t border-navy-900/10 pt-4 md:border-t-0 md:border-l md:pt-0 md:pl-6 lg:border-t lg:border-l-0 lg:pt-4 lg:pl-0 xl:border-t-0 xl:border-l xl:pt-0 xl:pl-6"
             }
           >
             <dt className="flex items-baseline gap-2.5">
