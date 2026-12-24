@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Telangana e-Notary | Launching Saturday, 26 December 2026</title>
+<meta name="description" content="Telangana e-Notary opens on 26 December 2026 at 8:30 AM IST.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0F2942">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23B91C1C'/%3E%3Cpath d='M32 12v40M22 52h20M14 20h36M14 20l-6 14h12zM50 20l-6 14h12z' fill='none' stroke='%23FFFFFF' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --navy: #0F2942;
+    --navy-deep: #091B2C;
+    --crimson: #B91C1C;
+    --teal: #0D9488;
+    --white: #FFFFFF;
+    --hair: rgba(255,255,255,0.12);
+    --cross: rgba(255,255,255,0.14);
+    --serif: "Fraunces", Georgia, "Times New Roman", serif;
+    --sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    font-family: var(--sans);
+    color: var(--white);
+    line-height: 1.6;
+    background: linear-gradient(170deg, var(--navy) 0%, var(--navy-deep) 100%);
+    background-attachment: fixed;
+  }
+
+  .bar {
+    width: 100%; max-width: 1120px; margin: 0 auto;
+    padding-left: 20px; padding-right: 20px;
+  }
+
+  /* ---------- top editorial bar ---------- */
+  .top { padding-top: 20px; padding-bottom: 18px; border-bottom: 1px solid var(--hair); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
+  .plaque {
+    display: inline-block; max-width: 100%; line-height: 0;
+    background: rgba(255,255,255,0.95); color: var(--navy);
+    border-radius: 10px; padding: 8px 16px;
+    box-shadow: 0 10px 26px -10px rgba(9,27,44,0.7), 0 2px 6px rgba(9,27,44,0.35);
+  }
+  .plaque img { display: block; max-width: 100%; height: auto; }
+  .date {
+    position: relative; padding-left: 14px;
+    font-size: .8rem; font-weight: 600; letter-spacing: .16em; white-space: nowrap;
+    font-variant-numeric: tabular-nums; color: rgba(255,255,255,0.88);
+  }
+  .date::before { content: ""; position: absolute; left: 0; top: 2px; bottom: 2px; width: 2px; background: var(--crimson); }
+  .date span { opacity: .55; padding: 0 .5em; }
+
+  /* ---------- center stage ---------- */
+  main { flex: 1; display: flex; align-items: center; padding-top: 40px; padding-bottom: 48px; }
+  .grid { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 56px; align-items: center; }
+
+  .eyebrow { margin: 0 0 22px; font-size: .74rem; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; color: rgba(255,255,255,0.78); }
+  .rule { display: block; width: 48px; height: 3px; background: var(--crimson); margin-bottom: 18px; }
+  h1 {
+    margin: 0 0 22px; color: var(--white);
+    font-family: var(--serif); font-weight: 600;
+    font-size: clamp(2.4rem, 9.5vw, 4.7rem); line-height: 1.04; letter-spacing: -.015em;
+    overflow-wrap: break-word;
+  }
+  h1 em { font-style: italic; font-weight: 600; }
+  .sentence { max-width: 28em; margin: 0 0 28px; font-size: clamp(1rem, 3.8vw, 1.15rem); color: rgba(255,255,255,0.82); }
+  .tag {
+    display: inline-block; max-width: 100%; padding: 11px 18px;
+    background: var(--crimson); color: var(--white);
+    font-size: clamp(.68rem, 3vw, .8rem); font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- glass instrument ---------- */
+  .stage { position: relative; isolation: isolate; width: 100%; max-width: 460px; justify-self: center; margin: 14px 0 14px; }
+  .plate { position: absolute; z-index: -1; }
+  .plate.red  { top: -14px; right: -14px; width: 48%; height: 46%; background: var(--crimson); }
+  .plate.teal { left: -14px; bottom: -14px; width: 64%; height: 58px; background: var(--teal); }
+
+  .panel {
+    position: relative; overflow: hidden;
+    background: rgba(255,255,255,0.08);
+    -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px);
+    border: 1px solid rgba(255,255,255,0.22);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 36px 70px -24px rgba(9,27,44,0.85);
+  }
+  .panel::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.10) 50%, transparent 65%);
+    transform: translateX(-110%);
+    transition: transform 1.8s cubic-bezier(.2,.6,.2,1);
+  }
+  .panel:hover::after { transform: translateX(110%); }
+
+  .p-head { display: flex; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 1px solid var(--cross); }
+  .p-head i { display: block; width: 3px; height: 14px; background: var(--crimson); }
+  .p-head span { font-size: .7rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--white); }
+
+  .cells { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+  .cell { min-width: 0; padding: 18px 20px 22px; }
+  .cell:nth-child(odd)  { border-right: 1px solid var(--cross); }
+  .cell:nth-child(-n+2) { border-bottom: 1px solid var(--cross); }
+  .lab { display: block; margin-bottom: 8px; font-size: .66rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: rgba(255,255,255,0.88); }
+  .num { display: block; font-family: var(--serif); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+  .hero .num { font-size: clamp(3rem, 15vw, 4.8rem); color: var(--white); }
+  .tight .num { font-size: clamp(2rem, 9.5vw, 3rem); font-weight: 600; color: rgba(255,255,255,0.88); }
+  .tight { padding-bottom: 30px; }
+
+  .live { display: none; margin: 22px 20px 24px; padding: 18px 18px; border-left: 3px solid var(--teal); background: rgba(13,148,136,0.18); font-family: var(--serif); font-weight: 600; font-size: clamp(1.15rem, 5vw, 1.5rem); color: var(--white); }
+  .panel.done .cells { display: none; }
+  .panel.done .live { display: block; }
+
+  /* ---------- footer line ---------- */
+  .foot { padding-top: 18px; padding-bottom: 22px; border-top: 1px solid var(--hair); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; font-size: .84rem; color: rgba(255,255,255,0.78); }
+  .foot p { margin: 0; }
+  .foot a { color: var(--white); text-decoration: underline; text-decoration-color: var(--teal); text-decoration-thickness: 2px; text-underline-offset: 4px; overflow-wrap: anywhere; }
+  .foot a:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
+
+  /* ---------- load motion (opacity + transform only) ---------- */
+  .rise { animation: rise 1s cubic-bezier(.2,.7,.2,1) both; }
+  .d1 { animation-delay: .08s; } .d2 { animation-delay: .2s; } .d3 { animation-delay: .32s; } .d4 { animation-delay: .44s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  @media (min-width: 560px) {
+    .bar { padding-left: 32px; padding-right: 32px; }
+    .cell { padding: 22px 26px 26px; }
+    .tight { padding-bottom: 34px; }
+    .p-head { padding: 18px 26px; }
+    .live { margin: 26px 26px 28px; }
+  }
+  @media (min-width: 900px) {
+    .bar { padding-left: 40px; padding-right: 40px; }
+    .grid { grid-template-columns: 55fr 45fr; gap: 64px; }
+    .stage { margin: 0; max-width: 480px; }
+  }
+  @media (max-width: 359px) {
+    .bar { padding-left: 14px; padding-right: 14px; }
+    .plaque { padding: 6px 10px; }
+    .cell { padding-left: 14px; padding-right: 14px; }
+    .p-head { padding-left: 14px; padding-right: 14px; }
+    .date { letter-spacing: .1em; white-space: normal; }
+  }
+  /* ---------- phones (below 768px): the whole page fits one screen ---------- */
+  @media (max-width: 767px) {
+    body {
+      height: 100vh; height: 100dvh; min-height: 0;
+      overflow: hidden; overflow-x: clip;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    /* top bar */
+    .top { flex-wrap: nowrap; padding: 10px 16px; gap: 8px 12px; border-bottom: 0; box-shadow: inset 0 -1px 0 var(--hair); }
+    .plaque { flex: 0 1 auto; min-width: 0; padding: 5px 10px; border-radius: 8px; }
+    .plaque img { height: 28px; width: auto; }
+    .date { padding-left: 10px; font-size: .66rem; letter-spacing: .08em; }
+    .date span { padding: 0 .3em; }
+
+    /* main */
+    main { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: clamp(14px, 2.4dvh, 22px); padding: 8px 16px; }
+    .grid { display: flex; flex-direction: column; gap: clamp(14px, 2.4dvh, 22px); }
+
+    .eyebrow { margin: 0 0 6px; font-size: .64rem; letter-spacing: .2em; }
+    .rule { margin-bottom: 6px; }
+    h1 { margin: 0; font-size: clamp(1.75rem, 7.2vw, 2.3rem); line-height: 1.06; }
+    .sentence { margin: 8px 0 0; font-size: clamp(.84rem, 3.6vw, .94rem); line-height: 1.42; }
+    .tag { margin-top: 12px; padding: 7px 12px; font-size: 11px; letter-spacing: .1em; }
+
+    /* countdown: compact 2x2 glass grid, same structure as desktop */
+    .stage { margin: 0 auto; }
+    .plate.red  { top: -8px; right: -8px; width: 46%; height: 44%; }
+    .plate.teal { left: -8px; bottom: -8px; width: 62%; height: 20px; }
+    .p-head { padding: 8px 12px; }
+    .p-head span { font-size: 10px; }
+    .cells { grid-template-columns: repeat(2, 1fr); }
+    .cell { padding: 14px 16px; }
+    .tight { padding-bottom: 14px; }
+    .lab { margin: 0 0 6px; font-size: 10px; letter-spacing: .14em; }
+    .hero .num { font-size: clamp(2.1rem, 9vw, 2.75rem); line-height: 1; }
+    .tight .num { font-size: clamp(1.65rem, 7vw, 2.1rem); line-height: 1; }
+    .live { margin: 12px; padding: 12px 14px; font-size: 1.05rem; }
+    /* footer */
+    .foot { flex-direction: column; flex-wrap: nowrap; gap: 4px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); font-size: 11px; line-height: 1.35; }
+  }
+  /* ultra-short landscape phones: let the page scroll instead of clipping */
+  @media (max-width: 767px) and (max-height: 560px) {
+    body { height: auto; min-height: 100dvh; overflow-y: auto; }
+    main { flex: 1 0 auto; }
+  }  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .panel::after { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar top">
+  <a class="plaque rise" href="./" aria-label="Telangana e-Notary">
+    <img src="./logo.svg" alt="Telangana e-Notary" width="198" height="60" />
+  </a>
+  <div class="date rise d1">26 · 12 · 2026 <span>|</span> IST</div>
+</header>
+
+<main class="bar">
+  <div class="grid">
+
+    <section class="copy">
+      <p class="eyebrow rise d1">TELANGANAENOTARY.COM</p>
+      <i class="rule rise d1" aria-hidden="true"></i>
+      <h1 class="rise d2">Launching <em>Saturday morning.</em></h1>
+      <p class="sentence rise d3">Our new digital platform opens on 26 December 2026 at 8:30 AM IST. Return here when the countdown reaches zero.</p>
+      <span class="tag rise d3">Launch · 26 Dec 2026 · 08:30 AM IST</span>
+    </section>
+
+    <section class="stage rise d4" aria-label="Launch countdown">
+      <div class="plate red" aria-hidden="true"></div>
+      <div class="plate teal" aria-hidden="true"></div>
+
+      <div class="panel" id="panel">
+        <div class="p-head"><i aria-hidden="true"></i><span>Time remaining · IST</span></div>
+
+        <div class="cells" id="cells" aria-live="off">
+          <div class="cell hero"><span class="lab">Days</span><span class="num" id="d">--</span></div>
+          <div class="cell hero"><span class="lab">Hours</span><span class="num" id="h">--</span></div>
+          <div class="cell tight"><span class="lab">Minutes</span><span class="num" id="m">--</span></div>
+          <div class="cell tight"><span class="lab">Seconds</span><span class="num" id="s">--</span></div>
+        </div>
+
+        <div class="live" id="live" role="status">We are live — refresh this page.</div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="bar foot">
+  <p><a href="mailto:support@telanganaenotary.com">support@telanganaenotary.com</a></p>
+  <p>Independent private service. Not a Government of Telangana website.</p>
+</footer>
+
+<script>
+(function () {
+  var LAUNCH_AT = Date.parse('2026-12-26T08:30:00+05:30');
+  var panel = document.getElementById('panel');
+  var el = {
+    d: document.getElementById('d'), h: document.getElementById('h'),
+    m: document.getElementById('m'), s: document.getElementById('s')
+  };
+  function pad(n) { return n < 10 ? '0' + n : String(n); }
+
+  function tick() {
+    var diff = LAUNCH_AT - Date.now();
+    if (!(diff > 0)) { panel.classList.add('done'); return false; }
+    var t = Math.floor(diff / 1000);
+    el.d.textContent = pad(Math.floor(t / 86400));
+    el.h.textContent = pad(Math.floor(t % 86400 / 3600));
+    el.m.textContent = pad(Math.floor(t % 3600 / 60));
+    el.s.textContent = pad(t % 60);
+    return true;
+  }
+
+  if (tick()) {
+    var id = setInterval(function () { if (!tick()) clearInterval(id); }, 1000);
+  }
+})();
+</script>
+</body>
+</html>
