@@ -3,20 +3,17 @@
  *
  * The resting styles are the finished page: the hero document fanned, written, ticked, signed and
  * stamped; every rail drawn. Motion is added only under `prefers-reduced-motion: no-preference`:
- * - Hero intro "One request, sealed" (A5, docs/plans/PAGE_PLAN-02-hero.md): plays once at first
- *   paint, CSS only, ends by 3.2 s. Every entrance animation fills `backwards` only: hidden during
- *   its own delay, no effect after it, so the scroll and loop layers take over cleanly. The H1
- *   column never animates (LCP = H1 text).
- * - Hero ambient loop "shuffle" (D7, A7, docs/plans/PAGE_PLAN-03-hero-stamp-loop.md): one
- *   `--loop-period` cycle per act (stamp paper out and back, agreement nudge, stamp re-press),
- *   only while the HeroStage island is live, with a Pause/Play toggle, paused off screen and in
- *   hidden tabs. 0 % and 100 % equal the rest pose and fill is `none`: nothing resets.
- * - Layers never share an element: scroll exit (`.doc-stack`), intro settle (`.doc-settle`), loop
- *   (`.loop-paper`, `.loop-sheet`, `.stamp-press`, `.paper-lift`, `.loop-ripple`), then the
- *   sheets (rest fan and intro in translate / rotate). No pointer-driven motion (owner, 2026-12).
- * - Hero desk backdrop (desk-backdrop.tsx): static; from lg the rubber-stamp rings turn and the glow
- *   follows the loop, only while the HeroStage island is live.
- * - Hero scroll exit (lg + hover, scroll timelines): stack, note and copy over the first 70 vh.
+ * - Hero (docs/plans/HOME-REDESIGN-2026-12.md, Task 6): the signature stroke under the H1's teal
+ *   phrase draws once on load; the H1 text never animates (LCP). With `animation-timeline: view()`
+ *   the stamp-paper sheet rises and settles on scroll, its signature is written, its stamp lands
+ *   and the register ticks draw. Without support, the sheet is the static finished state.
+ * - Hero ambient loop (D7): the sheet's stamp re-presses once per `--loop-period`, only while the
+ *   HeroStageControl island is live, with a Pause/Play toggle, paused off screen and in hidden
+ *   tabs. 0 % and 100 % equal the rest pose, fill is `none` and the stamp never fades: nothing
+ *   resets. The scroll landing (`.sheet-stamp`) and the loop (`.sheet-press`, `.sheet-ripple`)
+ *   never share an element. No pointer-driven motion (owner, 2026-12).
+ * - The old living-document intro, scroll exit and desk backdrop rules below (`.doc-*`,
+ *   `.desk-*`, `.loop-*`, `.hero-copy`) are no longer rendered; Task 7 removes them.
  * - How it works "The file moves" (A8, PAGE_PLAN-08): scroll-linked only. Pinned from lg on tall
  *   windows (one paper lands per step, the cord threads the punched steps); elsewhere the desk
  *   assembles on its own view. Needs `animation-timeline: view()`.
@@ -141,135 +138,75 @@
     translate: 0 -60px;
   }
 }
-/* ---- Hero ambient loop keyframes (percent of --loop-period; PAGE_PLAN-03 table). Each keyframe
-   sets the easing of the segment that starts there. 0 % and 100 % are the rest pose. ---- */
-@keyframes paper-out {
-  0%,
-  50% {
-    translate: 0 0;
-    rotate: 0deg;
-    scale: 1;
-    animation-timing-function: var(--ease-spring);
-  }
-  64%,
-  78% {
-    translate: var(--pull-x) var(--pull-y);
-    rotate: -7deg;
-    scale: 1.03;
-    animation-timing-function: var(--ease-in-out);
-  }
-  92%,
-  100% {
-    translate: 0 0;
-    rotate: 0deg;
-    scale: 1;
+/* ---- Hero sheet, scroll (docs/plans/HOME-REDESIGN-2026-12.md, Task 6). Each `from` is the
+   lowered, slightly turned pose; the resting styles are the end state. ---- */
+@keyframes sheet-rise {
+  from {
+    translate: 0 var(--rise, 40px);
+    rotate: 1.2deg;
+    scale: 0.97;
   }
 }
-@keyframes sheet-nudge {
-  0%,
-  50% {
-    translate: 0 0;
-    rotate: 0deg;
-    animation-timing-function: var(--ease-spring);
-  }
-  64%,
-  78% {
-    translate: var(--nudge-x) 2px;
-    rotate: 0.6deg;
-    animation-timing-function: var(--ease-in-out);
-  }
-  92%,
-  100% {
-    translate: 0 0;
+/* The affidavit behind starts square under the stamp paper and fans out to its rest (-1.6deg). */
+@keyframes back-fan {
+  from {
+    translate: 0 14px;
     rotate: 0deg;
   }
 }
-@keyframes lift-shadow {
-  0%,
-  50% {
+/* The stamp lands once the signature is written: from above (scale 1.5), a small overshoot. */
+@keyframes stamp-land {
+  from {
     opacity: 0;
-    animation-timing-function: var(--ease-out);
+    scale: 1.5;
   }
-  56%,
-  88% {
+  60% {
     opacity: 1;
-    animation-timing-function: var(--ease-in-out);
-  }
-  92%,
-  100% {
-    opacity: 0;
+    scale: 0.96;
   }
 }
-/* Re-press: lifts off (scale 1.15, opacity 0), lands (0.97 → 1); the artwork itself is at .92. */
-/* Desk backdrop loop (desktop only): the rubber-stamp rings turn continuously; the glow warms while the
-   stamp paper is pulled out (50-92 % of the loop, like paper-out). */
-@keyframes desk-turn {
-  to {
-    rotate: 360deg;
-  }
-}
-@keyframes desk-turn-back {
-  to {
-    rotate: -360deg;
-  }
-}
-@keyframes desk-glow {
-  0%,
-  50% {
-    opacity: 0.8;
-    scale: 1;
-    animation-timing-function: var(--ease-in-out);
-  }
-  66%,
-  80% {
-    opacity: 1;
-    scale: 1.06;
-    animation-timing-function: var(--ease-in-out);
-  }
-  96%,
-  100% {
-    opacity: 0.8;
-    scale: 1;
-  }
-}
-@keyframes stamp-press {
+/* ---- Hero ambient loop (D7), percent of --loop-period (8 s). Each keyframe sets the easing of the
+   segment that starts there. 0 % and 100 % are the rest pose and the stamp never fades: the
+   re-press is a lift (1.05) and a firm landing (0.96) with a ripple, 6.4 s + 1.1 s of stillness
+   between presses. ---- */
+@keyframes sheet-repress {
   0%,
   80% {
     scale: 1;
-    opacity: 1;
+    rotate: 0deg;
     animation-timing-function: var(--ease-in-out);
   }
   82% {
-    scale: 1.15;
-    opacity: 0;
-    animation-timing-function: var(--ease-out);
-  }
-  83.4% {
-    scale: 0.97;
-    opacity: 1;
-    animation-timing-function: var(--ease-out);
-  }
-  84%,
-  100% {
-    scale: 1;
-    opacity: 1;
-  }
-}
-@keyframes ripple-loop {
-  0%,
-  83.4% {
-    opacity: 0;
-    scale: 1;
+    scale: 1.05;
+    rotate: -0.8deg;
+    animation-timing-function: var(--ease-in-out);
   }
   83.5% {
-    opacity: 0.25;
+    scale: 0.96;
+    rotate: 0.4deg;
+    animation-timing-function: var(--ease-out);
+  }
+  86%,
+  100% {
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+@keyframes sheet-ripple {
+  0%,
+  83.5% {
+    opacity: 0;
+    scale: 1;
+  }
+  83.6% {
+    opacity: 0.3;
     scale: 1;
     animation-timing-function: var(--ease-out);
   }
-  88%,
+  90%,
   100% {
     opacity: 0;
-    scale: 1.3;
+    scale: 1.35;
   }
 }
 @keyframes linger {
@@ -782,21 +719,12 @@
     stroke-dashoffset: 0;
   }
 
-  /* Ambient loop settings (D7). `--loop-period` is the owner's dial: any value from 6s to 10s.
-     The first cycle starts 1 s after the 3.2 s intro; the pull-out distances are shorter below lg. */
+  /* Ambient loop settings (D7). `--loop-period` is the owner's dial: any value from 6s to 10s. The
+     negative delay puts the first re-press 4 s after the loop starts (or after the stage comes
+     back on screen, since an off-screen stage holds the loop paused). */
   .hero-stage {
     --loop-period: 8s;
-    --loop-delay: 4.2s;
-    --pull-x: -40px;
-    --pull-y: -22px;
-    --nudge-x: 6px;
-  }
-  @media (min-width: 64rem) {
-    .hero-stage {
-      --pull-x: -64px;
-      --pull-y: -34px;
-      --nudge-x: 10px;
-    }
+    --loop-delay: -2.4s;
   }
   /* The pull-out turns the stamp paper about its own centre (rest offset -32 %, -14 %). */
   .loop-paper {
@@ -818,9 +746,6 @@
   }
   .hero-stage[data-live] .hero-toggle {
     visibility: visible;
-  }
-  .hero-stage[data-live] .doc-stamp {
-    cursor: pointer;
   }
   /* Secondary CTA: a navy ring draws in from the left (clip-path), on hover and on keyboard focus. */
   .btn-draw {
@@ -1045,6 +970,14 @@
   .sheet-ripple {
     opacity: 0;
   }
+  /* Ink strokes drawn with stroke-dashoffset (pathLength 1): the H1 signature stroke, the sheet's
+     signature and the register ticks. Drawn at rest. */
+  .hero-sign path,
+  .sheet-sign,
+  .reg-tick {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1111,71 +1044,26 @@
     }
   }
 
-  /* ---- Ambient loop (D7, PAGE_PLAN-03). Only while the island is live and the intro is not held,
-     so without JS nothing loops and the loop never starts before the intro. Fill `none`: the 0 %
-     and 100 % frames are the rest pose. Max 3 movers on phones (no lift shadow, no ripple), 4 on
-     desktop. ---- */
-  .hero-stage[data-live]:not([data-hold]) .loop-paper {
-    animation: paper-out var(--loop-period) linear var(--loop-delay) infinite;
-  }
-  .hero-stage[data-live]:not([data-hold]) .loop-sheet {
-    animation: sheet-nudge var(--loop-period) linear var(--loop-delay) infinite;
-  }
-  .hero-stage[data-live]:not([data-hold]) .stamp-press {
-    animation: stamp-press var(--loop-period) linear var(--loop-delay) infinite;
-  }
-  /* The moving layers stay composited for the whole loop (no re-raster at each act). */
-  .hero-stage[data-live] :is(.loop-paper, .loop-sheet, .stamp-press) {
-    will-change: transform;
-  }
-  @media (min-width: 64rem) {
-    .hero-stage[data-live]:not([data-hold]) .paper-lift {
-      animation: lift-shadow var(--loop-period) linear var(--loop-delay) infinite;
-    }
-    .hero-stage[data-live]:not([data-hold]) .loop-ripple {
-      animation: ripple-loop var(--loop-period) linear var(--loop-delay) infinite;
-    }
-    /* Desk backdrop: rings turn in alternating directions (whole SVG layers, so the compositor
-       turns them without repainting); the glow follows the stamp paper's pull-out. */
-    .hero-stage[data-live]:not([data-hold]) .desk-ring-outer {
-      animation: desk-turn 240s linear infinite;
-    }
-    .hero-stage[data-live]:not([data-hold]) .desk-ring-mid {
-      animation: desk-turn-back 180s linear infinite;
-    }
-    .hero-stage[data-live]:not([data-hold]) .desk-ring-core {
-      animation: desk-turn 120s linear infinite;
-    }
-    .hero-stage[data-live]:not([data-hold]) .desk-glow {
-      animation: desk-glow var(--loop-period) linear var(--loop-delay) infinite;
-    }
-    .hero-stage[data-live] :is(.desk-ring, .desk-glow) {
-      will-change: transform, opacity;
-    }
+  /* ---- Hero (docs/plans/HOME-REDESIGN-2026-12.md, Task 6). The signature stroke under "at your
+     doorstep." draws once on load; the H1 text itself never animates (LCP). ---- */
+  .hero-sign path {
+    animation: ink-in 900ms var(--ease-in-out) 350ms backwards;
   }
 
-  /* Paused by the toggle (`data-paused`) or off screen / hidden tab (`data-off`): every time-based
-     animation holds its current pose. The scroll-linked stack and note keep following the scroll. */
-  .hero-stage:is([data-paused], [data-off]) *:not(.doc-stack, .doc-slip) {
+  /* ---- Ambient loop (D7): the stamp re-press, only while the HeroStageControl island is live, so
+     without JS nothing loops. Fill `none`: the 0 % and 100 % frames are the rest pose. Two movers,
+     each on its own element (the scroll landing owns `.sheet-stamp`). ---- */
+  .hero-stage[data-live] .sheet-press {
+    animation: sheet-repress var(--loop-period) linear var(--loop-delay) infinite;
+    will-change: transform;
+  }
+  .hero-stage[data-live] .sheet-ripple {
+    animation: sheet-ripple var(--loop-period) linear var(--loop-delay) infinite;
+  }
+  /* Paused by the toggle (`data-paused`) or off screen / hidden tab (`data-off`): the loop holds its
+     current pose. Only the loop layers: the scroll-linked sheet keeps following the scroll. */
+  .hero-stage:is([data-paused], [data-off]) :is(.sheet-press, .sheet-ripple) {
     animation-play-state: paused !important;
-  }
-  /* Restart hooks (HeroStage): `animation: none` for one reflow starts fresh animations. The desk
-     panel keeps its finished fade. "all" is used only by the start-on-view hold below lg. */
-  .hero-stage[data-reset="all"] *:not(.doc-panel),
-  .hero-stage[data-reset="stamp"] :is(.doc-stamp .stamp, .doc-ripple, .doc-settle) {
-    animation: none !important;
-  }
-  /* Held below lg until the art is within 10 % of a screen below the fold: paused at the start, so
-     hidden by the backwards fill (the island only sets this after it has checked the position). */
-  .hero-stage[data-hold] * {
-    animation-play-state: paused !important;
-  }
-  /* Stamp tap: the stamp lands at once; ripple and settle keep their offset from it (230 ms). */
-  .hero-stage[data-tap] .doc-stamp .stamp {
-    animation-delay: 0ms;
-  }
-  .hero-stage[data-tap] :is(.doc-ripple, .doc-settle) {
-    animation-delay: 230ms;
   }
 
   /* Scroll exit (desktop with hover; never on touch): 3 elements over the first 70 vh. At scroll 0
@@ -1204,6 +1092,55 @@
     }
   }
   @supports (animation-timeline: view()) {
+    /* ---- Hero sheet on scroll (docs/plans/HOME-REDESIGN-2026-12.md, Task 6). Nothing pins and
+       nothing moves up: the sheet only rises from 40 px below its rest, so it never covers the
+       CTAs. It settles once its top edge is 60 % of a screen up from the bottom (ease-out, so most
+       of the lift happens early and the 6 rem peek stays visible at scroll 0). The affidavit fans
+       out with it. On the sheet's own rows: the signature is written as it crosses the lower half
+       of the screen, then the stamp lands (`--sign`), and the four register ticks draw one after
+       another (`--reg`). Every layer is at rest once the sheet is in the upper half. ---- */
+    .hero-sheet {
+      view-timeline: --sheet block;
+      animation: sheet-rise var(--ease-out) both;
+      animation-timeline: --sheet;
+      animation-range: entry 0% entry 60vh;
+    }
+    .sheet-back {
+      animation: back-fan var(--ease-out) both;
+      animation-timeline: --sheet;
+      animation-range: entry 0% entry 60vh;
+    }
+    .sheet-signoff {
+      view-timeline: --sign block;
+    }
+    .sheet-sign {
+      animation: ink-in linear both;
+      animation-timeline: --sign;
+      animation-range: cover 10% cover 30%;
+    }
+    .sheet-stamp {
+      animation: stamp-land var(--ease-out) both;
+      animation-timeline: --sign;
+      animation-range: cover 30% cover 40%;
+    }
+    .sheet-register {
+      view-timeline: --reg block;
+    }
+    .reg-tick {
+      animation: ink-in linear both;
+      animation-timeline: --reg;
+      animation-range: cover calc(15% + var(--t, 0) * 7%) cover calc(25% + var(--t, 0) * 7%);
+    }
+    .reg-step:nth-child(2) {
+      --t: 1;
+    }
+    .reg-step:nth-child(3) {
+      --t: 2;
+    }
+    .reg-step:nth-child(4) {
+      --t: 3;
+    }
+
     /* ---- How it works, "The file moves" (A8, PAGE_PLAN-08; owner redesign 2026-12). Nothing pins.
        Each step row is its own view timeline (--row). A part's window inside it is --t0..--t1
        (0-1), mapped to cover 12 %-45 %, so a row's paper is complete just before the row's centre
@@ -1379,7 +1316,15 @@
   .journey-cord,
   .journey-hole::after,
   .desk-scene *,
-  .scene-loop * {
+  .scene-loop *,
+  .hero-sign path,
+  .hero-sheet,
+  .sheet-back,
+  .sheet-sign,
+  .sheet-stamp,
+  .sheet-press,
+  .sheet-ripple,
+  .reg-tick {
     animation: none !important;
   }
   .doc-line,
@@ -1387,7 +1332,10 @@
   .doc-tick,
   .desk-sign,
   .desk-tick,
-  .j-ink {
+  .j-ink,
+  .hero-sign path,
+  .sheet-sign,
+  .reg-tick {
     stroke-dashoffset: 0;
   }
 }

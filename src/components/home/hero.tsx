@@ -4,6 +4,7 @@ import { ArrowRightIcon, InfoIcon } from "@/components/ui/icons";
 import type { HomeDictionary } from "@/lib/i18n/types";
 import { CTA_PRIMARY, EYEBROW } from "./classes";
 import { HeroSheet } from "./hero-sheet";
+import { HeroStageControl } from "./hero-stage";
 
 // Home hero, "one line, one object, one action" (docs/plans/HOME-REDESIGN-2026-12.md §C, Task 4).
 // First screen: one full-width column with only the eyebrow, the H1, the lead, one primary action
@@ -11,9 +12,12 @@ import { HeroSheet } from "./hero-sheet";
 // label, the display H1, the 18 px lead and 16 px UI text. No split layout, so the H1 is sized to
 // the whole container instead of half of it.
 // The H1, lead and actions never animate: the H1 text stays the LCP element (360 px and up). The
-// signature stroke under "at your doorstep." is decorative SVG (aria-hidden).
+// signature stroke under "at your doorstep." is decorative SVG (aria-hidden) that draws once on
+// load (home.css).
 // Below the first screen: the one object, a stamp-paper sheet carrying every other hero fact
-// (hero-sheet.tsx). Its top edge peeks into the first screen.
+// (hero-sheet.tsx). Its top edge peeks into the first screen. On scroll it rises and settles, and
+// its stamp carries the ambient loop. The sheet track is the hero stage: HeroStageControl, the
+// Pause/Play island in the sheet's register, sets the loop's data attributes on it.
 // Branding is "Telangana e-Notary" only: no business legal name or street address (owner rule).
 type Hero = HomeDictionary["hero"];
 
@@ -102,8 +106,8 @@ export function HomeHero({ hero }: { hero: Hero }) {
 
       {/* The one object: the stamp-paper sheet with every other hero fact. Its top edge peeks into
           the first screen (home.css `.hero-first`). */}
-      <div className="sheet-track px-4 pt-6 pb-16 md:px-6 md:pb-24">
-        <HeroSheet hero={hero} />
+      <div className="hero-stage sheet-track px-4 pt-6 pb-16 md:px-6 md:pb-24">
+        <HeroSheet hero={hero} control={<HeroStageControl labels={hero.lifecycle.motion} />} />
       </div>
     </section>
   );

@@ -224,7 +224,7 @@ describe('hero sheet, the one object (docs/plans/HOME-REDESIGN-2026-12.md, Task 
     for (const word of [art.stampPaper.band, art.stampPaper.words, ...art.deskStamp]) expect(band, word).toContain(esc(word));
     expect(sheet).toMatch(new RegExp(`<p aria-hidden="true" class="[^"]*">${esc(art.sheetTitle)}</p>`));
     expect(sheet).toMatch(new RegExp(`<div aria-hidden="true" class="sheet-back [^"]*"><span [^>]*>${esc(art.affidavitTitle)}</span></div>`));
-    expect(sheet).toMatch(/<div aria-hidden="true" class="relative flex [^"]*"><svg[\s\S]*class="sheet-stamp /);
+    expect(sheet).toMatch(/<div aria-hidden="true" class="sheet-signoff relative flex [^"]*"><svg[\s\S]*class="sheet-stamp /);
     // The reference chip is decorative too (the format, not a number).
     for (const m of sheet.matchAll(new RegExp(`<p ([^>]*)>${esc(art.refChip)}</p>`, 'g'))) expect(m[1]).toContain('aria-hidden="true"');
   });
@@ -252,6 +252,43 @@ describe('hero sheet, the one object (docs/plans/HOME-REDESIGN-2026-12.md, Task 
 
   it('keeps the sheet unchanged', () => {
     expect(sheet).toMatchSnapshot();
+  });
+
+  it('clips the paper without making it a scroll container, so its view timelines track the page', () => {
+    // `overflow: hidden` makes a scroll container; a view timeline inside it would never move.
+    expect(sheet).toMatch(/<div class="sheet-paper relative overflow-clip /);
+    expect(sheet).not.toMatch(/class="sheet-paper [^"]*overflow-hidden/);
+    // The motion hooks Task 6 animates are all in the markup.
+    for (const hook of ['sheet-back', 'sheet-signoff', 'sheet-sign', 'sheet-stamp', 'sheet-press', 'sheet-ripple', 'sheet-register', 'reg-step', 'reg-tick']) {
+      expect(sheet, hook).toMatch(new RegExp(`class="${hook}[ "]`));
+    }
+  });
+});
+
+describe('hero stage control (docs/11 D7; docs/plans/HOME-REDESIGN-2026-12.md, Task 6)', () => {
+  const source = read('src/components/home/hero-stage.tsx');
+
+  it('puts one Pause/Play toggle in the register header of the hero stage', () => {
+    expect(out).toMatch(/<div class="hero-stage sheet-track [^"]*"><div class="hero-sheet /);
+    const register = out.slice(out.indexOf('class="sheet-register '));
+    const toggle = /<button type="button" class="hero-toggle [^"]*size-11[^"]*" aria-label="([^"]+)" aria-pressed="false" title="([^"]+)">/.exec(register);
+    expect(toggle?.[1]).toBe(hero.lifecycle.motion.pause);
+    expect(toggle?.[2]).toBe(hero.lifecycle.motion.pause);
+    expect(register.indexOf('class="hero-toggle ')).toBeLessThan(register.indexOf('<ol '));
+    expect(out.match(/class="hero-toggle /g)).toHaveLength(1);
+  });
+
+  it('is a small client island: live only without reduced motion, paused off screen and in hidden tabs', () => {
+    expect(source.startsWith('"use client";')).toBe(true);
+    expect(source).toContain('closest<HTMLElement>(".hero-stage")');
+    expect(source).toContain('"(prefers-reduced-motion: reduce)"');
+    expect(source).toMatch(/flag\(el, "live", !reduce\.matches\)/);
+    expect(source).toMatch(/flag\(el, "off", document\.hidden \|\| !visible\)/);
+    expect(source).toContain('new IntersectionObserver');
+    expect(source).toContain('"visibilitychange"');
+    expect(source).toMatch(/flag\(el, "paused", !paused\)/);
+    // The old intro hold, restart and tap-to-replay logic is gone.
+    expect(source).not.toMatch(/dataset\.(?:hold|reset|tap)|"hold"|offsetWidth|addEventListener\("click"/);
   });
 });
 
@@ -574,7 +611,7 @@ describe('home.css gating (docs/11 §4, §5, Amendment A2)', () => {
 
   it('plays the intro once in story order, ends by 3.2 s, and fills backwards only', () => {
     const block = css.slice(motion);
-    const intro = block.slice(0, block.indexOf('.hero-stage[data-live]:not([data-hold])'));
+    const intro = block.slice(0, block.indexOf('.hero-sign path {'));
     expect(intro).not.toMatch(/\binfinite\b|animation-iteration-count/);
     const ms = (re: RegExp) => Number(re.exec(block)?.[1] ?? NaN);
     const slip = ms(/\.doc-slip \{\s*animation: slip-drop 520ms var\(--ease-spring\) (\d+)ms backwards;/);
@@ -600,37 +637,67 @@ describe('home.css gating (docs/11 §4, §5, Amendment A2)', () => {
     expect(css.slice(0, motion)).toMatch(/\.hero-stage\[data-live\] \.hero-toggle \{\s*visibility: visible;/);
   });
 
-  it('runs the ambient loop only while live, after the intro, with the PAGE_PLAN-03 timings', () => {
+  it('runs the stamp re-press loop only while live, with >= 5 s of stillness and no fade (docs/11 D7)', () => {
     const block = css.slice(motion);
-    // The owner's dial and the start delay (intro 3.2 s + 1 s).
-    expect(css.slice(0, motion)).toMatch(/\.hero-stage \{\s*--loop-period: 8s;\s*--loop-delay: 4\.2s;/);
-    const loops = [...block.matchAll(/\.hero-stage\[data-live\]:not\(\[data-hold\]\) \.([\w-]+) \{\s*animation: ([\w-]+) var\(--loop-period\) linear var\(--loop-delay\) infinite;/g)].map((m) => [m[1], m[2]]);
-    expect(Object.fromEntries(loops)).toEqual({
-      'loop-paper': 'paper-out',
-      'loop-sheet': 'sheet-nudge',
-      'stamp-press': 'stamp-press',
-      'paper-lift': 'lift-shadow',
-      'loop-ripple': 'ripple-loop',
-      'desk-glow': 'desk-glow',
-    });
-    // Shadow and ripple are desktop only (<= 3 movers on phones).
-    const desktop = block.slice(block.indexOf('@media (min-width: 64rem) {\n    .hero-stage[data-live]:not([data-hold]) .paper-lift'));
-    expect(desktop.slice(0, desktop.indexOf('\n  }\n'))).toContain('.loop-ripple');
+    // The owner's dial (6-10 s) and a negative delay: the first press comes 4 s after the loop starts.
+    expect(css.slice(0, motion)).toMatch(/\.hero-stage \{\s*--loop-period: 8s;\s*--loop-delay: -2\.4s;\s*\}/);
+    const loops = [...block.matchAll(/\.hero-stage\[data-live\] \.([\w-]+) \{\s*animation: ([\w-]+) var\(--loop-period\) linear var\(--loop-delay\) infinite;/g)].map((m) => [m[1], m[2]]);
+    expect(Object.fromEntries(loops)).toEqual({ 'sheet-press': 'sheet-repress', 'sheet-ripple': 'sheet-ripple' });
+    // The only infinite animations on the page: the hero loop (2) and the NRI scene loop (4).
+    expect(block.match(/\binfinite;/g)).toHaveLength(6);
     const kf = (name: string) => new RegExp(`@keyframes ${name} \\{([\\s\\S]*?)\\n\\}`).exec(css)?.[1] ?? '';
-    // Stillness 0-50 % and 92-100 %; out 50-64 % on the spring, hold to 78 %, back by 92 % (ease-in-out).
-    const paper = kf('paper-out');
-    expect(paper).toMatch(/0%,\s*50% \{\s*translate: 0 0;\s*rotate: 0deg;\s*scale: 1;\s*animation-timing-function: var\(--ease-spring\);/);
-    expect(paper).toMatch(/64%,\s*78% \{\s*translate: var\(--pull-x\) var\(--pull-y\);\s*rotate: -7deg;\s*scale: 1\.03;\s*animation-timing-function: var\(--ease-in-out\);/);
-    expect(paper).toMatch(/92%,\s*100% \{\s*translate: 0 0;\s*rotate: 0deg;\s*scale: 1;/);
-    expect(kf('sheet-nudge')).toMatch(/64%,\s*78% \{\s*translate: var\(--nudge-x\) 2px;\s*rotate: 0\.6deg;/);
-    expect(css).not.toMatch(/seal-pulse|paper-seal/);
-    expect(kf('stamp-press')).toMatch(/0%,\s*80% \{[\s\S]*82% \{\s*scale: 1\.15;\s*opacity: 0;[\s\S]*84%,\s*100% \{\s*scale: 1;\s*opacity: 1;/);
-    expect(css.slice(0, motion)).toMatch(/--pull-x: -64px;\s*--pull-y: -34px;\s*--nudge-x: 10px;/);
-    // will-change only on the live loop layers: the three paper layers and the desk backdrop.
-    expect(block).toMatch(/\.hero-stage\[data-live\] :is\(\.loop-paper, \.loop-sheet, \.stamp-press\) \{\s*will-change: transform;/);
-    expect(block).toMatch(/\.hero-stage\[data-live\] :is\(\.desk-ring, \.desk-glow\) \{\s*will-change: transform, opacity;/);
-    // No light band crossing the desk (owner, 2026-12).
-    expect(css).not.toContain('desk-sweep');
+    const press = kf('sheet-repress');
+    // 0 % and 100 % are the rest pose; the stamp never fades or disappears (no hard reset).
+    expect(press).toMatch(/^\s*0%,\s*80% \{\s*scale: 1;\s*rotate: 0deg;/);
+    expect(press).toMatch(/86%,\s*100% \{\s*scale: 1;\s*rotate: 0deg;\s*\}\s*$/);
+    expect(press).not.toContain('opacity');
+    // Stillness between presses: 80 % before the act and 14 % after it, of the 8 s period.
+    const stops = [...press.matchAll(/(\d+(?:\.\d+)?)%/g)].map((m) => Number(m[1]));
+    const moveStart = stops.find((p) => p > 0) ?? 0;
+    const moveEnd = stops.filter((p) => p < 100).at(-1) ?? 100;
+    expect(((moveStart + (100 - moveEnd)) / 100) * 8).toBeGreaterThanOrEqual(5);
+    expect(kf('sheet-ripple')).toMatch(/^\s*0%,\s*83\.5% \{\s*opacity: 0;[\s\S]*90%,\s*100% \{\s*opacity: 0;/);
+    // Paused (toggle) and off (off screen or hidden tab) hold only the loop layers.
+    expect(block).toMatch(/\.hero-stage:is\(\[data-paused\], \[data-off\]\) :is\(\.sheet-press, \.sheet-ripple\) \{\s*animation-play-state: paused !important;/);
+    // will-change only on the live loop layer.
+    expect(block).toMatch(/\.hero-stage\[data-live\] \.sheet-press \{[^}]*will-change: transform;/);
+    // The old intro hold, restart and tap hooks and the old shuffle loop are gone.
+    expect(css).not.toMatch(/data-hold|data-reset|data-tap|@keyframes (?:paper-out|sheet-nudge|lift-shadow|stamp-press|ripple-loop|desk-glow|desk-turn)\b/);
+    expect(css).not.toMatch(/seal-pulse|paper-seal|desk-sweep/);
+  });
+
+  it('draws the H1 stroke once on load and moves the sheet only with the scroll', () => {
+    const block = css.slice(motion);
+    // The top-level @supports block (a nested one for the old ledger rules comes earlier).
+    const supports = block.indexOf('\n  @supports (animation-timeline: view()) {');
+    expect(supports).toBeGreaterThan(0);
+    // The stroke under "at your doorstep." draws once (no timeline needed); the H1 text never animates.
+    expect(block.slice(0, supports)).toMatch(/\.hero-sign path \{\s*animation: ink-in 900ms var\(--ease-in-out\) 350ms backwards;\s*\}/);
+    expect(css).not.toMatch(/(?:#home-hero|\.hero h1|\.hero-first)[^{]*\{[^}]*animation/);
+    // Every scroll-linked sheet layer sits inside @supports, so without it the sheet is static.
+    const view = block.slice(supports);
+    const rule = (sel: string) => {
+      const at = view.indexOf(`\n    ${sel} {`);
+      return at < 0 ? '' : view.slice(at, view.indexOf('}', at));
+    };
+    expect(rule('.hero-sheet')).toMatch(/view-timeline: --sheet block;\s*animation: sheet-rise var\(--ease-out\) both;\s*animation-timeline: --sheet;\s*animation-range: entry 0% entry 60vh;/);
+    expect(rule('.sheet-back')).toMatch(/animation: back-fan var\(--ease-out\) both;\s*animation-timeline: --sheet;/);
+    expect(rule('.sheet-sign')).toMatch(/animation: ink-in linear both;\s*animation-timeline: --sign;\s*animation-range: cover 10% cover 30%;/);
+    expect(rule('.sheet-stamp')).toMatch(/animation: stamp-land var\(--ease-out\) both;\s*animation-timeline: --sign;\s*animation-range: cover 30% cover 40%;/);
+    expect(rule('.reg-tick')).toMatch(/animation: ink-in linear both;\s*animation-timeline: --reg;/);
+    expect(rule('.sheet-signoff')).toContain('view-timeline: --sign block;');
+    expect(rule('.sheet-register')).toContain('view-timeline: --reg block;');
+    // The sheet only rises into place from below: it never moves up over the CTAs, and nothing pins.
+    const kf = (name: string) => new RegExp(`@keyframes ${name} \\{([\\s\\S]*?)\\n\\}`).exec(css)?.[1] ?? '';
+    expect(kf('sheet-rise')).toMatch(/^\s*from \{\s*translate: 0 var\(--rise, 40px\);\s*rotate: 1\.2deg;\s*scale: 0\.97;\s*\}\s*$/);
+    expect(kf('back-fan')).toMatch(/^\s*from \{\s*translate: 0 14px;\s*rotate: 0deg;\s*\}\s*$/);
+    expect(css).not.toMatch(/--rise:\s*-/);
+    expect(view.slice(0, view.indexOf('.journey {'))).not.toMatch(/sticky|position:/);
+    // Print shows the finished sheet.
+    const print = css.slice(css.indexOf('@media print'));
+    for (const sel of ['.hero-sign path', '.hero-sheet', '.sheet-back', '.sheet-sign', '.sheet-stamp', '.sheet-press', '.sheet-ripple', '.reg-tick']) {
+      expect(print, sel).toMatch(new RegExp(`\\n  ${sel.replace(/[.]/g, '\\.')}(?:,| \\{)`));
+    }
   });
 
   it('limits the scroll exit to desktop hover devices and has no pointer-driven motion', () => {
@@ -646,7 +713,7 @@ describe('home.css gating (docs/11 §4, §5, Amendment A2)', () => {
     // No pointer tilt, depth or parallax (owner, 2026-12).
     expect(css).not.toContain('@media (hover: hover) and (pointer: fine)');
     expect(css).not.toMatch(/--lx|--ly|perspective|preserve-3d|translateZ|doc-tilt|doc-sheen|pointer-tilt/);
-    expect(css.match(/will-change/g)).toHaveLength(2);
+    expect(css.match(/will-change/g)).toHaveLength(1);
   });
 
   it('keeps content-visibility off the sticky sections', () => {

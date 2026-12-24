@@ -21,8 +21,9 @@ import { HomeIcon } from "./home-icons";
 // stamp, the paper's tint and the ribbon).
 // D8: no emblem, no "INDIA", "BHARAT", "Government" or "Revenue", no Hindi or Telugu script, no
 // serials, barcodes, QR codes or holograms. The words come from home.ts (`lifecycle.art`).
-// Motion lives in home.css (`.hero-sheet*`, `.reg-*`, `.sheet-press`); the resting styles are the
-// finished sheet: every step ticked, the stamp pressed.
+// Motion lives in home.css (`.hero-sheet`, `.sheet-back`, `.sheet-sign`, `.sheet-stamp`,
+// `.reg-tick` on scroll; `.sheet-press`, `.sheet-ripple` in the ambient loop); the resting styles
+// are the finished sheet: every step ticked, signed, the stamp pressed.
 
 type Hero = HomeDictionary["hero"];
 
@@ -68,7 +69,9 @@ export function HeroSheet({ hero, control }: { hero: Hero; control?: ReactNode }
         <span className="absolute top-2 right-6 font-display text-[0.6875rem] font-semibold tracking-[0.3em] text-navy-900/85 sm:top-2.5">{art.affidavitTitle}</span>
       </div>
 
-      <div className="sheet-paper relative overflow-hidden rounded-[4px] border border-crimson-700/20 bg-paper shadow-[0_1px_2px_rgb(15_41_66/0.08),0_24px_48px_-24px_rgb(15_41_66/0.35)]">
+      {/* `overflow-clip`, not `overflow-hidden`: a hidden-overflow box is a scroll container, and the
+          register's and signature's view timelines would track it (it never scrolls) instead of the page. */}
+      <div className="sheet-paper relative overflow-clip rounded-[4px] border border-crimson-700/20 bg-paper shadow-[0_1px_2px_rgb(15_41_66/0.08),0_24px_48px_-24px_rgb(15_41_66/0.35)]">
         {/* Guilloche band with the service microprint, the NON-JUDICIAL band and face-value words. */}
         <div aria-hidden="true" className="sheet-band relative h-16 overflow-hidden border-b border-crimson-700/15 bg-crimson-50 sm:h-20">
           <span className="doc-band absolute inset-x-0 top-2 h-12 text-crimson-300 opacity-60 sm:h-16" />
@@ -117,7 +120,7 @@ export function HeroSheet({ hero, control }: { hero: Hero; control?: ReactNode }
 
           {/* Signature and the crimson ink stamp over it (decorative). Shown at every width: the
               stamp carries the ambient loop. */}
-          <div aria-hidden="true" className="relative flex min-h-24 items-end lg:col-span-6 lg:row-start-2">
+          <div aria-hidden="true" className="sheet-signoff relative flex min-h-24 items-end lg:col-span-6 lg:row-start-2">
             <Signature />
             <div className="sheet-stamp absolute -top-4 left-28 w-24 -rotate-[8deg] sm:-top-6 sm:left-32 sm:w-28 lg:w-32">
               <span className="sheet-ripple pointer-events-none absolute inset-[6%] rounded-full border-2 border-crimson-700" />
@@ -154,8 +157,9 @@ export function HeroSheet({ hero, control }: { hero: Hero; control?: ReactNode }
 
         {/* (4) Register: the request lifecycle, ruled off at the foot of the sheet. */}
         <div className="sheet-register border-t-[3px] border-double border-navy-900/25 bg-white/60 px-5 pt-5 pb-6 sm:px-10 lg:px-16">
-          <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0">
+          {/* Wraps when narrow: the caption keeps at least 15 rem and the chip and toggle drop below it. */}
+          <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+            <div className="min-w-[min(100%,15rem)] flex-1">
               <p className={`${EYEBROW} text-teal-700`}>{lifecycle.label}</p>
               <p id="hero-register-caption" className="mt-1 text-body leading-snug font-semibold text-balance text-navy-900">
                 {lifecycle.caption}
