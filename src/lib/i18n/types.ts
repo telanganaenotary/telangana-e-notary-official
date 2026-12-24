@@ -178,8 +178,8 @@ export interface HomeDictionary {
     secondaryCta: NavLink;
     assurances: readonly { icon: HomeIconName; label: string }[];
     /**
-     * The living-document hero art beside the H1 (docs/11 Amendment A3). `steps` are real HTML text
-     * on the routing slip; `art` strings appear only inside decorative SVG (aria-hidden).
+     * The stamp-paper sheet under the hero's first screen (hero-sheet.tsx). `steps` are real HTML
+     * text in the sheet's register; `art` strings are decorative only (aria-hidden).
      */
     lifecycle: {
       label: string;
@@ -197,7 +197,7 @@ export interface HomeDictionary {
         refChip: string;
         /** Printed words on the illustrated stamp paper (docs/11 D8). Decorative SVG text. */
         stampPaper: { band: string; words: string };
-        /** Words around the desk's rubber-stamp impression (decorative SVG text). */
+        /** Service words for the stamp paper's guilloche microprint (decorative text). */
         deskStamp: readonly string[];
       };
       /** Pause / play toggle for the ambient loop (docs/11 D7). */

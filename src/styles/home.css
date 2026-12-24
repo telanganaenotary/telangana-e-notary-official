@@ -1,8 +1,8 @@
 /*
  * Home page set-pieces (docs/11 Amendments A2–A7). Imported by src/app/(site)/globals.css after motion.css.
  *
- * The resting styles are the finished page: the hero document fanned, written, ticked, signed and
- * stamped; every rail drawn. Motion is added only under `prefers-reduced-motion: no-preference`:
+ * The resting styles are the finished page: the hero sheet written, ticked, signed and stamped;
+ * every rail drawn. Motion is added only under `prefers-reduced-motion: no-preference`:
  * - Hero (docs/plans/HOME-REDESIGN-2026-12.md, Task 6): the signature stroke under the H1's teal
  *   phrase draws once on load; the H1 text never animates (LCP). With `animation-timeline: view()`
  *   the stamp-paper sheet rises and settles on scroll, its signature is written, its stamp lands
@@ -12,8 +12,6 @@
  *   tabs. 0 % and 100 % equal the rest pose, fill is `none` and the stamp never fades: nothing
  *   resets. The scroll landing (`.sheet-stamp`) and the loop (`.sheet-press`, `.sheet-ripple`)
  *   never share an element. No pointer-driven motion (owner, 2026-12).
- * - The old living-document intro, scroll exit and desk backdrop rules below (`.doc-*`,
- *   `.desk-*`, `.loop-*`, `.hero-copy`) are no longer rendered; Task 7 removes them.
  * - How it works "The file moves" (A8, PAGE_PLAN-08): scroll-linked only. Pinned from lg on tall
  *   windows (one paper lands per step, the cord threads the punched steps); elsewhere the desk
  *   assembles on its own view. Needs `animation-timeline: view()`.
@@ -24,13 +22,6 @@
  * Only transform (incl. translate / rotate / scale), opacity, stroke-dashoffset and a small
  * clip-path animate. No CSS filters (the stamp's SVG ink bleed is static).
  */
-@keyframes seal-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.3);
-  }
-}
-
 @keyframes grow-y {
   from {
     transform: scaleY(0);
@@ -67,75 +58,13 @@
   }
 }
 
-/* ---- Hero storyboard keyframes (each runs once). ---- */
-@keyframes rule-in {
-  from {
-    transform: scaleX(0);
-  }
-}
-@keyframes panel-in {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes shadow-in {
-  from {
-    opacity: 0;
-  }
-}
-/* Sheets fan in from a flat, lowered pile to their resting fan (translate / rotate below). */
-@keyframes sheet-in {
-  from {
-    opacity: 0;
-    translate: 0 var(--dist-md);
-    rotate: 0deg;
-  }
-}
+/* ---- Ink strokes (pathLength 1): drawn from 1 to 0 with stroke-dashoffset. ---- */
 @keyframes ink-in {
   from {
     stroke-dashoffset: 1;
   }
   to {
     stroke-dashoffset: 0;
-  }
-}
-@keyframes bar-in {
-  from {
-    transform: scaleY(0);
-  }
-}
-/* The file note drops from above and settles with a 2° rotation past its rest (-2deg). */
-@keyframes slip-drop {
-  from {
-    opacity: 0;
-    translate: 0 calc(var(--dist-lg) * -1);
-    rotate: 1deg;
-  }
-  70% {
-    opacity: 1;
-    rotate: -4deg;
-  }
-}
-@keyframes ripple {
-  from {
-    opacity: 0.25;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.4);
-  }
-}
-@keyframes settle {
-  50% {
-    transform: translateY(2px);
-  }
-}
-
-/* ---- Hero scroll exit keyframes (scroll(root), 0 to 70 vh). ---- */
-@keyframes lift {
-  to {
-    translate: 0 -60px;
   }
 }
 /* ---- Hero sheet, scroll (docs/plans/HOME-REDESIGN-2026-12.md, Task 6). Each `from` is the
@@ -207,21 +136,6 @@
   100% {
     opacity: 0;
     scale: 1.35;
-  }
-}
-@keyframes linger {
-  to {
-    translate: 0 -20px;
-  }
-}
-@keyframes drift {
-  to {
-    translate: 0 20px;
-  }
-}
-@keyframes rule-view {
-  from {
-    transform: scaleX(0);
   }
 }
 
@@ -513,210 +427,16 @@
 }
 
 @layer components {
-  /* Hero bleed (A5): how far the stage runs past the container to the viewport's right edge. */
-  .hero-bleed {
-    --hero-bleed: 0px;
-  }
-  @media (min-width: 64rem) {
-    .hero-bleed {
-      --hero-bleed: max(1.5rem, calc(50vw - 600px + 1.5rem));
-    }
-  }
-
-  /* Drafting desk: fine architectural grid, navy at 6.5 %. */
-  .blueprint-grid {
-    background-image:
-      linear-gradient(to right, rgb(15 41 66 / 0.04) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(15 41 66 / 0.04) 1px, transparent 1px);
-    background-size: 24px 24px;
-    background-position: -1px -1px;
-  }
-  /* SD-3 guilloche (static file as a mask): the field behind the stack at 6 %, and the security
-     band on the sheets. Generic pattern only (docs/11 SD-3). */
-  .guilloche-field,
+  /* SD-3 guilloche (static file as a mask): the security band on the stamp paper. Generic pattern
+     only (docs/11 SD-3). Its colour is `currentColor` (artwork, not text). */
   .doc-band {
     background-color: currentColor;
-    -webkit-mask: url("/brand/pattern/guilloche-divider.svg") repeat 0 0 / 180px 18px;
-    mask: url("/brand/pattern/guilloche-divider.svg") repeat 0 0 / 180px 18px;
-  }
-  .guilloche-field {
-    opacity: 0.06;
-  }
-  .doc-band {
     -webkit-mask: url("/brand/pattern/guilloche-divider.svg") repeat-x left center / auto 100%;
     mask: url("/brand/pattern/guilloche-divider.svg") repeat-x left center / auto 100%;
-  }
-  /* § 00 stage numeral (docs/11 §2.3): slab 800 in navy-100 with a faint navy outline. Decorative. */
-  .stage-numeral {
-    font-size: clamp(3.5rem, 1rem + 4vw, 5rem); /* smaller so the fanned stamp paper clears it */
-    -webkit-text-stroke: 1px rgb(15 41 66 / 0.07);
   }
   /* Crimson ribbon bookmark (notched tail), one per stage (docs/11 D6). */
   .stage-bookmark {
     clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
-  }
-
-  /* ---- Hero desk backdrop, "proof table" (desk-backdrop.tsx). Static at rest: the resting styles
-     are the finished desk; motion below only turns the stamp rings and breathes the glow. Crimson
-     here is light, never ink: crimson-300 / -100 tints only, behind the papers. ---- */
-  .desk-frame {
-    right: var(--hero-bleed, 0px);
-  }
-  .desk-wash {
-    background:
-      radial-gradient(55% 45% at 0% 100%, rgb(13 148 136 / 0.09), transparent 70%),
-      radial-gradient(40% 35% at 100% 100%, rgb(15 41 66 / 0.05), transparent 70%),
-      linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0) 45%);
-    box-shadow: inset 0 0 90px rgb(15 41 66 / 0.05);
-  }
-  /* Warm light behind the stamp paper (its centre is at 18 % / 36 % of the stack box), spreading
-     into a wide rose halo around the whole stack. */
-  .desk-glow {
-    left: 26%;
-    top: 40%;
-    width: 300%;
-    aspect-ratio: 1;
-    translate: -50% -50%;
-    opacity: 0.8;
-    background:
-      radial-gradient(closest-side at 44% 46%, rgb(188 38 38 / 0.26), rgb(229 155 155 / 0.22) 36%, transparent 66%),
-      radial-gradient(closest-side, rgb(229 155 155 / 0.34), rgb(246 226 226 / 0.62) 45%, rgb(246 226 226 / 0) 100%);
-  }
-  /* Rose backlight hugging the fanned papers: a soft crimson shadow that shows around their edges. */
-  .desk-halo {
-    inset: -8% -4% 2% -30%;
-    border-radius: 1.5rem;
-    rotate: -3deg;
-    box-shadow:
-      0 0 60px 18px rgb(188 38 38 / 0.16),
-      0 30px 90px 30px rgb(229 155 155 / 0.3);
-  }
-  /* Cutting mat: 24 px minor, 96 px major lines, a dot on each major crossing; faded at the edges. */
-  .desk-grid {
-    background-image:
-      radial-gradient(circle at 0.5px 0.5px, rgb(15 41 66 / 0.3) 1.4px, transparent 2px),
-      linear-gradient(to right, rgb(15 41 66 / 0.075) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(15 41 66 / 0.075) 1px, transparent 1px),
-      linear-gradient(to right, rgb(15 41 66 / 0.04) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(15 41 66 / 0.04) 1px, transparent 1px);
-    background-size:
-      96px 96px,
-      96px 96px,
-      96px 96px,
-      24px 24px,
-      24px 24px;
-    background-position: -1px -1px;
-    -webkit-mask-image: radial-gradient(ellipse 80% 75% at 60% 42%, #000 35%, rgb(0 0 0 / 0.4) 75%, transparent 100%);
-    mask-image: radial-gradient(ellipse 80% 75% at 60% 42%, #000 35%, rgb(0 0 0 / 0.4) 75%, transparent 100%);
-  }
-  /* Rubber-stamp impression: centred on the stack's visual centre (the fan leans up and left),
-     2.2 x its width. */
-  .desk-impression {
-    left: 38%;
-    top: 44%;
-    width: 220%;
-    aspect-ratio: 1;
-    translate: -50% -50%;
-  }
-  .desk-ring {
-    overflow: visible;
-  }
-  /* Rulers on the top and left edges: ticks every 6 px, 24 px and 96 px, on the grid's lines. */
-  .desk-ruler-x {
-    background:
-      linear-gradient(to right, rgb(15 41 66 / 0.26) 1px, transparent 1px) -1px 0 / 96px 12px repeat-x,
-      linear-gradient(to right, rgb(15 41 66 / 0.18) 1px, transparent 1px) -1px 0 / 24px 7px repeat-x,
-      linear-gradient(to right, rgb(15 41 66 / 0.12) 1px, transparent 1px) -1px 0 / 6px 4px repeat-x;
-    -webkit-mask-image: linear-gradient(to right, #000 50%, transparent);
-    mask-image: linear-gradient(to right, #000 50%, transparent);
-  }
-  .desk-ruler-y {
-    background:
-      linear-gradient(to bottom, rgb(15 41 66 / 0.26) 1px, transparent 1px) 0 -1px / 12px 96px repeat-y,
-      linear-gradient(to bottom, rgb(15 41 66 / 0.18) 1px, transparent 1px) 0 -1px / 7px 24px repeat-y,
-      linear-gradient(to bottom, rgb(15 41 66 / 0.12) 1px, transparent 1px) 0 -1px / 4px 6px repeat-y;
-    -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 85%);
-    mask-image: linear-gradient(to bottom, #000 40%, transparent 85%);
-  }
-  .desk-mark {
-    opacity: 0.4;
-  }
-
-  /* Hero living document. The cast shadow layer exists from lg. */
-  .doc-shadow {
-    display: none;
-    box-shadow:
-      0 1px 2px rgb(15 41 66 / 0.08),
-      0 12px 20px -10px rgb(15 41 66 / 0.18),
-      0 36px 60px -26px rgb(15 41 66 / 0.32);
-  }
-  @media (min-width: 64rem) {
-    .doc-shadow {
-      display: block;
-    }
-  }
-  .doc-stamppaper {
-    box-shadow:
-      0 1px 2px rgb(15 41 66 / 0.08),
-      0 16px 28px -18px rgb(15 41 66 / 0.3);
-  }
-  /* Deeper shadow under the stamp paper while it is pulled out (opacity only; desktop loop). */
-  .paper-lift {
-    opacity: 0;
-    box-shadow: 0 28px 44px -18px rgb(15 41 66 / 0.4);
-  }
-  /* Rest fan in custom properties (percent of the sheet, so it scales with the stack). The stamp
-     paper fans up and left far enough that >= 40 % of it shows beside the agreement (D8). */
-  .doc-stamppaper,
-  .paper-lift,
-  .doc-affidavit {
-    translate: var(--fx) var(--fy);
-    rotate: var(--fr);
-  }
-  .doc-stamppaper,
-  .paper-lift {
-    --fx: -32%;
-    --fy: -14%;
-    --fr: -6deg;
-  }
-  .doc-affidavit {
-    --fx: 12px;
-    --fy: 6px;
-    --fr: 3deg;
-  }
-  @media (min-width: 30rem) {
-    .doc-affidavit {
-      --fx: 18px;
-      --fy: 8px;
-      --fr: 3.5deg;
-    }
-  }
-  /* Agreement fan (sheet and its ink stamp together): turned clockwise about its bottom edge, so
-     the title clears the stamp paper when it pulls out. Its own layer, because the loop animates
-     `.loop-sheet`'s rotate. */
-  .doc-agreement {
-    rotate: 7deg;
-    transform-origin: 50% 100%;
-  }
-  .doc-slip {
-    rotate: -2deg;
-    transform-origin: 70% 0;
-  }
-  .doc-ripple,
-  .loop-ripple {
-    opacity: 0;
-  }
-  .doc-bar {
-    transform-origin: center bottom;
-  }
-  .ledger-rule {
-    transform-origin: left center;
-  }
-  .doc-line,
-  .doc-sign,
-  .doc-tick {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 0;
   }
 
   /* Ambient loop settings (D7). `--loop-period` is the owner's dial: any value from 6s to 10s. The
@@ -726,18 +446,6 @@
     --loop-period: 8s;
     --loop-delay: -2.4s;
   }
-  /* The pull-out turns the stamp paper about its own centre (rest offset -32 %, -14 %). */
-  .loop-paper {
-    transform-origin: 18% 36%;
-  }
-  .loop-ripple {
-    display: none;
-  }
-  @media (min-width: 64rem) {
-    .loop-ripple {
-      display: block;
-    }
-  }
 
   /* Toggle exists only while the island is live (motion allowed). `visibility` keeps its space, so
      the caption beside it never moves (no CLS). */
@@ -746,38 +454,6 @@
   }
   .hero-stage[data-live] .hero-toggle {
     visibility: visible;
-  }
-  /* Secondary CTA: a navy ring draws in from the left (clip-path), on hover and on keyboard focus. */
-  .btn-draw {
-    position: relative;
-  }
-  .btn-draw::after {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    border: 2px solid var(--color-navy-900);
-    border-radius: inherit;
-    clip-path: inset(0 100% 0 0);
-    transition: clip-path var(--dur-base) var(--ease-out);
-    pointer-events: none;
-  }
-  .btn-draw:focus-visible::after {
-    clip-path: inset(0);
-  }
-  .btn-draw:active {
-    scale: 0.98;
-  }
-  /* Assurance icons lift 2 px on hover (decorative, the text carries the meaning). */
-  .trust-item svg {
-    transition: translate var(--dur-fast) var(--ease-out);
-  }
-  @media (hover: hover) {
-    .btn-draw:hover::after {
-      clip-path: inset(0);
-    }
-    .trust-item:hover svg {
-      translate: 0 -2px;
-    }
   }
 
   /* How it works, "The file moves" (A8, PAGE_PLAN-08): full-bleed navy band with the footer's 4 %
@@ -981,69 +657,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* ---- Storyboard (ms): rule 0 · panel 200 · sheets 200/290/380 · lines 700 + 70i · ledger
-     700/820 · note 1100 · ticks 1400 + 300i · signature 2000 · stamp 2640 · impact 2870. ---- */
-  .doc-stamppaper {
-    animation: sheet-in 520ms var(--ease-spring) 200ms backwards;
-  }
-  .doc-affidavit {
-    animation: sheet-in 520ms var(--ease-spring) 290ms backwards;
-  }
-  .doc-sheet {
-    animation: sheet-in 520ms var(--ease-spring) 380ms backwards;
-  }
-  .doc-line {
-    animation: ink-in var(--line-dur, 180ms) var(--ease-in-out) var(--d, 0ms) backwards;
-  }
-  .doc-slip {
-    animation: slip-drop 520ms var(--ease-spring) 1100ms backwards;
-  }
-  .doc-tick {
-    animation: ink-in 260ms var(--ease-out) var(--d, 0ms) backwards;
-  }
-  .doc-bar {
-    animation: bar-in 260ms var(--ease-out) var(--d, 0ms) backwards;
-  }
-  .doc-sign {
-    animation: ink-in 600ms var(--ease-in-out) 2000ms backwards;
-  }
-  /* §5.4 stamp keyframe (motion.css); impact at 55 %: 2640 + 0.55 x 420 = 2871 ms. */
-  .doc-stamp .stamp {
-    animation: stamp 420ms var(--ease-out) 2640ms backwards;
-  }
-  .doc-ripple {
-    animation: ripple 330ms var(--ease-out) 2870ms;
-  }
-
-  /* Desktop extras. Below lg (≤ 3 animating at once): no panel fade, no shadow fade, no settle;
-     shorter line writing; ledger hairlines draw on their own view instead of with the stage. */
-  @media (min-width: 64rem) {
-    .doc-panel {
-      animation: panel-in 400ms var(--ease-out) 200ms backwards;
-    }
-    .doc-shadow {
-      animation: shadow-in 520ms var(--ease-out) 380ms backwards;
-    }
-    .doc-settle {
-      animation: settle 160ms var(--ease-out) 2870ms;
-    }
-    .ledger-rule {
-      animation: rule-in 400ms var(--ease-out) var(--d, 0ms) backwards;
-    }
-  }
-  @media (max-width: 63.99rem) {
-    .doc-line {
-      --line-dur: 140ms;
-    }
-    @supports (animation-timeline: view()) {
-      .ledger-rule {
-        animation: rule-view linear both;
-        animation-timeline: view();
-        animation-range: entry 10% cover 30%;
-      }
-    }
-  }
-
   /* ---- Hero (docs/plans/HOME-REDESIGN-2026-12.md, Task 6). The signature stroke under "at your
      doorstep." draws once on load; the H1 text itself never animates (LCP). ---- */
   .hero-sign path {
@@ -1066,31 +679,6 @@
     animation-play-state: paused !important;
   }
 
-  /* Scroll exit (desktop with hover; never on touch): 3 elements over the first 70 vh. At scroll 0
-     every one is at rest. It moves only the outer layers (stack, note, copy), never the loop's
-     elements, so the two compose. The note's entrance is listed after its scroll animation so it
-     wins while it runs, and fills backwards only, so the scroll layer governs once it ends. */
-  @supports (animation-timeline: scroll()) {
-    @media (hover: hover) and (min-width: 64rem) {
-      .doc-stack {
-        animation: lift linear both;
-        animation-timeline: scroll(root);
-        animation-range: 0 70vh;
-      }
-      .doc-slip {
-        animation:
-          linger linear both,
-          slip-drop 520ms var(--ease-spring) 1100ms backwards;
-        animation-timeline: scroll(root), auto;
-        animation-range: 0 70vh, normal;
-      }
-      .hero-copy {
-        animation: drift linear both;
-        animation-timeline: scroll(root);
-        animation-range: 0 70vh;
-      }
-    }
-  }
   @supports (animation-timeline: view()) {
     /* ---- Hero sheet on scroll (docs/plans/HOME-REDESIGN-2026-12.md, Task 6). Nothing pins and
        nothing moves up: the sheet only rises from 40 px below its rest, so it never covers the
@@ -1285,30 +873,6 @@
 }
 
 @media print {
-  .ledger-rule,
-  .doc-panel,
-  .doc-shadow,
-  .doc-settle,
-  .doc-stamppaper,
-  .doc-affidavit,
-  .doc-sheet,
-  .loop-paper,
-  .loop-sheet,
-  .paper-lift,
-  .stamp-press,
-  .loop-ripple,
-  .doc-line,
-  .doc-sign,
-  .doc-tick,
-  .doc-bar,
-  .doc-slip,
-  .doc-stamp,
-  .doc-stamp .stamp,
-  .doc-ripple,
-  .doc-stack,
-  .desk-ring,
-  .desk-glow,
-  .hero-copy,
   .journey-art,
   .journey-paper *,
   .journey-drift,
@@ -1327,9 +891,6 @@
   .reg-tick {
     animation: none !important;
   }
-  .doc-line,
-  .doc-sign,
-  .doc-tick,
   .desk-sign,
   .desk-tick,
   .j-ink,

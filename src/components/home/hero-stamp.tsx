@@ -4,8 +4,8 @@
 // Two concentric rings, the text on a circular path, a dotted inner ring and two short strokes.
 // Worn ink: fixed specks cut out through a <mask>, plus a static ink-bleed edge (feTurbulence +
 // feDisplacementMap). The filter is never animated: the browser rasterises it once into the
-// stamp's layer, and the loop only moves that layer (transform / opacity on a parent).
-// Artwork opacity is .92, so the re-press can animate its wrapper's opacity from 0 to 1.
+// stamp's layer, and the scroll landing and re-press loop only move parent layers (transform /
+// opacity on `.sheet-stamp` and `.sheet-press` in hero-sheet.tsx). Artwork opacity is .92.
 //
 // Text comes from the caller's dictionary and must be an approved option (docs/11 §10.3).
 // `id` keeps the filter, mask and path ids unique.
