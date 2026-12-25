@@ -173,6 +173,19 @@ describe('motion-and-loader.css', () => {
     expect(css).toMatch(/animation:\s*bel-curtain 450ms var\(--bel-ease\) 1500ms forwards/);
   });
 
+  it('has a page mode for internal pages: ready fade-out, a 1.2 s CSS fail-safe, no click blocking', () => {
+    const base = /\[data-entry-mode\] \.brand-entry-loader \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    // Fail-safe: the home curtain's 450 ms lift (bel-curtain) starts at 700 ms, so it is gone by 1.15 s (under the 1.2 s cap) with no JS.
+    expect(base).toContain('animation-delay: 700ms');
+    // The ready fade-out is done by the inline head script, not by CSS (the stylesheet is at its budget).
+    expect(read('src/app/(site)/layout.tsx')).toContain('opacity:0;pointer-events:none;transition:opacity .25s');
+    // Page mode reuses the normal one-shot entry of the arc and the filament (about 1.1 s, inside the cap).
+    expect(css).not.toMatch(/html\[data-entry-mode="page"\] \.bel-orbit-arc/);
+    // Page mode never overrides `display`, so the reduced-motion rule still hides the curtain.
+    expect(base).not.toContain('display');
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.brand-entry-loader\s*\{\s*display:\s*none\s*!important;/);
+  });
+
   it('paints a fully opaque Deep Heritage Navy backdrop, with the 48 px grid and the teal / crimson washes', () => {
     const rule = /\n\.brand-entry-loader \{([^}]*)\}/.exec(css)?.[1] ?? '';
     // The base layer is solid #081422: nothing of the hero shows through behind the seal.
@@ -217,7 +230,7 @@ describe('wiring', () => {
   it('ships a small inline entry-seen script that reads and writes ten_entry_seen', () => {
     const source = /const ENTRY_SEEN_SCRIPT =\s*'([^']+)'/.exec(layout)?.[1] ?? '';
     expect(source.length).toBeGreaterThan(0);
-    expect(source.length).toBeLessThanOrEqual(200);
+    expect(source.length).toBeLessThanOrEqual(560);
     expect(source).toContain('getItem(`ten_entry_seen`)');
     expect(source).toContain('document.documentElement.dataset');
     expect(source).toContain('entrySeen=`1`');
@@ -283,6 +296,62 @@ describe('wiring', () => {
       expect(document.documentElement.dataset.entrySeen).toBeUndefined();
     } finally {
       spy.mockRestore();
+    }
+  });
+
+  it('runs page mode on internal paths: marks the page, never touches sessionStorage, flags ready after DOMContentLoaded', () => {
+    const source = /const ENTRY_SEEN_SCRIPT =\s*'([^']+)'/.exec(layout)?.[1] ?? '';
+    const root = document.documentElement;
+    const reset = () => {
+      delete root.dataset.entryMode;
+      delete root.dataset.entrySeen;
+      delete root.dataset.entryDone;
+      delete root.dataset.pageReady;
+    };
+    const getItem = vi.spyOn(Storage.prototype, 'getItem');
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+      cb(0);
+      return 0;
+    });
+    try {
+      reset();
+      sessionStorage.clear();
+      window.history.pushState({}, '', '/services');
+
+      // Document still loading: ready only after DOMContentLoaded.
+      Object.defineProperty(document, 'readyState', { configurable: true, get: () => 'loading' });
+      new Function(source)();
+      expect(root.dataset.entryMode).toBe('page');
+      expect(root.dataset.entryDone).toBe('1');
+      expect(root.dataset.entrySeen).toBeUndefined();
+      expect(root.dataset.pageReady).toBeUndefined();
+      window.dispatchEvent(new Event('DOMContentLoaded'));
+      expect(root.dataset.pageReady).toBe('1');
+      expect(getItem).not.toHaveBeenCalled();
+      expect(setItem).not.toHaveBeenCalled();
+
+      // Document already parsed: ready at once.
+      reset();
+      Object.defineProperty(document, 'readyState', { configurable: true, get: () => 'complete' });
+      new Function(source)();
+      expect(root.dataset.entryMode).toBe('page');
+      expect(root.dataset.pageReady).toBe('1');
+
+      // The home page does not enter page mode.
+      reset();
+      window.history.pushState({}, '', '/');
+      new Function(source)();
+      expect(root.dataset.entryMode).toBeUndefined();
+      expect(root.dataset.pageReady).toBeUndefined();
+    } finally {
+      delete (document as unknown as Record<string, unknown>).readyState;
+      vi.unstubAllGlobals();
+      getItem.mockRestore();
+      setItem.mockRestore();
+      window.history.pushState({}, '', '/');
+      sessionStorage.clear();
+      reset();
     }
   });
 
