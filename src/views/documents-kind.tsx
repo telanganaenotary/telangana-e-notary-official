@@ -2,7 +2,6 @@ import { CatalogueSearch } from "@/components/catalogue/catalogue-search";
 import { CategoryList } from "@/components/catalogue/category-list";
 import { KindSwitcher } from "@/components/catalogue/kind-switcher";
 import { Container } from "@/components/layout/container";
-import { CARD } from "@/components/layout/page-classes";
 import { PageHero } from "@/components/layout/page-hero";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -35,7 +34,7 @@ export function renderDocumentsKind({ lang, kind }: { lang: Locale; kind: Catalo
         title={copy.title}
         lead={copy.lead}
         aside={
-          <div className={`${CARD} p-4 sm:p-6`}>
+          <div className="glass-card-light rounded-2xl p-4 sm:p-6">
             <CatalogueSearch kind={kind} hub={documents.hub} category={documents.category} variant="command" />
           </div>
         }

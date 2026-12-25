@@ -4,6 +4,7 @@
  * service page's mobile action bar. Tokens only, compositor properties only, and every animation sits
  * inside a `prefers-reduced-motion: no-preference` block or is a functional show/hide.
  *
+ * Cards use the glass-card-light and glass-card-dark utilities (design-system.css) directly.
  * Keep this file small: it ships on /documents, which has a 15,360 byte JS budget and a 25 KB gzip
  * CSS budget (tech.md 8).
  */
@@ -69,10 +70,6 @@
 .page-hero-crumbs [aria-current] {
   color: var(--color-ink-on-dark);
 }
-/* A subtitle in the H1 that was written for a light hero (teal-700 is 3.4:1 on #081422). */
-.page-hero h1 .text-teal-700 {
-  color: var(--color-teal-on-dark);
-}
 
 /* Light Architectural Canvas (#F4F6FA + 48 px grid) under the whole page body. The old flat
    full-width flat bands become transparent, so one continuous grid shows through. */
@@ -81,13 +78,6 @@ main:has(> .page-hero) {
 }
 main:has(> .page-hero) > .bg-surface-alt {
   background-color: transparent;
-}
-
-/* White paper cards (the shared CARD class) become frosted light glass. At rest only: on hover and
-   focus the utilities' own border and shadow feedback applies. Not inside the hero, where the card
-   sits on navy and stays opaque white. */
-.page-hero ~ * .shadow-card.bg-white:not(:hover, :focus-within) {
-  @apply glass-card-light;
 }
 
 /* Editorial breathing room on desktop for the standard section paddings. */
@@ -177,10 +167,6 @@ main:has(> .page-hero) > .bg-surface-alt {
   .page-band {
     background: none !important;
     color: #000 !important;
-  }
-  .page-hero::before,
-  .page-band::before {
-    display: none;
   }
   .page-hero :is(h1, p, ol, a, [aria-current]) {
     color: #000 !important;

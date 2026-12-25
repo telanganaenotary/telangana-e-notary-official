@@ -42,6 +42,7 @@ export interface CommonDictionary {
     contactHeading: string;
     hoursLabel: string;
     hoursValue: string;
+    phoneLabel: string;
     emailLabel: string;
     grievance: NavLink;
     contactLink: NavLink;

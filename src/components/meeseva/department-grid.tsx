@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ARROW_NUDGE, CARD_INTERACTIVE, ICON_TILE, SERIAL, STRETCHED_LINK, TILE_ARROW } from "@/components/layout/page-classes";
+import { ARROW_NUDGE, CARD_INTERACTIVE, SERIAL, STRETCHED_LINK, TILE_ARROW } from "@/components/layout/page-classes";
 import { ArrowRightIcon } from "@/components/ui/icons";
 import { MEESEVA_DEPARTMENTS } from "@/data/meeseva/departments";
 import type { MeeSevaDictionary } from "@/lib/i18n/types";
@@ -21,9 +21,9 @@ export function DepartmentGrid({ dict, className }: DepartmentGridProps) {
   return (
     <ul className={["reveal-stagger grid gap-4 md:grid-cols-2 lg:grid-cols-3", className].filter(Boolean).join(" ")}>
       {departments.map((department, index) => (
-        <li key={department.id} className={`group relative flex flex-col rounded-2xl border border-navy-900/10 bg-white p-5 shadow-sm sm:p-6 ${CARD_INTERACTIVE}`}>
+        <li key={department.id} className={`group relative flex flex-col glass-card-light rounded-2xl p-5 sm:p-6 ${CARD_INTERACTIVE}`}>
           <div className="flex items-start justify-between gap-3">
-            <span className={`${ICON_TILE} size-12`}>
+            <span className="page-icon size-12">
               <DepartmentIcon id={department.id} />
             </span>
             <span aria-hidden="true" className={SERIAL}>

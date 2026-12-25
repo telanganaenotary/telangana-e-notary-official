@@ -1,11 +1,14 @@
 // Business identity (product.md). No personal phone number, ever (tech.md A6).
-// BUSINESS_PHONE_E164 is declared here, once, as a plain literal when the owner provides the
-// dedicated business number. Until then it is absent and no phone number is shown anywhere.
+// BUSINESS_PHONE_E164 is declared here, once, as a plain literal: the dedicated business number.
+// It is shown only in the footer contact card and on /contact (src/lib/business-phone.ts).
 //
-// TODO(T1.10): the owner has not yet answered the open questions. The fields marked below are
-// typed `string | null` (or an object | null). Public copy shows PENDING_NOTICE for a missing
-// licence number or grievance officer and omits optional fields (GSTIN, MeeSeva centre ID).
-// When the answers arrive, replace the `null` values only. No other file needs to change.
+// TODO(T1.10): the owner has not yet answered every open question. The fields still typed
+// `string | null` (or an object | null) are pending; public copy shows PENDING_NOTICE for a missing
+// value and omits optional fields (GSTIN, MeeSeva centre ID). When the answers arrive, replace the
+// `null` values only. No other file needs to change.
+
+/** The dedicated public business number (not the owner's personal number). Declared once. */
+export const BUSINESS_PHONE_E164 = "+918340006050";
 
 /** The one public email address: support, privacy requests and grievances all come here. */
 const PUBLIC_EMAIL = "support@telanganaenotary.com";
@@ -23,9 +26,9 @@ export const SITE = {
     grievance: PUBLIC_EMAIL,
   },
   address: {
-    streetAddress: "Near Rajiv Nagar Board, opposite Forest Office",
-    locality: "Sirpur Kagaznagar",
-    district: "Komaram Bheem Asifabad",
+    streetAddress: "H.No. 2-5-709/1, MG Road, Nowgam Basthi",
+    locality: "Khagaznagar",
+    district: "Asifabad",
     region: "Telangana",
     country: "IN",
     // PIN code (schema.org `postalCode`). TODO(T1.10): owner to confirm (docs/08 Day 2).
@@ -37,12 +40,10 @@ export const SITE = {
     closes: "21:00",
     timeZone: "Asia/Kolkata",
   },
-  // TODO(T1.10): Licence number of the non-judicial stamp vendor licence (docs/05 4).
-  stampVendorLicenceNo: null as string | null,
   // TODO(T1.10): GSTIN, only if the business is registered. Omitted from public copy when null.
   gstin: null as string | null,
-  // TODO(T1.10): Grievance Officer name and designation (may be the proprietor), docs/05 7.
-  grievanceOfficer: null as { name: string; designation: string } | null,
+  // Grievance complaints are handled by the business itself, reached at the support email address.
+  grievanceHandledBy: "Telangana e-Notary",
   // TODO(T1.10): MeeSeva authorised centre ID, only if the operator is an authorised centre.
   // When set, the MeeSeva service note uses the "authorised centre" sentence (docs/05 2.3).
   meesevaAuthorisedCentreId: null as string | null,
@@ -63,5 +64,5 @@ export function orPending(value: string | null | undefined): string {
 export const SITE_ADDRESS_LINES = [
   SITE.address.streetAddress,
   SITE.address.locality,
-  `${SITE.address.district} district, ${SITE.address.region}`,
+  `${SITE.address.district} District, ${SITE.address.region}`,
 ] as const;

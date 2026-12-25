@@ -28,9 +28,6 @@
     border-top: 2px solid var(--color-brand-navy);
   }
 
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    background-color: rgb(255 255 255 / 0.94);
-  }
   @media (prefers-reduced-transparency: reduce) {
     background-color: var(--color-white);
     -webkit-backdrop-filter: none;
@@ -45,9 +42,6 @@
   border: 1px solid var(--color-border-glass-dark);
   box-shadow: var(--shadow-glass-dark);
 
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    background-color: rgb(15 41 66 / 0.92);
-  }
   @media (prefers-reduced-transparency: reduce) {
     background-color: var(--color-brand-navy);
     -webkit-backdrop-filter: none;

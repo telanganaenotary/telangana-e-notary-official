@@ -16,7 +16,7 @@ export const privacy = {
   title: "Privacy Notice",
   metaDescription:
     "How Telangana e-Notary uses the details you send in a request: what we collect, who processes it, how long we keep it, and your rights under the DPDP Act, 2023.",
-  updatedOn: "2026-12-31",
+  updatedOn: "2026-12-26",
   sections: [
     {
       id: "who-we-are",
@@ -263,7 +263,7 @@ export const privacy = {
       id: "version",
       heading: "Version and changes",
       paragraphs: [
-        `This notice is version ${PRIVACY_POLICY_VERSION}, effective 31 December 2026. When we change it, we change the version, and the version you consented to is recorded with your request.`,
+        `This notice is version ${PRIVACY_POLICY_VERSION}, effective Saturday, 26 December 2026. When we change it, we change the version, and the version you consented to is recorded with your request.`,
       ],
     },
   ],

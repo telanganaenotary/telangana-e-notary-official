@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CATALOGUE_CATEGORIES, CATALOGUE_KINDS } from '@/data/catalogue/categories';
 import { MEESEVA_DEPARTMENTS } from '@/data/meeseva/departments';
+import { BUSINESS_PHONE_E164 } from '@/data/site';
 import { readBusinessPhone } from '@/lib/business-phone';
 import { SERVICE_KEYS } from '@/lib/domain/services/keys';
 import { getDictionary } from '@/lib/i18n/get-dictionary';
@@ -135,8 +136,8 @@ describe('JSON-LD builders (T9.3)', () => {
     expect(hours[0]).toMatchObject({ opens: '10:00', closes: '21:00' });
   });
 
-  it('omits telephone while BUSINESS_PHONE_E164 is not declared, and includes it once it is', () => {
-    expect(readBusinessPhone()).toBeUndefined();
+  it('omits telephone unless a caller passes one (the home page never does), even though BUSINESS_PHONE_E164 is declared', () => {
+    expect(readBusinessPhone()).toBe(BUSINESS_PHONE_E164);
     expect('telephone' in buildProfessionalServiceJsonLd()).toBe(false);
     expect(buildProfessionalServiceJsonLd({ phone: '+9100000000' })['telephone']).toBe('+9100000000');
     expect('telephone' in buildProfessionalServiceJsonLd({ phone: undefined })).toBe(false);
@@ -196,6 +197,7 @@ describe('metadata builders (T9.2)', () => {
   it.each(pages)('%s has an absolute canonical, en_IN Open Graph and no phone number', (path, meta) => {
     expect(meta.alternates?.canonical).toBe(absoluteUrl(path));
     expect(meta.openGraph).toMatchObject({ locale: 'en_IN', siteName: dict.common.meta.applicationName, url: absoluteUrl(path) });
+    expect(meta.openGraph?.images).toEqual([{ url: absoluteUrl('/opengraph-image.png'), width: 1200, height: 630, alt: dict.common.meta.applicationName }]);
     expect(String(meta.description).length).toBeGreaterThan(40);
     expect(JSON.stringify(meta)).not.toMatch(INDIAN_MOBILE);
   });

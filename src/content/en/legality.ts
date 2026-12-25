@@ -1,3 +1,5 @@
+import { SITE_ADDRESS_LINES } from "@/data/site";
+import { STAMP_VENDOR } from "@/data/stamp-vendor";
 import type { LegalityDictionary } from "@/lib/i18n/types";
 
 // Legality page (/legality): a plain-language summary of the laws behind each service and how the
@@ -52,6 +54,20 @@ export const legality = {
     saysLabel: "What the law says",
     weFollowLabel: "How we follow it",
     items: [
+      {
+        id: "stamp-vendor",
+        title: "Stamp and Vendor",
+        appliesTo: "Generate e-Bond Paper, deeds and agreements",
+        says: [
+          "Stamp paper under the Indian Stamp Act, 1899 may be sold only by a stamp vendor who holds a licence, and only within the scope of that licence.",
+        ],
+        weFollow: [
+          `Licensed Stamp Vendor: ${STAMP_VENDOR.holder}`,
+          `Stamp Vendor Licence No.: ${STAMP_VENDOR.licenceNo}, issued by ${STAMP_VENDOR.issuedBy}, dated ${STAMP_VENDOR.issuedOn}, valid from ${STAMP_VENDOR.validFrom} to ${STAMP_VENDOR.validTo}`,
+          `Scope: authorised to vend ${STAMP_VENDOR.scope}`,
+          `Authorised vending address: ${SITE_ADDRESS_LINES.join(", ")}`,
+        ],
+      },
       {
         id: "notaries-act",
         title: "Notaries Act, 1952 and Notaries Rules, 1956",

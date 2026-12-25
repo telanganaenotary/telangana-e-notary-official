@@ -4,14 +4,14 @@ import type { LegalDocument } from "@/lib/i18n/types";
 import { TERMS_VERSION } from "./versions";
 
 // Terms of use (docs/05 7). Draft copy: a Telangana-enrolled advocate must review it before launch.
-// TODO(counsel): confirm the jurisdiction clause (docs/05 10 Q7).
+// Jurisdiction clause set by the owner to "Courts at Telangana" (2026-12); counsel may still refine it (docs/05 10 Q7).
 
 export const terms = {
   version: TERMS_VERSION,
   title: "Terms of use",
   metaDescription:
     "The terms for using Telangana e-Notary: what our services cover, what we do not do, your responsibilities, fees, liability, and the law that applies.",
-  updatedOn: "2026-12-31",
+  updatedOn: "2026-12-26",
   sections: [
     {
       id: "about-these-terms",
@@ -107,7 +107,7 @@ export const terms = {
       id: "governing-law",
       heading: "Governing law and courts",
       paragraphs: [
-        "These terms are governed by the laws of India. The courts at Komaram Bheem Asifabad, Telangana have jurisdiction over any dispute, subject to any right you have under consumer protection law to approach a Consumer Commission where you live or work.",
+        "These terms are governed by the laws of India. The Courts at Telangana have jurisdiction over any dispute, subject to any right you have under consumer protection law to approach a Consumer Commission where you live or work.",
       ],
     },
     {

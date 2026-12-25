@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { StatutoryNote } from "@/components/compliance/statutory-note";
 import { HomeIcon } from "@/components/home/home-icons";
 import { Container } from "@/components/layout/container";
 import { OnThisPage } from "@/components/layout/on-this-page";
-import { ARROW_NUDGE, CHIP, CHIP_QUIET, CTA_PRIMARY, EYEBROW, ICON_TILE, SERIAL } from "@/components/layout/page-classes";
+import { ARROW_NUDGE, CHIP, CTA_PRIMARY, EYEBROW, SERIAL } from "@/components/layout/page-classes";
 import { PageHero } from "@/components/layout/page-hero";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { DepartmentIcon } from "@/components/meeseva/department-icon";
@@ -41,7 +40,7 @@ export function renderMeeSevaDepartment({ lang, department }: { lang: Locale; de
   const continueHref = `${serviceHref("meeseva-application")}#request`;
 
   const continueCard = (className: string) => (
-    <div className={`rounded-2xl border border-navy-900/10 bg-white p-5 shadow-card ${className}`}>
+    <div data-accent="navy" className={`glass-card-light rounded-2xl p-5 ${className}`}>
       <p className="text-small text-text-secondary">{servicesStatic.proofsReminder}</p>
       <Link href={continueHref} className={`${CTA_PRIMARY} group mt-4 w-full`}>
         {checklist.continueCta}
@@ -59,10 +58,16 @@ export function renderMeeSevaDepartment({ lang, department }: { lang: Locale; de
         kicker={meeseva.department.breadcrumbLabel}
         title={department.title}
         lead={department.intro}
-        aside={<StatutoryNote className="shadow-card">{meeseva.staticNote}</StatutoryNote>}
+        aside={
+          <aside data-surface="dark" className="glass-card-dark relative flex gap-3 overflow-hidden rounded-3xl p-5 sm:p-6">
+            <span aria-hidden="true" className="absolute top-0 left-8 h-0.5 w-10 bg-teal-on-dark" />
+            <InfoIcon className="mt-0.5 size-5 shrink-0 text-teal-on-dark" />
+            <p className="min-w-0 text-ink-on-dark">{meeseva.staticNote}</p>
+          </aside>
+        }
       >
         <div className="flex flex-wrap gap-2">
-          <p className={`${CHIP} ${CHIP_QUIET} py-1`}>
+          <p data-surface="dark" className={`${CHIP} glass-card-dark duo-on-dark py-1 text-ink-on-dark`}>
             <HomeIcon name="clock" className="-ml-1 size-6" />
             {fillTemplate(meeseva.reviewedLabel, { date: formatIsoDate(meeseva.reviewedOn, lang) })}
           </p>
@@ -83,7 +88,7 @@ export function renderMeeSevaDepartment({ lang, department }: { lang: Locale; de
             <OnThisPage label={common.onThisPage} items={toc} idBase="dept" only="disclosure" />
 
             {department.services.map((service, index) => (
-              <article key={service.id} aria-labelledby={`svc-${service.id}`} className="reveal overflow-hidden rounded-3xl border border-navy-900/10 bg-white shadow-sm">
+              <article key={service.id} aria-labelledby={`svc-${service.id}`} data-accent="navy" className="reveal glass-card-light overflow-hidden rounded-3xl">
                 <header className="flex items-start gap-4 border-b border-border-subtle bg-surface-alt px-5 py-4 sm:px-6">
                   <span aria-hidden="true" className={`${SERIAL} pt-1`}>
                     {String(index + 1).padStart(2, "0")}
@@ -113,7 +118,7 @@ export function renderMeeSevaDepartment({ lang, department }: { lang: Locale; de
                     ))}
                   </ul>
                   {service.notes && service.notes.length > 0 ? (
-                    <ul className="mt-4 flex flex-col gap-2 rounded-2xl bg-navy-50 p-4 text-small text-navy-900">
+                    <ul data-accent="crimson" className="glass-card-light mt-4 flex flex-col gap-2 rounded-2xl p-4 text-small text-navy-900">
                       {service.notes.map((note) => (
                         <li key={note} className="flex gap-2.5">
                           <InfoIcon className="mt-0.5 size-4 shrink-0" />
@@ -139,9 +144,9 @@ export function renderMeeSevaDepartment({ lang, department }: { lang: Locale; de
               <li key={d.id} className="flex">
                 <Link
                   href={meesevaDepartmentPath(d.id)}
-                  className="group flex min-h-14 w-full items-center gap-3 rounded-xl border border-navy-900/10 bg-white px-3 py-2.5 text-small leading-tight font-semibold text-navy-900 no-underline transition-[border-color,box-shadow,translate] duration-200 hover:border-teal-700/40 hover:shadow-card motion-safe:hover:-translate-y-0.5"
+                  className="glass-card-light group flex min-h-14 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-small leading-tight font-semibold text-navy-900 no-underline"
                 >
-                  <span className={`${ICON_TILE} size-10 rounded-lg`}>
+                  <span className="page-icon size-10">
                     <DepartmentIcon id={d.id} className="size-6" />
                   </span>
                   <span className="min-w-0 flex-1">{d.title}</span>

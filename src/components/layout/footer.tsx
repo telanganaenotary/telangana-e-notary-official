@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { formatBusinessPhone } from "@/lib/business-phone";
 import type { CommonDictionary, NavLink } from "@/lib/i18n/types";
 import { SERVICE_KEYS, serviceHref } from "@/lib/domain/services/keys";
 import { GuillocheDivider } from "@/components/ui/guilloche";
@@ -30,6 +31,8 @@ interface FooterProps {
   dict: CommonDictionary["footer"];
   serviceLabels: CommonDictionary["serviceLabels"];
   email: string;
+  /** Business phone in E.164 (src/data/site.ts). Shown in the contact card only; omitted when absent. */
+  phone?: string | undefined;
   /** Decorative text around the footer seal: brand and service area (common.footer.sealRingText). */
   sealRingText: string;
 }
@@ -82,7 +85,7 @@ function HoursValue({ value }: { value: string }) {
   );
 }
 
-export function Footer({ dict, serviceLabels, email, sealRingText }: FooterProps) {
+export function Footer({ dict, serviceLabels, email, phone, sealRingText }: FooterProps) {
   const services = SERVICE_KEYS.map((key) => ({ label: serviceLabels[key], href: serviceHref(key) }));
   const at = email.indexOf("@");
 
@@ -121,6 +124,16 @@ export function Footer({ dict, serviceLabels, email, sealRingText }: FooterProps
                     <HoursValue value={dict.hoursValue} />
                   </dd>
                 </div>
+                {phone ? (
+                  <div>
+                    <dt className="font-semibold text-white">{dict.phoneLabel}</dt>
+                    <dd>
+                      <a href={`tel:${phone}`} className={TEAL_LINK}>
+                        {formatBusinessPhone(phone)}
+                      </a>
+                    </dd>
+                  </div>
+                ) : null}
                 <div>
                   <dt className="font-semibold text-white">{dict.emailLabel}</dt>
                   <dd>

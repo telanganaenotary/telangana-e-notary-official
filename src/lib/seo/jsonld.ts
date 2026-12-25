@@ -1,5 +1,4 @@
 import { SITE } from "@/data/site";
-import { readBusinessPhone } from "@/lib/business-phone";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
 import type { NavLink } from "@/lib/i18n/types";
@@ -8,7 +7,8 @@ import { absoluteUrl } from "./urls";
 // JSON-LD builders (docs/06). Only these four schema.org types are emitted: ProfessionalService,
 // WebSite, Service and BreadcrumbList. Never Notary, LegalService, Attorney or GovernmentOrganization:
 // the business is a private document-assistance service and must not imply a legal or government
-// status (docs/05). `telephone` appears only when BUSINESS_PHONE_E164 is declared in src/data/site.ts.
+// status (docs/05). `telephone` appears only when a caller passes `phone`; the home page does not, because
+// the business number is shown only in the footer contact card and on /contact (owner decision).
 // The ProfessionalService block is emitted on the home page, so it carries neither the legal name nor
 // the street address (docs/11 positioning note): locality, region and country only.
 
@@ -25,7 +25,7 @@ const websiteId = () => `${absoluteUrl("/")}/${WEBSITE_ID}`;
 
 export function buildProfessionalServiceJsonLd(options: { phone?: string | undefined } = {}): JsonLdObject {
   const { home } = getDictionary(DEFAULT_LOCALE);
-  const phone = "phone" in options ? options.phone : readBusinessPhone();
+  const { phone } = options;
   const { address, hours } = SITE;
   return {
     "@context": CONTEXT,

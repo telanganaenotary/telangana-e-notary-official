@@ -3,11 +3,10 @@ import { ItemRow } from "@/components/catalogue/item-row";
 import { KIND_ICON } from "@/components/catalogue/kind-switcher";
 import { HomeIcon } from "@/components/home/home-icons";
 import { Container } from "@/components/layout/container";
-import { CHIP, CHIP_NAVY, EYEBROW } from "@/components/layout/page-classes";
+import { CHIP, EYEBROW } from "@/components/layout/page-classes";
 import { PageHero } from "@/components/layout/page-hero";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { JsonLd } from "@/components/seo/json-ld";
-import { Alert } from "@/components/ui/alert";
 import { CATALOGUE_CATEGORIES } from "@/data/catalogue/categories";
 import type { CatalogueCategory, CatalogueItem } from "@/data/catalogue/types";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
@@ -38,7 +37,7 @@ export function renderDocumentsCategory({ lang, category, items }: { lang: Local
     <>
       <JsonLd data={buildBreadcrumbListJsonLd(crumbs)} />
       <PageHero breadcrumbLabel={common.breadcrumbs.label} crumbs={crumbs} kicker={kindCopy.tabLabel} title={category.title} lead={category.intro}>
-        <p className={`${CHIP} ${CHIP_NAVY} py-1`}>
+        <p data-surface="dark" className={`${CHIP} glass-card-dark duo-on-dark py-1 text-ink-on-dark`}>
           <HomeIcon name={KIND_ICON[category.kind]} className="-ml-1 size-6" />
           {kindCopy.tabLabel}
         </p>
@@ -48,9 +47,9 @@ export function renderDocumentsCategory({ lang, category, items }: { lang: Local
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-12">
           <section aria-labelledby="category-items" className="flex min-w-0 flex-col gap-6 lg:col-span-8">
             <SectionHeading id="category-items" title={dict.itemsHeading} size="panel" />
-            <Alert tone="info" className="rounded-r-2xl">
+            <div data-accent="crimson" className="glass-card-light rounded-2xl p-4 text-text-secondary sm:p-5">
               <p>{dict.verifyNote}</p>
-            </Alert>
+            </div>
             <ul className="flex flex-col gap-3">
               {items.map((item) => (
                 <ItemRow key={item.id} item={item} dict={dict} />
@@ -60,7 +59,7 @@ export function renderDocumentsCategory({ lang, category, items }: { lang: Local
 
           {siblings.length > 1 ? (
             <nav aria-labelledby="category-siblings" className="lg:col-span-4">
-              <div className="rounded-2xl border border-navy-900/10 bg-surface-alt p-5 lg:sticky lg:top-24">
+              <div data-accent="navy" className="glass-card-light rounded-2xl p-5 lg:sticky lg:top-24">
                 <p id="category-siblings" className={`${EYEBROW} text-text-muted`}>
                   {kindCopy.categoriesHeading}
                 </p>
@@ -74,7 +73,7 @@ export function renderDocumentsCategory({ lang, category, items }: { lang: Local
                           aria-current={current ? "page" : undefined}
                           className={[
                             "-mx-2 flex min-h-11 items-center justify-between gap-3 rounded-lg px-2 py-2 text-small no-underline transition-colors",
-                            current ? "bg-white font-semibold text-navy-900 shadow-sm" : "text-text-secondary hover:bg-white hover:text-navy-900",
+                            current ? "bg-white font-semibold text-navy-900" : "text-text-secondary hover:bg-white hover:text-navy-900",
                           ].join(" ")}
                         >
                           <span className="min-w-0">{c.title}</span>

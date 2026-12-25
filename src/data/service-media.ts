@@ -53,10 +53,10 @@ export const SERVICE_ART: Readonly<Record<ServiceKey, ServiceArt>> = {
 // crops with object-cover. The alt text is copy, so it lives in the dictionary
 // (servicesStatic.services[key].photoAlt). The service detail pages keep SERVICE_ART above.
 //
-// TODO(owner): review before launch. The e-bond-paper, affidavit and nsdl-pan-card photos show the
-// State Emblem, Devanagari lettering and "Govt. of India" / "Income Tax Department" wording, which
-// product.md guardrail 1 and the artwork rules above do not allow. Replace those files with clean
-// versions under the same names; nothing else changes.
+// All nine photos are 1.6k-2.1k px wide WebP at 50-142 KB. The e-bond-paper, affidavit and
+// nsdl-pan-card files are the compliant replacements (no State Emblem, no Devanagari or other
+// Indic script, no government wording, no third-party logos). The folder cover on the PAN photo
+// carries generic gold lettering only.
 
 export interface ServicePhoto {
   src: `/media/services/images/${string}.webp`;
@@ -71,15 +71,15 @@ const photo = (file: string, width: number, height: number): ServicePhoto => ({
 });
 
 export const SERVICE_PHOTOS: Readonly<Record<ServiceKey, ServicePhoto>> = {
-  "e-bond-paper": photo("e-bond-paper", 1986, 1346),
+  "e-bond-paper": photo("e-bond-paper", 1920, 1068),
   "notarise-now": photo("notarise-now", 2049, 1333),
   "document-drafting": photo("generate-document", 1981, 1374),
-  affidavit: photo("affidavit", 2071, 1503),
+  affidavit: photo("affidavit", 1920, 1213),
   "meeseva-application": photo("meeseva-application", 1615, 1418),
   "legal-suggestion": photo("legal-suggestion", 1923, 1181),
   "hire-an-advocate": photo("hire-an-advocate", 2067, 1422),
   "advocate-notice": photo("general-notice-by-advocate", 1908, 1285),
-  "pan-card": photo("nsdl-pan-card", 1766, 1247),
+  "pan-card": photo("nsdl-pan-card", 1920, 1220),
 };
 
 /**

@@ -11,7 +11,7 @@ export const refund = {
   title: "Refund and cancellation policy",
   metaDescription:
     "When service charges are refundable at Telangana e-Notary, how government charges and stamp paper are handled, and how long refunds take.",
-  updatedOn: "2026-12-31",
+  updatedOn: "2026-12-26",
   sections: [
     {
       id: "scope",

@@ -83,7 +83,7 @@ export function renderServiceDetail({ lang, service }: { lang: Locale; service: 
 
       <Container className="py-12 md:py-16">
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-x-12 lg:gap-y-12">
-          <div className="flex flex-col gap-3 lg:col-span-7">
+          <div data-accent="crimson" className="glass-card-light flex flex-col gap-3 rounded-2xl p-4 sm:p-5 lg:col-span-7">
             <StatutoryNote>{statutoryNoteFor(key, servicesStatic)}</StatutoryNote>
             {NOTARISATION_NOTICE_SERVICES.includes(key) ? <NotarisationNotice text={forms.notarise.inPersonNote} /> : null}
           </div>
@@ -92,7 +92,7 @@ export function renderServiceDetail({ lang, service }: { lang: Locale; service: 
             aria-label={ui.fees.heading}
             className="lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:self-start lg:[@media(min-height:50rem)]:sticky lg:[@media(min-height:50rem)]:top-24"
           >
-            <div className="overflow-hidden rounded-3xl border border-navy-900/10 bg-white shadow-card">
+            <div data-accent="crimson" className="glass-card-light overflow-hidden rounded-3xl">
               <div className="p-5 sm:p-7">
                 <FeeGuidance lines={service.feeGuidance} {...(service.feeNote ? { serviceNote: service.feeNote } : {})} feeNote={servicesStatic.feeNote} dict={ui.fees} locale={lang} />
               </div>
@@ -124,7 +124,7 @@ export function renderServiceDetail({ lang, service }: { lang: Locale; service: 
           <SectionHeading id="request-heading" title={forms.common.requestHeading} className="lg:col-span-4 lg:row-start-1" />
 
           <div className="min-w-0 lg:col-span-8 lg:col-start-5 lg:row-span-2 lg:row-start-1">
-            <div className="rounded-3xl border border-navy-900/10 bg-white p-5 shadow-card sm:p-8 lg:p-10">
+            <div data-accent="navy" className="glass-card-light rounded-3xl p-5 sm:p-8 lg:p-10">
               {active ? (
                 <ServiceFormLoader
                   service={key}
@@ -143,7 +143,7 @@ export function renderServiceDetail({ lang, service }: { lang: Locale; service: 
             </div>
           </div>
 
-          <div className="flex flex-col gap-8 lg:sticky lg:top-24 lg:col-span-4 lg:row-start-2 lg:self-start">
+          <div className="glass-card-light flex flex-col gap-8 rounded-3xl p-5 sm:p-7 lg:sticky lg:top-24 lg:col-span-4 lg:row-start-2 lg:self-start">
             <div>
               <p className={`${EYEBROW} text-text-muted`}>{home.howItWorks.eyebrow}</p>
               <ProcessSteps steps={home.howItWorks.steps} className="mt-4" />

@@ -6,7 +6,7 @@ import { PageHero } from "@/components/layout/page-hero";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ArrowRightIcon } from "@/components/ui/icons";
 import { SITE, SITE_ADDRESS_LINES } from "@/data/site";
-import { readBusinessPhone } from "@/lib/business-phone";
+import { formatBusinessPhone, readBusinessPhone } from "@/lib/business-phone";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/i18n/locales";
 import type { HomeIconName, NavLink } from "@/lib/i18n/types";
@@ -17,9 +17,9 @@ import { STATIC_PATHS } from "@/lib/seo/urls";
 // PAGE_PLAN-10 §3). The hero carries the call-back card (frosted dark glass: the quickest way to
 // reach us), then three frosted light glass cards on the architectural canvas: office (address, PIN,
 // hours; the primary card, with the 2 px crimson top edge), email (support, privacy, grievance) and
-// phone. Every entry is read from the contact dictionary and SITE. The phone number appears only
-// once BUSINESS_PHONE_E164 is declared in src/data/site.ts. Until then the
-// pending-setup note is shown. The personal WhatsApp number never appears here.
+// phone. Every entry is read from the contact dictionary and SITE. The business number
+// (BUSINESS_PHONE_E164, src/data/site.ts) is shown here and in the footer contact card only. If the
+// constant is ever removed, the pending-setup note is shown. The personal WhatsApp number never appears here.
 
 function CardHead({ icon, id, heading }: { icon: HomeIconName; id: string; heading: string }) {
   return (
@@ -120,7 +120,7 @@ export function renderContact({ lang }: { lang: Locale }) {
             {phone ? (
               <p className="mt-6 text-text-secondary">
                 <a href={`tel:${phone}`} className={`${INLINE_LINK} text-lg`}>
-                  {phone}
+                  {formatBusinessPhone(phone)}
                 </a>
                 <span className="mt-1 block">{contact.phone.configuredNote}</span>
               </p>

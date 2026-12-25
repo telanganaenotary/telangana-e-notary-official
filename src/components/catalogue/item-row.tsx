@@ -33,7 +33,7 @@ export function ItemRow({ item, dict, headingLevel = 3, stacked = false }: ItemR
   return (
     <li
       id={item.id}
-      className="flex flex-col scroll-mt-24 rounded-2xl border border-navy-900/10 bg-white p-4 shadow-sm transition-[border-color,box-shadow] duration-300 hover:border-teal-700/30 hover:shadow-card target:border-teal-700 target:bg-teal-50 target:ring-2 target:ring-teal-700/20 sm:p-5"
+      className="flex flex-col scroll-mt-24 glass-card-light rounded-2xl p-4 target:border-teal-700 sm:p-5"
     >
       <div className={stacked ? "flex h-full flex-col items-start gap-4" : "flex h-full flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6"}>
         <div className="min-w-0">

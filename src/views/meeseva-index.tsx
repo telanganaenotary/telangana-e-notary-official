@@ -1,11 +1,11 @@
-import { StatutoryNote } from "@/components/compliance/statutory-note";
 import { HomeIcon } from "@/components/home/home-icons";
 import { Container } from "@/components/layout/container";
-import { CHIP, CHIP_QUIET } from "@/components/layout/page-classes";
+import { CHIP } from "@/components/layout/page-classes";
 import { PageHero } from "@/components/layout/page-hero";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { DepartmentGrid } from "@/components/meeseva/department-grid";
 import { JsonLd } from "@/components/seo/json-ld";
+import { InfoIcon } from "@/components/ui/icons";
 import { fillTemplate } from "@/lib/forms/helpers";
 import { formatIsoDate } from "@/lib/i18n/format-date";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
@@ -32,9 +32,15 @@ export function renderMeeSevaIndex({ lang }: { lang: Locale }) {
         crumbs={crumbs}
         title={meeseva.title}
         lead={meeseva.lead}
-        aside={<StatutoryNote className="shadow-card">{meeseva.staticNote}</StatutoryNote>}
+        aside={
+          <aside data-surface="dark" className="glass-card-dark relative flex gap-3 overflow-hidden rounded-3xl p-5 sm:p-6">
+            <span aria-hidden="true" className="absolute top-0 left-8 h-0.5 w-10 bg-teal-on-dark" />
+            <InfoIcon className="mt-0.5 size-5 shrink-0 text-teal-on-dark" />
+            <p className="min-w-0 text-ink-on-dark">{meeseva.staticNote}</p>
+          </aside>
+        }
       >
-        <p className={`${CHIP} ${CHIP_QUIET} py-1`}>
+        <p data-surface="dark" className={`${CHIP} glass-card-dark duo-on-dark py-1 text-ink-on-dark`}>
           <HomeIcon name="clock" className="-ml-1 size-6" />
           {fillTemplate(meeseva.reviewedLabel, { date: formatIsoDate(meeseva.reviewedOn, lang) })}
         </p>

@@ -14,7 +14,7 @@ export const serviceDelivery = {
   title: "Service delivery policy",
   metaDescription:
     "How Telangana e-Notary delivers its services: soft copies by email or WhatsApp, hard copies by India Speed Post or courier, and indicative timelines.",
-  updatedOn: "2026-12-31",
+  updatedOn: "2026-12-26",
   sections: [
     {
       id: "how-we-deliver",

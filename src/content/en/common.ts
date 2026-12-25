@@ -78,6 +78,7 @@ export const common = {
     contactHeading: "Contact",
     hoursLabel: "Support hours",
     hoursValue: "Monday to Saturday, 10:00 AM to 9:00 PM IST",
+    phoneLabel: "Phone",
     emailLabel: "Email",
     grievance: { label: "Grievance officer", href: "/legal/grievance" },
     contactLink: { label: "Contact us", href: "/contact" },

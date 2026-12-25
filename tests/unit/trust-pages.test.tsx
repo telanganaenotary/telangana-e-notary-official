@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { common } from '@/content/en/common';
 import { contact } from '@/content/en/contact';
 import { errorPage } from '@/content/en/error-page';
-import { SITE } from '@/data/site';
+import { BUSINESS_PHONE_E164, SITE } from '@/data/site';
 import { getDictionary } from '@/lib/i18n/get-dictionary';
 import { DEFAULT_LOCALE } from '@/lib/i18n/locales';
 import { legalDocumentFor } from '@/lib/seo/legal-documents';
@@ -36,7 +36,7 @@ describe('legal pages (T9.4 to T9.10)', () => {
     expect(out.match(/<h1[ >]/g)).toHaveLength(1);
     expect(out).toContain(doc.title);
     expect(out).toContain(`Version ${doc.version}.`);
-    expect(out).toContain('Last updated 31 December 2026.');
+    expect(out).toContain('Last updated 26 December 2026.');
     expect(out.match(/<h2[ >]/g)).toHaveLength(doc.sections.length);
     expect(out).toContain(`aria-label="${common.breadcrumbs.label}"`);
     expect(out).toContain('aria-current="page"');
@@ -133,6 +133,48 @@ describe('legality page', () => {
   });
 });
 
+describe('owner launch details (2026-12)', () => {
+  const legalityHtml = html(renderLegality({ lang: DEFAULT_LOCALE }));
+  const aboutHtml = html(renderAbout({ lang: DEFAULT_LOCALE }));
+  const legalHtmlFor = (slug: (typeof LEGAL_SLUGS)[number]) =>
+    html(renderLegalPage({ lang: DEFAULT_LOCALE, doc: legalDocumentFor(getDictionary(DEFAULT_LOCALE), slug), path: legalPath(slug) }));
+
+  it('lists Stamp and Vendor as the first law on /legality with the licence details and the authorised address', () => {
+    const { laws } = getDictionary(DEFAULT_LOCALE).legality;
+    expect(laws.items[0]?.title).toBe('Stamp and Vendor');
+    expect(legalityHtml.indexOf('Stamp and Vendor')).toBeLessThan(legalityHtml.indexOf('Notaries Act, 1952 and Notaries Rules'));
+    for (const text of [
+      'Licensed Stamp Vendor: Ranjeet Yadav',
+      'Stamp Vendor Licence No.: 19-01-007/2026',
+      'issued by the Office of the District Registrar, Adilabad, dated 06-07-2026, valid from 07-07-2026 to 31-12-2028',
+      'Non-Judicial and Judicial stamps under the Indian Stamp Act, 1899. Not authorised to vend Insurance stamps',
+      'H.No. 2-5-709/1, MG Road, Nowgam Basthi, Khagaznagar, Asifabad District, Telangana',
+    ]) {
+      expect(legalityHtml, text).toContain(text);
+    }
+  });
+
+  it('shows the licence number on /legality only, and no pending placeholder on any legal page', () => {
+    expect(aboutHtml).not.toContain('19-01-007');
+    for (const slug of LEGAL_SLUGS) {
+      const out = legalHtmlFor(slug);
+      expect(out, slug).not.toContain('19-01-007');
+      expect(out, slug).not.toContain('To be updated prior to launch');
+      expect(out, slug).not.toContain('Komaram');
+    }
+    expect(legalityHtml).not.toContain('To be updated prior to launch');
+  });
+
+  it('names the grievance handler, dates the privacy notice 26 December 2026 and sets the jurisdiction', () => {
+    const grievance = legalHtmlFor('grievance');
+    expect(grievance).toContain('Handled by: Telangana e-Notary');
+    expect(grievance).toContain('H.No. 2-5-709/1, MG Road, Nowgam Basthi, Khagaznagar, Asifabad District, Telangana');
+    const privacy = legalHtmlFor('privacy');
+    expect(privacy).toContain('effective Saturday, 26 December 2026');
+    expect(legalHtmlFor('terms')).toContain('The Courts at Telangana have jurisdiction');
+  });
+});
+
 describe('contact page (T9.13)', () => {
   const out = html(renderContact({ lang: DEFAULT_LOCALE }));
 
@@ -147,10 +189,12 @@ describe('contact page (T9.13)', () => {
     expect(out).not.toMatch(/(?:privacy|grievance)@/);
   });
 
-  it('shows the pending-setup note and no tel: link while BUSINESS_PHONE_E164 is undeclared', () => {
-    expect(out).toContain(contact.phone.unavailableNote);
-    expect(out).not.toContain('tel:');
-    expect(out).not.toMatch(INDIAN_MOBILE);
+  it('shows the declared business number as the only tel: link, formatted for reading', () => {
+    expect(out).not.toContain(contact.phone.unavailableNote);
+    expect(out.match(/href="tel:/g)).toHaveLength(1);
+    expect(out).toContain('href="tel:' + BUSINESS_PHONE_E164 + '"');
+    expect(out).toContain('+91 83400 06050');
+    expect(out.replace(/\+91 83400 06050|\+918340006050/g, '')).not.toMatch(INDIAN_MOBILE);
     expect(out).not.toMatch(/wa\.me|api\.whatsapp\.com/);
   });
 });
