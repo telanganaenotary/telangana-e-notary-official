@@ -44,25 +44,31 @@ export function MobileNav({ menuLabel, navLabel, links, cta, className }: Mobile
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpenFor(open ? null : pathname)}
-        className="inline-flex min-h-12 min-w-12 items-center gap-2 rounded-control border border-border-control px-3 font-semibold text-text"
+        aria-label={menuLabel}
+        className="-mr-1.5 inline-flex size-11 items-center justify-center rounded-lg text-white transition-colors hover:bg-white/10 focus-visible:outline-teal-300"
       >
-        {open ? <CloseIcon /> : <MenuIcon />}
-        <span>{menuLabel}</span>
+        {open ? <CloseIcon className="size-6" /> : <MenuIcon className="size-6" />}
       </button>
-      {/* Capped to the screen under the 64 px header and scrollable, so every link and the CTA are
-          reachable on a short landscape phone (PAGE_PLAN-09 F4). */}
-      <nav id={panelId} aria-label={navLabel} hidden={!open} className="nav-panel absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-b border-border-subtle bg-white shadow-card">
-        <Container className="py-4">
-          <ul className="flex flex-col">
+      {/* Dark navy frosted drawer (docs/11 A11), capped to the screen under the 64 px header and
+          scrollable, so every link and the CTA are reachable on a short landscape phone
+          (PAGE_PLAN-09 F4). Near-opaque: a blur inside the header's own backdrop would not see the
+          page below it. */}
+      <nav id={panelId} aria-label={navLabel} hidden={!open} className="nav-panel absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-y border-white/10 bg-navy-950/[0.97] shadow-2xl shadow-navy-950/60">
+        <Container className="py-3">
+          <ul className="flex flex-col gap-1">
             {links.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} onClick={close} className="flex min-h-12 items-center font-semibold text-text underline-offset-4 hover:underline">
+                <Link
+                  href={l.href}
+                  onClick={close}
+                  className="-mx-3 flex min-h-12 items-center rounded-lg px-3 text-body-lg font-semibold text-navy-100 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-teal-300"
+                >
                   {l.label}
                 </Link>
               </li>
             ))}
           </ul>
-          <ButtonLink href={cta.href} onClick={close} className="btn-ink mt-3 w-full">
+          <ButtonLink href={cta.href} onClick={close} className="mt-3 mb-1 w-full shadow-md shadow-teal-700/25 focus-visible:outline-teal-300">
             {cta.label}
           </ButtonLink>
         </Container>

@@ -22,8 +22,8 @@ export const home = {
     eyebrow: "Across Telangana & for NRIs worldwide",
     // The H1 size in hero.tsx (H1_SIZE) is fitted to `titleHighlight`; re-measure it if either changes.
     // U+00A0 before the en dash keeps the dash on the line with "paperwork"; it looks identical.
-    title: "Telangana legal paperwork\u00a0\u2013 at your doorstep.",
-    titleHighlight: "at your doorstep.",
+    title: "Telangana legal paperwork\u00a0\u2013 at door step.",
+    titleHighlight: "at door step.",
     // One sentence: the request steps (enquiry, call-back, payment, delivery) are on the File
     // movement note beside it (PAGE_PLAN-07 T3). It names the carrier, so "doorstep" is a concrete
     // promise; MeeSeva help is left out because it is not delivered. Client-approved 2026-12-22;
@@ -32,24 +32,23 @@ export const home = {
       "Stamp paper, affidavits, deeds and agreements, arranged over a call and sent to you by India Speed Post or courier.",
     // Shown as a note under the CTAs, above the fold on phones. docs/05: in person.
     notarisationNote: "Any notarisation is done in person before a Notary.",
-    primaryCta: { label: "Explore services", href: "/services" },
-    secondaryCta: { label: "Browse documents", href: "/documents" },
+    // Labels as in the Concept 3 reference (docs/11 A11, 2026-12-25). "650+" must stay true: a unit
+    // test checks the catalogue total in src/data/catalogue (654 titles on 2026-12-25).
+    primaryCta: { label: "Explore Services", href: "/services" },
+    secondaryCta: { label: "Browse 650+ Documents", href: "/documents" },
+    // Each label is set on two lines in the glass dock; "\n" is the break (CSS white-space: pre-line).
     assurances: [
-      // U+2011 (non-breaking hyphen) keeps "call-back" on one line; it looks identical.
-      { icon: "callback", label: "Phone & WhatsApp call\u2011back" },
-      { icon: "payment", label: "Secure Razorpay payment link" },
-      { icon: "delivery", label: "Speed Post or courier delivery, charged extra" },
+      { icon: "callback", label: "Phone & WhatsApp\nCall-Back" },
+      { icon: "card", label: "Secure Razorpay\nPayment Link" },
+      { icon: "delivery", label: "Speed Post\nDoorstep Delivery" },
     ],
     lifecycle: {
-      label: "File movement",
-      caption: "One request, from your enquiry to your door",
-      steps: ["Online enquiry", "Team call-back", "Razorpay payment link", "Delivered to you"],
+      label: "4-step doorstep workflow",
+      // One node per step on the workflow card, in order; each label wraps to at most two lines.
+      steps: ["Online Enquiry", "Callback", "Razorpay Link", "Speed Post Delivery"],
       facts: {
-        stampPaper: {
-          label: "Non-judicial stamp paper",
-          unit: "face value",
-          note: "No markup on stamp value. Our service fee is shown separately.",
-        },
+        // The range itself is computed from src/data/stamp/denominations.ts.
+        stampPaper: { label: "Stamp Face Value" },
         nriDesk: {
           label: "NRI desk",
           countries: ["USA", "UAE", "UK", "Canada"],
@@ -57,12 +56,12 @@ export const home = {
         },
       },
       // TODO(owner): confirm the stamp text (docs/11 §10.3) and the generic sheet titles.
-      // `refChip` is the reference format itself, never a real-looking number (docs/11 §10.4).
       art: {
         sheetTitle: "AGREEMENT",
         affidavitTitle: "AFFIDAVIT",
         stampText: "DRAFT PREPARED",
-        refChip: "Ref \u00b7 TEN-YYMMDD-XXXXX",
+        // Quiet caption under the hero's glass tray, which shows the stamp-paper sample (docs/11 A11).
+        illustration: "Illustration only",
         // Words printed on the illustrated stamp paper (docs/11 D8). `words` must spell the highest
         // face value in src/data/stamp/denominations.ts (unit test). No "India", script or serials.
         stampPaper: { band: "NON-JUDICIAL", words: "ONE THOUSAND RUPEES" },
@@ -77,16 +76,19 @@ export const home = {
   },
 
   services: {
-    heading: "Services handled end-to-end",
+    eyebrow: "End-to-end legal services",
+    heading: "Services handled",
+    headingHighlight: "end-to-end.",
     intro:
       "Nine services, each with a plain note on what we do, which papers we need and how fees work. Stamp duty is always shown at its government face value.",
-    viewAll: { label: "Compare all 9 services and fees", href: "/services" },
+    viewAll: { label: "View all 9 services & fees", href: "/services" },
+    summary: "{shown} of {total} services shown \u00b7 Speed Post doorstep delivery across Telangana & worldwide",
     // One action per card (owner request, 2026-12). /services keeps the generic "Start request".
     ctas: {
       "e-bond-paper": "Request stamp paper",
       "notarise-now": "Book an appointment",
-      "document-drafting": "Request a draft",
-      affidavit: "Request an affidavit",
+      "document-drafting": "Prepare a draft",
+      affidavit: "Browse affidavits",
       "meeseva-application": "Check your documents",
       "legal-suggestion": "Request a consultation",
       "hire-an-advocate": "Send a request",

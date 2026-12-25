@@ -44,3 +44,60 @@ export const SERVICE_ART: Readonly<Record<ServiceKey, ServiceArt>> = {
   "advocate-notice": svg("advocate-notice"),
   "pan-card": svg("pan-card"),
 };
+
+// ── Service photographs (home "Services handled end-to-end" and the /services cards) ────────────
+//
+// One real photo per service in public/media/services/images/, shown in the inset photo frame of
+// the glass service card (src/components/services/service-card.tsx). Plain lazy <img>, explicit
+// size, no next/image (tech.md §8). `width`/`height` are the files' intrinsic pixels; the frame
+// crops with object-cover. The alt text is copy, so it lives in the dictionary
+// (servicesStatic.services[key].photoAlt). The service detail pages keep SERVICE_ART above.
+//
+// TODO(owner): review before launch. The e-bond-paper, affidavit and nsdl-pan-card photos show the
+// State Emblem, Devanagari lettering and "Govt. of India" / "Income Tax Department" wording, which
+// product.md guardrail 1 and the artwork rules above do not allow. Replace those files with clean
+// versions under the same names; nothing else changes.
+
+export interface ServicePhoto {
+  src: `/media/services/images/${string}.webp`;
+  width: number;
+  height: number;
+}
+
+const photo = (file: string, width: number, height: number): ServicePhoto => ({
+  src: `/media/services/images/${file}.webp`,
+  width,
+  height,
+});
+
+export const SERVICE_PHOTOS: Readonly<Record<ServiceKey, ServicePhoto>> = {
+  "e-bond-paper": photo("e-bond-paper", 1986, 1346),
+  "notarise-now": photo("notarise-now", 2049, 1333),
+  "document-drafting": photo("generate-document", 1981, 1374),
+  affidavit: photo("affidavit", 2071, 1503),
+  "meeseva-application": photo("meeseva-application", 1615, 1418),
+  "legal-suggestion": photo("legal-suggestion", 1923, 1181),
+  "hire-an-advocate": photo("hire-an-advocate", 2067, 1422),
+  "advocate-notice": photo("general-notice-by-advocate", 1908, 1285),
+  "pan-card": photo("nsdl-pan-card", 1766, 1247),
+};
+
+/**
+ * Metadata pill inside each photo frame. The words are in the dictionary
+ * (servicesStatic.services[key].cardTag); this sets the tone only. `figure` sets the label in
+ * JetBrains Mono with tabular numerals (prices and face values).
+ */
+export const SERVICE_TAG_STYLE: Readonly<Record<ServiceKey, { tone: "glass" | "crimson"; figure?: true }>> = {
+  "e-bond-paper": { tone: "glass", figure: true },
+  "notarise-now": { tone: "crimson" },
+  "document-drafting": { tone: "glass" },
+  affidavit: { tone: "glass" },
+  "meeseva-application": { tone: "glass" },
+  "legal-suggestion": { tone: "glass" },
+  "hire-an-advocate": { tone: "glass" },
+  "advocate-notice": { tone: "glass" },
+  "pan-card": { tone: "glass" },
+};
+
+/** The four services featured on the home page, in SERVICE_KEYS order. /services shows all 9. */
+export const HOME_FEATURED_SERVICES = ["e-bond-paper", "notarise-now", "document-drafting", "affidavit"] as const satisfies readonly ServiceKey[];

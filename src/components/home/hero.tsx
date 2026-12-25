@@ -2,40 +2,37 @@ import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { ArrowRightIcon, InfoIcon } from "@/components/ui/icons";
 import type { HomeDictionary } from "@/lib/i18n/types";
-import { CTA_PRIMARY, EYEBROW } from "./classes";
-import { HeroSheet } from "./hero-sheet";
-import { HeroStageControl } from "./hero-stage";
+import { HeroGlassStage } from "./hero-glass-stage";
+import { HomeIcon } from "./home-icons";
 
-// Home hero, "one line, one object, one action" (docs/plans/HOME-REDESIGN-2026-12.md §C, Task 4).
-// First screen: one full-width column with only the eyebrow, the H1, the lead, one primary action
-// with a quieter text link, and the in-person notarisation note. Four text sizes: the 12 px caps
-// label, the display H1, the 18 px lead and 16 px UI text. No split layout, so the H1 is sized to
-// the whole container instead of half of it.
-// The H1, lead and actions never animate: the H1 text stays the LCP element (360 px and up). The
-// signature stroke under "at your doorstep." is decorative SVG (aria-hidden) that draws once on
-// load (home.css).
-// Below the first screen: the one object, a stamp-paper sheet carrying every other hero fact
-// (hero-sheet.tsx). Its top edge peeks into the first screen. On scroll it rises and settles, and
-// its stamp carries the ambient loop. The sheet track is the hero stage: HeroStageControl, the
-// Pause/Play island in the sheet's register, sets the loop's data attributes on it.
+// Home hero, "The Illuminated Pavilion" (docs/11 Amendment A11, Concept 3 reference
+// docs/plans/hero-preference.png). A full-bleed deep navy section (home.css `.hg-bg`: the loop
+// video's own edge navy and a Brand Crimson glow from the bottom-right corner) that ends on a white
+// hairline above the white page. It slides up under the sticky glass header (-64 px, -72 px from
+// lg, padded back), so at the top of the page the header's 88 % navy glass sits on the same navy
+// instead of the white body.
+// Left column (lg:col-span-6): the crimson glass eyebrow pill, the H1, the lead, the teal primary
+// action and the frosted secondary action, the in-person notarisation note, and the horizontal
+// glass assurance dock. Nothing here animates except the decorative crimson brushstroke between the
+// H1 and the lead (aria-hidden SVG, drawn once on load): the H1 text is the LCP element.
+// Right column (lg:col-span-6): the glass-tray loop video and the three glass cards
+// (hero-glass-stage.tsx). From lg the video frame is placed against the section's right edge; below
+// lg it follows the copy.
+// All copy is client-approved and rendered verbatim from src/content/en/home.ts.
 // Branding is "Telangana e-Notary" only: no business legal name or street address (owner rule).
 type Hero = HomeDictionary["hero"];
 
 /**
- * H1 size, fitted to the title in Fraunces 500 at -0.02em (measured in Chrome, 2026-12-24):
- * "Telangana legal paperwork –" is 10.65 em at display size, "at your doorstep." 7.5 em (7.55 em at
- * phone sizes, where the optical size runs wider). -0.035em made the display cut's letters touch.
- * - Below lg the phrase stays on one line (`whitespace-nowrap`), so the size is the line width over
- *   8 em: 36 px at 320 (3 lines), 41 px at 360, capped at 72 px on tablets (3 lines).
- * - From lg the first line fits the container: (container width) / 11 em, so two lines: 89 px at
- *   1024, capped at the `display` token's 104 px from 1190 px.
+ * H1 size, fitted to the title in Fraunces 500 at -0.025em. It was fitted to "at your doorstep."
+ * (7.55 em upright, plus the italic overhang); the phrase is now "at door step.", which is shorter,
+ * so every line still fits. The phrase never wraps (`whitespace-nowrap`).
+ * - Below lg the H1 runs the container width: (width) / 8.2 em, at most 72 px, so 3 lines.
+ * - From lg it fills its half of the container: (half width) / 8.4 em, so 3 lines again.
  */
 const H1_SIZE =
-  "text-[clamp(2.25rem,calc((100vw-2rem)/8),4.5rem)] md:text-[clamp(2.25rem,calc((100vw-3rem)/8),4.5rem)] lg:text-[clamp(3.5rem,calc((min(100vw,1200px)-3rem)/11),6.5rem)]";
+  "text-[clamp(2.125rem,calc((100vw-2rem)/8.2),4.5rem)] md:text-[clamp(2.125rem,calc((100vw-3rem)/8.2),4.5rem)] lg:text-[calc((min(100vw,1200px)-5.5rem)/16.8)]";
 
-/** Quiet second action: an underlined text link, 48 px tall. */
-const TEXT_LINK =
-  "group inline-flex min-h-12 items-center justify-center gap-2 font-semibold text-navy-900 underline decoration-navy-900/30 decoration-1 underline-offset-[6px] transition-colors hover:text-teal-800 hover:decoration-teal-700";
+const CTA_BASE = "group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 font-semibold no-underline transition-colors";
 
 /** Splits the title around its highlight phrase. A missing phrase renders the plain title. */
 export function splitTitle(title: string, highlight: string): readonly [string, string, string] {
@@ -44,18 +41,35 @@ export function splitTitle(title: string, highlight: string): readonly [string, 
   return [title.slice(0, at), highlight, title.slice(at + highlight.length)];
 }
 
-/** Hand-drawn signature stroke under the highlight phrase. Decorative; drawn on load in home.css. */
-function SignatureStroke() {
+/**
+ * Calligraphic Brand Crimson (#B91C1C) brushstroke under the highlight phrase. Decorative; drawn on
+ * load (home.css). It is a plain normal-flow block BETWEEN the H1 and the lead (never absolutely
+ * positioned, never inside the H1): the H1 ends on "at door step.", the stroke takes its own
+ * 14 px row 6 px below it, and the lead starts 18 px below the stroke (home.css `.hg-underline`).
+ * An absolutely positioned stroke inside the inline <em> used to drop onto the lead in Firefox,
+ * whose static position for an inline abspos box differs from Chrome's. In flow, the two cannot
+ * overlap in any engine. Keeping it out of the H1 also keeps the H1 a single LCP text block.
+ */
+function Underline() {
   return (
-    <svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true" focusable="false" className="hero-sign pointer-events-none absolute -bottom-[0.14em] left-[0.04em] h-[0.2em] w-[96%]">
+    <svg width="320" height="14" viewBox="0 0 320 14" preserveAspectRatio="none" aria-hidden="true" focusable="false" className="hg-underline pointer-events-none">
       <path
-        d="M3 13C40 9 78 7 118 8.5c34 1.3 62 4.6 96 3.4 27-1 52-4.4 83-7.4"
+        d="M4 10C50 6 100 4 150 5.2c40 1 78 3.6 118 3 18-.3 34-1.8 48-4"
         fill="none"
-        strokeWidth="3.2"
+        stroke="#b91c1c"
+        strokeWidth="4"
         strokeLinecap="round"
         pathLength={1}
-        className="stroke-teal-brand"
       />
+    </svg>
+  );
+}
+
+/** Small four-point star for the eyebrow pill (decorative). */
+function Star() {
+  return (
+    <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false" className="size-3 shrink-0 fill-white">
+      <path d="M6 0c.4 3.1 2.6 5.3 6 6-3.4.7-5.6 2.9-6 6-.4-3.1-2.6-5.3-6-6 3.4-.7 5.6-2.9 6-6Z" />
     </svg>
   );
 }
@@ -64,51 +78,64 @@ export function HomeHero({ hero }: { hero: Hero }) {
   const [before, highlight, after] = splitTitle(hero.title, hero.titleHighlight);
 
   return (
-    <section aria-labelledby="home-hero" className="hero overflow-clip bg-white">
-      <Container className="hero-first flex flex-col pt-10 pb-12 md:pt-16 md:pb-16 lg:pt-20">
-        <p className={`${EYEBROW} text-balance text-teal-700`}>{hero.eyebrow}</p>
+    <section aria-labelledby="home-hero" data-surface="dark" className="hero hg-bg relative isolate -mt-16 overflow-clip border-b border-white/10 lg:-mt-[72px]">
+      <Container className="grid gap-12 pt-24 pb-12 md:gap-14 md:pt-28 md:pb-16 lg:grid-cols-12 lg:items-center lg:gap-10 lg:pt-[8.5rem] lg:pb-20 xl:gap-14">
+        <div className="hg-copy lg:col-span-6">
+          {/* Below sm the pill is held to two balanced lines in any font, so the swap from the fallback
+              font to Geist never changes its height (no CLS). One line from sm. */}
+          <p className="inline-flex max-w-[17rem] items-center gap-2 rounded-lg border border-seal bg-seal/70 px-4 py-1.5 text-[11px] leading-snug font-semibold tracking-[0.06em] text-white uppercase text-balance shadow-[0_0_24px_rgb(185_28_28/0.35)] backdrop-blur-sm min-[25rem]:tracking-[0.12em] sm:max-w-full">
+            <Star />
+            {hero.eyebrow}
+          </p>
 
-        <h1 id="home-hero" className={`mt-5 ${H1_SIZE} leading-[1.02] font-medium tracking-[-0.02em] text-navy-900 lg:mt-6`}>
-          {before}
-          {highlight ? (
-            <span className="relative inline-block whitespace-nowrap text-teal-700">
-              {highlight}
-              <SignatureStroke />
-            </span>
-          ) : null}
-          {after}
-        </h1>
+          <h1 id="home-hero" className={`mt-6 ${H1_SIZE} leading-[1.06] font-medium tracking-[-0.025em] text-white`}>
+            {before}
+            {highlight ? <em className="pr-[0.08em] whitespace-nowrap text-seal-bright italic">{highlight}</em> : null}
+            {after}
+          </h1>
+          {highlight ? <Underline /> : null}
 
-        {/* From lg an asymmetric row under the headline: the lead on the left half, the actions and
-            the in-person note from column 8. Below lg one column. */}
-        <div className="mt-8 grid gap-8 md:mt-10 lg:mt-14 lg:grid-cols-12 lg:items-end lg:gap-10">
-          {/* 16 px below 480 px, so the H1 (not this paragraph) stays the LCP element on phones. */}
-          <p className="max-w-[34rem] text-body text-text-secondary sm:text-body-lg lg:col-span-6">{hero.subline}</p>
+          {/* 16 px below 480 px, so the H1 (not this paragraph) stays the LCP element on phones. With
+              the brushstroke, its 18 px bottom margin is the gap (no top margin here). */}
+          <p className={`${highlight ? "" : "mt-5 "}max-w-xl text-base leading-relaxed text-navy-100/90 sm:text-lg`}>{hero.subline}</p>
 
-          <div className="flex flex-col gap-4 lg:col-span-5 lg:col-start-8">
-            <div className="flex flex-col gap-2 min-[30rem]:flex-row min-[30rem]:items-center min-[30rem]:gap-6">
-              <Link href={hero.primaryCta.href} className={`${CTA_PRIMARY} btn-ink group whitespace-nowrap`}>
-                {hero.primaryCta.label}
-                <ArrowRightIcon className="size-5 transition-transform duration-300 motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1" />
-              </Link>
-              <Link href={hero.secondaryCta.href} className={TEXT_LINK}>
-                {hero.secondaryCta.label}
-              </Link>
-            </div>
-            {/* docs/05: the in-person rule sits right under the actions, above the fold on a 360 × 740 phone. */}
-            <p className="flex items-start gap-2 text-body text-text-secondary">
-              <InfoIcon className="mt-1 size-4 shrink-0 text-teal-700" />
-              <span className="text-balance">{hero.notarisationNote}</span>
-            </p>
+          <div className="mt-7 flex flex-col gap-3 min-[30rem]:flex-row min-[30rem]:flex-wrap">
+            <Link
+              href={hero.primaryCta.href}
+              className={`${CTA_BASE} bg-teal-700 text-white shadow-[0_0_28px_rgb(13_148_136/0.45)] hover:bg-teal-800 active:bg-teal-800`}
+            >
+              {hero.primaryCta.label}
+              <ArrowRightIcon className="size-5 transition-transform duration-300 motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1" />
+            </Link>
+            <Link href={hero.secondaryCta.href} className={`${CTA_BASE} border border-white/25 bg-white/[0.06] text-white backdrop-blur-md hover:bg-white/[0.12]`}>
+              {hero.secondaryCta.label}
+            </Link>
           </div>
+
+          {/* docs/05: the in-person rule sits right under the actions, above the fold on a 360 px phone. */}
+          <p className="mt-3 flex items-start gap-2 text-xs leading-normal text-navy-100/75 sm:text-[13px]">
+            <InfoIcon className="size-4 shrink-0 text-navy-100/75" />
+            <span>{hero.notarisationNote}</span>
+          </p>
+
+          {/* Horizontal glass assurance dock: icon left, two-line label right (the "\n" in each label;
+              `whitespace-pre` keeps exactly those two lines). Items size to their text. */}
+          <ul className="hg-dock duo-on-dark mt-8 flex flex-col gap-3 rounded-xl border border-white/15 bg-white/[0.05] px-4 py-3 backdrop-blur-md sm:flex-row sm:items-center sm:gap-0 sm:divide-x sm:divide-white/12">
+            {hero.assurances.map((item) => (
+              <li key={item.label} className="flex items-center gap-2.5 sm:flex-auto sm:px-3 sm:first:pl-0 sm:last:pr-0 lg:max-xl:gap-2 lg:max-xl:px-2">
+                <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-white/12 bg-white/[0.06] lg:max-xl:size-7">
+                  <HomeIcon name={item.icon} className="size-5" />
+                </span>
+                <span className="text-[13px] leading-snug font-medium whitespace-pre text-white lg:max-xl:text-xs">{item.label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="lg:col-span-6">
+          <HeroGlassStage hero={hero} />
         </div>
       </Container>
-
-      {/* The one object: the stamp-paper sheet with every other hero fact. Its top edge peeks into
-          the first screen (home.css `.hero-first`). */}
-      <div className="hero-stage sheet-track px-4 pt-6 pb-16 md:px-6 md:pb-24">
-        <HeroSheet hero={hero} control={<HeroStageControl labels={hero.lifecycle.motion} />} />
-      </div>
     </section>
   );
 }

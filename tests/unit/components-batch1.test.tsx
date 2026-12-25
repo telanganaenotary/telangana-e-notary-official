@@ -141,49 +141,60 @@ describe('compliance notes', () => {
 });
 
 describe('service components', () => {
+  const photo = { src: '/media/services/images/affidavit.webp', width: 2071, height: 1503 } as const;
+  const cardProps = {
+    serviceKey: 'affidavit',
+    title: 'Affidavit',
+    subLabel: 'Sworn statement',
+    pausedLabel: 'Paused',
+    ctaLabel: 'Browse affidavits',
+    photo,
+    photoAlt: 'An affidavit on stamp paper next to a passport',
+  } as const;
+
   it('ServiceCard is one link; paused services show a badge', () => {
-    const active = html(
-      <ServiceCard serviceKey="affidavit" title="Affidavit" subLabel="Sworn statement" isActive pausedLabel="Paused" ctaLabel="Start request" />,
-    );
+    const active = html(<ServiceCard {...cardProps} isActive />);
     expect(active.match(/<a /g)).toHaveLength(1);
     expect(active).toContain('href="/services/affidavit"');
     expect(active).not.toContain('Paused');
-    const paused = html(
-      <ServiceCard serviceKey="affidavit" title="Affidavit" subLabel="Sworn statement" isActive={false} pausedLabel="Paused" ctaLabel="Start request" />,
-    );
+    const paused = html(<ServiceCard {...cardProps} isActive={false} />);
     expect(paused).toContain('Paused');
+    expect(paused).toContain('grayscale');
     expect(paused.match(/<a /g)).toHaveLength(1);
   });
 
-  it('ServiceCard paper variant (home): paper surface and rings, H3 scale, quieter sub-label; default unchanged', () => {
-    const art = { src: '/media/services/affidavit.webp', width: 1600, height: 800 } as const;
-    const props = { serviceKey: 'affidavit', title: 'Affidavit', subLabel: 'Sworn statement', pausedLabel: 'Paused', ctaLabel: 'Request an affidavit', art } as const;
-    const plain = html(<ServiceCard {...props} isActive />);
-    expect(plain).not.toContain('bg-paper');
-    expect(plain).toContain('var(--color-surface)');
+  it('ServiceCard: glass surface, inset lazy photo with alt text, metadata pill and no icon tile', () => {
+    const plain = html(<ServiceCard {...cardProps} isActive tag={{ label: 'India & NRI Desk', tone: 'glass' }} />);
+    expect(plain).toMatch(/<article [^>]*class="glass-card-light /);
+    expect(plain).not.toContain('data-accent');
+    const img = plain.match(/<img[^>]*>/)?.[0] ?? '';
+    expect(img).toContain('src="/media/services/images/affidavit.webp"');
+    expect(img).toContain('width="2071" height="1503"');
+    expect(img).toContain('alt="An affidavit on stamp paper next to a passport"');
+    expect(img).toContain('loading="lazy"');
+    expect(img).toContain('decoding="async"');
+    expect(img).toContain('object-cover');
+    // The frame is nested inside the padding: no negative margins, 128 px (136 px from lg) high.
+    expect(plain).toMatch(/<div class="relative h-32 overflow-hidden rounded-lg border [^"]*lg:h-34">/);
+    expect(plain).not.toMatch(/-mx-|-mt-/);
+    expect(plain).toMatch(/class="[^"]*badge-glass[^"]*">India &amp; NRI Desk<\/span>/);
+    expect(plain).not.toContain('data-icon=');
     expect(plain).toContain('text-h3');
-    expect(plain).toContain('text-text-secondary');
+    // Secondary cue: the ActionLink recipe on a span, above a hairline.
+    expect(plain).toMatch(/<span class="[^"]*text-brand-teal-dark[^"]*">Browse affidavits<svg/);
+    expect(plain).toContain('border-t');
 
-    const paper = html(<ServiceCard {...props} isActive variant="paper" />);
-    expect(paper).toContain('bg-paper');
-    expect(paper).toContain('ring-paper');
-    expect(paper).toContain('0_0_0_4px_var(--color-paper)');
-    expect(paper).not.toContain('var(--color-surface)');
-    expect(paper).toContain('text-[clamp(1.25rem,1.1rem+0.6vw,1.5rem)]');
-    expect(paper).not.toContain('text-h3');
-    expect(paper).toMatch(/<p class="[^"]*text-text-muted[^"]*">Sworn statement<\/p>/);
-    expect(paper.match(/<a /g)).toHaveLength(1);
-    expect(paper).toContain('Request an affidavit');
-    // Unchanged on the paper card: edge-to-edge art with the 4 % zoom, teal hairline, crimson dot.
-    expect(paper).toContain('group-hover:scale-[1.04]');
-    expect(paper).toContain('bg-teal-brand');
-    expect(paper).toContain('bg-seal');
+    const featured = html(<ServiceCard {...cardProps} isActive featured tag={{ label: '₹10–₹1,000', tone: 'glass', figure: true }} />);
+    expect(featured).toContain('data-accent="crimson"');
+    expect(featured).toMatch(/class="[^"]*badge-glass[^"]*font-mono tabular-nums[^"]*">₹10–₹1,000<\/span>/);
+    // Primary cue: the solid teal-dark button recipe (white on #0F766E, 5.47:1), never #0D9488.
+    expect(featured).toMatch(/<span class="[^"]*bg-brand-teal-dark text-white[^"]*">Browse affidavits<svg/);
+    expect(featured).not.toMatch(/(^|\s)bg-brand-teal(\s|")/);
+    expect(featured.match(/<a /g)).toHaveLength(1);
 
-    const paused = html(<ServiceCard {...props} isActive={false} variant="paper" />);
-    expect(paused).toContain('Paused');
-    expect(paused.match(/<a /g)).toHaveLength(1);
+    const crimson = html(<ServiceCard {...cardProps} isActive tag={{ label: 'In-person only', tone: 'crimson' }} />);
+    expect(crimson).toMatch(/class="[^"]*badge-crimson[^"]*">In-person only<\/span>/);
   });
-
   it('ServiceHero has one H1 and a call-back link to #request', () => {
     const out = html(
       <ServiceHero

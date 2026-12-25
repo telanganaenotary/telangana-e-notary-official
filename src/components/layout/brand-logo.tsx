@@ -7,7 +7,9 @@
 // Decorative (aria-hidden): the header link carries the accessible name. Crimson appears only in the
 // seal (docs/11 D5/D6). Redrawing the logo later (for example in Fraunces) means replacing this file.
 
-export function BrandLogo({ className }: { className?: string }) {
+/** `tone="dark"` sets only the wordmark letters in white for navy surfaces (docs/11 A11); the seal,
+ * the teal bar and every proportion stay the same. */
+export function BrandLogo({ className, tone = "light" }: { className?: string; tone?: "light" | "dark" }) {
   return (
     <svg viewBox="4 4 630 192" aria-hidden="true" focusable="false" className={className}>
       <circle cx="100" cy="100" r="96" className="fill-seal" />
@@ -31,7 +33,7 @@ export function BrandLogo({ className }: { className?: string }) {
         <rect x="76" y="150.5" width="48" height="5" rx="2" />
         <rect x="70" y="157.5" width="60" height="5.5" rx="2" />
       </g>
-      <g className="fill-navy-900">
+      <g className={tone === "dark" ? "fill-white" : "fill-navy-900"}>
         <path d="M473.6 109h3.4q4.2 9 8 18.3l.8 2 3.1 7.7 2.4 5.8 1.3 3.4a13 13 0 0 0 4.4 5.8c6.1.4 6.1.4 9-1v-35l-6-3v-3l14.1-.2H526l2.1-.1c5.8 0 10.5 1.2 15 5q2.2 5.4 1 11.3a18 18 0 0 1-5 6c-2.7.7-2.7.7-5 1l4.7 6.2 1.3 1.7c7.7 10.1 7.7 10.1 14 12.1v3c-16 2-16 2-20.8-1.2-3.5-3.4-5.8-7.6-8.2-11.8l-2.3-2.8C521 138 521 138 521 136h-2l1 16 6 1v3h-52v-3l6-2-3-10-15 1-3 10 6 1v3h-19v-3l2.8-1.1c3.8-2.3 4.6-3.8 6.2-7.9l1.6-3.6 1.5-3.8 1.5-3.7 7.2-17.7 1.2-3c1.4-3.2 1.4-3.2 5.6-3.3m45.4 5v18c8-1 8-1 10-2.6a23 23 0 0 0 2-9.4c-1.3-3-2-4.5-5-6zm-51 10-2 4.8-1.1 2.7c-.9 2.5-.9 2.5-.9 5.5h11l-5-13z" />
         <path d="M387.6 110.6A29 29 0 0 1 400 127c.9 8 .1 14.6-4.5 21.2-4.6 5.5-9.2 9-16.5 9.8a30 30 0 0 1-22.4-6.2 25 25 0 0 1-7.6-17.5q0-11.7 8-20.3c8-6.5 21.3-7.6 30.6-3.4M366 118c-4 8-3.8 17.4-1.7 25.9q1.8 5.9 6.6 9.5c3.1.9 5 .6 8.1-.4a22 22 0 0 0 7.3-15.5c0-16.7 0-16.7-5.5-23-6.4-3.4-10.5-2-14.8 3.5m-74-8c15.4-2.5 15.4-2.5 21.2 1.5q5.8 6.1 10.3 13.4 3 4.2 6.4 8.2l3.1 3.9.1-9.9v-2.8l.1-2.7V119c-.2-2.1-.2-2.1-2.2-4.1l-5-2v-3h21v3l-3 1.3c-3 1.7-3 1.7-4 4.7l-.4 11.2-.2 8v5.4L339 157c-3.3.2-3.3.2-7 0-2-2-3.5-3.6-5-6l-2.9-3.8-1.5-2q-4.4-6-9.2-11.4l-3.6-4.4-1.6-1.8C307 126 307 126 306 124l-.1 11.8v3.4l-.1 3.3v3c.2 2.5.2 2.5 2.2 5.5 2.6 1.2 2.6 1.2 5 2v3h-21v-3l3-.9c3-1.1 3-1.1 4-3.1l.1-7.4v-14L299 116l-3-.7-3-1.3c-.9-2.1-.9-2.1-1-4" />
         <path d="M363 59h3l1.2 3 9.4 22.7.8 2.2c2.1 4.9 2.1 4.9 4.8 6l1.8.1v3h-21l1-3h4l-3-8h-11l-2 7 5 2v2h-51l1-3h4l.3-11.8.1-6v-3.8l.2-3.5c-.6-2.9-.6-2.9-3.1-4.7L306 62v-2h21l-1 3h-4l1 29h10c3-4 3-4 4-6.2l1-1.8h3v9c2.3-.6 2.3-.6 5-2a50 50 0 0 0 4.1-9l2.6-6.6 2.7-6.5 1.6-4.1c2.3-5.8 2.3-5.8 6-5.9m-4 11-4 11h9l-4-11z" />

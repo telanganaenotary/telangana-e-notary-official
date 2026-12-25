@@ -130,6 +130,7 @@ export type HomeIconName =
   | "enquiry"
   | "callback"
   | "payment"
+  | "card"
   | "handling"
   | "delivery"
   | "soft-copy"
@@ -176,25 +177,28 @@ export interface HomeDictionary {
     notarisationNote: string;
     primaryCta: NavLink;
     secondaryCta: NavLink;
+    /** `label` may hold one "\n": the hero dock sets each label on two lines (white-space: pre-line). */
     assurances: readonly { icon: HomeIconName; label: string }[];
     /**
-     * The stamp-paper sheet under the hero's first screen (hero-sheet.tsx). `steps` are real HTML
-     * text in the sheet's register; `art` strings are decorative only (aria-hidden).
+     * The hero's glass stage (hero-glass-stage.tsx, docs/11 A11). `label`, `steps` and `facts` are
+     * real HTML text on the glass cards; `art` strings are decorative (aria-hidden), except
+     * `illustration`, the visible caption under the tray.
      */
     lifecycle: {
+      /** Workflow card heading; it also names the ordered list of `steps`. */
       label: string;
-      caption: string;
       steps: readonly string[];
       facts: {
         /** The range itself is computed from src/data/stamp/denominations.ts (single source). */
-        stampPaper: { label: string; unit: string; note: string };
+        stampPaper: { label: string };
         nriDesk: { label: string; countries: readonly string[]; link: NavLink };
       };
       art: {
         sheetTitle: string;
         affidavitTitle: string;
         stampText: string;
-        refChip: string;
+        /** Visible caption under the hero tray's stamp-paper sample. */
+        illustration: string;
         /** Printed words on the illustrated stamp paper (docs/11 D8). Decorative SVG text. */
         stampPaper: { band: string; words: string };
         /** Service words for the stamp paper's guilloche microprint (decorative text). */
@@ -205,9 +209,15 @@ export interface HomeDictionary {
     };
   };
   services: {
+    /** Quiet eyebrow above the heading (uppercase in CSS). */
+    eyebrow: string;
     heading: string;
+    /** Italic crimson end of the heading, after `heading` and a space. */
+    headingHighlight: string;
     intro: string;
     viewAll: NavLink;
+    /** Summary bar under the featured cards. `{shown}` and `{total}` are core-service counts. */
+    summary: string;
     /** Visual CTA cue per home service card (not a separate link: the card title is the link). */
     ctas: Readonly<Record<ServiceKey, string>>;
   };
@@ -364,7 +374,19 @@ export interface LegalityDictionary {
 
 export interface ServicesStaticDictionary {
   index: { meta: PageMeta; title: string; intro: string };
-  services: Readonly<Record<ServiceKey, { subLabel: string; statutoryNote: string }>>;
+  services: Readonly<
+    Record<
+      ServiceKey,
+      {
+        subLabel: string;
+        statutoryNote: string;
+        /** Alt text for the service photo on the glass service cards (src/data/service-media.ts). */
+        photoAlt: string;
+        /** Metadata pill in the card's photo frame. May use `{min}` and `{max}` (formatted rupees). */
+        cardTag: string;
+      }
+    >
+  >;
   /** Template with `{centreId}`. Replaces the first sentence of the MeeSeva note for an authorised centre. */
   meesevaAuthorisedSentence: string;
   bciGate: {

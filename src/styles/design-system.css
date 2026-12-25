@@ -1,0 +1,95 @@
+/*
+ * Design system utilities (docs/02 §1.4). Values mirror src/styles/tokens.ts; the tokens themselves
+ * live in the @theme block of src/app/(site)/globals.css. Defined with @utility so they work with
+ * variants (md:glass-card-light, hover:badge-teal).
+ *
+ * Glass needs something behind it to blur: use glass-card-light on canvas-light (or a glow), and
+ * glass-card-dark on a navy surface marked data-surface="dark". Where backdrop-filter is missing, or
+ * the visitor asks for reduced transparency, the surface turns near-opaque so text contrast holds.
+ */
+
+/* ── Glass ──────────────────────────────────────────────────────────────────────────────────── */
+
+@utility glass-card-light {
+  background-color: var(--color-surface-glass-light);
+  -webkit-backdrop-filter: blur(var(--blur-glass-light)) saturate(140%);
+  backdrop-filter: blur(var(--blur-glass-light)) saturate(140%);
+  border: 1px solid rgb(255 255 255 / 0.9);
+  /* 1 px navy ring (the "ring" in the spec) layered under the two soft drop shadows. */
+  box-shadow: 0 0 0 1px var(--color-ring-glass-light), var(--shadow-glass-light);
+
+  /* Featured surface: a crisp 2 px crimson top edge (data-accent="crimson"). Nested here so it
+     always wins over the 1 px white border above, whatever order Tailwind emits utilities in. */
+  &[data-accent="crimson"] {
+    border-top: 2px solid var(--color-brand-crimson);
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background-color: rgb(255 255 255 / 0.94);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--color-white);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@utility glass-card-dark {
+  background-color: var(--color-surface-glass-dark);
+  -webkit-backdrop-filter: blur(var(--blur-glass-dark)) saturate(120%);
+  backdrop-filter: blur(var(--blur-glass-dark)) saturate(120%);
+  border: 1px solid var(--color-border-glass-dark);
+  box-shadow: var(--shadow-glass-dark);
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background-color: rgb(15 41 66 / 0.92);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--color-brand-navy);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ── Ambient glows (background-image only, so they stack on any bg-* colour) ────────────────── */
+
+@utility bg-glow-teal {
+  background-image: radial-gradient(circle at top right, rgb(13 148 136 / 0.08) 0%, transparent 60%);
+}
+
+@utility bg-glow-crimson {
+  background-image: radial-gradient(circle at bottom right, rgb(185 28 28 / 0.07) 0%, transparent 60%);
+}
+
+/* Architectural canvas: a 1 px navy grid at 3.5 % on a 48 px module. Pair with bg-canvas-light;
+   put the glows on their own layer (both utilities set background-image). */
+@utility bg-grid-architectural {
+  background-image:
+    linear-gradient(to right, rgb(15 41 66 / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(15 41 66 / 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Both glows on one element: teal top right, crimson bottom right. */
+@utility bg-glow-ambient {
+  background-image:
+    radial-gradient(circle at top right, rgb(13 148 136 / 0.08) 0%, transparent 60%),
+    radial-gradient(circle at bottom right, rgb(185 28 28 / 0.07) 0%, transparent 60%);
+}
+
+/* ── Badge tones (colour only; the Badge component adds the shape) ──────────────────────────── */
+
+/* Crimson #B91C1C on #FEF2F2: 5.93:1. */
+@utility badge-crimson {
+  @apply border border-brand-crimson-line/60 bg-brand-crimson-light text-brand-crimson;
+}
+
+/* Teal text uses teal-dark: #0F766E on #F0FDFA is 5.25:1 (#0D9488 would be 3.6:1). */
+@utility badge-teal {
+  @apply border border-brand-teal-line/60 bg-brand-teal-light text-brand-teal-dark;
+}
+
+/* Navy on white/70 over canvas-light: above 14:1. */
+@utility badge-glass {
+  @apply border border-white/90 bg-white/70 text-brand-navy backdrop-blur-md;
+}

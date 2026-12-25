@@ -34,6 +34,15 @@ const GLYPHS: Readonly<Record<Exclude<HomeIconName, "affidavit">, ReactNode>> = 
       <path className="duo-a" d="M10.5 15h11M13 17.5h2" />
     </>
   ),
+  // Payment card with a stripe: the Razorpay payment link (hero assurance dock).
+  card: (
+    <>
+      <rect className="duo-b" x="7" y="10" width="21" height="15" rx="3" />
+      <rect className="duo-l" x="4" y="7.5" width="24" height="17" rx="2.75" />
+      <path className="duo-l" d="M4 12.5h24" />
+      <path className="duo-a" d="M8 19.5h5M16 19.5h2.5" />
+    </>
+  ),
   // Folder with a check: the work is handled.
   handling: (
     <>

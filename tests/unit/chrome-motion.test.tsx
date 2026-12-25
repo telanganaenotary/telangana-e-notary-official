@@ -139,10 +139,25 @@ describe('global chrome', () => {
     expect(logo).toContain('fill-navy-900');
     expect(logo).toContain('fill-teal-700');
     expect(Buffer.byteLength(logo)).toBeLessThanOrEqual(6 * 1024);
-    // The header renders exactly this logo inside its home link.
+    // The dark glass header (docs/11 A11) renders the same artwork with only the wordmark in white.
+    const dark = html(<BrandLogo tone="dark" className="h-11 w-auto" />);
+    expect(dark).toBe(logo.replace('<g class="fill-navy-900">', '<g class="fill-white">'));
     const header = html(<Header dict={common.header} />);
-    expect(header).toContain(logo);
+    expect(header).toContain(dark);
     expect(header).not.toContain('<text');
+  });
+
+  it('header is dark navy glass on every page: 64 px, 72 px from lg, light nav and a 44 px icon menu (docs/11 A11)', () => {
+    const out = html(<Header dict={common.header} />);
+    expect(out).toMatch(/^<header data-surface="dark" class="site-header sticky top-0 z-40 border-b border-white\/10 bg-navy-950\/88 backdrop-blur-md">/);
+    expect(out).toContain('relative flex h-[63px] items-center justify-between gap-4 lg:h-[71px]');
+    for (const l of common.header.nav) {
+      expect(out).toMatch(new RegExp(`<a class="[^"]*text-navy-100 [^"]*hover:bg-white/10 hover:text-white focus-visible:outline-teal-300" href="${l.href}">${l.label}</a>`));
+    }
+    expect(out).toMatch(/<a class="[^"]*rounded-xl border border-teal-300\/30 bg-teal-700 [^"]*shadow-\[0_0_22px_rgb\(13_148_136\/0\.35\)\] [^"]*max-lg:hidden" href="\/services">Start a request<\/a>/);
+    expect(out).toMatch(new RegExp(`<button type="button" aria-expanded="(?:true|false)" aria-controls="[^"]+" aria-label="${common.header.menuLabel}" class="[^"]*size-11 [^"]*text-white`));
+    // No top non-affiliation strip on any page (product guardrail 1).
+    expect(out).not.toMatch(/role="note"/);
   });
 
   it('footer keeps every legal string, link and the email, with no legal name or street address', () => {

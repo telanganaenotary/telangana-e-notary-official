@@ -98,17 +98,58 @@ Brand is **locked**. This document turns it into tokens and rules that pass AA. 
 
 No dark mode in Phase 1. Remove the `prefers-color-scheme: dark` block from the starter CSS. Dark mode doubles the contrast QA, and the audience does not need it for a lead-gen site.
 
+The block above is the original token set. The live file adds the brand tokens in §1.4, and `--color-navy-950` is now `#081422` (= `brand-navy-dark`).
+
+### 1.4 Brand identity v2: colour roles, glass, utilities (2026-12-26)
+
+Supersedes the "Allowed use" column of §1.1 for crimson and teal. The previous build used teal for eyebrows, icon tiles and section accents. From now on Navy and Crimson carry structure and heritage, and teal is reserved for actions.
+
+| Role | Token (`--color-…`) | Hex | Use |
+|---|---|---|---|
+| Heritage Navy | `brand-navy-dark` | `#081422` | Deepest hero background |
+| | `brand-navy` | `#0F2942` | Primary text, structural headers, dark UI |
+| | `brand-navy-slate` | `#1E3A5F` | Secondary dark text, subtle borders |
+| | `brand-navy-muted` | `#334155` | Body text, description labels |
+| Legal Crimson | `brand-crimson` | `#B91C1C` | Seal, eyebrows on light surfaces, active and verified badges, caution tags |
+| | `brand-crimson-dark` | `#881337` | Deep velvet seal tone |
+| | `brand-crimson-light` / `brand-crimson-line` | `#FEF2F2` / `#FECACA` | Tinted chip background / chip border at 60 % |
+| Tactical Teal | `brand-teal` | `#0D9488` | Icons, glows, focus accents, large display text. **Never** a text colour or a background behind text (3.74:1 with white) |
+| | `brand-teal-dark` | `#0F766E` | Action fill (white label 5.47:1) and link text |
+| | `brand-teal-deep` | `#115E59` | Action hover and pressed (7.58:1) |
+| | `brand-teal-light` / `brand-teal-line` | `#F0FDFA` / `#99F6E4` | Success chips and hover tints / chip border at 60 % |
+| Neutrals | `canvas-light` | `#F4F6FA` | Cool off-white canvas for light sections (glass needs a non-white backdrop) |
+| | `surface-glass-light`, `border-glass-light`, `border-subtle-light` | `rgba(255,255,255,.72)`, `rgba(255,255,255,.85)`, `rgba(15,41,66,.06)` | Glass surfaces and hairlines |
+
+Rules:
+- Crimson on navy is 2.85:1, so on dark surfaces crimson is a fill behind white text (`ui.type.eyebrowOnDark`), never a text colour.
+- The requested "solid `#0D9488` button with white text" fails AA, so the primary action uses `brand-teal-dark` at rest and `brand-teal-deep` on hover. `brand-teal` stays the visible accent in glows, icons and the action glow shadow.
+- Legacy names (`navy-900`, `seal`, `teal-700`, `teal-800`, `teal-50`, `teal-brand`, `text`, `text-secondary`) hold the same values as the matching brand tokens, so existing components already share the palette.
+
+Utilities (`src/styles/design-system.css`, defined with `@utility` so variants work):
+
+| Utility | Spec |
+|---|---|
+| `glass-card-light` | `rgba(255,255,255,.72)`, `blur(16px) saturate(140%)`, 1 px `rgba(255,255,255,.9)` border, 1 px `rgba(15,41,66,.05)` ring, shadow `0 12px 32px -10px rgba(15,41,66,.08), 0 4px 12px -4px rgba(15,41,66,.04)` |
+| `glass-card-dark` | `rgba(15,41,66,.45)`, `blur(20px) saturate(120%)`, 1 px `rgba(255,255,255,.08)` border, shadow `0 20px 40px -12px rgba(0,0,0,.4)` |
+| `bg-glow-teal` / `bg-glow-crimson` / `bg-glow-ambient` | Radial glows at 8 % teal (top right) and 7 % crimson (bottom right); `ambient` layers both. Background-image only, so they stack on any `bg-*` colour |
+| `badge-crimson` / `badge-teal` / `badge-glass` | Colour only; `<Badge tone>` adds the shape. Teal badge text is `brand-teal-dark` (5.25:1) |
+
+Both glass utilities turn near-opaque when `backdrop-filter` is unsupported or the visitor sets `prefers-reduced-transparency: reduce`. Backdrop blur costs GPU time on entry-level Android phones: use it on a few cards per screen, not on long lists.
+
+TypeScript mirror: `src/styles/tokens.ts` exports the hex values (`brand`, `neutral`), the glass and glow specs, the font stacks and the shared class recipes (`ui.type`, `ui.badge`, `ui.button`, `ui.surface`). `tests/unit/design-tokens.test.ts` fails if a hex drifts from `globals.css` or a recipe's text pair drops below 4.5:1.
+
 ## 2. Typography
 
 | Role | Family | Weights | Loading |
 |---|---|---|---|
 | Display / headings / text inside SVG art | **Fraunces** (variable; replaced Noto Serif on 2026-12-24, docs/plans/HOME-REDESIGN-2026-12.md) | `wght` + `opsz` axes; H1/H2 at 500, H3 at 600. SOFT and WONK stay at 0 (not requested) | `next/font/google`, `subsets: ['latin']`, `axes: ['opsz']`, `display: 'swap'`, variable `--font-fraunces`, `preload: true` |
-| Body / UI / forms | **Geist** (variable; replaced Noto Sans on 2026-12-24) | Full weight axis; design uses 400, 500, 600 | `next/font/google`, `subsets: ['latin']`, `display: 'swap'`, variable `--font-geist`, `preload: true` |
+| Body / UI / forms | **Plus Jakarta Sans** (variable; replaced Geist on 2026-12-26, §1.4) | Full weight axis; design uses 400, 500, 600 | `next/font/google`, `subsets: ['latin']`, `display: 'swap'`, variable `--font-jakarta`, `preload: true`. Fallback chain: Inter, system UI |
+| Figures: stamp duty, fees, face values, badge metrics | **JetBrains Mono** (variable, added 2026-12-26) | Full weight axis; used with `tabular-nums` (`ui.type.figure`) | `next/font/google`, `subsets: ['latin']`, variable `--font-jetbrains-mono`, **`preload: false`** (outside the preload budget; fetched when a page renders `font-mono`). Fallback chain: SFMono-Regular, Menlo, Consolas |
 | Phase 2 Telugu | **Noto Serif Telugu / Noto Sans Telugu** | 400, 600 | Loaded only under `/te`, as the Telugu faces in the same fallback chains |
 
-Only the `latin` subset of each family is preloaded: 2 WOFF2 files, 94.2 KB in total (Fraunces 65.6 KB + Geist 28.6 KB), within the docs/06 §6 font budget (≤ 120 KB, asserted per page by `scripts/check-budgets.mjs`). `latin-ext` (which holds ₹ U+20B9 in both families) and the other subsets are not preloaded; the browser fetches them on demand through `unicode-range` when a page contains those characters. `next/font/google` accepts only discrete weights or the whole variable axis, not a range such as `600 800`, so each family loads its full axis. Source of truth: `src/app/fonts.ts`.
+Only the `latin` subset of the two preloaded families is preloaded: 2 WOFF2 files, 92.2 KB in total (Fraunces 65.6 KB + Plus Jakarta Sans 26.6 KB, measured 2026-12-26), within the docs/06 §6 font budget (≤ 120 KB, asserted per page by `scripts/check-budgets.mjs`). JetBrains Mono is never preloaded. `latin-ext` (which holds ₹ U+20B9) and the other subsets are not preloaded; the browser fetches them on demand through `unicode-range` when a page contains those characters. `next/font/google` accepts only discrete weights or the whole variable axis, not a range such as `600 800`, so each family loads its full axis. Source of truth: `src/app/fonts.ts`.
 
-Fraunces is a high-contrast "old style" display serif whose optical-size axis sharpens the contrast as the size grows, so the large headings read modern and editorial; Geist is a crisp grotesk for UI and running text. Neither covers Telugu, so Phase 2 adds the Noto Telugu families. Both fonts are OFL and self-hosted by `next/font`, which keeps the CSP `font-src 'self'`.
+Fraunces is a high-contrast "old style" display serif whose optical-size axis sharpens the contrast as the size grows, so the large headings read with heritage and authority; Plus Jakarta Sans is an open geometric sans for UI and running text; JetBrains Mono gives fees and face values fixed-width digits. None covers Telugu, so Phase 2 adds the Noto Telugu families. All three are OFL and self-hosted by `next/font`, which keeps the CSP `font-src 'self'`.
 
 Fluid scale (rem at a 16 px root; body never below 16 px, because many users have low-end screens):
 
@@ -123,7 +164,7 @@ Fluid scale (rem at a 16 px root; body never below 16 px, because many users hav
 | `small` | `0.875rem` | 1.5 | Hints, non-affiliation strip (minimum size) |
 
 Rules: one H1 per page. Headings never skip a level.
-- Serif (Fraunces) is for headings of 20 px and up. Smaller headings and labels use Geist semibold.
+- Serif (Fraunces) is for headings of 20 px and up. Smaller headings and labels use Plus Jakarta Sans semibold.
 - Labels above headings (eyebrows), footer column headings and fact labels use one style: `EYEBROW` (12 px, semibold, uppercase, `tracking-widest`), teal-700 on light surfaces and teal-300 on navy.
 - Spacing: 16 px between a heading and its first paragraph (`gap-4`) on interior pages.
 - Tracking lives in the `h1`/`h2` tokens (`--text-*--letter-spacing`), so components don't add their own. Line length 60–75 characters (`max-w-prose`).
@@ -196,7 +237,8 @@ Department header, a service list, and per-service checklist cards. Each documen
 
 | Component | Key rules |
 |---|---|
-| **Button** | Variants: `primary` (teal-700 bg / white; hover teal-800), `secondary` (white bg, navy text, `border-control`), `on-dark` (transparent, teal-300 border/text). Min height 48 px, min width 44 px, `font-sans 600`. Loading state keeps the label and adds `aria-busy="true"` plus a spinner with `aria-hidden`. **Never `disabled` for validation**: submit stays enabled and validation shows an error summary |
+| **Button** | Variants: `primary` (brand-teal-dark bg / white, action glow; hover brand-teal-deep), `secondary` (white bg, navy text, `border-control`), `on-dark` (transparent, teal-300 border/text), `link` (semibold teal-dark text, underline on hover, icon gap 4 px, 44 px hit area), `search` (compact teal-dark, navy on hover, navy-dark pressed). Classes come from `ui.button` in `src/styles/tokens.ts`. Min height 48 px, min width 44 px, `font-sans 600`. Loading state keeps the label and adds `aria-busy="true"` plus a spinner with `aria-hidden`. **Never `disabled` for validation**: submit stays enabled and validation shows an error summary |
+| **Badge** | Tones: `neutral`, `notice`, `crimson` (active, verified), `teal` (success), `glass` (on canvas or imagery). 14 px minimum; the text carries the meaning |
 | **Field** | Label above the input (never placeholder-only). Hint text uses `aria-describedby`. Error text has an icon and text, `aria-invalid="true"`, and `#B42318`. Input height 48 px, border `#64748B` 1 px, radius 6 px, 16 px font (prevents iOS zoom) |
 | **PhoneField** | Country `<select>` (default `IN +91`; top: IN, AE, US, GB, SA, QA, KW, OM, AU, CA, SG), then a national-number input with `inputmode="tel"` and `autocomplete="tel-national"`. Live formatting with libphonenumber `AsYouType`. Stored as E.164. The error message names the expected format for the chosen country |
 | **Radio / Checkbox** | Native inputs, styled. 24 px control inside a 44 px hit area. Grouped in `<fieldset><legend>` |

@@ -160,7 +160,7 @@ export function MeridianScene({
     <svg viewBox="0 0 480 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" className={SCENE}>
       <defs>
         <linearGradient id="scene-nri-bg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#0A1C2E" />
+          <stop offset="0" stopColor="#081422" />
           <stop offset="1" stopColor="#173A5E" />
         </linearGradient>
         <radialGradient id="scene-nri-glow" cx="0.74" cy="0.5" r="0.5">
