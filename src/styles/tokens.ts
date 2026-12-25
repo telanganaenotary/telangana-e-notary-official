@@ -37,6 +37,14 @@ export const neutral = {
   borderSubtleLight: "rgb(15 41 66 / 0.06)",
   surfaceGlassDark: "rgb(15 41 66 / 0.45)",
   borderGlassDark: "rgb(255 255 255 / 0.08)",
+  /** Headings on the deep navy bands (16.3:1 on navyDark). */
+  inkOnDark: "#eaf1ff",
+  /** Body copy on the deep navy bands (8.0:1 on navyDark). */
+  slateOnDark: "#a8b6c8",
+  /** The "You" role pill text on its brand-teal/15 tint over navyDark (9.1:1). */
+  tealOnDark: "#7bd7bd",
+  /** Italic display tails on the deep navy cards (6.7:1 on navyDark). Never body copy, never on light. */
+  crimsonOnDark: "#f87171",
 } as const;
 
 /** Glass specification. The CSS utilities in src/styles/design-system.css implement these values. */
@@ -64,6 +72,9 @@ export const glow = {
 
 /** Architectural grid on canvas-light (the bg-grid-architectural utility): 1 px lines, 48 px module. */
 export const grid = { line: "rgb(15 41 66 / 0.035)", size: "48px" } as const;
+
+/** Blueprint grid on the deep navy bands (the bg-grid-architectural-dark utility): same module. */
+export const gridDark = { line: "rgb(234 241 255 / 0.035)", size: "48px" } as const;
 
 /** Font stacks. The first entry is the next/font CSS variable set on <html> (src/app/fonts.ts). */
 export const fonts = {

@@ -23,6 +23,10 @@
   &[data-accent="crimson"] {
     border-top: 2px solid var(--color-brand-crimson);
   }
+  /* Guidance surface: the same 2 px top edge in Deep Navy (data-accent="navy"). */
+  &[data-accent="navy"] {
+    border-top: 2px solid var(--color-brand-navy);
+  }
 
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     background-color: rgb(255 255 255 / 0.94);
@@ -70,6 +74,15 @@
   background-size: 48px 48px;
 }
 
+/* Blueprint canvas for the deep navy bands: the same 48 px module in pale ink at 3.5 %. Pair with
+   bg-brand-navy-dark; glows go on their own layer. */
+@utility bg-grid-architectural-dark {
+  background-image:
+    linear-gradient(to right, rgb(234 241 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(234 241 255 / 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
 /* Both glows on one element: teal top right, crimson bottom right. */
 @utility bg-glow-ambient {
   background-image:
@@ -92,4 +105,142 @@
 /* Navy on white/70 over canvas-light: above 14:1. */
 @utility badge-glass {
   @apply border border-white/90 bg-white/70 text-brand-navy backdrop-blur-md;
+}
+
+/* ── Seam fades for glow layers at a section edge ──────────────────────────────────────────── */
+/* A glow layer that sits at the edge of a section fades out over its last 10 rem, so the edge
+   meets a plain canvas colour instead of a tinted one. */
+@utility seam-fade-t {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 10rem);
+  mask-image: linear-gradient(to bottom, transparent, #000 10rem);
+}
+@utility seam-fade-y {
+  -webkit-mask-image: linear-gradient(transparent, #000 10rem, #000 calc(100% - 10rem), transparent);
+  mask-image: linear-gradient(transparent, #000 10rem, #000 calc(100% - 10rem), transparent);
+}
+
+/* ── Section transition: the one approved joint (src/components/ui/section-transition.tsx) ───── */
+/*
+ * PERMANENT SITEWIDE RULE (locked 2026-12; do not add variants without owner sign-off).
+ * There is exactly one transition: the Light (#F4F6FA) -> Dark (#081422) "reeded veil".
+ * - RULE: Always place <SectionTransition /> above ANY dark-background (#081422) section that is
+ *   preceded by a light (#F4F6FA) section: the home page's "How it works" and "All 9 Services" 3D
+ *   capsule strip, and dark sections on internal pages. The dark section drops its top border.
+ * - EXCLUSION: NEVER place it above the global Footer or on a Dark -> Light section exit. Those
+ *   edges stay clean, direct edges.
+ * Retired for good: glass-horizon, prism-slant, folio-curtain, feathered-horizon and their
+ * keyframes. Do not restore them.
+ *
+ * Decorative only: aria-hidden, no pointer events, clipped sideways (overflow-x: clip, never
+ * hidden), so it cannot add a horizontal scrollbar. Colours are the tokens: var() for the two
+ * canvases, their color-mix() blends (custom properties, so the compiled CSS holds each mix once),
+ * and the token RGB values for alpha tints, as in the glows above. The height is whole pixels
+ * (round()), so no edge lands on a sub-pixel and leaves a hairline.
+ */
+@layer components {
+  .st {
+    --st-light: var(--color-canvas-light);
+    --st-dark: var(--color-brand-navy-dark);
+    --st-from: var(--st-light);
+    --st-to: var(--st-dark);
+    /* Smoothstep stops between the two ends, and the mid tone for the veil's grid lines: it reads
+       as the navy line on canvas and as the ink line on navy. */
+    --st-mid: color-mix(in oklab, var(--st-from), var(--st-to));
+    --st-6: color-mix(in oklab, var(--st-to) 6%, var(--st-from));
+    --st-22: color-mix(in oklab, var(--st-to) 22%, var(--st-from));
+    --st-78: color-mix(in oklab, var(--st-to) 78%, var(--st-from));
+    --st-94: color-mix(in oklab, var(--st-to) 94%, var(--st-from));
+    --st-line: color-mix(in srgb, var(--st-mid) 7%, transparent);
+    position: relative;
+    z-index: 1;
+    display: block;
+    overflow-x: clip;
+    view-timeline: --st block;
+  }
+  .st > span {
+    position: absolute;
+    display: block;
+  }
+
+  /* Reeded veil: a compact band, 40 px at 360, 54 px at 1024, 64 px from 1440. */
+  /* The band overlaps both neighbours by 1 px (each end is that neighbour's colour), so a fractional
+     section height never leaves a hairline of the page background at a seam. */
+  .st-veil {
+    margin-block: -1px;
+    height: clamp(2.5rem, 1.75rem + 2.5vw, 4rem);
+    height: round(clamp(2.5rem, 1.75rem + 2.5vw, 4rem), 1px);
+    /* The grid's vertical lines over a smoothstep blend, so neither end has a seam. */
+    background:
+      linear-gradient(to right, var(--st-line) 1px, transparent 1px) 0 0 / 48px 100%,
+      linear-gradient(var(--st-from), var(--st-6) 15%, var(--st-22) 30%, var(--st-mid) 50%, var(--st-78) 70%, var(--st-94) 85%, var(--st-to));
+  }
+
+  /* Fluted glass: wide, calm 32 px panes. Each pane has a 6 % specular edge that softens across the
+     pane and a 2 % shadow groove before the next edge, so the ribs read as optical glass, never as
+     stripes (no moire). Over them, a soft teal refraction on the left and a crimson one on the
+     right, and a diagonal sheen. Masked to nothing at both edges (35 % to 65 % fully shown), so the
+     ribs dissolve into the canvas above and the navy below instead of starting like blinds. */
+  .st-veil-flutes {
+    inset: 0;
+    background:
+      radial-gradient(38% 120% at 10% 55%, rgb(13 148 136 / 0.12), transparent 70%),
+      radial-gradient(42% 130% at 90% 45%, rgb(185 28 28 / 0.12), transparent 70%),
+      repeating-linear-gradient(
+        90deg,
+        rgb(255 255 255 / 0.06) 0 1px,
+        rgb(255 255 255 / 0.02) 4px,
+        transparent 14px,
+        rgb(8 20 34 / 0.02) 22px,
+        rgb(8 20 34 / 0.02) 29px,
+        rgb(255 255 255 / 0.04) 32px
+      );
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 35%, #000 65%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 35%, #000 65%, transparent 100%);
+  }
+  .st-veil-flutes::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 45%;
+    background: linear-gradient(105deg, transparent 20%, rgb(255 255 255 / 0.07) 48%, rgb(255 255 255 / 0.02) 56%, transparent 80%);
+    translate: 120% 0;
+  }
+
+  /* Frosted glass only where it is cheap (mouse and trackpad screens), as for the other glass. */
+  @media (hover: hover) and (pointer: fine) {
+    .st-veil-flutes {
+      -webkit-backdrop-filter: blur(8px) saturate(140%);
+      backdrop-filter: blur(8px) saturate(140%);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .st-veil-flutes {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+  @media print, (forced-colors: active) {
+    .st {
+      display: none;
+    }
+  }
+}
+
+/* Scroll motion: transform and translate only, on the band's own view timeline. */
+@keyframes st-sheen {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 222% 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .st-veil-flutes::after {
+      animation: st-sheen linear both;
+      animation-timeline: --st;
+      animation-range: cover 0% cover 100%;
+    }
+  }
 }

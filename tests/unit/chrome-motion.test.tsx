@@ -189,7 +189,9 @@ describe('global chrome', () => {
       ...f.documents.links.map((l) => l.label),
       ...f.legal.links.map((l) => l.label),
     ];
-    for (const s of strings) expect(out).toContain(s);
+    // The time range of the support hours sits in its own mono span, so that line is checked as plain text.
+    const plain = out.replace(/<[^>]*>/g, '');
+    for (const s of strings) expect(s === f.hoursValue ? plain : out).toContain(s);
     expect(out).toContain(`href="mailto:${SITE.email.support}"`);
     expect(out).toContain('data-surface="dark"');
     // Business positioning amendment (docs/11): the chrome never names the legal entity or the street.

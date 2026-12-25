@@ -15,13 +15,18 @@ export interface HomePhoto {
   height: number;
 }
 
-export type HomePhotoSlot = "deskSigning" | "nriConsultation" | "documentDispatch";
+export type HomePhotoSlot = "deskSigning" | "nriConsultation";
 
 export const HOME_PHOTOS: Readonly<Record<HomePhotoSlot, HomePhoto | null>> = {
   // { src: "/media/legal-desk-signing.webp", width: 1600, height: 900 }
   deskSigning: null,
   // { src: "/media/nri-remote-consultation.webp", width: 1600, height: 900 }
   nriConsultation: null,
-  // { src: "/media/document-dispatch-pack.webp", width: 1600, height: 900 }
-  documentDispatch: null,
 };
+
+/**
+ * Document library reel (the left card of the library and MeeSeva section): three short muted
+ * clips of a legal desk, played in this order and looped (vv1 -> vv2 -> vv3 -> vv1) by the
+ * DocumentReelPlayer island. Served as-is from public/video/ (about 240 KB each, no re-encoding).
+ */
+export const DOCUMENT_REEL = ["/video/vv1.mp4", "/video/vv2.mp4", "/video/vv3.mp4"] as const;

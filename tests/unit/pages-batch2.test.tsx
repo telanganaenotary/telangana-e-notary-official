@@ -68,7 +68,7 @@ describe('home (T9.22 to T9.24, docs/11 Amendment A2)', () => {
 
   it('features 4 services in fixed order, each with its own cue, then links to all 9 on /services', () => {
     const desk = out.slice(out.indexOf('id="home-services"'), out.indexOf('id="home-how"'));
-    expect(count(out, '<article')).toBe(HOME_FEATURED_SERVICES.length + 2); // 4 featured cards + 2 audience cards
+    expect(count(out, '<article')).toBe(HOME_FEATURED_SERVICES.length + 2 + 2); // 4 featured cards + 2 audience cards + 2 library cards
     expect(HOME_FEATURED_SERVICES).toEqual(SERVICE_KEYS.slice(0, 4));
     const positions = HOME_FEATURED_SERVICES.map((key) => desk.indexOf(`href="/services/${key}"`));
     expect(positions.every((p) => p > 0)).toBe(true);
@@ -89,7 +89,8 @@ describe('home (T9.22 to T9.24, docs/11 Amendment A2)', () => {
   it('lays the section out as the Stitch spec: canvas, grid, glow, 5 + 7 columns and glass surfaces', () => {
     const start = out.indexOf('<section aria-labelledby="home-services"');
     const section = out.slice(start, out.indexOf('</section>', start));
-    expect(section.slice(0, section.indexOf('>'))).toMatch(/bg-canvas-light bg-grid-architectural/);
+    expect(section.slice(0, section.indexOf('>'))).toContain('bg-canvas-light');
+    expect(section).toContain('class="seam-fade-t pointer-events-none absolute inset-0 -z-10 bg-grid-architectural"');
     expect(section).toContain('lg:grid-cols-12');
     expect(section).toContain('lg:col-span-5');
     expect(section).toContain('lg:col-span-7');
@@ -114,7 +115,11 @@ describe('home (T9.22 to T9.24, docs/11 Amendment A2)', () => {
     const heroStart = visible.indexOf('<section aria-labelledby="home-hero"');
     const heroEnd = visible.indexOf('</section>', heroStart);
     const heroHtml = visible.slice(heroStart, heroEnd);
-    const rest = visible.slice(0, heroStart) + visible.slice(heroEnd);
+    // One exception (owner request 2026-12, FAQ glass redesign): the FAQ panels carry a decorative,
+    // aria-hidden "01"-"06" mono index. It is exempted by its exact markup, so no other serial passes.
+    const faqIndex = /<span aria-hidden="true" class="faq-index font-mono text-small tabular-nums">0[1-6]<\/span>/g;
+    expect(count(visible, faqIndex)).toBe(6);
+    const rest = (visible.slice(0, heroStart) + visible.slice(heroEnd)).replace(faqIndex, '');
     expect(rest).not.toMatch(/>\s*0[1-9]\s*</);
     expect(rest).not.toMatch(/>\s*[1-5]\s*<\/span>/);
     // The hero carries no serials either: the workflow nodes carry no numbers, and the glass cards
@@ -167,14 +172,15 @@ describe('home (T9.22 to T9.24, docs/11 Amendment A2)', () => {
   it('renders photos when present, otherwise the SVG scenes, without layout shift', () => {
     const photos = Object.values(HOME_PHOTOS).filter(Boolean).length;
     expect(count(out, 'data-media="photo"')).toBe(photos);
-    expect(count(out, 'data-media="scene"')).toBe(3 - photos);
+    expect(count(out, 'data-media="scene"')).toBe(Object.keys(HOME_PHOTOS).length - photos); // the library card shows the reel instead
     // Editorial photos only. The hero's stamp-paper sample is a decorative image (alt="") above the fold.
     // Service-card art is decorative too (the card title names the service): alt="", sized. SVG art
     // (7–10 KB) loads eagerly at low priority so no box is empty while scrolling; raster art is lazy
     // with an 800 px phone copy (PAGE_PLAN-09 I1).
     const imgs = out.match(/<img[^>]*>/g) ?? [];
     // Service photos (src/data/service-media.ts): the 4 featured cards, lazy, async, sized, real alt.
-    const cardPhotos = imgs.filter((tag) => tag.includes('src="/media/services/'));
+    // The "All 9 services" strip reuses the same files as 64 px decorative medallions (alt=""); only the cards carry real alt text.
+    const cardPhotos = imgs.filter((tag) => tag.includes('src="/media/services/') && !tag.includes('alt=""'));
     expect(cardPhotos.map((tag) => /src="([^"]+)"/.exec(tag)?.[1])).toEqual(HOME_FEATURED_SERVICES.map((key) => SERVICE_PHOTOS[key].src));
     for (const [i, tag] of cardPhotos.entries()) {
       const key = HOME_FEATURED_SERVICES[i] ?? 'affidavit';
@@ -186,7 +192,8 @@ describe('home (T9.22 to T9.24, docs/11 Amendment A2)', () => {
     const editorial = imgs.filter((tag) => !tag.includes('src="/stamp-paper-sample-840.webp"') && !tag.includes('src="/media/services/'));
     // The hero's glass tray is a decorative loop video now (docs/11 A11), not the stamp-paper image.
     expect(count(out, 'src="/stamp-paper-sample-840.webp"')).toBe(0);
-    expect(count(out, '<video ')).toBe(1);
+    // One hero loop video, plus the document reel's two stacked <video> slots (double buffer).
+    expect(count(out, '<video ')).toBe(1 + 2);
     expect(count(out, 'src="/stamp-paper-sample.webp"')).toBe(0);
     for (const tag of editorial) {
       expect(tag).toMatch(/alt="[^"]+"/);
@@ -200,11 +207,15 @@ describe('home (T9.22 to T9.24, docs/11 Amendment A2)', () => {
     expect(svgs.length).toBeGreaterThan(40);
     for (const tag of svgs) expect(tag).toContain('aria-hidden="true"');
     for (const tag of out.match(/<(?:a|button|input)\b[^>]*>/g) ?? []) expect(tag).not.toMatch(/\b(?:bg|text|border)-seal\b/);
-    // Crimson text exists only as the seal-bright token (#DC2626, large-text AA) on the navy hero
-    // H1 (docs/11 A11).
+    // Crimson text exists only as the seal-bright token (#DC2626, large-text AA) on the two navy
+    // headings: the hero H1 phrase (docs/11 A11) and the How it works H2 tail (2026-12-24).
     expect(out).not.toMatch(/\btext-seal(?!-bright)\b/);
-    const heroEnd = out.indexOf('</section>', out.indexOf('<section aria-labelledby="home-hero"'));
-    expect(out.slice(heroEnd)).not.toMatch(/\btext-seal-bright\b/);
+    const crimsonText = [...out.matchAll(/<(\w+) [^>]*class="[^"]*\btext-seal-bright\b[^"]*"[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => (m[2] ?? '').replace(/<svg[\s\S]*?<\/svg>/g, ''));
+    expect(crimsonText).toEqual([esc(home.hero.titleHighlight), esc(home.howItWorks.headingHighlight)]);
+    const howStart = out.indexOf('<section aria-labelledby="home-how"');
+    const crimsonAt = [...out.matchAll(/\btext-seal-bright\b/g)].map((m) => m.index ?? 0);
+    expect(crimsonAt.filter((i) => i > howStart)).toHaveLength(1);
+    expect(out.slice(out.indexOf('</h2>', howStart))).not.toMatch(/\btext-seal-bright\b/);
   });
 
   it('carries no trust-facts block, no disclaimer block, no legal name and no street address (docs/11 positioning note)', () => {

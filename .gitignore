@@ -48,3 +48,8 @@ next-env.d.ts
 # UI review screenshots (docs/plans)
 /docs/plans/screens/
 
+
+# scratch files
+.tmp-*/
+.tmp-*.log
+.tmp-*.cjs

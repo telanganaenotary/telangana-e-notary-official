@@ -210,6 +210,15 @@ Breakpoints: `sm 480` · `md 768` · `lg 1024` · `xl 1280`. Container `max-w-[1
 7. **FAQ** (5 items, static).
 8. **Disclaimer block** (static, docs/05 §2.1).
 
+#### 4.2.1 Section joints: one approved transition (permanent sitewide rule, locked 2026-12)
+
+There is exactly one section transition: `<SectionTransition />` (`src/components/ui/section-transition.tsx`, CSS in `src/styles/design-system.css`), the Light (`#F4F6FA`) to Dark (`#081422`) "reeded veil". It is a Server Component with pure CSS and no client JS. It has no variants and no props except `className`.
+
+- **Rule: always use it** above ANY dark-background (`#081422`) section that is preceded by a light (`#F4F6FA`) section. On the home page that is "How it works" and the "All 9 Services" 3D capsule strip. On internal pages it is any dark section that follows a light one. The dark section below has no top border and a trimmed top padding, because the veil's dark half supplies that space.
+- **Exclusion: never use it** above the global Footer or on a Dark to Light section exit.
+- Every other joint is a clean, direct edge: a plain full-width colour change with balanced section padding. No band, no fade strip, no corner notch, no sub-pixel gap line.
+- Retired for good: `glass-horizon`, `prism-slant`, `folio-curtain`, `feathered-horizon`. Do not restore them or add a new variant without owner sign-off. `tests/unit/home-hero.test.tsx` ("section transition: one locked Light -> Dark reeded veil") fails if any returns.
+
 ### 4.3 Service page `/services/[slug]`
 
 ```text

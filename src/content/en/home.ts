@@ -123,6 +123,8 @@ export const home = {
     eyebrow: "How it works",
     // Not "doorstep": the hero H1 already says it (docs/11 A9).
     heading: "From online enquiry to your door",
+    // The closing words of `heading`, set in italic crimson on the home page (process-flow.tsx).
+    headingHighlight: "to your door",
     intro:
       "You know the scope and the price before you pay. When a document needs notarisation, you sign in person before a Notary appointed under the Notaries Act, 1952, at a place and time we confirm with you.",
     steps: [
@@ -180,6 +182,14 @@ export const home = {
       },
       document: { title: "AFFIDAVIT", stamp: "CHECKED" },
       dispatch: { label: "HARD COPY", carrier: "Speed Post \u00b7 Courier", softCopy: "Soft copy \u00b7 email or WhatsApp" },
+      // Micro-labels in the corner of each glass sleeve, in step order (owner redesign 2026-12-24).
+      captions: [
+        "Step 01 \u00b7 Enquiry",
+        "Step 02 \u00b7 Callback",
+        "Step 03 \u00b7 Fee memo",
+        "Step 04 \u00b7 Draft & seal",
+        "Step 05 \u00b7 Dispatch",
+      ],
     },
   },
 
@@ -188,6 +198,7 @@ export const home = {
     professionals: {
       eyebrow: "Hyderabad & across Telangana",
       heading: "Built for busy workdays. Skip the office queue.",
+      headingHighlight: "Skip the office queue.",
       body: "Tell us what you need between meetings. Our team calls you back, prepares the papers and sends them to you.",
       points: [
         "A short online enquiry, with no uploads",
@@ -196,10 +207,12 @@ export const home = {
       ],
       cta: { label: "Start a request", href: "/services" },
       photoAlt: "A professional signing a document at a desk",
+      stageBadges: { callback: "Call-back ready", delivery: "Speed Post \u00b7 Doorstep" },
     },
     nri: {
       eyebrow: "NRIs living abroad",
       heading: "Telangana documentation without travelling to India",
+      headingHighlight: "without travelling to India",
       body: "We call you on WhatsApp at a time that suits your time zone, prepare the papers here and guide you on signing before an Indian consular officer or a foreign notary.",
       points: [
         "WhatsApp call-back in your time zone",
@@ -210,12 +223,35 @@ export const home = {
       cta: { label: "Explore NRI services", href: "/nri-services" },
       photoAlt: "A person abroad on a video call about their documents",
       // The three named cities are examples. The chip and the unnamed dots show the service is worldwide.
-      sceneLabels: { origin: "Hyderabad \u00b7 IST", worldwide: "Worldwide", cities: ["New York", "London", "Dubai"] },
+      sceneLabels: { origin: "Hyderabad", zone: "IST", worldwide: "Worldwide", cities: ["New York", "London", "Dubai"] },
+    },
+  },
+
+  // Stitch "All 9 Services 3D Glass Strip" (2026-12). Capsule titles are the CMS service titles;
+  // these are the one-line tags under them. No sub-service counts (owner decision 2026-12-23).
+  serviceStrip: {
+    eyebrow: "All 9 legal services \u00b7 End-to-end",
+    heading: "Every service, handled",
+    headingHighlight: "from one desk.",
+    compare: { label: "Compare all 9 services", href: "/services" },
+    motion: { pause: "Pause service strip animation", play: "Play service strip animation" },
+    tags: {
+      "e-bond-paper": "{faceValues} \u00b7 Licensed vendor",
+      "notarise-now": "In-person \u00b7 Notary desk",
+      "document-drafting": "Deeds & agreements",
+      affidavit: "India & NRI formats",
+      "meeseva-application": "Civic department help",
+      "legal-suggestion": "1-on-1 advocate call",
+      "hire-an-advocate": "Direct representation",
+      "advocate-notice": "Drafted & issued",
+      "pan-card": "New PAN & corrections",
     },
   },
 
   library: {
-    heading: "Legal document formats ready to prepare",
+    eyebrow: "Document library",
+    heading: "Legal document formats ready to prepare.",
+    headingHighlight: "ready to prepare.",
     body: "Browse by type, open a category and request the title you need. The receiving office decides the format, so we check it with you first.",
     kinds: [
       { kind: "affidavit", icon: "affidavit", label: "Affidavits", detail: "Identity, education, property and NRI" },
@@ -224,11 +260,19 @@ export const home = {
       { kind: "nri", icon: "globe", label: "NRI formats", detail: "Deeds and agreements for NRIs" },
     ],
     cta: { label: "Open the document library", href: "/documents" },
-    photoAlt: "A document folder and a courier envelope ready for dispatch",
+    // The decorative document-preparation reel (vv1 -> vv2 -> vv3). The toggle's accessible name
+    // follows its state; `aria-pressed` carries the paused state.
+    reel: {
+      badge: "Format checked before filing",
+      pause: "Pause document preparation video",
+      play: "Play document preparation video",
+    },
   },
 
   meesevaHub: {
-    heading: "MeeSeva Guidance and Support",
+    eyebrow: "MeeSeva desk",
+    heading: "MeeSeva guidance and support.",
+    headingHighlight: "and support.",
     body: "Tick off what you already have before you apply. For anything missing, choose \u201cNeed help\u201d and our team calls you back.",
     demo: {
       caption: "How the checklist works",
@@ -249,7 +293,9 @@ export const home = {
   },
 
   faq: {
-    heading: "Common questions",
+    eyebrow: "Answers & support",
+    heading: "Common questions.",
+    headingHighlight: "questions.",
     intro: "Still unsure? Write to us, or start a request and we will call you back.",
     emailLabel: "Email",
     cta: { label: "Start a request", href: "/services" },

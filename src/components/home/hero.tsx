@@ -7,14 +7,19 @@ import { HomeIcon } from "./home-icons";
 
 // Home hero, "The Illuminated Pavilion" (docs/11 Amendment A11, Concept 3 reference
 // docs/plans/hero-preference.png). A full-bleed deep navy section (home.css `.hg-bg`: the loop
-// video's own edge navy and a Brand Crimson glow from the bottom-right corner) that ends on a white
-// hairline above the white page. It slides up under the sticky glass header (-64 px, -72 px from
-// lg, padded back), so at the top of the page the header's 88 % navy glass sits on the same navy
-// instead of the white body.
+// video's own edge navy and a Brand Crimson glow from the bottom-right corner). It has no bottom
+// border: on the home page it ends in a clean, direct edge against the light Services section (no
+// transition band and no fade strip; the section padding sets the rhythm). It slides up under the sticky glass
+// header (-64 px, -72 px from lg, padded back), so at the top of the page the header's 88 % navy
+// glass sits on the same navy instead of the white body.
 // Left column (lg:col-span-6): the crimson glass eyebrow pill, the H1, the lead, the teal primary
 // action and the frosted secondary action, the in-person notarisation note, and the horizontal
-// glass assurance dock. Nothing here animates except the decorative crimson brushstroke between the
-// H1 and the lead (aria-hidden SVG, drawn once on load): the H1 text is the LCP element.
+// glass assurance dock. On load the column enters in a short stagger (home.css `.hg-in`: eyebrow,
+// H1 +90 ms, lead / actions / note +180 ms, dock +280 ms; the stage's video frame +140 ms), all
+// offset by --hero-entry-delay: 1.52 s on a fresh tab, so the hero waits behind the opaque entry
+// curtain and moves as it lifts; 0 ms once the tab has seen the curtain. Transform and opacity
+// only; nothing animates under reduced motion. The crimson brushstroke between the H1 and the lead
+// (aria-hidden SVG) draws once after the H1.
 // Right column (lg:col-span-6): the glass-tray loop video and the three glass cards
 // (hero-glass-stage.tsx). From lg the video frame is placed against the section's right edge; below
 // lg it follows the copy.
@@ -78,17 +83,17 @@ export function HomeHero({ hero }: { hero: Hero }) {
   const [before, highlight, after] = splitTitle(hero.title, hero.titleHighlight);
 
   return (
-    <section aria-labelledby="home-hero" data-surface="dark" className="hero hg-bg relative isolate -mt-16 overflow-clip border-b border-white/10 lg:-mt-[72px]">
-      <Container className="grid gap-12 pt-24 pb-12 md:gap-14 md:pt-28 md:pb-16 lg:grid-cols-12 lg:items-center lg:gap-10 lg:pt-[8.5rem] lg:pb-20 xl:gap-14">
+    <section aria-labelledby="home-hero" data-surface="dark" className="hero hg-bg relative isolate -mt-16 overflow-clip lg:-mt-[72px]">
+      <Container className="grid gap-12 pt-24 pb-8 md:gap-14 md:pt-28 md:pb-10 lg:grid-cols-12 lg:items-center lg:gap-10 lg:pt-[8.5rem] lg:pb-12 xl:gap-14">
         <div className="hg-copy lg:col-span-6">
           {/* Below sm the pill is held to two balanced lines in any font, so the swap from the fallback
               font to Geist never changes its height (no CLS). One line from sm. */}
-          <p className="inline-flex max-w-[17rem] items-center gap-2 rounded-lg border border-seal bg-seal/70 px-4 py-1.5 text-[11px] leading-snug font-semibold tracking-[0.06em] text-white uppercase text-balance shadow-[0_0_24px_rgb(185_28_28/0.35)] backdrop-blur-sm min-[25rem]:tracking-[0.12em] sm:max-w-full">
+          <p className="hg-in inline-flex max-w-[17rem] items-center gap-2 rounded-lg border border-seal bg-seal/70 px-4 py-1.5 text-[11px] leading-snug font-semibold tracking-[0.06em] text-white uppercase text-balance shadow-[0_0_24px_rgb(185_28_28/0.35)] backdrop-blur-sm min-[25rem]:tracking-[0.12em] sm:max-w-full">
             <Star />
             {hero.eyebrow}
           </p>
 
-          <h1 id="home-hero" className={`mt-6 ${H1_SIZE} leading-[1.06] font-medium tracking-[-0.025em] text-white`}>
+          <h1 id="home-hero" className={`hg-in hg-in-title mt-7 ${H1_SIZE} leading-[1.06] font-medium tracking-[-0.025em] text-white`}>
             {before}
             {highlight ? <em className="pr-[0.08em] whitespace-nowrap text-seal-bright italic">{highlight}</em> : null}
             {after}
@@ -97,9 +102,9 @@ export function HomeHero({ hero }: { hero: Hero }) {
 
           {/* 16 px below 480 px, so the H1 (not this paragraph) stays the LCP element on phones. With
               the brushstroke, its 18 px bottom margin is the gap (no top margin here). */}
-          <p className={`${highlight ? "" : "mt-5 "}max-w-xl text-base leading-relaxed text-navy-100/90 sm:text-lg`}>{hero.subline}</p>
+          <p className={`hg-in hg-in-lead ${highlight ? "" : "mt-5 "}max-w-xl text-base leading-relaxed text-navy-100/90 sm:text-lg`}>{hero.subline}</p>
 
-          <div className="mt-7 flex flex-col gap-3 min-[30rem]:flex-row min-[30rem]:flex-wrap">
+          <div className="hg-in hg-in-lead mt-8 flex flex-col gap-3 min-[30rem]:flex-row min-[30rem]:flex-wrap lg:mt-9">
             <Link
               href={hero.primaryCta.href}
               className={`${CTA_BASE} bg-teal-700 text-white shadow-[0_0_28px_rgb(13_148_136/0.45)] hover:bg-teal-800 active:bg-teal-800`}
@@ -113,14 +118,14 @@ export function HomeHero({ hero }: { hero: Hero }) {
           </div>
 
           {/* docs/05: the in-person rule sits right under the actions, above the fold on a 360 px phone. */}
-          <p className="mt-3 flex items-start gap-2 text-xs leading-normal text-navy-100/75 sm:text-[13px]">
+          <p className="hg-in hg-in-lead mt-4 flex items-start gap-2 text-xs leading-normal text-navy-100/75 sm:text-[13px]">
             <InfoIcon className="size-4 shrink-0 text-navy-100/75" />
             <span>{hero.notarisationNote}</span>
           </p>
 
           {/* Horizontal glass assurance dock: icon left, two-line label right (the "\n" in each label;
               `whitespace-pre` keeps exactly those two lines). Items size to their text. */}
-          <ul className="hg-dock duo-on-dark mt-8 flex flex-col gap-3 rounded-xl border border-white/15 bg-white/[0.05] px-4 py-3 backdrop-blur-md sm:flex-row sm:items-center sm:gap-0 sm:divide-x sm:divide-white/12">
+          <ul className="hg-dock hg-in duo-on-dark mt-9 flex flex-col gap-3 rounded-xl border border-white/15 bg-white/[0.05] px-4 py-3 backdrop-blur-md sm:flex-row sm:items-center sm:gap-0 sm:divide-x sm:divide-white/12 lg:mt-10">
             {hero.assurances.map((item) => (
               <li key={item.label} className="flex items-center gap-2.5 sm:flex-auto sm:px-3 sm:first:pl-0 sm:last:pr-0 lg:max-xl:gap-2 lg:max-xl:px-2">
                 <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-white/12 bg-white/[0.06] lg:max-xl:size-7">

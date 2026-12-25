@@ -9,6 +9,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 // - `data-paused` from the toggle (WCAG 2.2.2: a loop longer than 5 s needs a way to pause it).
 // - `data-off` while the scene is under 10 % visible or the tab is hidden, so nothing paints offscreen.
 // The toggle keeps one accessible name with `aria-pressed`; the tooltip says "Play" while paused.
+// It is a 44 px smoky glass circle (home.css `.aud-smoke`) in the stage's bottom-right corner.
 
 const REDUCE = "(prefers-reduced-motion: reduce)";
 
@@ -65,7 +66,7 @@ export function SceneLoop({ children, labels }: SceneLoopProps) {
       {children}
       <button
         type="button"
-        className="scene-toggle absolute right-2.5 bottom-2.5 z-10 inline-flex size-11 items-center justify-center rounded-full bg-navy-950/70 text-white ring-1 ring-white/25 ring-inset transition-colors hover:bg-navy-900 sm:right-3 sm:bottom-3"
+        className="scene-toggle aud-smoke absolute right-3 bottom-3 z-10 inline-flex size-11 items-center justify-center rounded-full text-white transition-colors hover:bg-brand-navy"
         aria-label={labels.pause}
         aria-pressed={paused}
         title={paused ? labels.play : labels.pause}

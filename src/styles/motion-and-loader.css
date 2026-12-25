@@ -1,0 +1,316 @@
+/*
+ * Brand entry loader, route navigation loader and <ScrollReveal> (plain CSS, zero JS for the loaders).
+ *
+ * Imported once by src/app/(site)/globals.css and used by src/components/ui/BrandEntryLoader.tsx,
+ * src/app/(site)/loading.tsx and src/components/ui/ScrollReveal.tsx. Values are hard-coded hex/rgb
+ * (they mirror the @theme brand tokens in globals.css) so the file does not depend on which Tailwind
+ * theme variables are emitted.
+ *
+ * Only transform, opacity and stroke-dashoffset animate. Reduced motion: the entry loader is never
+ * shown, the route loader is static and ScrollReveal content is visible at once.
+ *
+ * Size: this file ships in the one global stylesheet, which has a 25 KB gzip budget
+ * (scripts/check-budgets.mjs). The entry and route loaders therefore share their frame, medallion and
+ * seal rules, and reuse the `fade-in` and `turn` keyframes from motion.css. Keep new rules out of here
+ * unless they are used on every page.
+ */
+
+/* ============================================================================================== */
+/* 1. Shared by both loaders: a full-screen frame, the glass medallion and the brand seal          */
+/* ============================================================================================== */
+
+.brand-entry-loader,
+.route-loader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+}
+
+/* Beveled dark frosted-glass medallion. 148 px for the entry loader, 108 px for the route loader. */
+.bel-medallion,
+.route-loader-medallion {
+  --bel-size: 148px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--bel-size);
+  height: var(--bel-size);
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  background: linear-gradient(145deg, rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.025) 55%, rgb(0 0 0 / 0.14));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    inset 0 -12px 24px rgb(0 0 0 / 0.35),
+    0 28px 56px -20px rgb(0 0 0 / 0.7);
+}
+
+.route-loader-medallion {
+  --bel-size: 108px;
+}
+
+/* The brand seal (<Seal>, the header/footer logo mark). 104 px, or 88 px in the route loader. */
+.bel-seal,
+.route-loader-seal {
+  --seal-size: 104px;
+  position: relative;
+  width: var(--seal-size);
+  height: var(--seal-size);
+  filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.45));
+}
+
+.route-loader-seal {
+  --seal-size: 88px;
+}
+
+/* ============================================================================================== */
+/* 2. Brand entry loader: "Notary Seal Authentication Curtain"                                     */
+/*    0 - 1.15 s  seal embosses, orbital arc traces 360 deg, filament fills                        */
+/*    1.15 - 1.5 s  settling lock                                                                  */
+/*    1.5 - 1.95 s  curtain glides up and dissolves, then visibility: hidden (fill-mode forwards)  */
+/* ============================================================================================== */
+
+/* Fully opaque Deep Heritage Navy (#081422, no alpha): nothing of the hero shows behind the seal.
+   The hero holds its entrance until the curtain lifts (home.css, --hero-entry-delay). */
+.brand-entry-loader {
+  --bel-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+  background:
+    radial-gradient(60% 50% at 6% 4%, rgb(13 148 136 / 0.22), transparent 70%),
+    radial-gradient(55% 45% at 96% 98%, rgb(185 28 28 / 0.2), transparent 70%),
+    #081422;
+  animation: bel-curtain 450ms var(--bel-ease) 1500ms forwards;
+}
+
+/* The 48 px blueprint grid (same module and ink as bg-grid-architectural-dark), faded at the edges. */
+.brand-entry-loader::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgb(234 241 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(234 241 255 / 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: center;
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 50%, #000 35%, transparent 90%);
+}
+
+/* Settling lock (1.15 s -> 1.5 s): a crisp rim light that snaps on and settles. */
+.bel-medallion::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.32),
+    0 0 32px 2px rgb(13 148 136 / 0.32);
+  opacity: 0;
+  animation: bel-lock 350ms var(--bel-ease) 1150ms forwards;
+}
+
+.bel-seal {
+  animation: bel-emboss 700ms var(--bel-ease) 80ms both;
+}
+
+.bel-orbit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.bel-orbit-track {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.08);
+}
+
+/* pathLength="1" on the circle: dash 1, offset 1 -> 0 traces the full 360 deg. */
+.bel-orbit-arc {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  animation: bel-trace 1050ms cubic-bezier(0.65, 0, 0.35, 1) 100ms forwards;
+}
+
+.bel-wordmark {
+  margin: 0 -0.32em 0 0; /* trailing letter-spacing would push the text left of centre */
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.32em;
+  color: #eaf1ff;
+  white-space: nowrap;
+  animation: bel-fade-up 600ms var(--bel-ease) 250ms both;
+}
+
+/* Slender 140 px frosted-glass progress filament. */
+.bel-filament {
+  position: relative;
+  display: block;
+  width: 140px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+}
+
+.bel-filament::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #b91c1c, #fff 55%, #0d9488);
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: bel-fill 1150ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+/* The end state is hidden, so the page underneath is interactive without any script. */
+@keyframes bel-curtain {
+  to {
+    transform: translate3d(0, -100%, 0);
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes bel-emboss {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes bel-trace {
+  from {
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes bel-lock {
+  from {
+    transform: scale(1.05);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.7;
+  }
+}
+
+@keyframes bel-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+}
+
+@keyframes bel-fill {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* The inline script in the (site) layout sets <html data-entry-seen="1"> from sessionStorage, so the
+   curtain plays once per tab session and reloads or back-button visits are never held for 1.5 s.
+   Reduced motion: no curtain at all, so there is zero delay. */
+html[data-entry-seen="1"] .brand-entry-loader {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-entry-loader {
+    display: none !important;
+  }
+}
+
+/* ============================================================================================== */
+/* 3. Route navigation loader (src/app/(site)/loading.tsx)                                         */
+/* ============================================================================================== */
+
+/* In-flow wrapper: holds the footer below the fold while the next page streams in. */
+.route-loader {
+  min-height: 100dvh;
+}
+
+/* The backdrop fades in after 120 ms, so fast (prefetched) navigations never flash a curtain.
+   pointer-events: none keeps the header usable: a navigation can be interrupted by another click. */
+.route-loader-overlay {
+  pointer-events: none;
+  background: rgb(8 20 34 / 0.92);
+  backdrop-filter: blur(12px);
+  animation: fade-in 200ms ease-out 120ms both;
+}
+
+/* Spinning crimson / white / teal optical ring around the seal. */
+.route-loader-ring {
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #b91c1c, rgb(255 255 255 / 0.9) 28%, #0d9488 52%, transparent 78%);
+  mask-image: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  animation: turn 1000ms linear infinite;
+}
+
+/* Reduced motion: the ring stands still. */
+@media (prefers-reduced-motion: reduce) {
+  .route-loader-ring {
+    animation: none;
+  }
+}
+
+/* ============================================================================================== */
+/* 4. ScrollReveal (src/components/ui/ScrollReveal.tsx)                                           */
+/*    Hidden start state only when scripts run and motion is allowed, so no-JS and reduced-motion  */
+/*    readers always see the content. data-revealed="true" is set once; there is no exit motion.   */
+/*    fade-left enters moving left (starts 24 px to the right); fade-right enters moving right.    */
+/* ============================================================================================== */
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .scroll-reveal {
+    --sr-from: translate3d(0, 24px, 0);
+    opacity: 0;
+    transform: var(--sr-from);
+    transition:
+      opacity 650ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--sr-delay, 0ms);
+  }
+
+  .scroll-reveal[data-reveal="fade-left"] {
+    --sr-from: translate3d(24px, 0, 0);
+  }
+
+  .scroll-reveal[data-reveal="fade-right"] {
+    --sr-from: translate3d(-24px, 0, 0);
+  }
+
+  .scroll-reveal[data-reveal="scale-subtle"] {
+    --sr-from: scale(0.96);
+  }
+
+  /* `none`, not an identity translate: a revealed block keeps no transform, so it forms no containing
+     block or stacking context for its sticky / fixed descendants (the FAQ rail is sticky). */
+  .scroll-reveal[data-revealed="true"] {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Phones: sideways variants fade up instead, so a reveal can never push the page wider than 360 px. */
+  @media (max-width: 47.99rem) {
+    .scroll-reveal[data-reveal="fade-left"],
+    .scroll-reveal[data-reveal="fade-right"] {
+      --sr-from: translate3d(0, 24px, 0);
+    }
+  }
+}

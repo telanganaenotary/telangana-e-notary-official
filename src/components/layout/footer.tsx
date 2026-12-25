@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { CommonDictionary, NavLink } from "@/lib/i18n/types";
 import { SERVICE_KEYS, serviceHref } from "@/lib/domain/services/keys";
 import { GuillocheDivider } from "@/components/ui/guilloche";
@@ -6,14 +7,24 @@ import { Container } from "./container";
 import { SealRing } from "./seal-ring";
 import { FooterWordmark } from "./wordmark";
 
-// Footer (docs/02 §4.1, docs/11 §6): navy surface with services, documents, legal, support hours and
-// email, grievance link, disclaimer and copyright. Service labels are static (tech.md §2). No legal
-// business name and no street address here (docs/11 positioning note): see /contact and /legal/*.
-// data-surface="dark" switches the focus ring to teal-300 (globals.css).
+// Footer (docs/02 §4.1, docs/11 §6): deep heritage navy canvas (#081422, the hero's) with services,
+// documents, legal, support hours and email, grievance link, disclaimer and copyright. Service
+// labels are static (tech.md §2). No legal business name and no street address here (docs/11
+// positioning note): see /contact and /legal/*. data-surface="dark" switches the focus ring to
+// teal-300 (globals.css).
 //
-// Decorative layer (all aria-hidden, docs/11 §6): guilloche band on the top edge, the seal with a
-// text ring that turns with the page scroll, and the oversized wordmark that rises into view at the bottom. All copy below is unchanged.
-// Text colours: navy-100 on navy-900 (12.6:1) and white on navy-900 (14.8:1).
+// Dark architectural glass (2026-12): a Server Component with CSS only, because the footer ships on
+// every route (the /documents JS budget is 15,360 bytes and the CSS budget is 25 KB gzip, so the rules
+// are few and reuse the FAQ's: .faq-fade-b for the grid fade and .faq-specular for the top beam, both
+// in src/styles/home.css; .footer-washes and .footer-glass are in src/styles/motion.css). All copy,
+// links and their order are unchanged.
+//
+// Decorative layer (all aria-hidden): the top glass rim, the blueprint grid and the two washes, the
+// guilloche band, the seal with a text ring that turns with the page scroll behind a frosted halo,
+// and the etched-glass wordmark that rises into view at the bottom.
+//
+// Text colours on #081422: links #cbd5e1 13.1:1, headings #eaf1ff 16.3:1 at 90 %, teal links
+// #7bd7bd 9.1:1, copyright #a8b6c8 8.0:1, white 18.4:1.
 
 interface FooterProps {
   dict: CommonDictionary["footer"];
@@ -23,15 +34,29 @@ interface FooterProps {
   sealRingText: string;
 }
 
-// Links are at least 44 px tall (docs/02 §7 target size), with no extra gap between rows.
-const LINK = "inline-flex min-h-11 items-center underline-offset-4 hover:underline text-navy-100 hover:text-white";
-// Column headings use the site's uppercase label style (EYEBROW, PAGE_PLAN-07): teal-300 on navy 7.97:1.
-const HEADING = "font-sans text-xs font-semibold tracking-widest uppercase text-teal-300";
+// Links are at least 44 px tall (docs/02 §7 target size), with no extra gap between rows. Hover and focus
+// turn the text white and add a teal underline (no motion, so nothing to gate for reduced motion).
+const LINK =
+  "inline-flex min-h-11 items-center rounded-sm text-[#cbd5e1] decoration-teal-on-dark underline-offset-4 hover:text-white hover:underline focus-visible:text-white";
+// Teal accent links (email, grievance, full disclaimer): 9.1:1 on navy, white on hover.
+const TEAL_LINK =
+  "inline-flex min-h-11 items-center rounded-sm text-teal-on-dark underline-offset-4 hover:text-white hover:underline focus-visible:text-white";
+// Sitewide architectural eyebrow: a 2 × 12 px crimson bar and tracked uppercase text.
+const HEADING = "flex items-center gap-2.5 font-sans text-xs font-semibold tracking-[0.14em] text-[#eaf1ff]/90 uppercase";
+
+function Eyebrow({ id, children }: { id?: string; children: ReactNode }) {
+  return (
+    <h2 id={id} className={HEADING}>
+      <span aria-hidden="true" className="h-3 w-0.5 shrink-0 bg-brand-crimson" />
+      {children}
+    </h2>
+  );
+}
 
 function LinkList({ heading, links }: { heading: string; links: readonly NavLink[] }) {
   return (
     <div>
-      <h2 className={HEADING}>{heading}</h2>
+      <Eyebrow>{heading}</Eyebrow>
       <ul className="mt-2 flex flex-col">
         {links.map((l) => (
           <li key={l.href}>
@@ -45,16 +70,38 @@ function LinkList({ heading, links }: { heading: string; links: readonly NavLink
   );
 }
 
+/** "Monday to Saturday, 10:00 AM to 9:00 PM IST": the time range is set in JetBrains Mono. */
+function HoursValue({ value }: { value: string }) {
+  const m = /^(.*?,\s)(\d.*)$/.exec(value);
+  if (!m) return <>{value}</>;
+  return (
+    <>
+      {m[1]}
+      <span className="inline-block font-mono text-small tracking-tight tabular-nums">{m[2]}</span>
+    </>
+  );
+}
+
 export function Footer({ dict, serviceLabels, email, sealRingText }: FooterProps) {
   const services = SERVICE_KEYS.map((key) => ({ label: serviceLabels[key], href: serviceHref(key) }));
   const at = email.indexOf("@");
 
   return (
-    <footer data-surface="dark" className="site-footer overflow-clip bg-navy-900 text-navy-100">
+    <footer data-surface="dark" className="site-footer overflow-clip bg-brand-navy-dark text-[#cbd5e1]">
+      {/* Canvas: the 48 px blueprint grid (faded out toward the watermark) and the two quiet washes. */}
+      <div aria-hidden="true" className="footer-washes pointer-events-none absolute inset-0 -z-10" />
+      <div aria-hidden="true" className="faq-fade-b bg-grid-architectural-dark pointer-events-none absolute inset-0 -z-10" />
+      {/* Top boundary: 1 px hairline with the specular glass refraction beam centred on it. */}
+      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-white/8" />
+      <span aria-hidden="true" className="faq-specular pointer-events-none absolute inset-x-0 top-0 mx-auto h-px max-w-5xl" />
       <GuillocheDivider tone="on-dark" />
       <Container className="pt-10 pb-8 md:pt-16">
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
-          <SealRing text={sealRingText} className="mx-auto size-32 md:size-36 lg:col-span-2 lg:mx-0 lg:size-40" />
+          {/* The frosted halo sits behind the seal and its ring; the artwork itself is untouched. */}
+          <div className="relative mx-auto size-32 md:size-36 lg:col-span-2 lg:mx-0 lg:size-40">
+            <span aria-hidden="true" className="absolute inset-[9%] rounded-full border border-white/10 bg-white/[0.03] shadow-[0_0_40px_-10px_rgba(185,28,28,0.35)]" />
+            <SealRing text={sealRingText} className="size-full" />
+          </div>
           {/* Below 480 px: Services full width, Documents and Legal side by side, Contact full width
               (PAGE_PLAN-09 D1, ~260 px shorter). From sm the 2 × 2 grid and from lg the four
               columns are unchanged. */}
@@ -64,18 +111,21 @@ export function Footer({ dict, serviceLabels, email, sealRingText }: FooterProps
             </div>
             <LinkList heading={dict.documents.heading} links={dict.documents.links} />
             <LinkList heading={dict.legal.heading} links={dict.legal.links} />
-            <div className="col-span-2 sm:col-span-1">
-              <h2 className={HEADING}>{dict.contactHeading}</h2>
+            {/* Concierge card: frosted dark glass (.footer-glass over glass-card-dark). */}
+            <div className="glass-card-dark footer-glass col-span-2 rounded-2xl p-5 sm:col-span-1 lg:self-start">
+              <Eyebrow>{dict.contactHeading}</Eyebrow>
               <dl className="mt-3 flex flex-col gap-3">
                 <div>
                   <dt className="font-semibold text-white">{dict.hoursLabel}</dt>
-                  <dd>{dict.hoursValue}</dd>
+                  <dd>
+                    <HoursValue value={dict.hoursValue} />
+                  </dd>
                 </div>
                 <div>
                   <dt className="font-semibold text-white">{dict.emailLabel}</dt>
                   <dd>
                     {/* Breaks only after the @ when the column is narrow (PAGE_PLAN-09 F1). */}
-                    <a href={`mailto:${email}`} className={LINK}>
+                    <a href={`mailto:${email}`} className={TEAL_LINK}>
                       <span>
                         {at < 0 ? (
                           email
@@ -91,7 +141,7 @@ export function Footer({ dict, serviceLabels, email, sealRingText }: FooterProps
                 </div>
               </dl>
               <p className="mt-1">
-                <Link href={dict.grievance.href} className={LINK}>
+                <Link href={dict.grievance.href} className={TEAL_LINK}>
                   {dict.grievance.label}
                 </Link>
               </p>
@@ -99,26 +149,31 @@ export function Footer({ dict, serviceLabels, email, sealRingText }: FooterProps
           </div>
         </div>
 
+        {/* Legal dock: one frosted panel with a 2 px crimson left edge. */}
         <section
           aria-labelledby="footer-disclaimer"
-          className="mt-12 flex flex-col gap-6 border-t border-navy-800 pt-8 text-small lg:flex-row lg:items-end lg:justify-between lg:gap-12"
+          data-accent="crimson"
+          className="glass-card-dark footer-glass mt-12 rounded-2xl text-small"
         >
-          <div className="lg:flex-1">
-            <h2 id="footer-disclaimer" className={HEADING}>
-              {dict.disclaimerHeading}
-            </h2>
-            <div className="mt-3 flex flex-col gap-3">
+          <div className="p-5">
+            <Eyebrow id="footer-disclaimer">{dict.disclaimerHeading}</Eyebrow>
+            <div className="mt-3 flex max-w-4xl flex-col gap-3">
               {dict.disclaimer.map((p) => (
                 <p key={p}>{p}</p>
               ))}
-              <p>
-                <Link href={dict.disclaimerLink.href} className={LINK}>
-                  {dict.disclaimerLink.label}
-                </Link>
-              </p>
             </div>
           </div>
-          <p className="lg:shrink-0 lg:whitespace-nowrap">{dict.copyright}</p>
+          <div className="flex flex-col gap-x-6 border-t border-white/10 px-5 py-2 sm:flex-row sm:items-center sm:justify-between">
+            <p>
+              <Link href={dict.disclaimerLink.href} className={TEAL_LINK}>
+                {dict.disclaimerLink.label}
+                <span aria-hidden="true" className="ml-1.5">
+                  →
+                </span>
+              </Link>
+            </p>
+            <p className="pb-3 font-mono text-xs tracking-tight text-slate-on-dark sm:pb-0">{dict.copyright}</p>
+          </div>
         </section>
       </Container>
       <Container className="pb-3">
