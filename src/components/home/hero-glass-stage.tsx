@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { preload } from "react-dom";
 import { ArrowRightIcon } from "@/components/ui/icons";
 import { DENOMINATIONS } from "@/data/stamp/denominations";
@@ -27,6 +28,9 @@ type Hero = HomeDictionary["hero"];
 /** The loop video and its poster (the first frame), both in public/media. */
 export const HERO_VIDEO = { src: "/media/hero-tray-loop.mp4", poster: "/media/hero-tray-poster.webp", width: 1280, height: 720 } as const;
 
+/** Entrance stagger for one `.hg-in` element (home.css): its start after --hero-entry-delay. Inline,
+ *  because each value is used once and the shared stylesheet has a 25 KB budget (docs/06). */
+export const entryAt = (ms: number) => ({ "--hg-at": `${ms}ms` }) as CSSProperties;
 const LABEL = "text-[11px] font-semibold tracking-[0.12em] uppercase";
 
 /** Two-line node label: the last word goes on the second line ("Speed Post" / "Delivery"). */
@@ -43,7 +47,8 @@ export function HeroGlassStage({ hero }: { hero: Hero }) {
 
   return (
     <div className="hg-stage">
-      <div className="hg-frame">
+      {/* Enters 140 ms after --hero-entry-delay: rises 20 px and scales 0.96 -> 1 (home.css hg-in-stage). */}
+      <div className="hg-frame hg-in hg-in-stage" style={entryAt(140)}>
         <div aria-hidden="true" className="hg-media">
           <span className="hg-glow" />
           <span className="hg-grid" />

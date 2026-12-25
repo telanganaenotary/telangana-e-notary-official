@@ -102,6 +102,13 @@ const WASH: CSSProperties = {
 const COPIES = 3;
 const REAL_COPY = COPIES - 1;
 
+// Capsule layout from utilities that already ship site-wide; service-strip.css holds only the
+// glass (rim, fill, shadow, sizes, hover lift), so the shared stylesheet stays inside its budget.
+const CAP = "svs-cap relative inline-flex shrink-0 items-center gap-3.5 rounded-full py-2 pr-4 pl-2.5 no-underline";
+const MEDAL = "svs-medal relative shrink-0 overflow-hidden rounded-full";
+const ORB = "svs-orb ml-1 inline-flex size-9 shrink-0 items-center justify-center rounded-full";
+const TAG = "svs-tag mt-0.5 whitespace-nowrap text-slate-on-dark";
+
 const FACE_VALUES_TOKEN = "{faceValues}";
 
 function faceValueRange(): string {
@@ -113,9 +120,9 @@ function faceValueRange(): string {
 /** The tag line; `{faceValues}` becomes the face-value range in JetBrains Mono. */
 function Tag({ text }: { text: string }) {
   const at = text.indexOf(FACE_VALUES_TOKEN);
-  if (at < 0) return <span className="svs-tag">{text}</span>;
+  if (at < 0) return <span className={TAG}>{text}</span>;
   return (
-    <span className="svs-tag">
+    <span className={TAG}>
       {text.slice(0, at)}
       <span className="font-mono tracking-tight tabular-nums">{faceValueRange()}</span>
       {text.slice(at + FACE_VALUES_TOKEN.length)}
@@ -134,16 +141,16 @@ function Capsule({ serviceKey, title, tag, clone }: CapsuleProps) {
   const photo = SERVICE_PHOTOS[serviceKey];
   return (
     <li>
-      <Link href={serviceHref(serviceKey)} className="svs-cap" data-service={serviceKey} tabIndex={clone ? -1 : undefined}>
-        <span className="svs-medal">
+      <Link href={serviceHref(serviceKey)} className={CAP} data-service={serviceKey} tabIndex={clone ? -1 : undefined}>
+        <span className={MEDAL}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={photo.src} width={64} height={64} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
         </span>
         <span className="flex min-w-0 flex-col">
-          <span className="svs-title">{title}</span>
+          <span className="svs-title font-display leading-tight font-semibold tracking-[-0.01em] whitespace-nowrap">{title}</span>
           <Tag text={tag} />
         </span>
-        <span aria-hidden="true" className="svs-orb">
+        <span aria-hidden="true" className={ORB}>
           <ArrowRightIcon className="size-4" />
         </span>
       </Link>
@@ -193,7 +200,7 @@ export function ServiceStrip({ strip, services }: { strip: Strip; services: read
         </ScrollReveal>
         {/* The clipped viewport: the island observes it (its last child) for the one-shot entry. */}
         <div className="svs-viewport mt-10 lg:mt-12">
-          <div className="svs-stage gap-4 lg:gap-5">
+          <div className="svs-stage flex flex-col gap-4 lg:gap-5">
             {TIERS.map((tier) => (
               // Train carriage: the one-shot surge and bounce only. The inner track keeps its glide.
               <div key={tier.id} className={`svs-carriage svs-carriage-${tier.id}`} style={tier.entry}>

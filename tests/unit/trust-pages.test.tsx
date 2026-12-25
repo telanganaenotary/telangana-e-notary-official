@@ -69,7 +69,17 @@ describe('legal pages (T9.4 to T9.10)', () => {
 
   it('shows the pending notice for the grievance officer until the owner supplies the name', () => {
     const out = html(renderLegalPage({ lang: DEFAULT_LOCALE, doc: dict.legal.grievance, path: legalPath('grievance') }));
-    expect(out).toContain(SITE.email.grievance);
+    expect(out).toContain(SITE.email.support);
+    expect(out).not.toMatch(/grievance@/);
+  });
+
+  it('uses the single support address on every legal page, with no privacy@ or grievance@ address', () => {
+    for (const slug of LEGAL_SLUGS) {
+      const text = JSON.stringify(legalDocumentFor(dict, slug));
+      expect(text, slug).not.toMatch(/(?:privacy|grievance)@/i);
+      expect(text, slug).not.toMatch(/support@telanganaenotary\.com(?:\W+(?:or|and)\W+)support@/i);
+    }
+    expect(SITE.email).toEqual({ support: 'support@telanganaenotary.com', privacy: 'support@telanganaenotary.com', grievance: 'support@telanganaenotary.com' });
   });
 });
 
@@ -126,11 +136,15 @@ describe('legality page', () => {
 describe('contact page (T9.13)', () => {
   const out = html(renderContact({ lang: DEFAULT_LOCALE }));
 
-  it('shows the address, hours and the three email addresses as mailto links', () => {
+  it('shows the address, hours and one support email address as a single mailto link', () => {
     expect(out.match(/<h1[ >]/g)).toHaveLength(1);
     expect(out).toContain(SITE.address.streetAddress);
     expect(out).toContain(contact.office.hoursValue);
-    for (const email of Object.values(SITE.email)) expect(out).toContain(`href="mailto:${email}"`);
+    expect(contact.emails.items).toHaveLength(1);
+    expect(out).toContain('Support, privacy &amp; grievance');
+    expect(out).toContain('href="mailto:support@telanganaenotary.com"');
+    expect(out.match(/mailto:support@telanganaenotary\.com/g)).toHaveLength(1);
+    expect(out).not.toMatch(/(?:privacy|grievance)@/);
   });
 
   it('shows the pending-setup note and no tel: link while BUSINESS_PHONE_E164 is undeclared', () => {

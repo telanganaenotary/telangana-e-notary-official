@@ -6,6 +6,7 @@ import { home } from '@/content/en/home';
 import { HOME_PHOTOS } from '@/data/home-media';
 import { HOME_FEATURED_SERVICES, SERVICE_PHOTOS } from '@/data/service-media';
 import { SITE, SITE_ADDRESS_LINES } from '@/data/site';
+import { PageHero } from '@/components/layout/page-hero';
 import { ALL_CATALOGUE_ITEMS, itemsByCategoryId } from '@/data/catalogue';
 import { CATALOGUE_CATEGORIES, CATALOGUE_KIND_SEGMENTS, CATALOGUE_KINDS } from '@/data/catalogue/categories';
 import { MEESEVA_DEPARTMENTS } from '@/data/meeseva/departments';
@@ -18,6 +19,7 @@ import { DEFAULT_LOCALE } from '@/lib/i18n/locales';
 import { renderDocumentsCategory } from '@/views/documents-category';
 import { renderDocumentsHub } from '@/views/documents-hub';
 import { renderDocumentsKind } from '@/views/documents-kind';
+import { renderContact } from '@/views/contact';
 import { renderHome } from '@/views/home';
 import { renderMeeSevaDepartment } from '@/views/meeseva-department';
 import { renderMeeSevaIndex } from '@/views/meeseva-index';
@@ -421,6 +423,27 @@ describe('NRI page (T9.39, T9.40)', () => {
     expect(out).not.toMatch(/\d+\s+titles/);
   });
 
+  it('joins its one dark band to the light section above with the reeded veil, on Deep Heritage Navy', () => {
+    // The veil is the sibling directly above the dark section (Light -> Dark only), and the only one.
+    expect(count(out, 'data-variant="reeded-veil"')).toBe(1);
+    expect(out).toMatch(/<div aria-hidden="true" data-variant="reeded-veil" class="st st-veil[^"]*"><span class="st-veil-flutes"><\/span><\/div><section aria-labelledby="nri-execution"/);
+    const band = out.indexOf('<section aria-labelledby="nri-execution"');
+    expect(out.indexOf('aria-labelledby="nri-documents"')).toBeLessThan(out.indexOf('data-variant="reeded-veil"'));
+    const tag = out.slice(band, out.indexOf('>', band));
+    expect(tag).toContain('data-surface="dark"');
+    expect(tag).toContain('bg-navy-950');
+    expect(tag).toContain('bg-grid-architectural-dark');
+    expect(tag).not.toContain('bg-navy-900');
+    // The veil's dark half supplies the top space, so the top padding is trimmed below the bottom padding.
+    expect(tag).toMatch(/\bpt-10\b/);
+    // Frosted dark glass cards inside, one per signing option; no legacy navy-800 panels.
+    const bandHtml = out.slice(band, out.indexOf('</section>', band));
+    expect(count(bandHtml, /<li class="glass-card-dark /g)).toBe(dict.nri.execution.options.length);
+    expect(bandHtml).not.toContain('bg-navy-800');
+    expect(out).not.toContain('nri-band-grain');
+    // The dark band is followed by the light section with a clean direct edge: nothing is placed after it.
+    expect(out.slice(out.indexOf('</section>', band), out.indexOf('</section>', band) + 40)).not.toContain('st-veil');
+  });
   it('orders titles by kind, then category', () => {
     const kindIndex = (k: string) => CATALOGUE_KINDS.findIndex((x) => x === k);
     const kinds = items.map((i) => kindIndex(i.kind));
@@ -428,6 +451,82 @@ describe('NRI page (T9.39, T9.40)', () => {
   });
 });
 
+describe('PageHero (shared dark glass hero)', () => {
+  const crumbs = [
+    { label: 'Home', href: '/' },
+    { label: 'About', href: '/about' },
+  ];
+  const hero = html(<PageHero breadcrumbLabel="Breadcrumb" crumbs={crumbs} kicker="Section" title="Page title" lead="Lead copy">chip</PageHero>);
+
+  it('is Deep Heritage Navy with the blueprint grid, in the page-hero class that carries the ambient washes', () => {
+    const tag = hero.slice(0, hero.indexOf('>') + 1);
+    for (const token of ['page-hero', 'bg-navy-950', 'bg-grid-architectural-dark', 'text-ink-on-dark', 'isolate']) expect(tag).toContain(token);
+    expect(hero).not.toContain('bg-surface-alt');
+    expect(hero).toContain('<h1 class="text-h1 text-ink-on-dark">Page title</h1>');
+  });
+
+  it('has the sitewide 2 x 14 px crimson eyebrow bar, a frosted breadcrumb pill and the page-only H1', () => {
+    expect(hero).toMatch(/<span aria-hidden="true" class="block h-3\.5 w-0\.5 shrink-0 bg-brand-crimson"><\/span>Section<\/p>/);
+    expect(hero).toMatch(/class="page-hero-crumbs [^"]*backdrop-blur-md"/);
+    expect(count(hero, /<h1[ >]/g)).toBe(1);
+    expect(hero).toContain('aria-current="page"');
+    // No kicker, no crumbs: no empty eyebrow and no empty pill.
+    const bare = html(<PageHero breadcrumbLabel="" crumbs={[]} title="Only" />);
+    expect(bare).not.toContain('page-hero-crumbs');
+    expect(bare).not.toContain('bg-brand-crimson');
+  });
+
+  it('exits dark to light directly: no veil, no guilloche edge, no pleading margin, no pleading-paper rules', () => {
+    for (const leftover of ['st-veil', 'guilloche', 'pleading-margin', 'page-hero-rules', 'bg-seal']) expect(hero).not.toContain(leftover);
+  });
+
+  it('is a pure Server Component and its stylesheet stays small and free of the retired flat styles', () => {
+    const source = readFileSync(join(process.cwd(), 'src/components/layout/page-hero.tsx'), 'utf8');
+    expect(source).not.toMatch(/^['"]use client['"]/m);
+    expect(source).not.toMatch(/\buse[A-Z]\w*\(/);
+    expect(source).not.toMatch(/import .*SectionTransition|<SectionTransition/);
+    const css = readFileSync(join(process.cwd(), 'src/styles/pages.css'), 'utf8');
+    expect(Buffer.byteLength(css)).toBeLessThan(8 * 1024);
+    for (const gone of ['page-hero-rules', 'nri-band-grain', '#F8FAFC', '#f8fafc']) expect(css).not.toContain(gone);
+    expect(css).toContain('bg-canvas-light');
+    expect(css).toContain('glass-card-light');
+  });
+});
+
+describe('contact page body', () => {
+  const out = html(renderContact({ lang }));
+
+  it('has one H1, the call-back card on dark glass and the office, email and phone cards on light glass', () => {
+    expect(count(out, /<h1[ >]/g)).toBe(1);
+    expect(out).toContain(esc(dict.contact.callback.heading));
+    expect(out).toMatch(/<section aria-labelledby="contact-callback" data-surface="dark" class="glass-card-dark /);
+    expect(count(out, /<section aria-labelledby="contact-(?:office|email|phone)" [^>]*class="glass-card-light /g)).toBe(3);
+    expect(out).not.toContain('bg-navy-900');
+  });
+
+  it('puts the 2 px crimson top accent on the primary office and hours card only', () => {
+    expect(count(out, 'data-accent="crimson"')).toBe(1);
+    expect(out).toMatch(/<section aria-labelledby="contact-office" data-accent="crimson" class="glass-card-light /);
+    expect(out).toContain(esc(dict.contact.office.hoursValue));
+  });
+
+  it('renders every contact entry from the dictionary and SITE, with slate icon squares', () => {
+    for (const item of dict.contact.emails.items) {
+      expect(out).toContain(`href="mailto:${SITE.email[item.kind]}"`);
+      expect(out).toContain(esc(item.label));
+      expect(out).toContain(esc(item.description));
+    }
+    for (const line of SITE_ADDRESS_LINES) expect(out).toContain(esc(line));
+    expect(count(out, 'class="page-icon size-11"')).toBe(3);
+    expect(out).not.toMatch(/bg-teal-50/);
+    expect(out).toContain(`href="${dict.contact.cta.href}"`);
+  });
+
+  it('shows no phone number unless the business number is declared, and never a click-to-chat link', () => {
+    expect(out).not.toMatch(/wa\.me|api\.whatsapp\.com/);
+    if (!out.includes('href="tel:')) expect(out).toContain(esc(dict.contact.phone.unavailableNote));
+  });
+});
 describe('source rules for the new pages', () => {
   const files = [
     'src/views/home.tsx',
@@ -439,6 +538,8 @@ describe('source rules for the new pages', () => {
     'src/views/meeseva-index.tsx',
     'src/views/meeseva-department.tsx',
     'src/views/nri.tsx',
+    'src/views/contact.tsx',
+    'src/components/layout/page-hero.tsx',
   ];
 
   it.each(files)('%s has no hard-coded phone number, "use client" or raw HTML injection', (file) => {

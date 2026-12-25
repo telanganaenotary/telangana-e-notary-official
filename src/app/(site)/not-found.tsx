@@ -13,7 +13,7 @@ export default function NotFound() {
   const { notFound } = getDictionary(DEFAULT_LOCALE).common;
   return (
     <PageHero breadcrumbLabel="" crumbs={[]} title={notFound.title} lead={notFound.body}>
-      <ul className="grid max-w-3xl gap-3 sm:grid-cols-3">
+      <ul className="grid max-w-3xl gap-3 sm:grid-cols-2 lg:max-w-none lg:grid-cols-4">
         {notFound.links.map((link) => (
           <li key={link.href} className="flex">
             <Link

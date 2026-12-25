@@ -8,7 +8,7 @@ export const contact = {
   meta: {
     title: "Contact us",
     description:
-      "Contact Telangana e-Notary: request a call back, or write to our support, privacy and grievance email addresses. Remote help across Telangana and for NRIs.",
+      "Contact Telangana e-Notary: request a call back, or write to our support email address for questions, privacy requests and complaints. Remote help across Telangana and for NRIs.",
   },
   title: "Contact us",
   lead: "Send a request and we call you back: a phone call in India, or a WhatsApp call or message if you live abroad. You can also write to us.",
@@ -22,9 +22,12 @@ export const contact = {
   emails: {
     heading: "Email",
     items: [
-      { label: "Support", kind: "support", description: "Questions about a request or a service" },
-      { label: "Privacy", kind: "privacy", description: "Access, correction or erasure of your personal data" },
-      { label: "Grievance", kind: "grievance", description: "Complaints (we acknowledge within 48 hours)" },
+      {
+        label: "Support, privacy & grievance",
+        kind: "support",
+        description:
+          "Questions about a request, access, correction or erasure of your personal data, and complaints (we acknowledge within 48 hours)",
+      },
     ],
   },
   phone: {

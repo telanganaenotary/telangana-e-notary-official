@@ -44,6 +44,7 @@ export interface CommonDictionary {
     hoursValue: string;
     emailLabel: string;
     grievance: NavLink;
+    contactLink: NavLink;
     disclaimerHeading: string;
     /** Paragraphs of the site-wide disclaimer shown in the footer (docs/05 Â§2.1). */
     disclaimer: readonly string[];

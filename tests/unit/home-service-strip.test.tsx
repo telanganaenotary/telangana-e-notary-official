@@ -400,7 +400,7 @@ describe('service strip CSS and placement', () => {
     });
 
     it('fires once on the carriages, timed by the inline tier values; fill both holds tier 2 off-screen through its delay', () => {
-      expect(entry).toMatch(/\.svs-motion\[data-entered="true"\] \.svs-carriage \{\s*animation: svs-train var\(--svs-dur\) linear var\(--svs-delay\) both;/);
+      expect(entry).toMatch(/\.svs-motion\[data-entered="true"\] \.svs-carriage \{\s*animation: svs-train var\(--svs-dur\) var\(--ease-out\) var\(--svs-delay\) both;/);
       expect(uncommented).not.toMatch(/svs-train[^;]*infinite/);
       expect(train).not.toMatch(/\.svs-track|svs-glide/);
     });
@@ -408,6 +408,9 @@ describe('service strip CSS and placement', () => {
     it('sweeps in from the left edge, hits the right edge, rebounds, settles and rests at 0', () => {
       const frame = (pct: number) => new RegExp(`\\n  ${pct}% \\{\\s*([^}]*)\\}`).exec(train)?.[1] ?? '';
       expect(frame(0)).toMatch(/^transform: translate3d\(-105%, 0, 0\);/);
+      // A sweep still moving when it hits; --ease-in-out for the damped forward settle; the rest --ease-out.
+      expect(frame(0)).toMatch(/animation-timing-function: cubic-bezier\([^)]+\);/);
+      expect(frame(74)).toContain('animation-timing-function: var(--ease-in-out);');
       expect(frame(58)).toMatch(/^transform: translate3d\(var\(--svs-hit\), 0, 0\);/);
       expect(frame(74)).toMatch(/^transform: translate3d\(var\(--svs-rebound\), 0, 0\);/);
       expect(frame(88)).toMatch(/^transform: translate3d\(var\(--svs-settle\), 0, 0\);/);

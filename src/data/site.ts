@@ -7,15 +7,20 @@
 // licence number or grievance officer and omits optional fields (GSTIN, MeeSeva centre ID).
 // When the answers arrive, replace the `null` values only. No other file needs to change.
 
+/** The one public email address: support, privacy requests and grievances all come here. */
+const PUBLIC_EMAIL = "support@telanganaenotary.com";
+
 export const SITE = {
   brand: "Telangana e-Notary",
   legalName: "Shree Krishna Non Judicial Stamp",
   proprietor: "Ranjeet Yadav",
   origin: "https://telanganaenotary.com",
+  // `privacy` and `grievance` are kept as aliases so `SITE.email[kind]` keeps type-checking.
+  // Public copy should use `SITE.email.support`.
   email: {
-    support: "support@telanganaenotary.com",
-    privacy: "privacy@telanganaenotary.com",
-    grievance: "grievance@telanganaenotary.com",
+    support: PUBLIC_EMAIL,
+    privacy: PUBLIC_EMAIL,
+    grievance: PUBLIC_EMAIL,
   },
   address: {
     streetAddress: "Near Rajiv Nagar Board, opposite Forest Office",

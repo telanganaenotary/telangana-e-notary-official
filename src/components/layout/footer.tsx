@@ -140,11 +140,18 @@ export function Footer({ dict, serviceLabels, email, sealRingText }: FooterProps
                   </dd>
                 </div>
               </dl>
-              <p className="mt-1">
-                <Link href={dict.grievance.href} className={TEAL_LINK}>
-                  {dict.grievance.label}
-                </Link>
-              </p>
+              <ul className="mt-1 flex flex-col">
+                <li>
+                  <Link href={dict.contactLink.href} className={TEAL_LINK}>
+                    {dict.contactLink.label}
+                  </Link>
+                </li>
+                <li>
+                  <Link href={dict.grievance.href} className={TEAL_LINK}>
+                    {dict.grievance.label}
+                  </Link>
+                </li>
+              </ul>
             </div>
           </div>
         </div>

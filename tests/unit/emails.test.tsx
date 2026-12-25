@@ -61,7 +61,9 @@ describe('admin-enquiry email', () => {
 
   it('has no delivery status of any kind (docs/04 A7)', async () => {
     const { html, text } = await renderAdminEnquiryEmail({ record: recordFor() });
-    for (const part of [html, text]) expect(part).not.toMatch(/deliver|accepted|failed|skipped|sent via/i);
+    // A dispatch or delivery-status leak (delivered, delivery status, accepted, failed, skipped, sent via) must never reach the owner.
+    // The customer's own "Delivery: Soft copy only" preference is a legitimate summary line, so the bare word is allowed.
+    for (const part of [html, text]) expect(part).not.toMatch(/deliver(?:ed|y status)|accepted|failed|skipped|sent via/i);
   });
 
   it.each(SERVICE_KEYS)('includes every summary line for %s exactly once in the contact block or the details', async (service) => {
@@ -163,7 +165,7 @@ describe('customer-ack email', () => {
       expect(part).toContain(SITE_ADDRESS_LINES[0]);
       expect(part).toContain(SITE.address.locality);
       expect(part).toContain(common.nonAffiliation);
-      expect(part).toContain(`reply to this email or write to ${SITE.email.privacy}`);
+      expect(part).toContain(`reply to this email or write to support@telanganaenotary.com.`);
     }
     expect(html).toContain(`href="${SITE.origin}/legal/privacy"`);
     expect(text).toContain(`${SITE.origin}/legal/privacy`);

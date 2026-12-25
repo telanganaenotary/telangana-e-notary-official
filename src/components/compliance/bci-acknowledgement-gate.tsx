@@ -30,7 +30,8 @@ function subscribe(onChange: () => void): () => void {
   };
 }
 
-// If sessionStorage is unavailable the acceptance is kept for this page view only.
+// Only if sessionStorage is unavailable (blocked, or full) is the acceptance kept in memory, for this
+// page view. When storage works it is the single source of truth, so clearing it re-shows the gate.
 let memoryAccepted = false;
 
 function snapshot(): boolean {
@@ -61,11 +62,10 @@ export function BciAcknowledgementGate({ service, dict, revealedHeading, backHre
   }, [acknowledged]);
 
   function accept() {
-    memoryAccepted = true;
     try {
       window.sessionStorage.setItem(STORAGE_KEY, "1");
     } catch {
-      // keep the in-memory flag only
+      memoryAccepted = true; // storage unavailable: keep the in-memory flag only
     }
     focusOnReveal.current = true;
     track("bci_acknowledged", { service });

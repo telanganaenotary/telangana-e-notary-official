@@ -23,7 +23,7 @@ export const privacy = {
       heading: "Who we are",
       paragraphs: [
         `The Data Fiduciary for this website is ${SITE.legalName} (proprietor ${SITE.proprietor}), trading as ${SITE.brand}. Our address is ${address}.`,
-        `For anything about your personal data, write to ${SITE.email.privacy}.`,
+        `For anything about your personal data, write to ${SITE.email.support}.`,
       ],
     },
     {
@@ -213,7 +213,7 @@ export const privacy = {
       id: "erasure",
       heading: "How to ask for erasure or correction",
       paragraphs: [
-        `Write to ${SITE.email.privacy} or use the Grievance page. We confirm who you are by calling the phone number you gave in your request, and we acknowledge your request within 48 hours.`,
+        `Write to ${SITE.email.support} or use the Grievance page. We confirm who you are by calling the phone number you gave in your request, and we acknowledge your request within 48 hours.`,
         "After we have confirmed your identity, we delete your request from the admin and archive mailboxes and from the WhatsApp alert chat, and we tell you when it is done, within 7 days.",
       ],
     },
@@ -221,7 +221,7 @@ export const privacy = {
       id: "withdraw-consent",
       heading: "Withdrawing consent",
       paragraphs: [
-        `You can withdraw consent at any time as easily as you gave it: write to ${SITE.email.privacy}, use the Grievance page, or reply STOP to a WhatsApp message to end WhatsApp updates. Withdrawing consent does not affect what we did before you withdrew it.`,
+        `You can withdraw consent at any time as easily as you gave it: write to ${SITE.email.support}, use the Grievance page, or reply STOP to a WhatsApp message to end WhatsApp updates. Withdrawing consent does not affect what we did before you withdrew it.`,
       ],
     },
     {
@@ -249,7 +249,7 @@ export const privacy = {
       id: "grievance",
       heading: "Questions and complaints",
       paragraphs: [
-        `Write to ${SITE.email.privacy} or ${SITE.email.grievance}, or use the Grievance page. We acknowledge complaints within 48 hours and aim to resolve them within one month.`,
+        `Write to ${SITE.email.support} or use the Grievance page. We acknowledge complaints within 48 hours and aim to resolve them within one month.`,
       ],
     },
     {

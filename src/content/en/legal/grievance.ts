@@ -22,7 +22,7 @@ export const grievance = {
       paragraphs: [
         `Name: ${orPending(officer?.name)}`,
         `Designation: ${orPending(officer?.designation)}`,
-        `Email: ${SITE.email.grievance}`,
+        `Email: ${SITE.email.support}`,
         `Address: ${SITE.legalName}, ${SITE_ADDRESS_LINES.join(", ")}`,
       ],
     },
@@ -30,8 +30,8 @@ export const grievance = {
       id: "how-to-complain",
       heading: "How to complain",
       paragraphs: [
-        `Email ${SITE.email.grievance} or write to the address above. Please include your name, a phone number, your reference number (it starts with TEN-) if you have one, and what went wrong.`,
-        `For a request about your personal data, such as access, correction or erasure, you can also write to ${SITE.email.privacy}.`,
+        `Email ${SITE.email.support} or write to the address above. Please include your name, a phone number, your reference number (it starts with TEN-) if you have one, and what went wrong.`,
+        "The same address handles requests about your personal data, such as access, correction or erasure.",
       ],
     },
     {

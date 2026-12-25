@@ -13,7 +13,7 @@
 | **IT Act 2000, s.1(4) + First Schedule** | Electronic records and signatures do not apply to negotiable instruments (other than cheques), powers of attorney, trusts, wills, and contracts for sale or conveyance of immovable property | No e-sign offered. Drafts only; execution on paper with wet signatures | — |
 | **Indian Stamp Act 1899 (as applicable in Telangana) + Telangana stamp rules and vendor licence conditions** | Stamp paper sold by licensed vendors at face value; correct duty depends on the instrument and State schedule | Face value shown as a separate "Government stamp value" line; no mark-up; "Help me decide" option; no online issuance; in-person collection | Vendor licence number for display. Counsel to confirm a separate service charge is permitted |
 | **State Emblem of India (Prohibition of Improper Use) Act 2005; Emblems and Names (Prevention of Improper Use) Act 1950** | No emblem use and no names implying government patronage | Logo rules (docs/02 §3); non-affiliation strip on every page; banned-words lint | — |
-| **DPDP Act 2023 + DPDP Rules 2025** (notified 13 Nov 2025; most obligations from **13 May 2027**) | Notice, consent, purpose limitation, security safeguards, breach intimation, erasure, grievance redressal, children's data | §6 in full, implemented from launch rather than waiting for May 2027 | Appoint the grievance contact; set up `privacy@` |
+| **DPDP Act 2023 + DPDP Rules 2025** (notified 13 Nov 2025; most obligations from **13 May 2027**) | Notice, consent, purpose limitation, security safeguards, breach intimation, erasure, grievance redressal, children's data | §6 in full, implemented from launch rather than waiting for May 2027 | Appoint the grievance contact; privacy and grievance requests use the single public address `support@telanganaenotary.com` |
 | **Consumer Protection Act 2019 + Consumer Protection (E-Commerce) Rules 2020** | Seller identity; grievance officer (acknowledge within 48 h, resolve within 1 month); price breakdown; refund and cancellation terms; no unfair practices | §7 | Grievance officer name and designation |
 | **CCPA Guidelines for Prevention and Regulation of Dark Patterns 2023** | No false urgency, basket sneaking, confirm-shaming, forced action, hidden costs | docs/02 §6 rule 6; review checklist | — |
 | **Aadhaar Act 2016, s.29 + related regulations** | Restrictions on collecting, storing and sharing Aadhaar numbers | No Aadhaar fields; validators reject 12-digit Aadhaar-like and PAN-like values in every free-text field | — |
@@ -128,7 +128,7 @@ The Data Fiduciary is **Shree Krishna Non Judicial Stamp** (proprietor Ranjeet Y
 
 ### 6.2 Short notice (rendered directly above the consent checkboxes on every form)
 
-> **How we use your details.** We use your name, phone number, email (if given), location and the details you enter only to respond to this request: to call you back, prepare your documents, book a notary appointment, or pass your request to an independent advocate, and to keep records required by law. We share them only with our service providers: Resend (email), Meta WhatsApp (messages, only if you opt in), Cloudflare (spam protection), Upstash (abuse prevention) and Vercel (hosting). Google Analytics receives anonymous usage statistics only, never your form details. Some of these providers process data outside India. **Please do not enter Aadhaar, PAN, bank or medical details.** You can withdraw consent, or ask us to correct or erase your data, at any time by writing to privacy@telanganaenotary.com or using our [Grievance page](/legal/grievance). You can also complain to the Data Protection Board of India. [Full Privacy Notice](/legal/privacy)
+> **How we use your details.** We use your name, phone number, email (if given), location and the details you enter only to respond to this request: to call you back, prepare your documents, book a notary appointment, or pass your request to an independent advocate, and to keep records required by law. We share them only with our service providers: Resend (email), Meta WhatsApp (messages, only if you opt in), Cloudflare (spam protection), Upstash (abuse prevention) and Vercel (hosting). Google Analytics receives anonymous usage statistics only, never your form details. Some of these providers process data outside India. **Please do not enter Aadhaar, PAN, bank or medical details.** You can withdraw consent, or ask us to correct or erase your data, at any time by writing to support@telanganaenotary.com or using our [Grievance page](/legal/grievance). You can also complain to the Data Protection Board of India. [Full Privacy Notice](/legal/privacy)
 
 ### 6.3 Consent controls (exact labels)
 
@@ -137,7 +137,7 @@ The Data Fiduciary is **Shree Krishna Non Judicial Stamp** (proprietor Ranjeet Y
 
 Recorded proof (in every admin alert email and its archive BCC copy): `accepted`, server `timestamp` (UTC ISO), `policyVersion`, `noticeTextSha256` (hash of the exact §6.2 + §6.3 strings rendered), `whatsappOptIn`, `bciAcknowledged`.
 
-Withdrawal is as easy as giving consent: an email to `privacy@`, the Grievance page, or "STOP" on WhatsApp for messaging consent (handled automatically by `/api/whatsapp/webhook`).
+Withdrawal is as easy as giving consent: an email to `support@telanganaenotary.com`, the Grievance page, or "STOP" on WhatsApp for messaging consent (handled automatically by `/api/whatsapp/webhook`).
 
 ### 6.4 Erasure process (manual, owner)
 
@@ -175,14 +175,14 @@ Encryption in transit (HTTPS/HSTS) and at rest (vendor-managed); secrets only in
 
 ### 6.8 Full Privacy Notice (`/legal/privacy`), required sections
 
-Who we are (fiduciary, address, `privacy@` email) · data we collect (table §6.1) · purposes · legal basis (consent; legitimate uses under s.7 where applicable) · processors and cross-border processing (Resend, Meta, Cloudflare, Upstash, Vercel, Google Analytics; data may be processed outside India) · analytics (cookieless GA4, no form data, 2-month retention) · retention (§6.5) · your rights: access, correction, completion, update, erasure, grievance redressal, nomination (ss.11–14) · how to withdraw consent · children (service for 18+ only) · security · breach notification · grievance contact (§7) · complaint to the Data Protection Board of India · version and effective date.
+Who we are (fiduciary, address, `support@telanganaenotary.com` email) · data we collect (table §6.1) · purposes · legal basis (consent; legitimate uses under s.7 where applicable) · processors and cross-border processing (Resend, Meta, Cloudflare, Upstash, Vercel, Google Analytics; data may be processed outside India) · analytics (cookieless GA4, no form data, 2-month retention) · retention (§6.5) · your rights: access, correction, completion, update, erasure, grievance redressal, nomination (ss.11–14) · how to withdraw consent · children (service for 18+ only) · security · breach notification · grievance contact (§7) · complaint to the Data Protection Board of India · version and effective date.
 
 ---
 
 ## 7. Consumer Protection (E-Commerce) Rules 2020 checklist
 
 - [ ] Seller identity on About, Contact and the footer: legal name, proprietor, full office address, business email, business phone (not personal), GSTIN if registered.
-- [ ] **Grievance Officer** on `/legal/grievance` and in the footer: name, designation, email `grievance@telanganaenotary.com`, office address. "We acknowledge complaints within 48 hours and resolve them within one month."
+- [ ] **Grievance Officer** on `/legal/grievance` and in the footer: name, designation, email `support@telanganaenotary.com`, office address. "We acknowledge complaints within 48 hours and resolve them within one month."
 - [ ] Price breakdown per service: Government charges | Service charge | Advocate or notary fee (paid to them), in INR including taxes where applicable.
 - [ ] Refund and cancellation policy (`/legal/refund-policy`): service charges refundable in full before work starts and pro-rata after drafting starts; non-refundable after delivery, notarisation or filing; government charges per statutory procedures only; advocate fees per the advocate's terms; refunds go to the original payment method within 7 working days of approval.
 - [ ] Service delivery policy (`/legal/service-delivery`, Razorpay's "shipping" requirement): no physical shipping by default; collection at the office; drafts by email; indicative timelines only.

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { ArrowRightIcon, InfoIcon } from "@/components/ui/icons";
 import type { HomeDictionary } from "@/lib/i18n/types";
-import { HeroGlassStage } from "./hero-glass-stage";
+import { entryAt, HeroGlassStage } from "./hero-glass-stage";
 import { HomeIcon } from "./home-icons";
 
 // Home hero, "The Illuminated Pavilion" (docs/11 Amendment A11, Concept 3 reference
@@ -36,6 +36,7 @@ type Hero = HomeDictionary["hero"];
  */
 const H1_SIZE =
   "text-[clamp(2.125rem,calc((100vw-2rem)/8.2),4.5rem)] md:text-[clamp(2.125rem,calc((100vw-3rem)/8.2),4.5rem)] lg:text-[calc((min(100vw,1200px)-5.5rem)/16.8)]";
+
 
 const CTA_BASE = "group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 font-semibold no-underline transition-colors";
 
@@ -93,7 +94,7 @@ export function HomeHero({ hero }: { hero: Hero }) {
             {hero.eyebrow}
           </p>
 
-          <h1 id="home-hero" className={`hg-in hg-in-title mt-7 ${H1_SIZE} leading-[1.06] font-medium tracking-[-0.025em] text-white`}>
+          <h1 id="home-hero" style={entryAt(90)} className={`hg-in mt-7 ${H1_SIZE} leading-[1.06] font-medium tracking-[-0.025em] text-white`}>
             {before}
             {highlight ? <em className="pr-[0.08em] whitespace-nowrap text-seal-bright italic">{highlight}</em> : null}
             {after}
@@ -102,9 +103,9 @@ export function HomeHero({ hero }: { hero: Hero }) {
 
           {/* 16 px below 480 px, so the H1 (not this paragraph) stays the LCP element on phones. With
               the brushstroke, its 18 px bottom margin is the gap (no top margin here). */}
-          <p className={`hg-in hg-in-lead ${highlight ? "" : "mt-5 "}max-w-xl text-base leading-relaxed text-navy-100/90 sm:text-lg`}>{hero.subline}</p>
+          <p style={entryAt(180)} className={`hg-in ${highlight ? "" : "mt-5 "}max-w-xl text-base leading-relaxed text-navy-100/90 sm:text-lg`}>{hero.subline}</p>
 
-          <div className="hg-in hg-in-lead mt-8 flex flex-col gap-3 min-[30rem]:flex-row min-[30rem]:flex-wrap lg:mt-9">
+          <div style={entryAt(180)} className="hg-in mt-8 flex flex-col gap-3 min-[30rem]:flex-row min-[30rem]:flex-wrap lg:mt-9">
             <Link
               href={hero.primaryCta.href}
               className={`${CTA_BASE} bg-teal-700 text-white shadow-[0_0_28px_rgb(13_148_136/0.45)] hover:bg-teal-800 active:bg-teal-800`}
@@ -118,14 +119,14 @@ export function HomeHero({ hero }: { hero: Hero }) {
           </div>
 
           {/* docs/05: the in-person rule sits right under the actions, above the fold on a 360 px phone. */}
-          <p className="hg-in hg-in-lead mt-4 flex items-start gap-2 text-xs leading-normal text-navy-100/75 sm:text-[13px]">
+          <p style={entryAt(180)} className="hg-in mt-4 flex items-start gap-2 text-xs leading-normal text-navy-100/75 sm:text-[13px]">
             <InfoIcon className="size-4 shrink-0 text-navy-100/75" />
             <span>{hero.notarisationNote}</span>
           </p>
 
           {/* Horizontal glass assurance dock: icon left, two-line label right (the "\n" in each label;
               `whitespace-pre` keeps exactly those two lines). Items size to their text. */}
-          <ul className="hg-dock hg-in duo-on-dark mt-9 flex flex-col gap-3 rounded-xl border border-white/15 bg-white/[0.05] px-4 py-3 backdrop-blur-md sm:flex-row sm:items-center sm:gap-0 sm:divide-x sm:divide-white/12 lg:mt-10">
+          <ul style={entryAt(280)} className="hg-dock hg-in duo-on-dark mt-9 flex flex-col gap-3 rounded-xl border border-white/15 bg-white/[0.05] px-4 py-3 backdrop-blur-md sm:flex-row sm:items-center sm:gap-0 sm:divide-x sm:divide-white/12 lg:mt-10">
             {hero.assurances.map((item) => (
               <li key={item.label} className="flex items-center gap-2.5 sm:flex-auto sm:px-3 sm:first:pl-0 sm:last:pr-0 lg:max-xl:gap-2 lg:max-xl:px-2">
                 <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-white/12 bg-white/[0.06] lg:max-xl:size-7">

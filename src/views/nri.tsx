@@ -4,13 +4,14 @@ import { ItemRow } from "@/components/catalogue/item-row";
 import { KIND_ICON } from "@/components/catalogue/kind-switcher";
 import { HomeIcon } from "@/components/home/home-icons";
 import { Container } from "@/components/layout/container";
-import { ARROW_LINK, ARROW_NUDGE, CARD, CHIP, CHIP_NAVY, CTA_PRIMARY, ICON_TILE, SECTION_Y, TILE_ARROW } from "@/components/layout/page-classes";
+import { ARROW_LINK, ARROW_NUDGE, CHIP, CHIP_NAVY, CTA_PRIMARY, SECTION_Y, TILE_ARROW } from "@/components/layout/page-classes";
 import { PageHero } from "@/components/layout/page-hero";
 import { ScrollProgress } from "@/components/layout/scroll-progress";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ServiceIcon } from "@/components/services/service-icon";
 import { ArrowRightIcon, CheckIcon } from "@/components/ui/icons";
+import { SectionTransition } from "@/components/ui/section-transition";
 import { staggerIndex } from "@/components/ui/reveal";
 import { ALL_CATALOGUE_ITEMS } from "@/data/catalogue";
 import { CATALOGUE_CATEGORIES, CATALOGUE_KINDS } from "@/data/catalogue/categories";
@@ -25,7 +26,10 @@ import { STATIC_PATHS } from "@/lib/seo/urls";
 // Body of /nri-services (docs/05 §5, docs/06 §1, PAGE_PLAN-10 §3):
 //   hero with the CTA, and the IST call-back windows beside it (the first thing someone abroad asks)
 //   1 documents NRIs ask for: heading and link beside a ticked list
-//   2 signing abroad: the page's one navy ink band, the three options as numbered cards
+//   2 signing abroad: the page's one Deep Heritage Navy band (#081422, blueprint grid, frosted dark
+//     glass cards), entered through the reeded veil (<SectionTransition />, Light -> Dark only); it
+//     leaves into section 3 with a clean direct edge
+
 //   3 stamping in India and sending documents, side by side
 //   4 the services that apply, as tiles, and the caution note
 //   5 every NRI-relevant catalogue title, grouped by kind with jump links, two columns from lg
@@ -50,8 +54,8 @@ export function nriRelevantItems(): CatalogueItem[] {
 
 function GuidanceCard({ icon, heading, paragraphs, id }: { icon: HomeIconName; heading: string; paragraphs: readonly string[]; id: string }) {
   return (
-    <section aria-labelledby={id} className={`flex flex-col ${CARD} p-5 sm:p-7`}>
-      <span className={`${ICON_TILE} size-12`}>
+    <section aria-labelledby={id} className="glass-card-light flex flex-col rounded-2xl p-5 sm:p-7">
+      <span className="page-icon size-12">
         <HomeIcon name={icon} className="size-7" />
       </span>
       <h2 id={id} className="mt-4 font-display text-2xl leading-tight font-semibold text-navy-900">
@@ -86,22 +90,22 @@ export function renderNri({ lang }: { lang: Locale }) {
         title={nri.title}
         lead={nri.lead}
         aside={
-          <section aria-labelledby="nri-callback" className={`${CARD} p-5 sm:p-7`}>
+          <section aria-labelledby="nri-callback" data-surface="dark" className="glass-card-dark duo-on-dark rounded-3xl p-5 sm:p-7">
             <div className="flex items-start gap-4">
-              <span className={`${ICON_TILE} size-12`}>
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-white/[0.06]">
                 <HomeIcon name="clock" className="size-7" />
               </span>
               <div className="min-w-0">
-                <h2 id="nri-callback" className="font-display text-xl leading-snug font-semibold text-navy-900">
+                <h2 id="nri-callback" className="font-display text-xl leading-snug font-semibold text-ink-on-dark">
                   {nri.callback.heading}
                 </h2>
-                <p className="mt-1.5 text-small text-text-secondary">{nri.callback.body}</p>
+                <p className="mt-1.5 text-small text-slate-on-dark">{nri.callback.body}</p>
               </div>
             </div>
             <ul className="mt-5 grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
               {nri.callback.windows.map((window) => (
-                <li key={window.value} className="flex min-h-11 items-center gap-2.5 rounded-xl bg-navy-50 px-3 text-small font-semibold text-navy-900 tabular-nums ring-1 ring-navy-900/8 ring-inset">
-                  <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-teal-700" />
+                <li key={window.value} className="flex min-h-11 items-center gap-2.5 rounded-xl border border-white/12 bg-white/[0.06] px-3 text-small font-semibold text-ink-on-dark tabular-nums">
+                  <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-teal-on-dark" />
                   {window.label}
                 </li>
               ))}
@@ -129,7 +133,7 @@ export function renderNri({ lang }: { lang: Locale }) {
           </div>
           <ul className="reveal grid gap-3 sm:grid-cols-2 lg:col-span-7">
             {nri.documents.items.map((entry) => (
-              <li key={entry} className="flex gap-3 rounded-2xl border border-navy-900/10 bg-white p-4 text-text-secondary shadow-sm">
+              <li key={entry} className="glass-card-light flex gap-3 rounded-2xl p-4 text-text-secondary">
                 <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700 ring-1 ring-teal-700/20 ring-inset">
                   <CheckIcon className="size-4" />
                 </span>
@@ -140,19 +144,21 @@ export function renderNri({ lang }: { lang: Locale }) {
         </Container>
       </section>
 
-      {/* 2 Signing a document abroad: the page's one navy ink section (docs/11 D1). */}
-      <section aria-labelledby="nri-execution" data-surface="dark" className="relative isolate overflow-clip bg-navy-900 py-14 md:py-20">
-        <div aria-hidden="true" className="nri-band-grain pointer-events-none absolute inset-0 -z-10" />
+      {/* 2 Signing a document abroad: the page's one Deep Heritage Navy band. The reeded veil joins it
+          to the light section above (its dark half supplies the top space, so the top padding is
+          trimmed); the exit into section 3 is a clean direct edge. */}
+      <SectionTransition />
+      <section aria-labelledby="nri-execution" data-surface="dark" className="page-band relative isolate overflow-clip bg-navy-950 bg-grid-architectural-dark pt-10 pb-14 md:pt-14 md:pb-20">
         <Container>
           <SectionHeading id="nri-execution" title={nri.execution.heading} intro={nri.execution.intro} tone="on-dark" />
           <ol className="reveal-stagger mt-10 grid gap-4 md:grid-cols-3">
             {nri.execution.options.map((option, index) => (
-              <li key={option.title} className="flex flex-col rounded-2xl border border-white/10 bg-navy-800/60 p-5 sm:p-6" style={staggerIndex(index)}>
-                <span aria-hidden="true" className="font-display text-4xl leading-none font-semibold text-teal-300 tabular-nums">
+              <li key={option.title} className="glass-card-dark flex flex-col rounded-2xl p-5 sm:p-6" style={staggerIndex(index)}>
+                <span aria-hidden="true" className="font-display text-4xl leading-none font-semibold text-teal-on-dark tabular-nums">
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                <h3 className="mt-4 font-display text-xl leading-snug font-semibold text-white">{option.title}</h3>
-                <p className="mt-2 text-navy-100">{option.body}</p>
+                <h3 className="mt-4 font-display text-xl leading-snug font-semibold text-ink-on-dark">{option.title}</h3>
+                <p className="mt-2 text-slate-on-dark">{option.body}</p>
               </li>
             ))}
           </ol>
@@ -160,7 +166,7 @@ export function renderNri({ lang }: { lang: Locale }) {
       </section>
 
       {/* 3 Stamping and sending */}
-      <div className={`${SECTION_Y} bg-surface-alt`}>
+      <div className={SECTION_Y}>
         <Container className="reveal-stagger grid gap-5 md:grid-cols-2">
           <GuidanceCard id="nri-stamping" icon="registration" heading={nri.stamping.heading} paragraphs={nri.stamping.paragraphs} />
           <GuidanceCard id="nri-courier" icon="delivery" heading={nri.courier.heading} paragraphs={nri.courier.paragraphs} />
@@ -176,9 +182,9 @@ export function renderNri({ lang }: { lang: Locale }) {
               <li key={key} className="flex" style={staggerIndex(index)}>
                 <Link
                   href={serviceHref(key)}
-                  className="group flex min-h-16 w-full items-center gap-3 rounded-2xl border border-navy-900/10 bg-white p-4 font-semibold text-navy-900 no-underline shadow-sm transition-[border-color,box-shadow,translate] duration-300 hover:border-teal-700/40 hover:shadow-md motion-safe:hover:-translate-y-0.5"
+                  className="glass-card-light group flex min-h-16 w-full items-center gap-3 rounded-2xl p-4 font-semibold text-navy-900 no-underline transition-[translate] duration-300 motion-safe:hover:-translate-y-0.5"
                 >
-                  <span className={`${ICON_TILE} size-11`}>
+                  <span className="page-icon size-11">
                     <ServiceIcon serviceKey={key} className="size-6" />
                   </span>
                   <span className="min-w-0 flex-1">{common.serviceLabels[key]}</span>
@@ -194,7 +200,7 @@ export function renderNri({ lang }: { lang: Locale }) {
       </section>
 
       {/* 5 Catalogue titles, grouped by kind */}
-      <section aria-labelledby="nri-catalogue" className={`${SECTION_Y} border-t border-navy-900/8 bg-surface-alt`}>
+      <section aria-labelledby="nri-catalogue" className={`${SECTION_Y} border-t border-navy-900/8`}>
         <Container>
           <SectionHeading id="nri-catalogue" title={nri.catalogue.heading} intro={nri.catalogue.intro} />
           <nav aria-label={nri.catalogue.heading} className="mt-6">

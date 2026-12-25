@@ -194,7 +194,7 @@
   .hero {
     --hero-entry-delay: 1.52s;
   }
-  html:is([data-entry-seen="1"], [data-entry-done="1"]) .hero {
+  html:is([data-entry-seen], [data-entry-done]) .hero {
     --hero-entry-delay: 0ms;
   }
   @media (prefers-reduced-motion: reduce) {
@@ -809,24 +809,16 @@
   /* ---- Hero load sequence (docs/11 A11), every browser. Everything is offset by
      --hero-entry-delay (1.52 s behind the entry curtain, else 0 ms). The copy column and the video
      frame enter in a 650 ms stagger on transform + opacity, fill `both`, so each element holds its
-     start pose until its turn: eyebrow +0, video frame +140, H1 +90, lead / actions / note +180,
-     assurance dock +280 ms. Then the brushstroke, the glass cards and the workflow wire. ---- */
+     start pose until its turn. The stagger is an inline --hg-at on each element (entryAt() in
+     hero-glass-stage.tsx): eyebrow +0, H1 +90, video frame +140, lead / actions / note +180,
+     assurance dock +280 ms. The frame (not .hg-stage: from lg the frame is absolutely placed against
+     the section, and a transform on any ancestor would become its containing block mid-animation)
+     also scales 0.96 -> 1. Then the brushstroke, the glass cards and the workflow wire. ---- */
   .hg-in {
-    animation: hg-in 650ms cubic-bezier(0.22, 1, 0.36, 1) var(--hero-entry-delay) both;
+    animation: hg-in 650ms var(--ease-out) calc(var(--hero-entry-delay) + var(--hg-at, 0ms)) both;
   }
-  .hg-in-title {
-    animation-delay: calc(var(--hero-entry-delay) + 90ms);
-  }
-  .hg-in-lead {
-    animation-delay: calc(var(--hero-entry-delay) + 180ms);
-  }
-  .hg-dock.hg-in {
-    animation-delay: calc(var(--hero-entry-delay) + 280ms);
-  }
-  /* The frame, not .hg-stage: from lg the frame is absolutely placed against the section, and a
-     transform on any ancestor would become its containing block mid-animation. */
-  .hg-frame {
-    animation: hg-in-stage 650ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--hero-entry-delay) + 140ms) both;
+  .hg-in-stage {
+    animation-name: hg-in-stage;
   }
   .hg-underline path {
     animation: ink-in 700ms var(--ease-out) calc(var(--hero-entry-delay) + 260ms) backwards;

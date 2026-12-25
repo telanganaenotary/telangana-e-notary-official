@@ -125,14 +125,14 @@ describe('home hero, "The Illuminated Pavilion" (docs/11 A11)', () => {
     expect(out.match(/<h1[ >]/g)).toHaveLength(1);
     const [before, highlight, after] = splitTitle(hero.title, hero.titleHighlight);
     expect(`${before}${highlight}${after}`).toBe(hero.title);
-    expect(out).toMatch(/<h1 id="home-hero" class="hg-in hg-in-title mt-7 [^"]*lg:text-\[calc\([^"]*leading-\[1\.06\] font-medium tracking-\[-0\.025em\] text-white">/);
+    expect(out).toMatch(/<h1 id="home-hero" style="--hg-at:90ms" class="hg-in mt-7 [^"]*lg:text-\[calc\([^"]*leading-\[1\.06\] font-medium tracking-\[-0\.025em\] text-white">/);
     // A plain inline <em> (not inline-block, not positioned): the phrase stays in the H1's own text
     // block, so the whole H1 is one LCP candidate.
     expect(out).toContain(`<em class="pr-[0.08em] whitespace-nowrap text-seal-bright italic">${esc(hero.titleHighlight)}</em>`);
     expect(out).not.toMatch(/<em [^>]*class="[^"]*\b(?:relative|inline-block)\b/);
     // The brushstroke is a normal-flow block BETWEEN the H1 and the lead, never inside the H1 and
     // never absolutely positioned (Firefox once dropped an abspos stroke onto the lead).
-    expect(out).toMatch(/<\/h1><svg width="320" height="14" viewBox="0 0 320 14" preserveAspectRatio="none" aria-hidden="true" focusable="false" class="hg-underline pointer-events-none"><path d="[^"]+" fill="none" stroke="#b91c1c"[^>]*pathLength="1"><\/path><\/svg><p class="hg-in hg-in-lead max-w-xl /);
+    expect(out).toMatch(/<\/h1><svg width="320" height="14" viewBox="0 0 320 14" preserveAspectRatio="none" aria-hidden="true" focusable="false" class="hg-underline pointer-events-none"><path d="[^"]+" fill="none" stroke="#b91c1c"[^>]*pathLength="1"><\/path><\/svg><p style="--hg-at:180ms" class="hg-in max-w-xl /);
     const h1 = /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(out)?.[1] ?? '';
     expect(h1).not.toContain('<svg');
     expect(h1.replace(/<[^>]+>/g, '')).toBe(esc(hero.title).replace(/&#x27;/g, "'"));
@@ -148,19 +148,19 @@ describe('home hero, "The Illuminated Pavilion" (docs/11 A11)', () => {
 
   it('has the crimson glass eyebrow pill with a star, the lead, a teal and a frosted action, then the note', () => {
     expect(copy).toMatch(new RegExp(`<p class="hg-in inline-flex [^"]*rounded-lg border border-seal bg-seal/70 px-4 py-1\\.5 text-\\[11px\\] [^"]*font-semibold [^"]*text-white uppercase[^"]*min-\\[25rem\\]:tracking-\\[0\\.12em\\][^"]*"><svg viewBox="0 0 12 12" aria-hidden="true" focusable="false" class="size-3 shrink-0 fill-white"><path [^>]*></path></svg>${esc(hero.eyebrow)}</p>`));
-    expect(copy).toContain(`<p class="hg-in hg-in-lead max-w-xl text-base leading-relaxed text-navy-100/90 sm:text-lg">${esc(hero.subline)}</p>`);
-    expect(copy).toContain('<div class="hg-in hg-in-lead mt-8 flex flex-col gap-3 ');
+    expect(copy).toContain(`<p style="--hg-at:180ms" class="hg-in max-w-xl text-base leading-relaxed text-navy-100/90 sm:text-lg">${esc(hero.subline)}</p>`);
+    expect(copy).toContain('<div style="--hg-at:180ms" class="hg-in mt-8 flex flex-col gap-3 ');
     expect(copy).toMatch(new RegExp(`<a href="${hero.primaryCta.href}" class="[^"]*min-h-12[^"]*rounded-xl[^"]*bg-teal-700 text-white shadow-\\[0_0_28px_rgb\\(13_148_136/0\\.45\\)\\] hover:bg-teal-800[^"]*">${esc(hero.primaryCta.label)}<svg`));
     expect(copy).toMatch(new RegExp(`<a href="${hero.secondaryCta.href}" class="[^"]*min-h-12[^"]*rounded-xl[^"]*border border-white/25 bg-white/\\[0\\.06\\] text-white backdrop-blur-md hover:bg-white/\\[0\\.12\\]">${esc(hero.secondaryCta.label).replace(/[+]/g, '\\+')}</a>`));
     expect(copy.match(/bg-teal-700/g)).toHaveLength(1);
     // docs/05: the in-person note sits right under the actions, with an info icon.
     const note = copy.indexOf(`<span>${esc(hero.notarisationNote)}</span>`);
     expect(note).toBeGreaterThan(copy.indexOf(`href="${hero.secondaryCta.href}"`));
-    expect(copy).toMatch(/<p class="hg-in hg-in-lead mt-4 flex items-start gap-2 text-xs leading-normal text-navy-100\/75[^"]*"><svg [^>]*aria-hidden="true"/);
+    expect(copy).toMatch(/<p style="--hg-at:180ms" class="hg-in mt-4 flex items-start gap-2 text-xs leading-normal text-navy-100\/75[^"]*"><svg [^>]*aria-hidden="true"/);
   });
 
   it('lists the three assurances in a horizontal glass dock: icon tile left, two-line label right', () => {
-    const dock = /<ul class="hg-dock hg-in duo-on-dark [^"]*">([\s\S]*?)<\/ul>/.exec(copy);
+    const dock = /<ul style="--hg-at:280ms" class="hg-dock hg-in duo-on-dark [^"]*">([\s\S]*?)<\/ul>/.exec(copy);
     expect(dock?.[0]).toMatch(/class="hg-dock hg-in duo-on-dark mt-9 flex flex-col gap-3 rounded-xl border border-white\/15 bg-white\/\[0\.05\] px-4 py-3 backdrop-blur-md sm:flex-row sm:items-center sm:gap-0 sm:divide-x sm:divide-white\/12 lg:mt-10"/);
     const items = dock?.[1]?.match(/<li [\s\S]*?<\/li>/g) ?? [];
     expect(items).toHaveLength(3);
@@ -174,13 +174,14 @@ describe('home hero, "The Illuminated Pavilion" (docs/11 A11)', () => {
     }
   });
 
-  it('marks the copy column for the CSS entrance only: no scroll reveals and no inline styles', () => {
+  it('marks the copy column for the CSS entrance only: no scroll reveals, and inline styles only for the stagger', () => {
     const classes = [...copy.matchAll(/class="([^"]*)"/g)].map((m) => m[1]).join(' ');
     expect(classes).not.toMatch(/\b(?:reveal|reveal-stagger|scroll-reveal|hg-tray|hg-card|hg-stamp|hg-rise)\b/);
-    // Six entrance hooks, in reading order: eyebrow, H1, lead, actions, note, dock.
-    const hooks = [...copy.matchAll(/<(\w+)[^>]* class="(hg-in(?: hg-in-\w+)?|hg-dock hg-in)\b/g)].map((m) => `${m[1]}.${m[2]}`);
-    expect(hooks).toEqual(['p.hg-in', 'h1.hg-in hg-in-title', 'p.hg-in hg-in-lead', 'div.hg-in hg-in-lead', 'p.hg-in hg-in-lead', 'ul.hg-dock hg-in']);
-    expect(copy).not.toMatch(/style="/);
+    // Six entrance hooks in reading order, each with its stagger after --hero-entry-delay:
+    // eyebrow +0, H1 +90, lead / actions / note +180, dock +280 ms.
+    const hooks = [...copy.matchAll(/<(\w+) (?:[^>]*?style="--hg-at:(\d+)ms" )?class="(?:hg-dock )?hg-in\b/g)].map((m) => `${m[1]}+${m[2] ?? 0}`);
+    expect(hooks).toEqual(['p+0', 'h1+90', 'p+180', 'div+180', 'p+180', 'ul+280']);
+    expect(copy.replace(/ style="--hg-at:\d+ms"/g, '')).not.toMatch(/style="/);
     expect(copy).not.toMatch(/<img/);
   });
 
@@ -629,7 +630,7 @@ describe('home.css gating (docs/11 §4, §5, Amendments A2 and A11)', () => {
     expect(supports).toBeGreaterThan(0);
     expect(block.slice(supports)).toContain('.journey-cord');
     const load = block.slice(0, supports);
-    for (const sel of ['.hg-in', '.hg-frame', '.hg-underline path', '.hg-card', '.hg-wire-fill', '.hg-node::after']) {
+    for (const sel of ['.hg-in', '.hg-underline path', '.hg-card', '.hg-wire-fill', '.hg-node::after']) {
       expect(load, sel).toMatch(new RegExp(`\\n  ${sel.replace(/[.]/g, '\\.')} \\{\\s*animation:`));
     }
     expect(block.slice(supports)).not.toMatch(/\.hg-/);
@@ -639,12 +640,13 @@ describe('home.css gating (docs/11 §4, §5, Amendments A2 and A11)', () => {
     const rule = (sel: string) => new RegExp(`\\n  ${sel.replace(/[.()]/g, '\\$&')} \\{\\s*([^}]*)\\}`).exec(block)?.[1] ?? '';
     const at = (ms: number) => (ms ? `calc\\(var\\(--hero-entry-delay\\) \\+ ${ms}ms\\)` : 'var\\(--hero-entry-delay\\)');
     const EASE = 'cubic-bezier\\(0\\.22, 1, 0\\.36, 1\\)';
-    // Copy column and video frame: 650 ms, compositor-only, fill both, staggered 0 / 90 / 180 / 140 / 280 ms.
-    expect(rule('.hg-in')).toMatch(new RegExp(`^animation: hg-in 650ms ${EASE} ${at(0)} both;`));
-    expect(rule('.hg-in-title')).toMatch(new RegExp(`^animation-delay: ${at(90)};`));
-    expect(rule('.hg-in-lead')).toMatch(new RegExp(`^animation-delay: ${at(180)};`));
-    expect(rule('.hg-frame')).toMatch(new RegExp(`^animation: hg-in-stage 650ms ${EASE} ${at(140)} both;`));
-    expect(rule('.hg-dock.hg-in')).toMatch(new RegExp(`^animation-delay: ${at(280)};`));
+    // Copy column and video frame: 650 ms on --ease-out (cubic-bezier(0.22, 1, 0.36, 1), motion.css),
+    // compositor-only, fill both, each started at the delay plus its inline --hg-at stagger.
+    expect(rule('.hg-in')).toMatch(/^animation: hg-in 650ms var\(--ease-out\) calc\(var\(--hero-entry-delay\) \+ var\(--hg-at, 0ms\)\) both;/);
+    expect(rule('.hg-in-stage')).toMatch(/^animation-name: hg-in-stage;\s*$/);
+    expect(read('src/styles/motion.css')).toContain(`--ease-out: ${EASE.replace(/\\/g, '')};`);
+    // The video frame (the 3D glass tray stage) enters 140 ms after the delay, scaling 0.96 -> 1.
+    expect(out).toContain('<div class="hg-frame hg-in hg-in-stage" style="--hg-at:140ms">');
     expect(kf('hg-in')).toMatch(/^\s*from \{\s*opacity: 0;\s*transform: translate3d\(0, 14px, 0\);\s*\}\s*$/);
     expect(kf('hg-in-stage')).toMatch(/^\s*from \{\s*opacity: 0;\s*transform: translate3d\(0, 20px, 0\) scale\(0\.96\);\s*\}\s*$/);
     // The brushstroke, cards, wire and nodes keep their A11 offsets, now after the same delay.
@@ -671,7 +673,7 @@ describe('home.css gating (docs/11 §4, §5, Amendments A2 and A11)', () => {
   it('starts the hero at 1.52 s behind a fresh curtain, at 0 ms once the tab has seen it, and at 0 ms under reduced motion', () => {
     const before = css.slice(0, motion);
     expect(before).toMatch(/\n  \.hero \{\s*--hero-entry-delay: 1\.52s;\s*\}/);
-    expect(before).toMatch(/\n  html:is\(\[data-entry-seen="1"\], \[data-entry-done="1"\]\) \.hero \{\s*--hero-entry-delay: 0ms;\s*\}/);
+    expect(before).toMatch(/\n  html:is\(\[data-entry-seen\], \[data-entry-done\]\) \.hero \{\s*--hero-entry-delay: 0ms;\s*\}/);
     expect(before).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.hero \{\s*--hero-entry-delay: 0ms;\s*\}\s*\}/);
     // The curtain lifts from 1.5 s, so the hero starts just after it begins to move.
     const loader = read('src/styles/motion-and-loader.css');

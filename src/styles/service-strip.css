@@ -45,11 +45,7 @@
     -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
     mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
   }
-  .svs-stage {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
+  /* `.svs-stage` is a flex column from utilities (service-strip.tsx). */
   /* Train carriage (one per tier): full width, clipped sideways only, with the track anchored to its
      right edge (the track overflows to the left), so the last real capsule is the train's whole,
      un-sliced nose. 16 px of block padding, given back by the negative margin, keeps the 3D hover
@@ -86,17 +82,11 @@
     transform-style: preserve-3d;
   }
 
-  /* Capsule: a rounded-full pill, 74 px on phones and 86 px from md. */
+  /* Capsule: a rounded-full pill, 74 px on phones and 86 px from md. Layout (inline-flex, gap,
+     padding, radius) comes from utilities on the element (CAP in service-strip.tsx). */
   .svs-cap {
-    position: relative;
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 0.875rem;
     height: 74px;
-    padding: 0.5rem 1rem 0.5rem 0.625rem;
     border: 1px solid var(--cap-rim, rgb(255 255 255 / 0.22));
-    border-radius: 9999px;
     background: var(--cap-bg, linear-gradient(135deg, rgb(255 255 255 / 0.14), rgb(15 41 66 / 0.58)));
     box-shadow: var(
       --cap-shadow,
@@ -105,7 +95,6 @@
       0 6px 14px -6px rgb(13 148 136 / 0.14)
     );
     color: var(--color-ink-on-dark);
-    text-decoration: none;
     scale: var(--cap-scale, 1);
     transition:
       transform 220ms var(--ease-out),
@@ -128,15 +117,12 @@
   }
 
   /* Photo medallion: 56 px on phones, 64 px from md, a 2 px glass bezel with a teal ring that turns
-     crimson on hover, and an inner depth shadow drawn over the photo. */
+     crimson on hover, and an inner depth shadow drawn over the photo. Position, clip and radius
+     are utilities (MEDAL in service-strip.tsx). */
   .svs-medal {
-    position: relative;
-    flex-shrink: 0;
     width: 56px;
     height: 56px;
-    overflow: hidden;
     border: 2px solid var(--medal-rim, rgb(255 255 255 / 0.42));
-    border-radius: 9999px;
     background-color: var(--color-brand-navy);
     box-shadow: 0 0 0 2px var(--medal-ring, rgb(13 148 136 / 0.32));
     transition: box-shadow 220ms ease-out;
@@ -154,33 +140,19 @@
     box-shadow: 0 0 0 2px rgb(185 28 28 / 0.55);
   }
 
+  /* Title: Fraunces 600, 1.25 line height, -0.01em, one line (utilities). Tag: slate, one line. */
   .svs-title {
-    font-family: var(--font-display);
     font-size: 1rem;
-    font-weight: 600;
-    line-height: 1.25;
-    letter-spacing: -0.01em;
-    white-space: nowrap;
   }
   .svs-tag {
-    margin-top: 0.125rem;
-    color: var(--color-slate-on-dark);
     font-size: 0.75rem;
     line-height: 1.35;
-    white-space: nowrap;
   }
 
-  /* Arrow orb: dark frosted glass, filled with teal-dark (white arrow 5.47:1) on hover and focus. */
+  /* Arrow orb: dark frosted glass, filled with teal-dark (white arrow 5.47:1) on hover and focus.
+     A 36 px centred circle from utilities (ORB in service-strip.tsx). */
   .svs-orb {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    margin-inline-start: 0.25rem;
     border: 1px solid rgb(255 255 255 / 0.18);
-    border-radius: 9999px;
     background-color: rgb(8 20 34 / 0.72);
     transition:
       background-color 180ms ease-out,
@@ -290,8 +262,9 @@
  * Inline per tier (TIERS in service-strip.tsx):
  *   Tier 1 (front):    0 ms delay,   1050 ms, +18 / -28 / +8 px, glide from 1.05 s.
  *   Tier 2 (recessed): 160 ms delay, 1200 ms, +14 / -20 / +6 px, glide from 1.36 s.
- * Easing per segment: a fast sweep that is still moving when it hits, a crisp ease-out rebound and
- * two damped settles. Fill `both` holds the off-screen pose through tier 2's 160 ms delay.
+ * Easing per segment: a fast sweep that is still moving when it hits (0 %), then --ease-out (the
+ * animation default) for the crisp rebound and the last settle, --ease-in-out for the damped
+ * forward settle. Fill `both` holds the off-screen pose through tier 2's 160 ms delay.
  * A focused capsule shows its carriage at rest at once. Gated on `scripting: enabled`, so no-JS
  * readers never see an empty band; under reduced motion none of this applies and both carriages
  * render in place from the first frame. The Pause toggle and hover pause only the inner tracks.
@@ -304,7 +277,7 @@
     animation-play-state: paused;
   }
   .svs-motion[data-entered="true"] .svs-carriage {
-    animation: svs-train var(--svs-dur) linear var(--svs-delay) both;
+    animation: svs-train var(--svs-dur) var(--ease-out) var(--svs-delay) both;
   }
   .svs-motion .svs-carriage:has(:focus-visible) {
     transform: none;
@@ -319,15 +292,13 @@
   }
   58% {
     transform: translate3d(var(--svs-hit), 0, 0);
-    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
   }
   74% {
     transform: translate3d(var(--svs-rebound), 0, 0);
-    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+    animation-timing-function: var(--ease-in-out);
   }
   88% {
     transform: translate3d(var(--svs-settle), 0, 0);
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
   100% {
     transform: translate3d(0, 0, 0);

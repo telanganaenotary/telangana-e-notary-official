@@ -114,7 +114,7 @@ export const terms = {
       id: "contact",
       heading: "Contact",
       paragraphs: [
-        `Questions about these terms: ${SITE.email.support}. Complaints: ${SITE.email.grievance}, or the Grievance page.`,
+        `Questions about these terms: ${SITE.email.support}. For complaints, write to the same address or use the Grievance page.`,
       ],
     },
   ],

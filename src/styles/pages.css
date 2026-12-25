@@ -1,40 +1,106 @@
 /*
- * Internal pages (PAGE_PLAN-10). Decorative surfaces of the page hero and the service page's mobile
- * action bar. Same rules as motion.css: tokens only, compositor properties only, and every animation
- * sits inside a `prefers-reduced-motion: no-preference` block or is a functional show/hide.
+ * Internal pages (PAGE_PLAN-10), in the home page's architectural glassmorphism language: the dark
+ * page hero, the Light Architectural Canvas under every page body, frosted light cards, and the
+ * service page's mobile action bar. Tokens only, compositor properties only, and every animation sits
+ * inside a `prefers-reduced-motion: no-preference` block or is a functional show/hide.
+ *
+ * Keep this file small: it ships on /documents, which has a 15,360 byte JS budget and a 25 KB gzip
+ * CSS budget (tech.md 8).
  */
 @layer components {
-  /* ---- Page hero: ruled "pleading paper". Faint 32 px rules that fade out towards the bottom. ---- */
-  .page-hero-rules {
-    background-image: linear-gradient(to bottom, rgb(15 41 66 / 0.05) 1px, transparent 1px);
-    background-size: 100% 2rem;
-    background-position: 0 1.25rem;
-    -webkit-mask-image: linear-gradient(to bottom, #000 10%, transparent 85%);
-    mask-image: linear-gradient(to bottom, #000 10%, transparent 85%);
+  /* ---- Deep Heritage Navy surfaces (the page hero and in-page dark bands): two restrained ambient
+     washes, Brand Teal at the left and Brand Crimson at the right. The element carries
+     `relative isolate`, the 48 px blueprint grid (bg-grid-architectural-dark) and bg-navy-950. ---- */
+  .page-hero::before,
+  .page-band::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(46% 70% at 4% 18%, rgb(13 148 136 / 0.09), transparent 72%),
+      radial-gradient(48% 70% at 98% 88%, rgb(185 28 28 / 0.11), transparent 72%);
   }
 
-  /* ---- Service page action bar (docs/02 §4.3). Hidden unless the browser can tie it to the scroll:
+  /* ---- Neutral slate icon square: the dual-tone glyph turns Deep Navy (no mint back shape). ---- */
+  .page-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgb(15 41 66 / 0.08);
+    border-radius: 0.75rem;
+    background-color: rgb(241 245 249 / 0.92);
+  }
+  .page-icon .duo {
+    --duo-back: rgb(15 41 66 / 0.07);
+    --duo-line: var(--color-brand-navy);
+    --duo-accent: var(--color-brand-navy);
+  }
+
+  /* ---- Service page action bar (docs/02 A4.3). Hidden unless the browser can tie it to the scroll:
      it appears after the first screen and leaves as soon as the request form comes into view, so it
      never covers a form control. Below lg only. ---- */
   .action-bar {
     display: none;
   }
 
-  /* ---- Long lists: skip rendering offscreen cards (docs/11 §7 rule 9). ---- */
+  /* ---- Long lists: skip rendering offscreen cards (docs/11 A7 rule 9). ---- */
   .cv-auto {
     content-visibility: auto;
     contain-intrinsic-size: auto 40rem;
   }
-
-  /* ---- Navy ink band on internal pages (NRI): the footer's 4 % paper grain, no glow. ---- */
-  .nri-band-grain {
-    background-color: var(--color-navy-100);
-    opacity: 0.04;
-    -webkit-mask: url("/brand/pattern/grain.svg") repeat;
-    mask: url("/brand/pattern/grain.svg") repeat;
-  }
 }
 
+/*
+ * Unlayered on purpose: these restyle markup in shared components and views that sets its colours
+ * with utilities (the utilities layer would win from inside a layer). They only apply on a page that
+ * has a .page-hero, below it.
+ */
+
+/* Breadcrumbs on the dark hero: slate trail, teal links, pale current page. */
+.page-hero-crumbs ol {
+  color: var(--color-slate-on-dark);
+}
+.page-hero-crumbs a {
+  color: var(--color-teal-on-dark);
+}
+.page-hero-crumbs [aria-current] {
+  color: var(--color-ink-on-dark);
+}
+/* A subtitle in the H1 that was written for a light hero (teal-700 is 3.4:1 on #081422). */
+.page-hero h1 .text-teal-700 {
+  color: var(--color-teal-on-dark);
+}
+
+/* Light Architectural Canvas (#F4F6FA + 48 px grid) under the whole page body. The old flat
+   full-width flat bands become transparent, so one continuous grid shows through. */
+main:has(> .page-hero) {
+  @apply bg-canvas-light bg-grid-architectural;
+}
+main:has(> .page-hero) > .bg-surface-alt {
+  background-color: transparent;
+}
+
+/* White paper cards (the shared CARD class) become frosted light glass. At rest only: on hover and
+   focus the utilities' own border and shadow feedback applies. Not inside the hero, where the card
+   sits on navy and stays opaque white. */
+.page-hero ~ * .shadow-card.bg-white:not(:hover, :focus-within) {
+  @apply glass-card-light;
+}
+
+/* Editorial breathing room on desktop for the standard section paddings. */
+@media (min-width: 64rem) {
+  main:has(> .page-hero) > [class~="md:py-16"],
+  main:has(> .page-hero) > * > [class~="md:py-16"] {
+    padding-block: 5rem;
+  }
+  main:has(> .page-hero) > [class~="md:py-20"],
+  main:has(> .page-hero) > * > [class~="md:py-20"] {
+    padding-block: 6rem;
+  }
+}
 @keyframes bar-in {
   from {
     opacity: 0;
@@ -103,8 +169,20 @@
 }
 
 @media print {
-  .action-bar,
-  .page-hero-rules {
+  .action-bar {
     display: none !important;
+  }
+  /* The dark hero prints as plain ink on paper. */
+  .page-hero,
+  .page-band {
+    background: none !important;
+    color: #000 !important;
+  }
+  .page-hero::before,
+  .page-band::before {
+    display: none;
+  }
+  .page-hero :is(h1, p, ol, a, [aria-current]) {
+    color: #000 !important;
   }
 }
