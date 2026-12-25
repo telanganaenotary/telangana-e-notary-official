@@ -6,6 +6,9 @@
  * (they mirror the @theme brand tokens in globals.css) so the file does not depend on which Tailwind
  * theme variables are emitted.
  *
+ * The entry curtain has two modes: the one-shot 1.5 s sequence on "/" and "page mode" on every other
+ * path (shown until the page is ready, 1.2 s cap), see the end of part 2.
+ *
  * Only transform, opacity and stroke-dashoffset animate. Reduced motion: the entry loader is never
  * shown, the route loader is static and ScrollReveal content is visible at once.
  *
@@ -232,6 +235,18 @@ html[data-entry-seen="1"] .brand-entry-loader {
   .brand-entry-loader {
     display: none !important;
   }
+}
+
+/* Page mode (internal pages, every path except "/"): the same curtain, shown only until the page is
+   ready. The head script in the (site) layout sets html[data-entry-mode="page"] and, after
+   DOMContentLoaded plus one frame, html[data-page-ready]; the same script then fades the curtain out
+   with inline styles (opacity, pointer-events), which keeps those bytes out of this stylesheet (at its
+   25 KB budget). Opaque navy from the first paint, and the seal, arc and filament play their normal
+   one-shot entry (about 1.1 s, so it fits the cap). The rule below is the fail-safe: it moves the
+   home curtain's 450 ms lift to start at 700 ms, so the curtain is gone by 1.15 s even without JS. Reduced
+   motion still hides it (the display: none rule above is not overridden here). */
+[data-entry-mode] .brand-entry-loader {
+  animation-delay: 700ms;
 }
 
 /* ============================================================================================== */

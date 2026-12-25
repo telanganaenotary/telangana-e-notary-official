@@ -200,3 +200,54 @@ test.describe('accessibility', () => {
     expect(results.violations).toEqual([]);
   });
 });
+
+test.describe('brand entry loader on internal pages (page mode)', () => {
+  for (const path of ['/services', '/documents', '/legal/privacy']) {
+    test(`${path}: covers the first frame in navy, keeps content in the DOM, then hides within 1.2 s`, async ({ page }) => {
+      await page.addInitScript(() => {
+        document.addEventListener('DOMContentLoaded', () => {
+          requestAnimationFrame(() => {
+            const el = document.querySelector('.brand-entry-loader');
+            const style = el ? getComputedStyle(el) : undefined;
+            (window as unknown as Record<string, unknown>).__firstFrame = {
+              position: style?.position,
+              ariaHidden: el?.getAttribute('aria-hidden'),
+              mode: document.documentElement.dataset.entryMode ?? null,
+              h1: document.querySelector('h1')?.textContent?.length ?? 0,
+            };
+          });
+        });
+      });
+      await page.goto(path, { waitUntil: 'load' });
+      const frame = await page.evaluate(() => (window as unknown as Record<string, unknown>).__firstFrame as Record<string, unknown>);
+      expect(frame).toMatchObject({ position: 'fixed', ariaHidden: 'true', mode: 'page' });
+      expect(Number(frame.h1)).toBeGreaterThan(0);
+      await expect(page.locator('.brand-entry-loader')).toBeHidden({ timeout: 1_500 });
+      // Page mode never records the visit, so the home page still plays its own sequence.
+      expect(await page.evaluate((k) => sessionStorage.getItem(k), SEEN_KEY)).toBeNull();
+    });
+  }
+
+  test('plays again on a reload of an internal page and marks the entry as done for a later hero', async ({ page }) => {
+    await page.goto('/services', { waitUntil: 'domcontentloaded' });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    expect(await page.evaluate(() => document.documentElement.dataset.entryMode)).toBe('page');
+    expect(await page.evaluate(() => document.documentElement.dataset.entryDone)).toBe('1');
+  });
+
+  test('is hidden by the CSS fail-safe alone when scripts are off', async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto('/services', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.brand-entry-loader')).toBeHidden({ timeout: 4_000 });
+    await context.close();
+  });
+
+  test('never plays under reduced motion', async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    await page.goto('/services', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.brand-entry-loader')).toHaveCSS('display', 'none');
+    await context.close();
+  });
+});

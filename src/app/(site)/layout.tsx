@@ -42,11 +42,18 @@ export const metadata: Metadata = {
 //   "/", which has no curtain in front of it; on this load it changes nothing visible.
 // sessionStorage can throw (blocked storage), which just means the curtain plays every time.
 //
+// Internal pages (every path except "/"): "page mode". The script sets <html data-entry-mode="page">
+// and never touches sessionStorage, so the same seal curtain covers every full load or reload of an
+// internal page with an opaque navy backdrop from the first paint (no white flash). Once the document
+// is parsed (DOMContentLoaded plus one frame) it sets data-page-ready="1" and fades the curtain out in
+// 250 ms with inline styles (kept out of the global stylesheet, which is at its 25 KB budget). A CSS-only fail-safe lifts it by 1.2 s even if this script never gets that far. It also sets
+// data-entry-done at once, so a client-side navigation to "/" has no delayed hero (no curtain there).
+//
 // It is a plain <script> child, not next/script (beforeInteractive scripts run from Next's bootstrap
 // queue, after first paint) and not raw HTML injection (reserved for json-ld.tsx). React
 // escapes " ' & < > in script text, so the source uses template-literal backticks for its strings.
 const ENTRY_SEEN_SCRIPT =
-  'try{var d=document.documentElement.dataset,s=sessionStorage;s.getItem(`ten_entry_seen`)==`1`?d.entrySeen=`1`:(setTimeout(function(){d.entryDone=`1`},3200),s.setItem(`ten_entry_seen`,`1`))}catch(e){}';
+  'try{var d=document.documentElement.dataset;if(location.pathname==`/`){var s=sessionStorage;s.getItem(`ten_entry_seen`)==`1`?d.entrySeen=`1`:(setTimeout(function(){d.entryDone=`1`},3200),s.setItem(`ten_entry_seen`,`1`))}else{d.entryMode=`page`;d.entryDone=`1`;var r=function(){requestAnimationFrame(function(){d.pageReady=`1`;var e=document.querySelector(`.brand-entry-loader`);if(e)e.style.cssText=`opacity:0;pointer-events:none;transition:opacity .25s`})};document.readyState==`loading`?addEventListener(`DOMContentLoaded`,r):r()}}catch(e){}';
 
 // GA4 (docs/04 10.2): the consent default is a beforeInteractive script and must come from this
 // root layout, before gtag.js. <DeferredAnalytics /> mounts <Analytics /> and <WebVitals /> after
