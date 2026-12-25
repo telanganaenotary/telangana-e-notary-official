@@ -3,7 +3,7 @@ import { CatalogueSearch } from "@/components/catalogue/catalogue-search";
 import { KIND_ICON } from "@/components/catalogue/kind-switcher";
 import { HomeIcon } from "@/components/home/home-icons";
 import { Container } from "@/components/layout/container";
-import { ARROW_NUDGE, CARD, EYEBROW, ICON_TILE } from "@/components/layout/page-classes";
+import { ARROW_NUDGE, EYEBROW } from "@/components/layout/page-classes";
 import { PageHero } from "@/components/layout/page-hero";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -39,8 +39,8 @@ export function renderDocumentsHub({ lang }: { lang: Locale }) {
         title={hub.title}
         lead={hub.lead}
         aside={
-          <nav aria-labelledby="documents-shortcuts" className={`${CARD} p-5 sm:p-6`}>
-            <p id="documents-shortcuts" className={`${EYEBROW} text-text-muted`}>
+          <nav aria-labelledby="documents-shortcuts" data-surface="dark" className="glass-card-dark duo-on-dark rounded-3xl p-5 sm:p-6">
+            <p id="documents-shortcuts" className={`${EYEBROW} text-slate-on-dark`}>
               {home.finder.shortcutsLabel}
             </p>
             <ul className="mt-3 grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
@@ -48,7 +48,7 @@ export function renderDocumentsHub({ lang }: { lang: Locale }) {
                 <li key={item.href} className="flex">
                   <Link
                     href={item.href}
-                    className="flex min-h-12 w-full items-center gap-2.5 rounded-xl border border-navy-900/10 bg-surface-alt px-3 py-2 text-small leading-tight font-semibold text-navy-900 no-underline transition-colors hover:border-teal-700/40 hover:bg-teal-50"
+                    className="glass-card-dark flex min-h-12 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-small leading-tight font-semibold text-ink-on-dark no-underline"
                   >
                     <HomeIcon name={item.icon} className="size-6" />
                     <span className="min-w-0 text-balance">{item.label}</span>
@@ -59,7 +59,7 @@ export function renderDocumentsHub({ lang }: { lang: Locale }) {
           </nav>
         }
       >
-        <div className={`${CARD} p-4 sm:p-6`}>
+        <div className="glass-card-light rounded-2xl p-4 sm:p-6">
           <CatalogueSearch hub={hub} category={category} variant="command" />
         </div>
       </PageHero>
@@ -73,9 +73,9 @@ export function renderDocumentsHub({ lang }: { lang: Locale }) {
               // Bento: the largest kind (affidavits) spans the row, its links in columns.
               const wide = index === 0;
               return (
-                <li key={kind} className={`flex flex-col ${CARD} p-5 sm:p-7 ${wide ? "md:col-span-2 lg:col-span-3" : ""}`} style={staggerIndex(wide ? 0 : index - 1)}>
+                <li key={kind} data-accent={wide ? "crimson" : "navy"} className={`glass-card-light flex flex-col rounded-2xl p-5 sm:p-7 ${wide ? "md:col-span-2 lg:col-span-3" : ""}`} style={staggerIndex(wide ? 0 : index - 1)}>
                   <div className="flex items-start gap-4">
-                    <span className={`${ICON_TILE} size-14`}>
+                    <span className="page-icon size-14">
                       <HomeIcon name={KIND_ICON[kind]} className="size-8" />
                     </span>
                     <div className="min-w-0 flex-1">

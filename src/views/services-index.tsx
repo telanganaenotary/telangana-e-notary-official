@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { HomeIcon } from "@/components/home/home-icons";
 import { Container } from "@/components/layout/container";
-import { ARROW_NUDGE, CARD, EYEBROW, H3, ICON_TILE, TILE_ARROW } from "@/components/layout/page-classes";
+import { ARROW_NUDGE, EYEBROW, H3, TILE_ARROW } from "@/components/layout/page-classes";
 import { PageHero } from "@/components/layout/page-hero";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ProcessSteps } from "@/components/services/process-steps";
@@ -22,10 +22,10 @@ import { serviceCardContent } from "./service-card-content";
 // columns), then two cross-links to the document library and the MeeSeva checklists (home copy).
 // /services uses the generic "Start request" cue; the home page has one cue per service.
 
-function CrossLink({ icon, heading, body, link }: { icon: HomeIconName; heading: string; body: string; link: NavLink }) {
+function CrossLink({ icon, heading, body, link, accent }: { icon: HomeIconName; heading: string; body: string; link: NavLink; accent: "crimson" | "navy" }) {
   return (
-    <li className={`group relative flex gap-4 p-5 sm:p-6 ${CARD} transition-[border-color,box-shadow,translate] duration-300 hover:border-teal-700/40 hover:shadow-md focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus motion-safe:hover:-translate-y-0.5`}>
-      <span className={`${ICON_TILE} size-12`}>
+    <li data-accent={accent} className="glass-card-light group relative flex gap-4 rounded-2xl p-5 transition-[translate] duration-300 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus sm:p-6 motion-safe:hover:-translate-y-0.5">
+      <span className="page-icon size-12">
         <HomeIcon name={icon} className="size-7" />
       </span>
       <div className="min-w-0 flex-1">
@@ -66,10 +66,10 @@ export function renderServicesIndex({ lang, services }: { lang: Locale; services
         title={index.title}
         lead={index.intro}
         aside={
-          <div className={`${CARD} p-5 sm:p-7`}>
-            <p className={`${EYEBROW} text-teal-700`}>{home.howItWorks.eyebrow}</p>
-            <p className={`${H3} mt-2 font-display text-navy-900`}>{home.howItWorks.heading}</p>
-            <ProcessSteps steps={home.howItWorks.steps} className="mt-6" />
+          <div data-surface="dark" className="glass-card-dark duo-on-dark rounded-3xl p-5 sm:p-7">
+            <p className={`${EYEBROW} text-teal-on-dark`}>{home.howItWorks.eyebrow}</p>
+            <p className={`${H3} mt-2 font-display text-ink-on-dark`}>{home.howItWorks.heading}</p>
+            <ProcessSteps tone="on-dark" steps={home.howItWorks.steps} className="mt-6" />
           </div>
         }
       />
@@ -102,8 +102,8 @@ export function renderServicesIndex({ lang, services }: { lang: Locale; services
       <div className="border-t border-navy-900/8 bg-surface-alt py-12 md:py-16">
         <Container>
           <ul className="reveal grid gap-5 md:grid-cols-2">
-            <CrossLink icon="deed" heading={home.library.heading} body={home.library.body} link={home.library.cta} />
-            <CrossLink icon="land-records" heading={home.meesevaHub.heading} body={home.meesevaHub.body} link={home.meesevaHub.cta} />
+            <CrossLink icon="deed" heading={home.library.heading} body={home.library.body} link={home.library.cta} accent="crimson" />
+            <CrossLink icon="land-records" heading={home.meesevaHub.heading} body={home.meesevaHub.body} link={home.meesevaHub.cta} accent="navy" />
           </ul>
         </Container>
       </div>

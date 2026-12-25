@@ -22,7 +22,7 @@ export function CategoryList({ kind, className }: CategoryListProps) {
       {categories.map((category, index) => (
         <li
           key={category.id}
-          className={`relative group flex flex-col rounded-2xl border border-navy-900/10 bg-white p-5 shadow-sm sm:p-6 ${CARD_INTERACTIVE}`}
+          className={`relative group flex flex-col glass-card-light rounded-2xl p-5 sm:p-6 ${CARD_INTERACTIVE}`}
         >
           <span aria-hidden="true" className={SERIAL}>
             {String(index + 1).padStart(2, "0")}

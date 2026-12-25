@@ -1,28 +1,25 @@
-import { orPending, SITE, SITE_ADDRESS_LINES } from "@/data/site";
+import { SITE, SITE_ADDRESS_LINES } from "@/data/site";
 import type { LegalDocument } from "@/lib/i18n/types";
 
 import { GRIEVANCE_VERSION } from "./versions";
 
 // Grievance redressal (docs/05 7: Consumer Protection (E-Commerce) Rules 2020, DPDP Act).
-// The officer's details come from SITE. TODO(T1.10): the owner supplies the name and designation.
+// Complaints are handled by the business itself (SITE.grievanceHandledBy), reached at the support email.
 // Draft copy: a Telangana-enrolled advocate must review it before launch.
-
-const officer = SITE.grievanceOfficer;
 
 export const grievance = {
   version: GRIEVANCE_VERSION,
   title: "Grievance redressal",
   metaDescription:
     "How to complain to Telangana e-Notary: the Grievance Officer\u2019s contact details, our 48-hour acknowledgement, and our one-month resolution time.",
-  updatedOn: "2026-12-31",
+  updatedOn: "2026-12-26",
   sections: [
     {
       id: "officer",
       heading: "Grievance Officer",
       paragraphs: [
-        `Name: ${orPending(officer?.name)}`,
-        `Designation: ${orPending(officer?.designation)}`,
-        `Email: ${SITE.email.grievance}`,
+        `Handled by: ${SITE.grievanceHandledBy}`,
+        `Email: ${SITE.email.support}`,
         `Address: ${SITE.legalName}, ${SITE_ADDRESS_LINES.join(", ")}`,
       ],
     },
@@ -30,8 +27,8 @@ export const grievance = {
       id: "how-to-complain",
       heading: "How to complain",
       paragraphs: [
-        `Email ${SITE.email.grievance} or write to the address above. Please include your name, a phone number, your reference number (it starts with TEN-) if you have one, and what went wrong.`,
-        `For a request about your personal data, such as access, correction or erasure, you can also write to ${SITE.email.privacy}.`,
+        `Email ${SITE.email.support} or write to the address above. Please include your name, a phone number, your reference number (it starts with TEN-) if you have one, and what went wrong.`,
+        "The same address handles requests about your personal data, such as access, correction or erasure.",
       ],
     },
     {

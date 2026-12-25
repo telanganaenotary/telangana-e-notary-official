@@ -133,77 +133,6 @@
     display: none;
   }
 
-  /* ---- 5.7 Folded corner. The cut triangle takes the section colour (--fold-bg), the flap is navy-100. ---- */
-  .card-fold {
-    position: relative;
-  }
-  .card-fold::after {
-    content: "";
-    position: absolute;
-    top: -1px;
-    right: -1px;
-    width: 28px;
-    height: 28px;
-    background: linear-gradient(225deg, var(--fold-bg, var(--color-surface)) 50%, var(--color-navy-100) 50%);
-    border-bottom-left-radius: 4px;
-    transform-origin: top right;
-    transition: transform var(--dur-base) var(--ease-out);
-    pointer-events: none;
-  }
-  .card-fold:is(:hover, :focus-within)::after {
-    transform: scale(1.35);
-  }
-
-  /* ---- 5.6 Ink underline for nav links: scaleX on a pseudo-element, never text-decoration. ---- */
-  .ink-underline {
-    position: relative;
-  }
-  .ink-underline::after {
-    content: "";
-    position: absolute;
-    inset: auto 0.75rem 0.625rem;
-    height: 2px;
-    background: var(--color-teal-700);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform var(--dur-base) var(--ease-out);
-  }
-  .ink-underline:focus-visible::after,
-  .ink-underline:active::after {
-    transform: scaleX(1);
-  }
-
-  /* ---- 5.6 Primary button ink sweep: navy fill slides in behind the label (white on navy 14.8:1). ---- */
-  .btn-ink {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-  }
-  .btn-ink::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--color-navy-900);
-    transform: translateX(-101%);
-    transition: transform var(--dur-base) var(--ease-out);
-  }
-  .btn-ink:focus-visible::before {
-    transform: none;
-  }
-  .btn-ink:active {
-    scale: 0.98;
-  }
-
-  @media (hover: hover) {
-    .ink-underline:hover::after {
-      transform: scaleX(1);
-    }
-    .btn-ink:hover::before {
-      transform: none;
-    }
-  }
-
   /* ---- SD-3 Guilloche: navy pattern file used as a mask, so one file serves light and dark. ---- */
   .guilloche-divider,
   .guilloche-corner {
@@ -293,24 +222,36 @@
       contain-intrinsic-size: auto 860px;
     }
   }
-  /* Paper grain at 4 % (static file, docs/11 §2.2), painted under the footer content. */
-  .site-footer::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background-color: var(--color-navy-100);
-    opacity: 0.04;
-    -webkit-mask: url("/brand/pattern/grain.svg") repeat;
-    mask: url("/brand/pattern/grain.svg") repeat;
-    pointer-events: none;
-  }
   .footer-wordmark {
     overflow: clip;
     view-timeline: --wordmark block;
   }
 }
 
+/* ---- Footer: dark architectural glass (src/components/layout/footer.tsx) ----
+   Unlayered on purpose: .footer-glass sits on elements that also carry the glass-card-dark utility,
+   and its surface, border, blur and shadow must win over that utility's. Pure CSS, no client JS. */
+/* Two quiet washes behind the glass: teal at 7 % upper left, crimson at 10 % lower right. */
+.footer-washes {
+  background:
+    radial-gradient(60% 55% at 0% 0%, rgb(13 148 136 / 0.07), transparent 70%),
+    radial-gradient(60% 60% at 100% 100%, rgb(185 28 28 / 0.1), transparent 70%);
+}
+/* Frosted dark glass: Contact card and legal dock (the dock adds a 2 px crimson left edge). */
+.footer-glass {
+  background-color: rgb(255 255 255 / 0.04);
+  border-color: rgb(255 255 255 / 0.14);
+  backdrop-filter: blur(12px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    var(--shadow-glass-dark);
+}
+.footer-glass[data-accent] {
+  box-shadow:
+    inset 2px 0 0 var(--color-brand-crimson),
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    var(--shadow-glass-dark);
+}
 /* ---------------------------------------------------------------------------------------------
  * Motion layer. Everything below runs only when the reader allows motion.
  * ------------------------------------------------------------------------------------------- */
@@ -351,12 +292,6 @@
       animation-range: entry 10% cover 40%;
     }
 
-    /* 5.4 Stamp variant that lands on first view instead of on load. */
-    .stamp.stamp-on-view {
-      animation: stamp linear both;
-      animation-timeline: view();
-      animation-range: entry 25% cover 40%;
-    }
 
     .footer-wordmark > * {
       animation: rise linear both;

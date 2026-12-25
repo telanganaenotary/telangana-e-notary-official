@@ -42,8 +42,10 @@ export interface CommonDictionary {
     contactHeading: string;
     hoursLabel: string;
     hoursValue: string;
+    phoneLabel: string;
     emailLabel: string;
     grievance: NavLink;
+    contactLink: NavLink;
     disclaimerHeading: string;
     /** Paragraphs of the site-wide disclaimer shown in the footer (docs/05 Â§2.1). */
     disclaimer: readonly string[];
@@ -157,7 +159,9 @@ export interface HomeIconLink extends NavLink {
 /** One audience card in the home showcase (section 4). */
 export interface HomeAudienceCard {
   eyebrow: string;
+  /** Full heading, read as one sentence; `headingHighlight` is its italic tail (must end `heading`). */
   heading: string;
+  headingHighlight: string;
   body: string;
   points: readonly string[];
   cta: NavLink;
@@ -236,6 +240,8 @@ export interface HomeDictionary {
   howItWorks: {
     eyebrow: string;
     heading: string;
+    /** The closing words of `heading`, highlighted on the home page. Must end `heading`. */
+    headingHighlight: string;
     intro: string;
     /** `by` names who acts at that step ("You" or "Our team"), shown above the step title. */
     steps: readonly { by: string; title: string; body: string }[];
@@ -248,24 +254,53 @@ export interface HomeDictionary {
       fee: { title: string; stampDuty: string; stampDutyValue: string; serviceCharge: string; serviceChargeValue: string; link: string };
       document: { title: string; stamp: string };
       dispatch: { label: string; carrier: string; softCopy: string };
+      /** One corner micro-label per glass sleeve, in step order (rendered uppercase, aria-hidden). */
+      captions: readonly [string, string, string, string, string];
     };
   };
   audiences: {
     heading: string;
-    professionals: HomeAudienceCard;
-    /** `sceneLabels` are the words inside the decorative meridian illustration (aria-hidden). */
-    nri: HomeAudienceCard & { sceneLabels: { origin: string; worldwide: string; cities: readonly [string, string, string] } };
+    /** `stageBadges` are the two frosted chips on the decorative stationery stage (aria-hidden). */
+    professionals: HomeAudienceCard & { stageBadges: { callback: string; delivery: string } };
+    /**
+     * `sceneLabels` are the words on the decorative globe stage (aria-hidden): the three example
+     * cities inside the SVG, and the "Worldwide" and origin pills over it (`zone` is set in mono).
+     */
+    nri: HomeAudienceCard & { sceneLabels: { origin: string; zone: string; worldwide: string; cities: readonly [string, string, string] } };
+  };
+  /** Dark "All 9 services" capsule strip between Who we work with and the document library. */
+  serviceStrip: {
+    /** Quiet eyebrow above the heading (uppercase in CSS). */
+    eyebrow: string;
+    heading: string;
+    /** Italic coral-crimson end of the heading, after `heading` and a space. */
+    headingHighlight: string;
+    compare: NavLink;
+    /** Pause / play toggle for the gliding strip (WCAG 2.2.2). `pause` is the name while it runs. */
+    motion: { pause: string; play: string };
+    /**
+     * One short line under each capsule title. `{faceValues}` is replaced by the stamp face-value
+     * range from src/data/stamp/denominations.ts and set in JetBrains Mono.
+     */
+    tags: Readonly<Record<ServiceKey, string>>;
   };
   library: {
+    eyebrow: string;
     heading: string;
+    /** The italic crimson tail of `heading` (a substring of it). */
+    headingHighlight: string;
     body: string;
     /** No counts on the home page (owner decision): each kind shows its label and a short detail only. */
     kinds: readonly { kind: CatalogueKind; icon: HomeIconName; label: string; detail: string }[];
     cta: NavLink;
-    photoAlt: string;
+    /** The document-preparation reel: the status pill over the video and the Pause/Play labels. */
+    reel: { badge: string; pause: string; play: string };
   };
   meesevaHub: {
+    eyebrow: string;
     heading: string;
+    /** The italic crimson tail of `heading` (a substring of it). */
+    headingHighlight: string;
     body: string;
     demo: { caption: string; helpNote: string; items: readonly { label: string; answer: "have" | "help" }[] };
     departmentsLabel: string;
@@ -273,7 +308,8 @@ export interface HomeDictionary {
     departments: readonly { id: string; icon: HomeIconName; label: string }[];
     cta: NavLink;
   };
-  faq: { heading: string; intro: string; emailLabel: string; cta: NavLink; items: readonly FaqEntry[] };
+  /** Home FAQ: `headingHighlight` is the italic crimson tail of `heading` (it must occur in it). */
+  faq: { eyebrow: string; heading: string; headingHighlight: string; intro: string; emailLabel: string; cta: NavLink; items: readonly FaqEntry[] };
 }
 
 // ---------------------------------------------------------------------------

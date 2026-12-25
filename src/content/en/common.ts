@@ -44,6 +44,7 @@ export const common = {
       { label: "MeeSeva", href: "/meeseva-checklist" },
       { label: "NRI", href: "/nri-services" },
       { label: "Legality", href: "/legality" },
+      { label: "Contact", href: "/contact" },
     ],
     menuLabel: "Menu",
     cta: { label: "Start a request", href: "/services" },
@@ -77,8 +78,10 @@ export const common = {
     contactHeading: "Contact",
     hoursLabel: "Support hours",
     hoursValue: "Monday to Saturday, 10:00 AM to 9:00 PM IST",
+    phoneLabel: "Phone",
     emailLabel: "Email",
     grievance: { label: "Grievance officer", href: "/legal/grievance" },
+    contactLink: { label: "Contact us", href: "/contact" },
     disclaimerHeading: "Disclaimer",
     disclaimer: [
       "Telangana e-Notary is an independent private service. It is not a website of the Government of India, the Government of Telangana, MeeSeva or any court. Notarial acts are performed only in person by a Notary appointed under the Notaries Act, 1952; we do not offer online notarisation. Information here is general and is not legal advice.",
@@ -96,6 +99,7 @@ export const common = {
       { label: "Go to the home page", href: "/" },
       { label: "Browse services", href: "/services" },
       { label: "Find a document", href: "/documents" },
+      { label: "Contact us", href: "/contact" },
     ],
   },
 } as const satisfies CommonDictionary;

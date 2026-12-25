@@ -31,7 +31,7 @@ interface ServiceHeroProps {
 function HeroArt({ art, serviceKey, paused }: { art: ServiceArt; serviceKey: ServiceKey; paused: boolean }) {
   return (
     <div aria-hidden="true" className="relative hidden lg:block">
-      <div className="relative rounded-3xl border border-navy-900/10 bg-white p-3 shadow-card">
+      <div data-surface="dark" className="glass-card-dark relative rounded-3xl p-3">
         <div className="relative aspect-2/1 overflow-hidden rounded-2xl bg-navy-50">
           {/* Plain img on purpose: static file, next/image is banned (tech.md §8). Decorative: the H1 names the service. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -48,12 +48,12 @@ function HeroArt({ art, serviceKey, paused }: { art: ServiceArt; serviceKey: Ser
           />
           <span className="absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-navy-950/15 to-transparent" />
         </div>
-        <span className="absolute -bottom-5 left-8 flex size-14 items-center justify-center rounded-2xl bg-teal-50 shadow-[0_0_0_5px_var(--color-white),0_10px_24px_-10px_rgb(15_41_66/0.45)] ring-1 ring-teal-700/15 ring-inset">
+        <span className="absolute -bottom-5 left-8 size-14 page-icon">
           <ServiceIcon serviceKey={serviceKey} className="size-8" />
         </span>
       </div>
       {/* A 6 px seal dot on the frame corner: the card's editorial accent (docs/11 A2 §2). */}
-      <span className="absolute top-6 right-6 size-1.5 rounded-full bg-seal ring-4 ring-white" />
+      <span className="absolute top-6 right-6 size-1.5 rounded-full bg-seal" />
     </div>
   );
 }
@@ -68,11 +68,11 @@ export function ServiceHero({ title, description, turnaround, turnaroundLabel, c
       aside={art && serviceKey ? <HeroArt art={art} serviceKey={serviceKey} paused={!showCta} /> : undefined}
     >
       <div className="flex flex-col gap-6">
-        <p className="flex max-w-prose items-start gap-3 rounded-2xl border border-navy-900/10 bg-white px-4 py-3 shadow-sm">
+        <p data-surface="dark" className="glass-card-dark flex max-w-prose items-start gap-3 rounded-2xl px-4 py-3">
           <HomeIcon name="clock" className="mt-0.5 size-6" />
           <span className="min-w-0">
-            <span className={`${EYEBROW} block text-text-muted`}>{turnaroundLabel}</span>
-            <span className="mt-0.5 block font-semibold text-navy-900">{turnaround}</span>
+            <span className={`${EYEBROW} block text-slate-on-dark`}>{turnaroundLabel}</span>
+            <span className="mt-0.5 block font-semibold text-ink-on-dark">{turnaround}</span>
           </span>
         </p>
         {showCta ? (

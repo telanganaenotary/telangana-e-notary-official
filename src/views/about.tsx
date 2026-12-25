@@ -68,7 +68,7 @@ export function renderAbout({ lang }: { lang: Locale }) {
             <Seal className="mt-8 hidden size-24 opacity-90 lg:block" />
           </div>
           <div className="reveal lg:col-span-8">
-            <dl className="overflow-hidden rounded-3xl border border-navy-900/10 bg-white shadow-card">
+            <dl data-accent="crimson" className="glass-card-light overflow-hidden rounded-3xl">
               {about.facts.items.map((item, index) => (
                 <div key={item.label} className="grid gap-1 border-b border-border-subtle px-5 py-4 last:border-b-0 sm:grid-cols-[minmax(0,15rem)_1fr] sm:gap-4 sm:px-6">
                   <dt className="flex gap-3 font-semibold text-navy-900">

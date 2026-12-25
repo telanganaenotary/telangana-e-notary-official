@@ -33,6 +33,16 @@ describe('(site) layout wiring (T9.15)', () => {
   });
 });
 
+describe('404 pages link to /contact', () => {
+  it('both 404 files render common.notFound.links, which now include /contact', async () => {
+    const { common } = await import('@/content/en/common');
+    expect(common.notFound.links.map((l) => l.href)).toEqual(['/', '/services', '/documents', '/contact']);
+    for (const file of ['src/app/(site)/not-found.tsx', 'src/app/global-not-found.tsx']) {
+      expect(read(file)).toMatch(/notFound\.links\.map/);
+    }
+  });
+});
+
 describe('DeferredAnalytics', () => {
   it('renders nothing while NEXT_PUBLIC_GA_MEASUREMENT_ID is unset', () => {
     expect(renderToStaticMarkup(<DeferredAnalytics />)).toBe('');

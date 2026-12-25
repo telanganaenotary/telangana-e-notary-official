@@ -13,10 +13,13 @@
  * - How it works "The file moves" (A8, PAGE_PLAN-08): scroll-linked only. Pinned from lg on tall
  *   windows (one paper lands per step, the cord threads the punched steps); elsewhere the desk
  *   assembles on its own view. Needs `animation-timeline: view()`.
- * - Audience desk scene: its layers settle, the pen signs and the tick draws as the frame crosses
- *   the viewport (`--desk` view timeline). Scroll-linked only, never time-based.
- * - Audience NRI scene loop: arcs flow and pulses travel from each city to Hyderabad, only while
+ * - Who we work with, daylight card: the call-back dot breathes while the card is hovered or
+ *   focused (user-initiated, so it may loop), and a diagonal sheen crosses its stage on hover.
+ * - Who we work with, NRI globe loop: arcs flow and pulses travel from each city to Hyderabad, only while
  *   the SceneLoop island is live, with a Pause/Play toggle, paused off screen and in hidden tabs.
+ * - Document library reel: three muted clips crossfade on opacity (`.dl-clip`), driven by the
+ *   DocumentReelPlayer island (Pause/Play toggle, loads near the viewport, paused off screen and in
+ *   hidden tabs; reduced motion shows the first frame and waits for Play). No CSS animation.
  * Only transform (incl. translate / rotate / scale), opacity and stroke-dashoffset animate. No CSS
  * filters; the glass `backdrop-filter` is static and dropped on touch screens.
  */
@@ -74,6 +77,20 @@
     translate: 0 16px;
   }
 }
+/* Copy column entrance (eyebrow, H1, lead, actions, note, dock). */
+@keyframes hg-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+}
+/* The glass-tray video frame settles up and in. Its own `translate` (lg: 0 -50%) composes. */
+@keyframes hg-in-stage {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0) scale(0.96);
+  }
+}
 /* Workflow wire draws left to right; each node lights up as the wire reaches it. */
 @keyframes hg-wire {
   from {
@@ -87,242 +104,17 @@
   }
 }
 
-/* ---- Audience desk scene (scroll, --desk view timeline, 0 % = frame enters at the bottom, 100 % =
-   it leaves at the top). Translate values are SVG user units. Landings ease out (they slow into
-   place instead of stopping dead); the drift after them stays linear, so it tracks the scroll.
-   The papers and cup settle by 40 %, the phone by 34 % and then buzzes with two call waves
-   (34-48 %). The front sheet is at rest from 22 % to 56 % while the pen works: it signs (24-44 %,
-   the nib, 301 236 at rest, follows the six curves of the signature, which draws in step), lifts
-   and hops to the box (44-48 %), draws the tick in two strokes (48-55 %, nib on the tick's three
-   points after the sheet's -3deg turn) and eases back to rest by 66 %. Then everything drifts a
-   little until the frame leaves. ---- */
-@keyframes desk-folder {
+/* ---- Who we work with: the call-back dot's halo breathes out and fades (hover / focus only). ---- */
+@keyframes aud-breath {
   0% {
-    translate: -16px 18px;
-    rotate: -4deg;
-    animation-timing-function: var(--ease-out);
-  }
-  40% {
-    translate: 0 0;
-    rotate: 0deg;
-  }
-  100% {
-    translate: 6px -6px;
-    rotate: 1deg;
-  }
-}
-@keyframes desk-back {
-  0% {
-    translate: 28px 22px;
-    rotate: 5deg;
-    animation-timing-function: var(--ease-out);
-  }
-  40% {
-    translate: 0 0;
-    rotate: 0deg;
-  }
-  100% {
-    translate: -4px -10px;
-    rotate: -1deg;
-  }
-}
-@keyframes desk-front {
-  0% {
-    translate: -12px 34px;
-    rotate: -4deg;
-    animation-timing-function: var(--ease-out);
-  }
-  22%,
-  56% {
-    translate: 0 0;
-    rotate: 0deg;
-  }
-  100% {
-    translate: 0 -12px;
-    rotate: 0.5deg;
-  }
-}
-@keyframes desk-pen {
-  0% {
-    translate: 70px 50px;
-    animation-timing-function: var(--ease-out);
-  }
-  20%,
-  24% {
-    translate: -123px -7px;
-  }
-  27.3% {
-    translate: -111px -21px;
-  }
-  30.7% {
-    translate: -109px -10px;
-  }
-  34% {
-    translate: -100px -18px;
-  }
-  37.3% {
-    translate: -96px -12px;
-  }
-  40.7% {
-    translate: -88px -17px;
-  }
-  44% {
-    translate: -79px -16px;
-    animation-timing-function: var(--ease-in-out);
-  }
-  /* Lift: the hop to the box arcs up a little instead of sliding across the paper. */
-  46% {
-    translate: -58px -26px;
-    animation-timing-function: var(--ease-in-out);
-  }
-  48% {
-    translate: -39.4px -11.7px;
-  }
-  50.2% {
-    translate: -35.2px -7.9px;
-  }
-  55% {
-    translate: -26.7px -17.3px;
-    animation-timing-function: var(--ease-in-out);
-  }
-  66% {
-    translate: 0 0;
-  }
-  100% {
-    translate: 8px -10px;
-  }
-}
-@keyframes desk-sign {
-  0%,
-  24% {
-    stroke-dashoffset: 1;
-  }
-  44%,
-  100% {
-    stroke-dashoffset: 0;
-  }
-}
-/* In step with the pen: the short down-stroke is 31 % of the tick's length. */
-@keyframes desk-tick {
-  0%,
-  48% {
-    stroke-dashoffset: 1;
-  }
-  50.2% {
-    stroke-dashoffset: 0.69;
-  }
-  55%,
-  100% {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes desk-ribbon {
-  0%,
-  8% {
-    translate: 0 -22px;
-    opacity: 0;
-    animation-timing-function: var(--ease-out);
-  }
-  /* Drops a touch past its seat, then settles back. */
-  24% {
-    translate: 0 2px;
-    opacity: 1;
-    animation-timing-function: var(--ease-in-out);
-  }
-  30%,
-  100% {
-    translate: 0 0;
-    opacity: 1;
-  }
-}
-/* Lands, then buzzes like an incoming call (34-46 %), then drifts. */
-@keyframes desk-phone {
-  0% {
-    translate: 34px -30px;
-    rotate: 8deg;
-    animation-timing-function: var(--ease-out);
-  }
-  34% {
-    translate: 0 0;
-    rotate: 0deg;
-  }
-  36% {
-    rotate: -3deg;
-  }
-  38% {
-    rotate: 3deg;
-  }
-  40% {
-    rotate: -2.5deg;
-  }
-  42% {
-    rotate: 2deg;
-  }
-  44% {
-    rotate: -1deg;
-  }
-  46% {
-    translate: 0 0;
-    rotate: 0deg;
-  }
-  100% {
-    translate: 0 -18px;
-    rotate: -2deg;
-  }
-}
-/* Two call waves ripple out of the call button while the phone buzzes. Hidden at rest. */
-@keyframes desk-call {
-  0%,
-  34% {
-    scale: 1;
-    opacity: 0;
-  }
-  35% {
-    scale: 1;
-    opacity: 0.7;
-    animation-timing-function: var(--ease-out);
-  }
-  44%,
-  100% {
-    scale: 2.1;
-    opacity: 0;
-  }
-}
-@keyframes desk-call-2 {
-  0%,
-  39% {
-    scale: 1;
-    opacity: 0;
-  }
-  40% {
     scale: 1;
     opacity: 0.6;
     animation-timing-function: var(--ease-out);
   }
-  49%,
+  70%,
   100% {
-    scale: 2.1;
+    scale: 2.6;
     opacity: 0;
-  }
-}
-@keyframes desk-cup {
-  0% {
-    translate: -22px 30px;
-    animation-timing-function: var(--ease-out);
-  }
-  40% {
-    translate: 0 0;
-  }
-  100% {
-    translate: -4px 6px;
-  }
-}
-@keyframes desk-swirl {
-  from {
-    rotate: -120deg;
-  }
-  to {
-    rotate: 200deg;
   }
 }
 
@@ -393,6 +185,22 @@
     background:
       radial-gradient(42% 62% at 100% 100%, rgb(185 28 28 / 0.42), transparent 72%),
       linear-gradient(180deg, #091828 0%, #0a1b2a 35%, #0a1c2c 100%);
+  }
+  /* Start of the hero entrance (the `.hg-in` and `.hg-frame` animations below). 1.52 s on a fresh
+     tab: the entry curtain (motion-and-loader.css) covers the page for 1.5 s and lifts from 1.5 to
+     1.95 s, so the hero waits, fully hidden, and moves as the curtain goes. 0 ms when the curtain is
+     skipped (the tab has seen it: data-entry-seen) or already over (a later client-side navigation
+     back to "/": data-entry-done), and under reduced motion. Pure CSS, no client JS. */
+  .hero {
+    --hero-entry-delay: 1.52s;
+  }
+  html:is([data-entry-seen], [data-entry-done]) .hero {
+    --hero-entry-delay: 0ms;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero {
+      --hero-entry-delay: 0ms;
+    }
   }
   .hg-underline {
     display: block;
@@ -708,8 +516,10 @@
     }
   }
 
-  /* How it works, "The file moves" (A8, PAGE_PLAN-08): full-bleed navy band with the footer's 4 %
-     paper grain; no glow. The resting styles are the finished desk and a fully threaded cord. */
+  /* How it works, "The file moves" (A8, PAGE_PLAN-08; glassmorphism redesign 2026-12-24): full-bleed
+     Deep Heritage Navy with the 1 px blueprint grid (on the section), plus two diffused glows behind
+     the timeline so the glass sleeves have light to refract: Brand Teal at 7 % upper left, Brand
+     Crimson at 10 % lower right. The resting styles are the finished papers and a threaded cord. */
   .journey-band {
     position: relative;
     isolation: isolate;
@@ -719,10 +529,9 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    background-color: var(--color-navy-100);
-    opacity: 0.04;
-    -webkit-mask: url("/brand/pattern/grain.svg") repeat;
-    mask: url("/brand/pattern/grain.svg") repeat;
+    background:
+      radial-gradient(46% 30% at 6% 24%, rgb(13 148 136 / 0.07), transparent 72%),
+      radial-gradient(52% 34% at 96% 80%, rgb(185 28 28 / 0.1), transparent 72%);
     pointer-events: none;
   }
   .journey-art {
@@ -756,66 +565,101 @@
     border-radius: 2px;
     transform-origin: center top;
   }
-  /* Punched eyelet: a pressed metal ring, open in the middle so the cord shows through the hole. */
+  /* Glass node: a small frosted disc with a pale inner ring, open in the middle so the cord shows
+     through, cut out of the cord by a 3 px navy collar. */
   .journey-hole {
     background: radial-gradient(
       circle closest-side,
-      transparent 0 46%,
-      rgb(4 12 22 / 0.7) 50%,
-      var(--color-navy-100) 56%,
-      var(--color-white) 68%,
-      #9fb0c2 86%,
-      rgb(4 12 22 / 0.55) 100%
+      transparent 0 34%,
+      rgb(234 241 255 / 0.85) 38% 46%,
+      rgb(21 46 72 / 0.9) 50% 100%
     );
-    box-shadow: 0 1px 2px rgb(4 12 22 / 0.6);
+    border: 1px solid rgb(255 255 255 / 0.24);
+    box-shadow:
+      0 0 0 3px var(--color-brand-navy-dark),
+      0 6px 14px -4px rgb(0 0 0 / 0.6),
+      inset 0 1px 0 rgb(255 255 255 / 0.3);
   }
-  /* Once the cord arrives, a thin teal ring settles round the eyelet. */
+  /* Once the cord arrives, a ring settles round the node in the colour of whoever acts: teal for
+     "You", crimson for "Our team". */
   .journey-hole::after {
     content: "";
     position: absolute;
     inset: -5px;
     border-radius: 9999px;
-    border: 1px solid rgb(45 212 191 / 0.55);
+    border: 1.5px solid rgb(45 212 191 / 0.7);
+    box-shadow: 0 0 14px rgb(13 148 136 / 0.45);
+  }
+  .journey-row[data-by="team"] .journey-hole::after {
+    border-color: rgb(220 38 38 / 0.85);
+    box-shadow: 0 0 14px rgb(185 28 28 / 0.5);
   }
   .journey-aglet {
     background: linear-gradient(90deg, var(--color-navy-100), var(--color-white) 45%, var(--color-navy-100));
     box-shadow: 0 1px 2px rgb(4 12 22 / 0.5);
   }
 
-  /* NRI card: deep navy with teal light rising from the lower right. White text stays >= 12:1. */
-  .nri-card {
-    background:
-      radial-gradient(80% 60% at 100% 100%, rgb(15 118 110 / 0.5), transparent 70%),
-      linear-gradient(160deg, var(--color-navy-900), var(--color-navy-950));
+  /* Who we work with (Stitch "Who We Work With", 2026-12). Washes behind the cards on the light
+     canvas: Brand Teal top left, Brand Crimson bottom right, so the frosted glass has depth to blur. */
+  .aud-washes {
+    background-image:
+      radial-gradient(circle at 18% 22%, rgb(13 148 136 / 0.1) 0%, transparent 48%),
+      radial-gradient(circle at 82% 78%, rgb(185 28 28 / 0.11) 0%, transparent 50%);
   }
-
-  /* Audience desk scene: each layer turns about its own centre (SVG user units, view-box). The
-     signature and tick are drawn at rest. */
-  .desk-folder {
-    transform-origin: 150px 160px;
+  /* Midnight card: a 14 % white edge, a 1 px specular rim along the top and left, and a deep
+     ambient shadow. Its glow layer bleeds Brand Crimson (14 %) into the bottom-right corner, as in
+     the hero, and a trace of teal into the top left. Text on it stays >= 6.7:1. */
+  .aud-night {
+    border: 1px solid rgb(255 255 255 / 0.14);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.16),
+      inset 1px 0 0 rgb(255 255 255 / 0.1),
+      0 24px 48px -16px rgb(4 12 22 / 0.58);
   }
-  .desk-back {
-    transform-origin: 262px 140px;
+  .aud-night-glow {
+    background-image:
+      radial-gradient(circle at 92% 94%, rgb(185 28 28 / 0.14) 0%, transparent 56%),
+      radial-gradient(circle at 10% 8%, rgb(13 148 136 / 0.08) 0%, transparent 50%);
   }
-  .desk-front {
-    transform-origin: 228px 156px;
+  /* Frosted chips on the daylight stage: a navy hairline ring and a soft drop under badge-glass. */
+  .aud-chip {
+    box-shadow:
+      0 0 0 1px rgb(15 41 66 / 0.07),
+      0 10px 24px -8px rgb(15 41 66 / 0.16);
   }
-  .desk-phone {
-    transform-origin: 392px 92px;
+  /* Call-back dot: teal-dark core with a static brand-teal halo (the halo breathes in motion). */
+  .aud-breath {
+    position: relative;
+    flex-shrink: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background-color: var(--color-brand-teal-dark);
   }
-  .desk-swirl {
-    transform-origin: 98px 219px;
+  .aud-breath::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: var(--color-brand-teal);
+    opacity: 0.3;
+    scale: 1.9;
   }
-  .desk-sign,
-  .desk-tick {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 0;
+  /* Smoky frosted glass on the globe stage: the Worldwide and origin pills and the Pause/Play
+     toggle. White text on it stays above 10:1 over the dark stage. In this layer, so the toggle's
+     hover utility wins. */
+  .aud-smoke {
+    border: 1px solid rgb(255 255 255 / 0.22);
+    background-color: rgb(15 41 66 / 0.62);
+    -webkit-backdrop-filter: blur(14px) saturate(130%);
+    backdrop-filter: blur(14px) saturate(130%);
+    box-shadow:
+      0 8px 20px -6px rgb(0 0 0 / 0.45),
+      inset 0 1px 0 rgb(255 255 255 / 0.18);
   }
-  /* Call waves exist only in motion: invisible at rest and without scroll timelines. */
-  .desk-call {
-    opacity: 0;
-    transform-box: fill-box;
-    transform-origin: center;
+  .aud-smoke-lit {
+    border-color: rgb(255 255 255 / 0.28);
+    background-color: rgb(255 255 255 / 0.14);
   }
   /* NRI meridian scene: pulses, pings and the ripple are invisible at rest (static picture). The
      toggle exists only while the SceneLoop island is live; `visibility` keeps its box. */
@@ -839,6 +683,95 @@
     visibility: visible;
   }
 
+  /* Document library & MeeSeva (Stitch "Document Library & MeeSeva", 2026-12). Recessed
+     frosted-white tiles for the catalogue kinds and the departments: a navy hairline at rest, a
+     teal edge, white fill and a 2 px lift on hover. */
+  .dl-tile {
+    border: 1px solid rgb(15 41 66 / 0.09);
+    background-color: rgb(255 255 255 / 0.84);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 2px 8px -4px rgb(15 41 66 / 0.06);
+    transition:
+      background-color 150ms ease-out,
+      border-color 150ms ease-out,
+      box-shadow 150ms ease-out,
+      translate 150ms var(--ease-out);
+  }
+  .dl-tile:hover {
+    border-color: rgb(15 118 110 / 0.35);
+    background-color: var(--color-white);
+    box-shadow: 0 10px 22px -10px rgb(15 41 66 / 0.12);
+  }
+  /* Neutral slate icon square: the dual-tone glyph turns Deep Navy (no mint back shape). */
+  .dl-icon {
+    border: 1px solid rgb(15 41 66 / 0.08);
+    background-color: rgb(241 245 249 / 0.92);
+  }
+  .dl-icon .duo {
+    --duo-back: rgb(15 41 66 / 0.07);
+    --duo-line: var(--color-brand-navy);
+    --duo-accent: var(--color-brand-navy);
+  }
+  /* Round arrow at the end of a kind tile: slate at rest, teal-dark with a white arrow on hover. */
+  .dl-orb {
+    border: 1px solid rgb(15 41 66 / 0.1);
+    background-color: rgb(241 245 249 / 0.9);
+    color: var(--color-brand-navy);
+    transition:
+      background-color 150ms ease-out,
+      border-color 150ms ease-out,
+      color 150ms ease-out;
+  }
+  .dl-tile:hover .dl-orb {
+    border-color: var(--color-brand-teal-dark);
+    background-color: var(--color-brand-teal-dark);
+    color: var(--color-white);
+  }
+  /* Video stage, inset in the card padding: a 12 % navy hairline over a navy-100 fill (shown until
+     the first frame decodes), and an inner top shade on a layer above the clips. */
+  .dl-stage {
+    border: 1px solid rgb(15 41 66 / 0.12);
+    background-color: var(--color-navy-100);
+  }
+  .dl-stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.3),
+      inset 0 14px 26px -18px rgb(8 20 34 / 0.55);
+  }
+  /* Two stacked clips: only the front one is opaque. The swap is an opacity crossfade (450 ms,
+     compositor only), so the next clip is already playing under the last frames of the current. */
+  .dl-clip {
+    opacity: 0;
+    transition: opacity 450ms ease;
+  }
+  .dl-clip[data-front] {
+    opacity: 1;
+  }
+  /* Bottom-only legibility shade under the pill, the clip bars and the toggle. */
+  .dl-shade {
+    background: linear-gradient(to top, rgb(8 20 34 / 0.62) 0%, rgb(8 20 34 / 0.14) 45%, transparent 100%);
+  }
+  /* Smoky frosted glass on the bright desk footage (status pill, Pause/Play). White text on it stays
+     above 5.9:1 even over a pure white frame. */
+  .dl-smoke {
+    border: 1px solid rgb(255 255 255 / 0.2);
+    background-color: rgb(8 20 34 / 0.65);
+    -webkit-backdrop-filter: blur(12px) saturate(130%);
+    backdrop-filter: blur(12px) saturate(130%);
+  }
+  /* MeeSeva card: a warm alabaster wash with a faint crimson light in the top-right corner. */
+  .dl-warm {
+    background:
+      radial-gradient(circle at 92% 4%, rgb(185 28 28 / 0.05) 0%, transparent 48%),
+      linear-gradient(180deg, rgb(255 250 246 / 0.75) 0%, transparent 100%);
+  }
+
   /* Below-the-fold sections skip rendering while offscreen (docs/11 7.9). Never on the sticky
      services and FAQ sections. `auto` remembers the real size after the first render. */
   .home-cv {
@@ -855,7 +788,7 @@
   }
   @media (min-width: 48rem) {
     .home-cv-audiences {
-      --cv-h: 1900px;
+      --cv-h: 1500px;
     }
     .home-cv-library {
       --cv-h: 1790px;
@@ -863,7 +796,7 @@
   }
   @media (min-width: 64rem) {
     .home-cv-audiences {
-      --cv-h: 950px;
+      --cv-h: 880px;
     }
     .home-cv-library {
       --cv-h: 1000px;
@@ -873,35 +806,47 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* ---- Hero load sequence (docs/11 A11), every browser, 0-1.2 s. The H1, lead and actions never
-     animate; only the brushstroke, the glass cards and the workflow wire do. Fill `backwards`. ---- */
+  /* ---- Hero load sequence (docs/11 A11), every browser. Everything is offset by
+     --hero-entry-delay (1.52 s behind the entry curtain, else 0 ms). The copy column and the video
+     frame enter in a 650 ms stagger on transform + opacity, fill `both`, so each element holds its
+     start pose until its turn. The stagger is an inline --hg-at on each element (entryAt() in
+     hero-glass-stage.tsx): eyebrow +0, H1 +90, video frame +140, lead / actions / note +180,
+     assurance dock +280 ms. The frame (not .hg-stage: from lg the frame is absolutely placed against
+     the section, and a transform on any ancestor would become its containing block mid-animation)
+     also scales 0.96 -> 1. Then the brushstroke, the glass cards and the workflow wire. ---- */
+  .hg-in {
+    animation: hg-in 650ms var(--ease-out) calc(var(--hero-entry-delay) + var(--hg-at, 0ms)) both;
+  }
+  .hg-in-stage {
+    animation-name: hg-in-stage;
+  }
   .hg-underline path {
-    animation: ink-in 700ms var(--ease-out) 80ms backwards;
+    animation: ink-in 700ms var(--ease-out) calc(var(--hero-entry-delay) + 260ms) backwards;
   }
   .hg-card {
-    animation: hg-rise 600ms var(--ease-out) 400ms backwards;
+    animation: hg-rise 600ms var(--ease-out) calc(var(--hero-entry-delay) + 400ms) backwards;
   }
   .hg-pos-stamp.hg-card {
-    animation-delay: 480ms;
+    animation-delay: calc(var(--hero-entry-delay) + 480ms);
   }
   .hg-pos-nri.hg-card {
-    animation-delay: 560ms;
+    animation-delay: calc(var(--hero-entry-delay) + 560ms);
   }
-  /* The wire draws 550-1150 ms; nodes 1-4 light as it reaches them. */
+  /* The wire draws 550-1150 ms after the start; nodes 1-4 light as it reaches them. */
   .hg-wire-fill {
-    animation: hg-wire 600ms linear 550ms backwards;
+    animation: hg-wire 600ms linear calc(var(--hero-entry-delay) + 550ms) backwards;
   }
   .hg-node::after {
-    animation: hg-node 320ms var(--ease-spring) 550ms backwards;
+    animation: hg-node 320ms var(--ease-spring) calc(var(--hero-entry-delay) + 550ms) backwards;
   }
   .hg-step:nth-child(2) .hg-node::after {
-    animation-delay: 750ms;
+    animation-delay: calc(var(--hero-entry-delay) + 750ms);
   }
   .hg-step:nth-child(3) .hg-node::after {
-    animation-delay: 950ms;
+    animation-delay: calc(var(--hero-entry-delay) + 950ms);
   }
   .hg-step:nth-child(4) .hg-node::after {
-    animation-delay: 1150ms;
+    animation-delay: calc(var(--hero-entry-delay) + 1150ms);
   }
 
   @supports (animation-timeline: view()) {
@@ -974,56 +919,6 @@
       }
     }
 
-    /* Audience desk scene: every layer follows the scene's own view timeline. The card and the
-       media frame clip with `overflow: hidden`, which makes them scroll containers, and a view
-       timeline tracks its nearest scroll container (they never scroll, so it would never move).
-       `overflow: clip` clips the same way without being one, so the timeline tracks the page. */
-    .desk-card,
-    .desk-card [data-media] {
-      overflow: clip;
-    }
-    .desk-scene {
-      view-timeline: --desk block;
-    }
-    .desk-folder {
-      animation: desk-folder linear both;
-    }
-    .desk-back {
-      animation: desk-back linear both;
-    }
-    .desk-front {
-      animation: desk-front linear both;
-    }
-    .desk-pen {
-      animation: desk-pen linear both;
-    }
-    .desk-sign {
-      animation: desk-sign linear both;
-    }
-    .desk-tick {
-      animation: desk-tick linear both;
-    }
-    .desk-ribbon {
-      animation: desk-ribbon linear both;
-    }
-    .desk-phone {
-      animation: desk-phone linear both;
-    }
-    .desk-cup {
-      animation: desk-cup linear both;
-    }
-    .desk-swirl {
-      animation: desk-swirl linear both;
-    }
-    .desk-call {
-      animation: desk-call linear both;
-    }
-    .desk-call-2 {
-      animation-name: desk-call-2;
-    }
-    .desk-scene :is(.desk-folder, .desk-back, .desk-front, .desk-pen, .desk-sign, .desk-tick, .desk-ribbon, .desk-phone, .desk-cup, .desk-swirl, .desk-call) {
-      animation-timeline: --desk;
-    }
   }
 
   /* ---- NRI meridian loop. Only while the SceneLoop island is live (JS on, motion allowed), so
@@ -1046,6 +941,127 @@
   .scene-loop:is([data-paused], [data-off]) * {
     animation-play-state: paused !important;
   }
+
+  /* ---- Who we work with: the call-back dot breathes only while its card is hovered or focused
+     (started by the visitor, so WCAG 2.2.2 needs no toggle; it stops when they leave). ---- */
+  .aud-day:is(:hover, :focus-within) .aud-breath::before {
+    animation: aud-breath 1.8s linear infinite;
+  }
+}
+
+/* How it works glass sleeves (owner redesign 2026-12-24). They extend the glass-card-dark utility
+   and are unlayered, so these values win over it: a white-to-navy frosted gradient, 16 px blur, a
+   16 % white rim, a deep drop shadow and a 1 px top highlight. Fallbacks mirror the utility's. */
+.how-sleeve {
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.09), rgb(15 41 66 / 0.45));
+  -webkit-backdrop-filter: blur(16px) saturate(120%);
+  backdrop-filter: blur(16px) saturate(120%);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  box-shadow:
+    0 20px 44px -16px rgb(0 0 0 / 0.55),
+    inset 0 1px 0 rgb(255 255 255 / 0.24);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .how-sleeve {
+    background: linear-gradient(135deg, rgb(36 58 82 / 0.96), rgb(15 41 66 / 0.96));
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .how-sleeve {
+    background: var(--color-brand-navy);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* Soft contact shadow under the tilted paper, so it sits in the sleeve rather than on it. Static. */
+.how-contact {
+  position: absolute;
+  right: 10%;
+  bottom: -12px;
+  left: 10%;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(2 6 12 / 0.55), transparent);
+  pointer-events: none;
+}
+/* The glass front: a diagonal sheen crosses it when the step is hovered. Compositor-only
+   (translate, opacity); hover devices with motion allowed only. Leaving snaps it back unseen. */
+.how-sheen {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.how-sheen::after {
+  content: "";
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: -55%;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.13) 50%, transparent);
+  opacity: 0;
+  transform: skewX(-20deg);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .journey-row:hover .how-sheen::after {
+    opacity: 1;
+    translate: 420% 0;
+    transition:
+      translate 1.1s var(--ease-out),
+      opacity 0.25s linear;
+  }
+}
+
+/* Who we work with, daylight stage: a diagonal sheen crosses it when the card is hovered.
+   Compositor-only (translate, opacity); hover devices with motion allowed only. */
+.aud-sheen {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.aud-sheen::after {
+  content: "";
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: -55%;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55) 50%, transparent);
+  opacity: 0;
+  transform: skewX(-20deg);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .aud-day:hover .aud-sheen::after {
+    opacity: 1;
+    translate: 420% 0;
+    transition:
+      translate 1.2s var(--ease-out),
+      opacity 0.25s linear;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .aud-smoke {
+    background-color: var(--color-brand-navy);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .dl-smoke {
+    background-color: var(--color-brand-navy-dark);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* Who we work with, globe stage: glass-card-dark recessed into the card, with a 16 % specular
+   edge, a top highlight and an inner shade along the top. Unlayered, so it wins over the utility. */
+.aud-pit {
+  border-color: rgb(255 255 255 / 0.16);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    inset 0 14px 28px -18px rgb(2 6 12 / 0.7);
 }
 
 /* Touch screens: no live blur behind the glass (scrolling stays at 60 fps, and nothing re-blurs
@@ -1057,12 +1073,91 @@
     backdrop-filter: none;
     background-color: rgb(10 27 42 / 0.6);
   }
-  .hg-dock {
+  .hg-dock,
+  .how-sleeve,
+  .how-dock,
+  .aud-smoke {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* Document library: the same on touch screens, so nothing re-blurs every reel frame. */
+@media (hover: none) {
+  .dl-smoke,
+  .dl-tile {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
 }
 
+/* ---- Home FAQ (src/components/home/home-faq.tsx) ----
+   Unlayered on purpose: the panels also carry the glass-card-light utility, and these [open] and
+   hover rules must win over its background, border and shadow (utilities outrank @layer components).
+   Kept small for the sitewide CSS budget: the orb reuses .dl-orb (slate frost, navy chevron).
+   Contrast on the glass (about #fcfdfe): index #64748b 4.7:1, crimson index 6.4:1, question navy
+   14:1, answer #334155 10:1, white chevron on teal-dark 5.47:1, teal-dark orb on white 5.47:1. */
+
+/* The grid fades out over the last 12 rem, so the dark footer meets a plain canvas. */
+.faq-fade-b {
+  mask-image: linear-gradient(#000 calc(100% - 12rem), transparent);
+}
+/* Seam above (Document Library & MeeSeva): a centred navy hairline, transparent at both ends, and
+   the library's crimson wash continued for 11 rem below it (sampled at the seam: about 7.5 % crimson
+   from 45 % across to the right edge), so the canvas tone does not step at the line. */
+.faq-divider {
+  background: linear-gradient(90deg, transparent, rgb(15 41 66 / 0.14) 30% 70%, transparent);
+}
+.faq-ember {
+  background: radial-gradient(65% 11rem at 85% 0, rgb(185 28 28 / 0.075) 25%, transparent);
+}
+/* Footer top edge: the specular glass refraction line (teal, white, crimson), drawn on the footer's
+   first pixel row (the section sits one layer above the footer). */
+.faq-specular {
+  background: linear-gradient(90deg, transparent, rgb(13 148 136 / 0.4) 28%, rgb(255 255 255 / 0.6), rgb(185 28 28 / 0.4) 72%, transparent);
+}
+.faq-item:hover {
+  border-color: rgb(15 118 110 / 0.28);
+}
+/* Open: an elevated surface (deeper drop shadow) and a 2 px crimson left edge (an inset shadow, so it
+   follows the corner radius), over the glass ring. */
+.faq-item[open] {
+  box-shadow:
+    inset 2px 0 0 var(--color-brand-crimson),
+    0 0 0 1px var(--color-ring-glass-light),
+    0 18px 36px -18px rgb(15 41 66 / 0.2);
+}
+.faq-index {
+  color: var(--color-border-control);
+}
+.faq-item[open] .faq-index {
+  color: var(--color-brand-crimson);
+}
+/* Open orb: teal-dark with a white chevron, turned 180deg. */
+.faq-item[open] .dl-orb {
+  border-color: var(--color-brand-teal-dark);
+  background-color: var(--color-brand-teal-dark);
+  color: var(--color-white);
+  rotate: 180deg;
+}
+/* Motion only when allowed: the border fade, the orb's turn and a 2 px lift on hover (translate and
+   rotate run on the compositor). */
+@media (prefers-reduced-motion: no-preference) {
+  .faq-item {
+    transition:
+      border-color 0.2s,
+      translate 0.2s var(--ease-out);
+  }
+  .faq-item .dl-orb {
+    transition:
+      background-color 0.2s,
+      rotate 0.3s var(--ease-out);
+  }
+  @media (hover: hover) {
+    .faq-item:hover {
+      translate: 0 -2px;
+    }
+  }
+}
 @media print {
   .journey-art,
   .journey-paper *,
@@ -1070,15 +1165,13 @@
   .journey-text,
   .journey-cord,
   .journey-hole::after,
-  .desk-scene *,
   .scene-loop *,
+  .hg-in,
   .hg-stage *,
   .hg-node::after,
   .hg-underline path {
     animation: none !important;
   }
-  .desk-sign,
-  .desk-tick,
   .j-ink,
   .hg-underline path {
     stroke-dashoffset: 0;

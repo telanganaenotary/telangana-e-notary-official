@@ -18,11 +18,13 @@ interface MediaFrameProps {
   children: ReactNode;
   /** Optional decorative overlay (corner accents), drawn above the photo or scene. */
   overlay?: ReactNode;
+  /** Surface behind the scene. Default navy-50; a glass stage passes its glass utility instead. */
+  surface?: string;
 }
 
-export function MediaFrame({ photo, alt, className = "aspect-video rounded-2xl", children, overlay }: MediaFrameProps) {
+export function MediaFrame({ photo, alt, className = "aspect-video rounded-2xl", children, overlay, surface = "bg-navy-50" }: MediaFrameProps) {
   return (
-    <div className={["relative isolate overflow-hidden bg-navy-50", className].filter(Boolean).join(" ")} data-media={photo ? "photo" : "scene"}>
+    <div className={["relative isolate overflow-hidden", surface, className].filter(Boolean).join(" ")} data-media={photo ? "photo" : "scene"}>
       {photo ? (
         <>
           {/* Plain img on purpose: images are unoptimized static files and next/image is banned (tech.md §8). */}

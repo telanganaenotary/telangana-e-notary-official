@@ -24,6 +24,9 @@ import {
 
 const OG_LOCALE = { en: "en_IN" } as const satisfies Record<Locale, string>;
 
+/** The static social card (src/app/opengraph-image.png, 1200 x 630). */
+const OG_IMAGE_PATH = "/opengraph-image.png";
+
 /** Meta description ceiling for derived descriptions (docs/06 2: first 155 chars of the intro). */
 export const DERIVED_DESCRIPTION_MAX = 155;
 
@@ -53,7 +56,9 @@ export function pageMetadata({ title, description, path, lang = DEFAULT_LOCALE }
     title: typeof title === "string" ? title : { absolute: title.absolute },
     description,
     alternates: { canonical: url },
-    // A page-level openGraph replaces the layout's object, so the site-wide fields repeat here.
+    // A page-level openGraph replaces the layout's object, and with it the image Next adds from the
+    // file src/app/opengraph-image.png. So the site-wide fields and that static 1200 x 630 image repeat
+    // here (no image generation, tech.md A6).
     openGraph: {
       type: "website",
       siteName: common.meta.applicationName,
@@ -61,6 +66,7 @@ export function pageMetadata({ title, description, path, lang = DEFAULT_LOCALE }
       url,
       title: ogTitle,
       description,
+      images: [{ url: absoluteUrl(OG_IMAGE_PATH), width: 1200, height: 630, alt: common.meta.applicationName }],
     },
   };
 }

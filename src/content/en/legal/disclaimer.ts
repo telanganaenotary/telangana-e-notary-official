@@ -1,4 +1,4 @@
-import { orPending, SITE } from "@/data/site";
+import { SITE } from "@/data/site";
 import type { LegalDocument } from "@/lib/i18n/types";
 
 import { DISCLAIMER_VERSION } from "./versions";
@@ -21,7 +21,7 @@ export const disclaimer = {
   title: "Disclaimer",
   metaDescription:
     "Telangana e-Notary is an independent private service offering remote document support. It is not a government, MeeSeva or court website, and it offers no online notarisation.",
-  updatedOn: "2026-12-31",
+  updatedOn: "2026-12-26",
   sections: [
     {
       id: "who-we-are",
@@ -45,7 +45,7 @@ export const disclaimer = {
       id: "stamp-vendor",
       heading: "Stamp paper",
       paragraphs: [
-        `${SITE.legalName} is a licensed non-judicial stamp vendor. Licence No. ${orPending(SITE.stampVendorLicenceNo)}.`,
+        `${SITE.legalName} is a licensed stamp vendor. The licence details are on the Legality page.`,
         "Stamp paper is sold at its government face value, and any service charge is shown separately. We do not generate, print or issue stamp paper online. The physical paper is dispatched by India Speed Post or courier (delivery charges extra), or collected in person by you or your authorised representative.",
       ],
     },

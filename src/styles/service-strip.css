@@ -1,0 +1,306 @@
+/*
+ * Home "All 9 services" strip (src/components/home/service-strip.tsx; Stitch "All 9 Services 3D
+ * Glass Strip", 2026-12). Imported by src/app/(site)/globals.css. Colours are the @theme tokens;
+ * the rgb() values are the glass tints of tokens.ts `glass` and the brand teal / crimson glows.
+ *
+ * - The glide is transform-only on the compositor and runs only under
+ *   `prefers-reduced-motion: no-preference`. It pauses per track on hover and focus, and for both
+ *   tracks while the Pause toggle sets data-paused="true".
+ * - Under reduced motion nothing moves: the clones are removed and the viewport scrolls sideways
+ *   (touch, trackpad, keyboard), so all 9 capsules stay reachable.
+ * - Each track rides in a full-width `.svs-carriage`, right-aligned, so the train's nose is always
+ *   a whole capsule. A one-shot "train surge" on the carriages (end of file) sweeps both tiers in
+ *   from the left the first time they scroll into view, bounces them off the right edge and hands
+ *   over to the glide.
+ * - Single-use values (the backlight wash, each tier's train timing, bounce and glide start, tier
+ *   2's recessed glass) are inline styles from service-strip.tsx: this file ships with every route,
+ *   while the strip renders only on the home page (25 KB CSS budget, docs/06).
+ * - No backdrop-filter on the capsules: the edge-fade mask makes the viewport a backdrop root, and
+ *   27 moving blurs would cost frames on entry-level phones. The translucent gradient over the teal
+ *   and crimson washes gives the glass its depth instead.
+ */
+
+@layer components {
+  /* content-visibility placeholder heights (home.css `.home-cv`), measured at 360 / 768 / 1024+. */
+  .svs {
+    --cv-h: 480px;
+  }
+  @media (min-width: 48rem) {
+    .svs {
+      --cv-h: 440px;
+    }
+  }
+
+  /* `.svs-wash`, the diffused horizontal backlight (teal left of centre, crimson right of centre),
+     is an inline background on its one element (WASH in service-strip.tsx). */
+
+  /* Full-bleed viewport: a narrow 7 % fade on each edge. The block padding keeps the lifted
+     capsules, their shadows and the focus ring inside the mask. `overflow: clip` (no scroll
+     container) contains the off-screen carriages and their right-edge bounce, so neither can ever
+     add a horizontal scrollbar. */
+  .svs-viewport {
+    overflow: clip;
+    padding-block: 0.75rem 1.125rem;
+    scroll-padding-inline: 8%;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  }
+  /* `.svs-stage` is a flex column from utilities (service-strip.tsx). */
+  /* Train carriage (one per tier): full width, clipped sideways only, with the track anchored to its
+     right edge (the track overflows to the left), so the last real capsule is the train's whole,
+     un-sliced nose. 16 px of block padding, given back by the negative margin, keeps the 3D hover
+     lift and its shadow inside the box (overflow-y stays visible with `clip`). It carries the
+     one-shot surge and the perspective for its track. */
+  .svs-carriage {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    overflow-x: clip;
+    padding-block: 1rem;
+    margin-block: -1rem;
+    perspective: 1200px;
+  }
+  .svs-track {
+    --gap: 1.25rem;
+    display: flex;
+    width: max-content;
+    transform-style: preserve-3d;
+  }
+  /* Tier 2's recessed glass (smokier and dimmer than tier 1 at rest) sets --gap, --cap-* and
+     --medal-* inline on its track (TIERS in service-strip.tsx). */
+  /* Each list starts with one gap, so a list is exactly a third of its track and the last capsule
+     of the real list sits flush with the carriage's right edge. */
+  .svs-set {
+    display: flex;
+    flex-shrink: 0;
+    gap: var(--gap);
+    padding-inline-start: var(--gap);
+    transform-style: preserve-3d;
+  }
+  .svs-set > li {
+    display: flex;
+    transform-style: preserve-3d;
+  }
+
+  /* Capsule: a rounded-full pill, 74 px on phones and 86 px from md. Layout (inline-flex, gap,
+     padding, radius) comes from utilities on the element (CAP in service-strip.tsx). */
+  .svs-cap {
+    height: 74px;
+    border: 1px solid var(--cap-rim, rgb(255 255 255 / 0.22));
+    background: var(--cap-bg, linear-gradient(135deg, rgb(255 255 255 / 0.14), rgb(15 41 66 / 0.58)));
+    box-shadow: var(
+      --cap-shadow,
+      inset 0 1px 0 rgb(255 255 255 / 0.3),
+      0 18px 34px -14px rgb(0 0 0 / 0.62),
+      0 6px 14px -6px rgb(13 148 136 / 0.14)
+    );
+    color: var(--color-ink-on-dark);
+    scale: var(--cap-scale, 1);
+    transition:
+      transform 220ms var(--ease-out),
+      scale 220ms var(--ease-out),
+      background 220ms ease-out,
+      border-color 220ms ease-out,
+      box-shadow 220ms ease-out;
+  }
+  .svs-cap:is(:hover, :focus-visible) {
+    z-index: 1;
+    scale: 1;
+    transform: translate3d(0, -3px, 12px);
+    border-color: rgb(255 255 255 / 0.4);
+    background: linear-gradient(135deg, rgb(255 255 255 / 0.2), rgb(15 41 66 / 0.66));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.48),
+      0 0 0 1px rgb(185 28 28 / 0.35),
+      0 22px 42px -12px rgb(185 28 28 / 0.3),
+      0 16px 32px -12px rgb(0 0 0 / 0.65);
+  }
+
+  /* Photo medallion: 56 px on phones, 64 px from md, a 2 px glass bezel with a teal ring that turns
+     crimson on hover, and an inner depth shadow drawn over the photo. Position, clip and radius
+     are utilities (MEDAL in service-strip.tsx). */
+  .svs-medal {
+    width: 56px;
+    height: 56px;
+    border: 2px solid var(--medal-rim, rgb(255 255 255 / 0.42));
+    background-color: var(--color-brand-navy);
+    box-shadow: 0 0 0 2px var(--medal-ring, rgb(13 148 136 / 0.32));
+    transition: box-shadow 220ms ease-out;
+  }
+  .svs-medal::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow:
+      inset 0 2px 5px rgb(0 0 0 / 0.42),
+      inset 0 -1px 0 rgb(255 255 255 / 0.14);
+  }
+  .svs-cap:is(:hover, :focus-visible) .svs-medal {
+    box-shadow: 0 0 0 2px rgb(185 28 28 / 0.55);
+  }
+
+  /* Title: Fraunces 600, 1.25 line height, -0.01em, one line (utilities). Tag: slate, one line. */
+  .svs-title {
+    font-size: 1rem;
+  }
+  .svs-tag {
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+
+  /* Arrow orb: dark frosted glass, filled with teal-dark (white arrow 5.47:1) on hover and focus.
+     A 36 px centred circle from utilities (ORB in service-strip.tsx). */
+  .svs-orb {
+    border: 1px solid rgb(255 255 255 / 0.18);
+    background-color: rgb(8 20 34 / 0.72);
+    transition:
+      background-color 180ms ease-out,
+      border-color 180ms ease-out,
+      translate 180ms ease-out;
+  }
+  .svs-cap:is(:hover, :focus-visible) .svs-orb {
+    border-color: rgb(123 215 189 / 0.55);
+    background-color: var(--color-brand-teal-dark);
+    color: var(--color-white);
+    translate: 2px 0;
+  }
+
+  @media (min-width: 48rem) {
+    .svs-cap {
+      height: 86px;
+    }
+    .svs-medal {
+      width: 64px;
+      height: 64px;
+    }
+    .svs-title {
+      font-size: 1.0625rem;
+    }
+  }
+
+  /* Reduced motion: still, clone-free and scrollable sideways. */
+  @media (prefers-reduced-motion: reduce) {
+    .svs-viewport {
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-x: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgb(255 255 255 / 0.25) transparent;
+    }
+    .svs-stage {
+      width: max-content;
+      padding-inline: 8%;
+    }
+    .svs-carriage {
+      justify-content: flex-start;
+      width: auto;
+      overflow: visible;
+    }
+    .svs-clone {
+      display: none;
+    }
+    .svs-t2 {
+      padding-inline-start: 2.5rem;
+    }
+  }
+}
+
+/* Left-to-right glide by exactly one list (a third of the track): seamless. At 0 the real list is
+   flush right; at the end the clone list before it has taken exactly its place. */
+@keyframes svs-glide {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(calc(100% / 3), 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Each glide starts as its carriage settles (--svs-glide-delay, inline on the carriage: 1.05 s /
+     1.36 s). It is paused until the entry (below), so the delay counts from the entry. */
+  .svs-track {
+    will-change: transform;
+    animation: svs-glide 36s linear var(--svs-glide-delay, 0s) infinite;
+  }
+  /* Slower, so the recessed track drifts behind the foreground one. */
+  .svs-t2 {
+    animation-duration: 52s;
+  }
+  .svs-track:is(:hover, :focus-within),
+  .svs-motion[data-paused="true"] .svs-track {
+    animation-play-state: paused;
+  }
+  /* Keyboard focus: the track stops, its clones drop out and the carriage aligns it to the left and
+     becomes a (hidden, scrollbar-free) scroll container, so the browser can scroll the focused real
+     capsule into view; the edge fade lifts too. A moving, faded or off-screen focus target would
+     fail WCAG 2.4.11 / 2.4.7. */
+  .svs-track:has(:focus-visible) {
+    animation: none;
+  }
+  .svs-carriage:has(:focus-visible) {
+    justify-content: flex-start;
+    overflow-x: hidden;
+  }
+  .svs-carriage:has(:focus-visible) .svs-clone {
+    display: none;
+  }
+}
+.svs-viewport:has(:focus-visible) {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/*
+ * One-shot train surge (the `.svs-carriage` wrappers only; transform only, compositor-only).
+ * Before entry both carriages wait off-screen at -105 % (the band below the header is empty navy)
+ * and the glides are paused, so each train's nose stays a whole capsule. ServiceStripMotion sets
+ * data-entered="true" once, when the capsule viewport first scrolls into view. Each carriage then
+ * sweeps in from the left edge, hits the right edge (--svs-hit), rebounds (--svs-rebound), settles
+ * forward (--svs-settle) and rests at 0; its glide starts at the same moment (--svs-glide-delay).
+ * Inline per tier (TIERS in service-strip.tsx):
+ *   Tier 1 (front):    0 ms delay,   1050 ms, +18 / -28 / +8 px, glide from 1.05 s.
+ *   Tier 2 (recessed): 160 ms delay, 1200 ms, +14 / -20 / +6 px, glide from 1.36 s.
+ * Easing per segment: a fast sweep that is still moving when it hits (0 %), then --ease-out (the
+ * animation default) for the crisp rebound and the last settle, --ease-in-out for the damped
+ * forward settle. Fill `both` holds the off-screen pose through tier 2's 160 ms delay.
+ * A focused capsule shows its carriage at rest at once. Gated on `scripting: enabled`, so no-JS
+ * readers never see an empty band; under reduced motion none of this applies and both carriages
+ * render in place from the first frame. The Pause toggle and hover pause only the inner tracks.
+ */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .svs-motion[data-entered="false"] .svs-carriage {
+    transform: translate3d(-105%, 0, 0);
+  }
+  .svs-motion[data-entered="false"] .svs-track {
+    animation-play-state: paused;
+  }
+  .svs-motion[data-entered="true"] .svs-carriage {
+    animation: svs-train var(--svs-dur) var(--ease-out) var(--svs-delay) both;
+  }
+  .svs-motion .svs-carriage:has(:focus-visible) {
+    transform: none;
+    animation: none;
+  }
+}
+
+@keyframes svs-train {
+  0% {
+    transform: translate3d(-105%, 0, 0);
+    animation-timing-function: cubic-bezier(0.3, 0.5, 0.6, 1);
+  }
+  58% {
+    transform: translate3d(var(--svs-hit), 0, 0);
+  }
+  74% {
+    transform: translate3d(var(--svs-rebound), 0, 0);
+    animation-timing-function: var(--ease-in-out);
+  }
+  88% {
+    transform: translate3d(var(--svs-settle), 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}

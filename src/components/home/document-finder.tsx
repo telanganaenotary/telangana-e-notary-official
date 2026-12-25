@@ -16,17 +16,17 @@ type Finder = HomeDictionary["finder"];
 
 export function DocumentFinder({ finder }: { finder: Finder }) {
   return (
-    <div data-accent="crimson" className="glass-card-light rounded-card p-5 sm:p-6">
+    <div data-accent="crimson" className="glass-card-light rounded-card p-6 sm:p-7 lg:p-8">
       <h3 id="home-finder" className={`${H3} text-brand-navy`}>
         {finder.heading}
       </h3>
-      <p className="mt-1.5 text-small text-text-muted">{finder.body}</p>
+      <p className="mt-2.5 max-w-[54ch] text-small leading-relaxed text-text-muted">{finder.body}</p>
 
-      <form role="search" action={finder.action} method="get" aria-labelledby="home-finder" className="mt-4">
+      <form role="search" action={finder.action} method="get" aria-labelledby="home-finder" className="mt-6">
         <label htmlFor="home-finder-q" className="text-small font-semibold text-brand-navy">
           {finder.inputLabel}
         </label>
-        <div className="mt-1.5 flex flex-col gap-2 min-[400px]:flex-row">
+        <div className="mt-2 flex flex-col gap-2.5 min-[400px]:flex-row">
           <div className="relative min-w-0 flex-1">
             <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 z-10 size-5 -translate-y-1/2 text-text-muted" />
             <input
@@ -43,11 +43,11 @@ export function DocumentFinder({ finder }: { finder: Finder }) {
         </div>
       </form>
 
-      <nav aria-labelledby="home-finder-shortcuts" className="mt-5 border-t border-navy-900/10 pt-4">
+      <nav aria-labelledby="home-finder-shortcuts" className="mt-7 border-t border-navy-900/10 pt-6">
         <p id="home-finder-shortcuts" className="font-mono text-xs font-medium tracking-wider text-text-muted uppercase">
           {finder.shortcutsLabel}
         </p>
-        <ul className="mt-3 grid auto-rows-fr grid-cols-2 gap-2 max-[359px]:grid-cols-1">
+        <ul className="mt-4 grid auto-rows-fr grid-cols-2 gap-2 max-[359px]:grid-cols-1 min-[400px]:gap-2.5">
           {finder.shortcuts.map((item) => (
             <li key={item.href} className="flex">
               {/* Equal rows, a 20 px icon and balanced labels below 400 px, so no chip runs to three

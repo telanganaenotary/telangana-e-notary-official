@@ -228,7 +228,7 @@ Channel encoders:
 
 **customer-ack** (Stage 2, only after a 200)
 - Subject: `We received your request {ref} · Telangana eNotary`.
-- Body: greeting by first name; ref; service; "What happens next: we will call you during office hours (Mon–Sat, 10:00 AM to 9:00 PM IST). No payment is taken on this website; if a fee applies, we send a secure Razorpay payment link after speaking with you."; office address; the non-affiliation line; privacy notice link; "To withdraw consent or ask us to delete your data, reply to this email or write to privacy@telanganaenotary.com."
+- Body: greeting by first name; ref; service; "What happens next: we will call you during office hours (Mon–Sat, 10:00 AM to 9:00 PM IST). No payment is taken on this website; if a fee applies, we send a secure Razorpay payment link after speaking with you."; office address; the non-affiliation line; privacy notice link; "To withdraw consent or ask us to delete your data, reply to this email or write to support@telanganaenotary.com."
 - No marketing content and no legal advice.
 
 ---

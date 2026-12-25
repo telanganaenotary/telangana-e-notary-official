@@ -42,7 +42,7 @@ test.describe('hero first screen', () => {
     await expect(hero.getByText(COPY.eyebrow, { exact: true })).toBeVisible();
     await expect(hero.getByText(COPY.lead, { exact: true })).toBeVisible();
     await expect(hero.getByRole('link', { name: 'Explore Services' })).toHaveAttribute('href', '/services');
-    await expect(hero.getByRole('link', { name: 'Browse 650+ Documents', exact: true })).toHaveAttribute('href', '/documents');
+    await expect(hero.getByRole('link', { name: 'Browse Documents', exact: true })).toHaveAttribute('href', '/documents');
     await expect(hero.getByText(COPY.note, { exact: true })).toBeVisible();
     for (const s of ['Phone & WhatsApp Call-Back', 'Secure Razorpay Payment Link', 'Speed Post Doorstep Delivery']) {
       await expect(hero.getByText(s, { exact: true })).toBeVisible();

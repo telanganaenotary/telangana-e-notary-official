@@ -88,7 +88,7 @@ export function ServiceCard({ serviceKey, title, subLabel, isActive, pausedLabel
           </Badge>
         )}
         {tag ? (
-          <Badge tone={tag.tone} className={`absolute top-2.5 right-2.5 shadow-sm${tag.tone === "crimson" ? "" : " backdrop-saturate-150"}${tag.figure ? " font-mono tabular-nums tracking-tight" : ""}`}>
+          <Badge tone={tag.tone} className={`absolute top-2.5 right-2.5 shadow-sm${tag.figure ? " font-mono tabular-nums tracking-tight" : ""}`}>
             {tag.label}
           </Badge>
         ) : null}

@@ -165,6 +165,9 @@ const eslintConfig = defineConfig([
     "playwright-report/**",
     "test-results/**",
     ".lighthouseci/**",
+    // Local scratch files (also in .gitignore)
+    ".tmp-*",
+    ".tmp-*/**",
   ]),
 ]);
 

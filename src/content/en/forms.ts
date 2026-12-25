@@ -1,3 +1,4 @@
+import { SITE } from "@/data/site";
 import type { FormsDictionary } from "@/lib/i18n/types";
 
 // Enquiry form copy (docs/02 A6, docs/04 A4, docs/05 A6). Copy rules: the banned-word list in
@@ -114,7 +115,7 @@ export const forms = {
       },
       { text: "Please do not enter Aadhaar, PAN, bank or medical details.", strong: true },
       {
-        text: " You can withdraw consent, or ask us to correct or erase your data, at any time by writing to privacy@telanganaenotary.com or using our ",
+        text: ` You can withdraw consent, or ask us to correct or erase your data, at any time by writing to ${SITE.email.support} or using our `,
       },
       { text: "Grievance page", href: "/legal/grievance" },
       { text: ". You can also complain to the Data Protection Board of India. " },

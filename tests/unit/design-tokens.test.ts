@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { brand, fonts, glass, glow, grid, neutral, ui } from '@/styles/tokens';
+import { brand, fonts, glass, glow, grid, gridDark, neutral, ui } from '@/styles/tokens';
 
 // Design system v2 (docs/02 §1.4): the CSS tokens and the TypeScript mirror must not drift, and every
 // text pair the shared recipes produce must pass WCAG 2.1 AA (4.5:1 for normal text).
@@ -86,7 +86,7 @@ describe('design tokens: CSS and TypeScript agree', () => {
 
   it('imports the utilities and defines every class the recipes rely on', () => {
     expect(globals).toContain('@import "../../styles/design-system.css";');
-    for (const name of ['glass-card-light', 'glass-card-dark', 'bg-glow-teal', 'bg-glow-crimson', 'bg-glow-ambient', 'bg-grid-architectural', 'badge-crimson', 'badge-teal', 'badge-glass']) {
+    for (const name of ['glass-card-light', 'glass-card-dark', 'bg-glow-teal', 'bg-glow-crimson', 'bg-glow-ambient', 'bg-grid-architectural', 'bg-grid-architectural-dark', 'badge-crimson', 'badge-teal', 'badge-glass']) {
       expect(designSystem).toContain(`@utility ${name} {`);
     }
     expect(designSystem).toContain(glow.teal);
@@ -95,8 +95,35 @@ describe('design tokens: CSS and TypeScript agree', () => {
     expect(designSystem).toContain('saturate(120%)');
     expect(designSystem).toContain(`linear-gradient(to right, ${grid.line} 1px, transparent 1px)`);
     expect(designSystem).toContain(`background-size: ${grid.size} ${grid.size};`);
+    expect(designSystem).toContain(`linear-gradient(to bottom, ${gridDark.line} 1px, transparent 1px)`);
+    expect(gridDark.size).toBe(grid.size);
     // Featured glass surfaces: the crimson top edge is nested in glass-card-light, so it always wins.
     expect(designSystem).toMatch(/&\[data-accent="crimson"\] \{\s*border-top: 2px solid var\(--color-brand-crimson\);/);
+    // Guidance glass surfaces (the MeeSeva card): the same 2 px edge in Deep Navy.
+    expect(designSystem).toMatch(/&\[data-accent="navy"\] \{\s*border-top: 2px solid var\(--color-brand-navy\);/);
+  });
+
+  it('builds the section transitions from the tokens, ending exactly on canvas-light and navy-dark', () => {
+    for (const name of ['seam-fade-t', 'seam-fade-y']) expect(designSystem).toContain(`@utility ${name} {`);
+    const st = designSystem.slice(designSystem.indexOf('@utility seam-fade-t')).replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(st).toMatch(/\.st \{\s*--st-light: var\(--color-canvas-light\);\s*--st-dark: var\(--color-brand-navy-dark\);/);
+    expect(st).toContain('--st-mid: color-mix(in oklab, var(--st-from), var(--st-to));');
+    // The two band ends are the same tokens the adjacent sections paint, so their text pairs hold.
+    expect(cssToken('color-canvas-light')).toBe(neutral.canvasLight);
+    expect(cssToken('color-brand-navy-dark')).toBe(brand.navyDark);
+    // No hard-coded hex colours (the only hex is the opaque #000 of a mask). Alpha tints use the RGB
+    // values of the tokens, as the glow utilities do; nothing else.
+    expect([...new Set(st.match(/#[0-9a-f]{3,8}\b/gi) ?? [])]).toEqual(['#000']);
+    const rgbOf = (hex: string) => hexToRgb(hex).join(' ');
+    const tokenRgb = new Set([brand.navyDark, brand.navy, brand.teal, brand.crimson, neutral.canvasLight, neutral.inkOnDark, '#ffffff'].map(rgbOf));
+    const tints = [...st.matchAll(/rgb\((\d+ \d+ \d+) \/ [\d.]+\)/g)].map((m) => m[1]);
+    expect(tints.length).toBeGreaterThan(8);
+    for (const rgb of tints) expect(tokenRgb, rgb).toContain(rgb);
+    // The one transition, the Light -> Dark reeded veil, runs from the canvas token to the navy token
+    // over a 48 px grid line module (the module of both section grids), with no other joint in the CSS.
+    expect(st).toMatch(/\.st-veil \{[^}]*linear-gradient\(var\(--st-from\)[^}]*var\(--st-to\)\);/);
+    expect(st).toContain(`linear-gradient(to right, var(--st-line) 1px, transparent 1px) 0 0 / ${grid.size} 100%`);
+    expect(st).not.toMatch(/\.st-(?:horizon|prism|slab)/);
   });
 
   it('wires next/font variables that the font stacks reference', () => {
@@ -149,8 +176,34 @@ describe('design tokens: WCAG 2.1 AA for every recipe text pair', () => {
     ['sub-label (text-muted) on light glass', c('#475569'), glassOnCanvas],
     ['white on deep crimson', WHITE, c(brand.crimsonDark)],
     ['white on dark glass over navy-dark', WHITE, over(c(brand.navy), 0.45, c(brand.navyDark))],
+    ['ink heading on navy-dark', c(neutral.inkOnDark), c(brand.navyDark)],
+    ['slate body copy on navy-dark', c(neutral.slateOnDark), c(brand.navyDark)],
+    ['teal role pill on its teal/15 tint over navy-dark', c(neutral.tealOnDark), over(c(brand.teal), 0.15, c(brand.navyDark))],
+    ['white on the crimson role pill', WHITE, c(brand.crimson)],
+    ['ink dock label on white/5 over navy-dark', c(neutral.inkOnDark), over(WHITE, 0.05, c(brand.navyDark))],
+    // Who we work with diptych.
+    ['coral-crimson heading tail on navy-dark', c(neutral.crimsonOnDark), c(brand.navyDark)],
+    ['coral-crimson tail over the 14 % crimson glow', c(neutral.crimsonOnDark), over(c(brand.crimson), 0.14, c(brand.navyDark))],
+    ['slate body copy over the 14 % crimson glow', c(neutral.slateOnDark), over(c(brand.crimson), 0.14, c(brand.navyDark))],
+    ['ink points over the 14 % crimson glow', c(neutral.inkOnDark), over(c(brand.crimson), 0.14, c(brand.navyDark))],
+    ['white pill text on smoky glass over the dark stage', WHITE, over(c(brand.navy), 0.62, over(c(brand.navy), 0.45, c(brand.navyDark)))],
+    ['white origin pill text on white/14 over the dark stage', WHITE, over(WHITE, 0.14, over(c(brand.navy), 0.45, c(brand.navyDark)))],
+    ['navy action label on the white button', c(brand.navy), WHITE],
+    // Document library reel: white on the smoky navy-dark/65 glass, even over a pure white frame.
+    ['white reel pill and toggle on smoky glass over a white frame', WHITE, over(c(brand.navyDark), 0.65, WHITE)],
+    // MeeSeva checklist mock-up.
+    ['white on the teal-dark "I have it" pill', WHITE, c(brand.tealDark)],
+    ['white on the navy-dark call-back strip', WHITE, c(brand.navyDark)],
+    ['navy action label on the white button hover', c(brand.navy), c('#f1f5fa')],
+    ['navy chip text on badge-glass over the daylight stage', c(brand.navy), over(WHITE, 0.7, c('#e6edf5'))],
+    ['body text on light glass over canvas', c(brand.navyMuted), glassOnCanvas],
+    ['crimson heading tail on light glass over canvas', c(brand.crimson), glassOnCanvas],
   ] as const)('%s passes 4.5:1', (_label, fg, bg) => {
     expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('#DC2626 (seal-bright) clears the 3:1 large-text bar on navy-dark for the display headings', () => {
+    expect(contrast(c('#dc2626'), c(brand.navyDark))).toBeGreaterThanOrEqual(3);
   });
 
   it('crimson is not a text colour on navy (the dark eyebrow is a chip instead)', () => {

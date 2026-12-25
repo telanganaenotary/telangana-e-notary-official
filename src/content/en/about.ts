@@ -1,5 +1,6 @@
 import { common } from "@/content/en/common";
-import { orPending, SITE } from "@/data/site";
+import { SITE } from "@/data/site";
+import { STAMP_VENDOR } from "@/data/stamp-vendor";
 import type { AboutDictionary, LabelledValue } from "@/lib/i18n/types";
 
 // About page (docs/05 7; Razorpay KYC: the description must match the business type). Business
@@ -36,7 +37,7 @@ export const about = {
     {
       heading: "Licensed stamp vendor",
       paragraphs: [
-        `Stamp paper is supplied through a licensed non-judicial stamp vendor, Licence No. ${orPending(SITE.stampVendorLicenceNo)}. It is sold at its government face value, and any service charge is shown separately.`,
+        `Stamp paper is supplied through a licensed stamp vendor, ${STAMP_VENDOR.holder}. The licence details are on the Legality page. Stamp paper is sold at its government face value, and any service charge is shown separately.`,
       ],
     },
     {
@@ -62,7 +63,7 @@ export const about = {
       { label: "Trading name", value: SITE.brand },
       {
         label: "Stamp vendor licence",
-        value: `Licensed Non-Judicial Stamp Vendor, Licence No. ${orPending(SITE.stampVendorLicenceNo)}`,
+        value: "Licensed stamp vendor. The licence details are on the Legality page.",
       },
       { label: "Who we serve", value: "People across Telangana, including Hyderabad and every district, and NRIs abroad" },
       { label: "Support hours", value: common.footer.hoursValue },

@@ -1,14 +1,19 @@
-@import "tailwindcss";
+/* Utility detection reads only src/. Tailwind scans the whole project by default, which pulled in class names that appear in tests, docs and scratch folders but on no page (CSS budget, tech.md A8). */
+@import "tailwindcss" source("../..");
 /* Motion tokens, primitives and the reduced-motion safety net (docs/11 §4, §5, §9). */
 @import "../../styles/motion.css";
 /* Dual-tone icon colours, used on the home page and /services (docs/11 Amendment A2). */
 @import "../../styles/duo-icons.css";
 /* Home page set-pieces: hero lifecycle diagram, process rail, editorial cards (docs/11 Amendment A2). */
 @import "../../styles/home.css";
+/* Home "All 9 services" glass capsule strip (Stitch "All 9 Services 3D Glass Strip", 2026-12). */
+@import "../../styles/service-strip.css";
 /* Internal pages: page hero surface, mobile action bar (PAGE_PLAN-10). */
 @import "../../styles/pages.css";
 /* Glass surfaces, ambient glows and badge tones (docs/02 §1.4). */
 @import "../../styles/design-system.css";
+/* Brand entry loader, route navigation loader and <ScrollReveal> (Track B, 2026-12). */
+@import "../../styles/motion-and-loader.css";
 
 /*
  * Design tokens (docs/02 §1.3, §1.4). Tailwind's default palette is removed so that only the
@@ -47,6 +52,14 @@
   --color-ring-glass-light: rgb(15 41 66 / 0.05);
   --color-surface-glass-dark: rgb(15 41 66 / 0.45);
   --color-border-glass-dark: rgb(255 255 255 / 0.08);
+  /* Text on the deep navy bands (#081422): ink 16.3:1 for headings, slate 8.0:1 for body copy, teal
+     9.1:1 for the role pill on its teal/15 tint. */
+  --color-ink-on-dark: #eaf1ff;
+  --color-slate-on-dark: #a8b6c8;
+  --color-teal-on-dark: #7bd7bd;
+  /* Coral-crimson display text on the deep navy cards (Who we work with, NRI heading tail): 6.7:1
+     on #081422, so it passes AA at any size. Headings only; never body copy, never on light. */
+  --color-crimson-on-dark: #f87171;
 
   /* ── Legacy names (docs/02 §1.3). Same values as the brand tokens where they share a role. ── */
   --color-navy-950: #081422; /* = brand-navy-dark */
@@ -63,12 +76,14 @@
   --color-amber-800: #92400e; /* notice text (on amber-50: 6.84) */
   --color-amber-50: #fffbeb; /* notice surface */
   --color-seal: #b91c1c; /* logo, hero stamp seal, ribbon, underline, glows and accent borders (docs/11 A11) */
-  /* Deep crimson text for the navy hero only (docs/11 A11 §3): the H1 phrase "at door step."
-     Same hue as seal, no coral tint. 3.83:1 on navy-950 #081422 (WCAG AA large text; the H1 is
-     always >= 34 px). Never body text, never on white. */
+  /* Deep crimson text for the navy bands only (docs/11 A11 §3): the hero H1 phrase "at door step."
+     and the How it works H2 tail "to your door". Same hue as seal, no coral tint. 3.83:1 on
+     navy-950 #081422 (WCAG AA large text; both headings are always >= 28 px). Never body text,
+     never on white. */
   --color-seal-bright: #dc2626;
-  /* Crimson for sealed artefacts (docs/11 D6): hero stage art only (ink stamp, stamp-paper tint and
-     seal, bookmark ribbon). Never text, buttons, links, borders, icons or backgrounds elsewhere.
+  /* Crimson for sealed artefacts (docs/11 D6): stage art only (the hero ink stamp, and the
+     stamp-paper tint, guilloche and seal on the Who we work with stationery scene). Never text,
+     buttons, links, borders, icons or backgrounds elsewhere.
      700 and 100 are sampled from the seal in public/brand/logo.svg. */
   --color-crimson-700: #bc2626; /* white on it 6.10, it on white 6.10 */
   --color-crimson-300: #e59b9b; /* guilloche rose: graphics only (2.21 on white) */
@@ -149,6 +164,14 @@
     /* Sticky header (64 px) + breathing room for in-page anchors such as #request. */
     scroll-padding-top: 5rem;
     -webkit-text-size-adjust: 100%;
+  }
+
+  /* Smooth in-page anchors, only for readers who allow motion. The <html> element carries
+     data-scroll-behavior="smooth" so Next.js still jumps instantly on route changes. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   body {

@@ -37,7 +37,7 @@ export default function CustomerAckEmail({ ref, serviceLabel, firstName }: Custo
             <Link href={PRIVACY_URL}>{PRIVACY_URL}</Link>
           </Text>
           <Text style={EMAIL_STYLES.footerText}>
-            {`To withdraw consent or ask us to delete your data, reply to this email or write to ${SITE.email.privacy}.`}
+            {`To withdraw consent or ask us to delete your data, reply to this email or write to ${SITE.email.support}.`}
           </Text>
         </>
       }

@@ -1,6 +1,6 @@
 import { Container } from "@/components/layout/container";
 import { OnThisPage } from "@/components/layout/on-this-page";
-import { CHIP, CHIP_QUIET, SERIAL } from "@/components/layout/page-classes";
+import { CHIP, SERIAL } from "@/components/layout/page-classes";
 import { PageHero } from "@/components/layout/page-hero";
 import { ScrollProgress } from "@/components/layout/scroll-progress";
 import { HomeIcon } from "@/components/home/home-icons";
@@ -22,7 +22,7 @@ import { STATIC_PATHS } from "@/lib/seo/urls";
 function SectionTable({ table }: { table: NonNullable<LegalSection["table"]> }) {
   return (
     // A scrollable region must be keyboard-reachable (WCAG 2.1.1) and named.
-    <div role="region" aria-label={table.caption} tabIndex={0} className="mt-2 overflow-x-auto rounded-2xl border border-navy-900/10 bg-white shadow-sm">
+    <div role="region" aria-label={table.caption} tabIndex={0} className="mt-2 overflow-x-auto glass-card-light rounded-2xl">
       <table className="w-full min-w-[40rem] border-collapse text-left text-small">
         <caption className="sr-only">{table.caption}</caption>
         <thead className="bg-surface-alt">
@@ -102,7 +102,7 @@ export function renderLegalPage({ lang, doc, path }: { lang: Locale; doc: LegalD
       <JsonLd data={buildBreadcrumbListJsonLd(crumbs)} />
       <ScrollProgress />
       <PageHero breadcrumbLabel={common.breadcrumbs.label} crumbs={crumbs} title={doc.title}>
-        <p className={`${CHIP} ${CHIP_QUIET} py-1`}>
+        <p data-surface="dark" className={`${CHIP} glass-card-dark duo-on-dark py-1 text-ink-on-dark`}>
           <HomeIcon name="clock" className="-ml-1 size-6" />
           {fillTemplate(common.legalVersionTemplate, { version: doc.version, date: formatIsoDate(doc.updatedOn, lang) })}
         </p>

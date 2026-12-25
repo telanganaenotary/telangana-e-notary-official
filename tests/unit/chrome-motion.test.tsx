@@ -12,7 +12,7 @@ import { Reveal, staggerIndex } from '@/components/ui/reveal';
 import { Seal } from '@/components/ui/seal';
 import { SectionLabel } from '@/components/ui/section-label';
 import { common } from '@/content/en/common';
-import { SITE, SITE_ADDRESS_LINES } from '@/data/site';
+import { BUSINESS_PHONE_E164, SITE, SITE_ADDRESS_LINES } from '@/data/site';
 
 const html = renderToStaticMarkup;
 const read = (file: string) => readFileSync(join(process.cwd(), file), 'utf8');
@@ -154,6 +154,10 @@ describe('global chrome', () => {
     for (const l of common.header.nav) {
       expect(out).toMatch(new RegExp(`<a class="[^"]*text-navy-100 [^"]*hover:bg-white/10 hover:text-white focus-visible:outline-teal-300" href="${l.href}">${l.label}</a>`));
     }
+    // Contact sits right after Legality. The same list feeds the desktop nav and the mobile drawer (two links).
+    const hrefs = common.header.nav.map((l) => l.href);
+    expect(hrefs.indexOf('/contact')).toBe(hrefs.indexOf('/legality') + 1);
+    expect(out.match(/href="\/contact"/g)).toHaveLength(2);
     expect(out).toMatch(/<a class="[^"]*rounded-xl border border-teal-300\/30 bg-teal-700 [^"]*shadow-\[0_0_22px_rgb\(13_148_136\/0\.35\)\] [^"]*max-lg:hidden" href="\/services">Start a request<\/a>/);
     expect(out).toMatch(new RegExp(`<button type="button" aria-expanded="(?:true|false)" aria-controls="[^"]+" aria-label="${common.header.menuLabel}" class="[^"]*size-11 [^"]*text-white`));
     // No top non-affiliation strip on any page (product guardrail 1).
@@ -167,6 +171,7 @@ describe('global chrome', () => {
           dict={common.footer}
           serviceLabels={common.serviceLabels}
           email={SITE.email.support}
+          phone={BUSINESS_PHONE_E164}
           sealRingText={common.footer.sealRingText}
         />,
       ),
@@ -189,8 +194,20 @@ describe('global chrome', () => {
       ...f.documents.links.map((l) => l.label),
       ...f.legal.links.map((l) => l.label),
     ];
-    for (const s of strings) expect(out).toContain(s);
+    // The time range of the support hours sits in its own mono span, so that line is checked as plain text.
+    const plain = out.replace(/<[^>]*>/g, '');
+    for (const s of strings) expect(s === f.hoursValue ? plain : out).toContain(s);
     expect(out).toContain(`href="mailto:${SITE.email.support}"`);
+    // The business number sits in the contact card as the only tel: link (owner decision, 2026-12).
+    expect(out).toContain(f.phoneLabel);
+    expect(out.match(/href="tel:/g)).toHaveLength(1);
+    expect(out).toContain(`href="tel:${BUSINESS_PHONE_E164}"`);
+    expect(out).toContain('+91 83400 06050');
+    // "Contact us" links to /contact from inside the concierge card, next to the Grievance officer link.
+    const card = out.slice(out.indexOf(f.contactHeading));
+    expect(card).toMatch(/<a class="[^"]*" href="\/contact">Contact us<\/a>/);
+    expect(card.indexOf('href="/contact"')).toBeLessThan(card.indexOf(`href="${f.grievance.href}">${f.grievance.label}`));
+    expect(out.match(/href="\/contact"/g)).toHaveLength(1);
     expect(out).toContain('data-surface="dark"');
     // Business positioning amendment (docs/11): the chrome never names the legal entity or the street.
     expect(out).not.toContain(SITE.legalName);
