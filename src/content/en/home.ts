@@ -32,10 +32,9 @@ export const home = {
       "Stamp paper, affidavits, deeds and agreements, arranged over a call and sent to you by India Speed Post or courier.",
     // Shown as a note under the CTAs, above the fold on phones. docs/05: in person.
     notarisationNote: "Any notarisation is done in person before a Notary.",
-    // Labels as in the Concept 3 reference (docs/11 A11, 2026-12-25). "650+" must stay true: a unit
-    // test checks the catalogue total in src/data/catalogue (654 titles on 2026-12-25).
+    // Labels as in the Concept 3 reference (docs/11 A11, 2026-12-25). No catalogue count in the label (owner decision 2026-12-23).
     primaryCta: { label: "Explore Services", href: "/services" },
-    secondaryCta: { label: "Browse 650+ Documents", href: "/documents" },
+    secondaryCta: { label: "Browse Documents", href: "/documents" },
     // Each label is set on two lines in the glass dock; "\n" is the break (CSS white-space: pre-line).
     assurances: [
       { icon: "callback", label: "Phone & WhatsApp\nCall-Back" },

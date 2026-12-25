@@ -18,7 +18,6 @@ import { SectionTransition } from '@/components/ui/section-transition';
 import { common } from '@/content/en/common';
 import { home } from '@/content/en/home';
 import { meeseva } from '@/content/en/meeseva';
-import { ALL_CATALOGUE_ITEMS } from '@/data/catalogue';
 import { CATALOGUE_KIND_SEGMENTS } from '@/data/catalogue/categories';
 import { DOCUMENT_REEL, HOME_PHOTOS } from '@/data/home-media';
 import { SITE } from '@/data/site';
@@ -55,7 +54,7 @@ describe('client-approved hero copy (frozen)', () => {
     expect(hero.titleHighlight).toBe('at door step.');
     expect(hero.subline).toBe('Stamp paper, affidavits, deeds and agreements, arranged over a call and sent to you by India Speed Post or courier.');
     expect(hero.primaryCta).toEqual({ label: 'Explore Services', href: '/services' });
-    expect(hero.secondaryCta).toEqual({ label: 'Browse 650+ Documents', href: '/documents' });
+    expect(hero.secondaryCta).toEqual({ label: 'Browse Documents', href: '/documents' });
     expect(hero.notarisationNote).toBe('Any notarisation is done in person before a Notary.');
     expect(hero.assurances).toEqual([
       { icon: 'callback', label: 'Phone & WhatsApp\nCall-Back' },
@@ -72,11 +71,6 @@ describe('client-approved hero copy (frozen)', () => {
       link: { label: 'NRI services', href: '/nri-services' },
     });
     expect(lifecycle.art.illustration).toBe('Illustration only');
-  });
-
-  it('keeps the "650+" document count true: the catalogue holds at least 650 titles', () => {
-    expect(hero.secondaryCta.label).toMatch(/\b650\+/);
-    expect(ALL_CATALOGUE_ITEMS.length).toBeGreaterThanOrEqual(650);
   });
 
   const all = text(out);
