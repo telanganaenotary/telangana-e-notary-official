@@ -9,7 +9,7 @@ import type { FormsDictionary } from "@/lib/i18n/types";
 
 // TurnstileField (docs/04 A4.2, docs/02 A6 rule 9). The Cloudflare widget is created only when its
 // container is within 300 px of the viewport, so the Turnstile script is not fetched on a page
-// where nobody reaches the form. Appearance is "interaction-only": most people see nothing. The
+// where nobody reaches the form. Appearance is "always": the light badge is shown right above the submit button. The
 // token goes to the parent through `onToken` (null when it expires or fails). The parent calls
 // `reset()` after a 403, which asks for a new token.
 //
@@ -60,12 +60,12 @@ export function TurnstileField({ service, dict, onToken, ref, id = "meta-turnsti
   useImperativeHandle(ref, () => ({ reset }), [reset]);
 
   return (
-    <div id={id} ref={container} tabIndex={-1} className="min-h-2">
+    <div id={id} ref={container} tabIndex={-1} className="min-h-16">
       {near ? (
         <Turnstile
           ref={widget}
           siteKey={turnstileSiteKey}
-          options={{ action: turnstileAction(service), appearance: "interaction-only", size: "flexible", language: "auto" }}
+          options={{ action: turnstileAction(service), appearance: "always", theme: "light", size: "flexible", language: "auto" }}
           onSuccess={(token) => {
             setFailed(false);
             onToken(token);

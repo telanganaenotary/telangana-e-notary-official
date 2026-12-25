@@ -348,6 +348,7 @@ export function EnquiryForm({ service, forms, errors, children, defaultDetails, 
       {delivery ? <DeliveryField /> : null}
       <ConsentBlock />
       <HoneypotField label={forms.honeypot.label} />
+      <p className="text-small text-text-secondary">{forms.common.sensitiveDataWarning}</p>
       <TurnstileField
         ref={turnstile}
         service={service}
@@ -356,7 +357,6 @@ export function EnquiryForm({ service, forms, errors, children, defaultDetails, 
           token.current = value;
         }}
       />
-      <p className="text-small text-text-secondary">{forms.common.sensitiveDataWarning}</p>
       <div>
         <Button type="submit" loading={status.kind === "submitting"}>
           {status.kind === "submitting" ? forms.common.submitting : forms.common.submit}
