@@ -2,7 +2,8 @@
 
 import { AsYouType, getCountryCallingCode } from "libphonenumber-js/min";
 import { useMemo, useSyncExternalStore, type ChangeEvent } from "react";
-import { Field, TextInput } from "@/components/ui/field";
+import { TextInput } from "@/components/ui/field";
+import { ErrorIcon } from "@/components/ui/icons";
 import { Select } from "@/components/ui/select";
 import { ISO_COUNTRIES, PHONE_COUNTRIES_PRIORITY, type CountryCode } from "@/data/geo/countries";
 import { errorText, fillTemplate } from "@/lib/forms/helpers";
@@ -106,48 +107,69 @@ export function PhoneField({ id, value, onChange, onBlur, errorKey, contact, pho
     onChange(atEnd ? formatPhoneInput(raw, value.country) : { country: value.country, national: raw });
   }
 
+  const countryId = `${id}-country`;
+  const nationalId = `${id}-national`;
+  const hintId = contact.fields.phone.hint ? `${nationalId}-hint` : undefined;
+  const errorId = error ? `${nationalId}-error` : undefined;
+  const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
+
+  // Layout: both labels on one row and both controls on the next, so the two boxes always line up
+  // (the number has a hint and may have an error; the country has neither). On wide screens the grid
+  // fills column by column (label, control | label, control); on phones it is one column in DOM order.
+  // The hint and the error sit below both boxes and stay linked to the number via aria-describedby.
   return (
-    <div className="grid gap-3 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]">
-      <Field id={`${id}-country`} label={contact.fields.phoneCountry.label}>
-        {(control) => (
-          <Select
-            {...control}
-            name={`${id}-country`}
-            value={value.country}
-            autoComplete="tel-country-code"
-            onChange={(event) => {
-              const country = ISO_COUNTRIES.find((c) => c === event.target.value);
-              if (country) onChange({ country, national: value.national });
-            }}
-          >
-            {options.map((option) => (
-              <option key={option.code} value={option.code}>
-                {option.label}
-              </option>
-            ))}
-          </Select>
-        )}
-      </Field>
-      <Field
-        id={`${id}-national`}
-        label={contact.fields.phone.label}
-        hint={contact.fields.phone.hint}
-        error={error}
-        requiredLabel={requiredLabel}
-      >
-        {(control) => (
-          <TextInput
-            {...control}
-            type="tel"
-            name={`${id}-national`}
-            inputMode="tel"
-            autoComplete="tel-national"
-            value={value.national}
-            onChange={handleInput}
-            onBlur={onBlur}
-          />
-        )}
-      </Field>
+    <div className="flex flex-col gap-1.5">
+      <div className="grid gap-x-3 gap-y-1.5 sm:grid-flow-col sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] sm:grid-rows-[auto_auto]">
+        <label htmlFor={countryId} className="self-end font-semibold text-text">
+          {contact.fields.phoneCountry.label}
+        </label>
+        <Select
+          id={countryId}
+          name={countryId}
+          value={value.country}
+          autoComplete="tel-country-code"
+          onChange={(event) => {
+            const country = ISO_COUNTRIES.find((c) => c === event.target.value);
+            if (country) onChange({ country, national: value.national });
+          }}
+        >
+          {options.map((option) => (
+            <option key={option.code} value={option.code}>
+              {option.label}
+            </option>
+          ))}
+        </Select>
+
+        <label htmlFor={nationalId} className="mt-3.5 self-end font-semibold text-text sm:mt-0">
+          {contact.fields.phone.label}
+          <span className="ml-1 font-normal text-text-muted">{requiredLabel}</span>
+        </label>
+        <TextInput
+          id={nationalId}
+          type="tel"
+          name={nationalId}
+          inputMode="tel"
+          autoComplete="tel-national"
+          required
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+          value={value.national}
+          onChange={handleInput}
+          onBlur={onBlur}
+        />
+      </div>
+
+      {hintId ? (
+        <p id={hintId} className="text-small text-text-muted">
+          {contact.fields.phone.hint}
+        </p>
+      ) : null}
+      {error ? (
+        <p id={errorId} className="flex items-start gap-1.5 text-small font-semibold text-danger">
+          <ErrorIcon className="mt-0.5 size-4 shrink-0" />
+          <span>{error}</span>
+        </p>
+      ) : null}
     </div>
   );
 }

@@ -11,6 +11,9 @@ export const ERROR_KEYS = [
   "errors.number.invalid",
   "errors.quantity.invalid",
   "errors.amount.invalid",
+  "errors.stampAmount.invalid", // e-Bond "Another amount": whole rupees, 10 to 1,000
+  "errors.age.invalid", // a party's age: whole years, 1 to 120
+  "errors.fsc.invalid", // MeeSeva FSC (ration card) number: letters and digits only
   "errors.date.invalid",
   "errors.date.workingDay", // not a working day within the next 60 days (IST)
   // Free text

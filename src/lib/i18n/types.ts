@@ -130,6 +130,7 @@ export type HomeIconName =
   | "enquiry"
   | "callback"
   | "payment"
+  | "card"
   | "handling"
   | "delivery"
   | "soft-copy"
@@ -176,28 +177,31 @@ export interface HomeDictionary {
     notarisationNote: string;
     primaryCta: NavLink;
     secondaryCta: NavLink;
+    /** `label` may hold one "\n": the hero dock sets each label on two lines (white-space: pre-line). */
     assurances: readonly { icon: HomeIconName; label: string }[];
     /**
-     * The living-document hero art beside the H1 (docs/11 Amendment A3). `steps` are real HTML text
-     * on the routing slip; `art` strings appear only inside decorative SVG (aria-hidden).
+     * The hero's glass stage (hero-glass-stage.tsx, docs/11 A11). `label`, `steps` and `facts` are
+     * real HTML text on the glass cards; `art` strings are decorative (aria-hidden), except
+     * `illustration`, the visible caption under the tray.
      */
     lifecycle: {
+      /** Workflow card heading; it also names the ordered list of `steps`. */
       label: string;
-      caption: string;
       steps: readonly string[];
       facts: {
         /** The range itself is computed from src/data/stamp/denominations.ts (single source). */
-        stampPaper: { label: string; unit: string; note: string };
+        stampPaper: { label: string };
         nriDesk: { label: string; countries: readonly string[]; link: NavLink };
       };
       art: {
         sheetTitle: string;
         affidavitTitle: string;
         stampText: string;
-        refChip: string;
+        /** Visible caption under the hero tray's stamp-paper sample. */
+        illustration: string;
         /** Printed words on the illustrated stamp paper (docs/11 D8). Decorative SVG text. */
         stampPaper: { band: string; words: string };
-        /** Words around the desk's rubber-stamp impression (decorative SVG text). */
+        /** Service words for the stamp paper's guilloche microprint (decorative text). */
         deskStamp: readonly string[];
       };
       /** Pause / play toggle for the ambient loop (docs/11 D7). */
@@ -205,9 +209,15 @@ export interface HomeDictionary {
     };
   };
   services: {
+    /** Quiet eyebrow above the heading (uppercase in CSS). */
+    eyebrow: string;
     heading: string;
+    /** Italic crimson end of the heading, after `heading` and a space. */
+    headingHighlight: string;
     intro: string;
     viewAll: NavLink;
+    /** Summary bar under the featured cards. `{shown}` and `{total}` are core-service counts. */
+    summary: string;
     /** Visual CTA cue per home service card (not a separate link: the card title is the link). */
     ctas: Readonly<Record<ServiceKey, string>>;
   };
@@ -364,7 +374,19 @@ export interface LegalityDictionary {
 
 export interface ServicesStaticDictionary {
   index: { meta: PageMeta; title: string; intro: string };
-  services: Readonly<Record<ServiceKey, { subLabel: string; statutoryNote: string }>>;
+  services: Readonly<
+    Record<
+      ServiceKey,
+      {
+        subLabel: string;
+        statutoryNote: string;
+        /** Alt text for the service photo on the glass service cards (src/data/service-media.ts). */
+        photoAlt: string;
+        /** Metadata pill in the card's photo frame. May use `{min}` and `{max}` (formatted rupees). */
+        cardTag: string;
+      }
+    >
+  >;
   /** Template with `{centreId}`. Replaces the first sentence of the MeeSeva note for an authorised centre. */
   meesevaAuthorisedSentence: string;
   bciGate: {
@@ -538,6 +560,23 @@ export interface FormsDictionary {
     change: string;
   };
 
+  /** Applicant details, asked first on six services (client request 2026-12). The name is the contact full name. */
+  applicant: {
+    heading: string;
+    intro: string;
+    fields: Fields<"relation" | "relativeName" | "gender" | "address">;
+  };
+
+  /**
+   * "How do you want to get this?" (client request 2026-12): the last question on seven services,
+   * just before consent. Option keys match `DELIVERY_METHODS` in the enquiry schema.
+   */
+  delivery: {
+    label: string;
+    hint: string;
+    options: Options<"soft_copy_and_doorstep" | "soft_copy_only">;
+  };
+
   contact: {
     heading: string;
     intro: string;
@@ -594,15 +633,6 @@ export interface FormsDictionary {
       | "representativeName"
       | "representativeDesignation"
       | "organisationAddress"
-      | "gender"
-      | "relation"
-      | "relativeName"
-      | "addressLine1"
-      | "villageTown"
-      | "mandal"
-      | "addressDistrict"
-      | "addressState"
-      | "pin"
       | "stampCategory"
       | "denomination"
       | "otherAmount"
@@ -611,12 +641,10 @@ export interface FormsDictionary {
       | "purpose"
       | "placeState"
       | "placeDistrict"
-      | "collection"
       | "declaration"
     >;
     purchaseFor: Options<"self" | "another_individual" | "organisation">;
     denominationKind: Options<"preset" | "other" | "help_me_decide">;
-    collection: Options<"courier_speed_post" | "in_person_office" | "authorised_person">;
     reviewHeading: string;
     reviewIntro: string;
     /** Template with `{amount}` and `{quantity}`. */
@@ -645,30 +673,46 @@ export interface FormsDictionary {
     fields: Fields<
       | "catalogueItem"
       | "customTitle"
-      | "partiesCount"
+      | "partyFullName"
+      | "partyRelation"
+      | "partyRelativeName"
+      | "partyAge"
+      | "partyAddress"
       | "involvesImmovableProperty"
       | "propertyDistrict"
       | "briefFacts"
       | "needs"
     >;
     needs: Options<"stampPaper" | "notarisation" | "registrationGuidance">;
+    parties: {
+      heading: string;
+      intro: string;
+      first: string;
+      second: string;
+      /** Template with `{number}` (3 onwards). */
+      otherTemplate: string;
+      add: string;
+      remove: string;
+      limitReached: string;
+    };
   };
 
   affidavit: {
     fields: Fields<
-      "catalogueItem" | "customTitle" | "receivingAuthority" | "purpose" | "deponentIsApplicant" | "executionPlace" | "needStampPaper"
+      "catalogueItem" | "customTitle" | "purpose" | "deponentIsApplicant" | "executionPlace" | "denomination"
     >;
     executionPlace: Options<"office_india" | "abroad_consulate" | "abroad_notary_apostille" | "not_sure">;
   };
 
   meeseva: {
-    fields: Fields<"department" | "service" | "checklist" | "preferredVisit" | "notes">;
+    fields: Fields<"department" | "service" | "checklist" | "fscNumber" | "notes">;
     checklistAnswer: Options<"have" | "need_help">;
-    preferredVisit: Options<"visit_office" | "callback_first">;
     incompleteNote: string;
   };
 
   advocate: {
+    /** Advocate notice: the parties block that takes the place of the full name. */
+    noticeParties: { heading: string; intro: string };
     fields: Fields<
       | "issueArea"
       | "briefFacts"

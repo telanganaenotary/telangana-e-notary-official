@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useFormContext } from "react-hook-form";
-import { ApplicantStep, applicantStepLabels } from "@/components/forms/e-bond/applicant-step";
+import { ApplicantFields, applicantFieldLabels } from "@/components/forms/applicant-fields";
 import { PurchaseStep, purchaseStepLabels } from "@/components/forms/e-bond/purchase-step";
 import { ReviewStep, reviewStepLabels } from "@/components/forms/e-bond/review-step";
 import { StampStep, stampStepLabels } from "@/components/forms/e-bond/stamp-step";
@@ -12,9 +12,10 @@ import { Button } from "@/components/ui/button";
 import { fillTemplate, type EnquiryFormValues } from "@/lib/forms/helpers";
 import type { FormsDictionary } from "@/lib/i18n/types";
 
-// EBondStepper (docs/02 A5 Stepper, docs/02 A7 WCAG 3.3.4). Five steps: Purchase type, Applicant,
-// Stamp details, Review, Submit. The last step is the contact, consent and submit block that
-// <EnquiryForm stepped> renders after this component.
+// EBondStepper (docs/02 A5 Stepper, docs/02 A7 WCAG 3.3.4). Five steps: Applicant details, Purchase
+// type, Stamp details, Review, Submit. Applicant details come first (client request 2026-12) and hold
+// the full name, so the contact block in the last step (rendered by <EnquiryForm stepped applicant>
+// after this component) leaves its name field out.
 //
 // Rules that make it safe with `shouldUnregister: true`:
 // - Every step stays mounted. An inactive step is hidden with the `hidden` attribute, never
@@ -29,11 +30,11 @@ const LAST = TOTAL;
 
 type Step = 1 | 2 | 3 | 4 | 5;
 
-/** The form paths each step owns. Step 5 is validated by the submit itself. */
+/** The form paths each step owns. Step 5 (contact, delivery, consent) is validated by the submit itself. */
 const STEP_FIELDS: Readonly<Record<1 | 2 | 3 | 4, readonly string[]>> = {
-  1: ["details.purchaseFor"],
-  2: ["details.applicant"],
-  3: ["details.stamp", "details.collection"],
+  1: ["contact.fullName", "details.applicant"],
+  2: ["details.purchaseFor"],
+  3: ["details.stamp"],
   4: ["details.declarationAccepted"],
 };
 
@@ -41,7 +42,7 @@ const STEP_FIELDS: Readonly<Record<1 | 2 | 3 | 4, readonly string[]>> = {
 export function eBondFieldLabel(forms: FormsDictionary): (path: string) => string | undefined {
   const labels = {
     ...purchaseStepLabels(forms),
-    ...applicantStepLabels(forms),
+    ...applicantFieldLabels(forms),
     ...stampStepLabels(forms),
     ...reviewStepLabels(forms),
   };
@@ -94,7 +95,7 @@ export function EBondStepper({ declaration }: EBondStepperProps) {
   // take focus.
   useEffect(() => {
     function onClick(event: MouseEvent) {
-      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href^="#details-"]') : null;
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href^="#details-"], a[href="#contact-fullName"]') : null;
       if (!link) return;
       const id = link.getAttribute("href")?.slice(1) ?? "";
       const owner = document.getElementById(id)?.closest<HTMLElement>("[data-ebond-step]");
@@ -129,8 +130,8 @@ export function EBondStepper({ declaration }: EBondStepperProps) {
 
   const names = forms.eBond.steps;
   const sections: readonly { n: Step; body: ReactNode }[] = [
-    { n: 1, body: <PurchaseStep /> },
-    { n: 2, body: <ApplicantStep /> },
+    { n: 1, body: <ApplicantFields withHeading={false} /> },
+    { n: 2, body: <PurchaseStep /> },
     { n: 3, body: <StampStep /> },
     { n: 4, body: <ReviewStep active={step === 4} declaration={declaration} /> },
     { n: 5, body: null },

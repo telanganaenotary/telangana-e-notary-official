@@ -23,6 +23,8 @@ const BUDGET = {
   contentRouteJsGzip: 15 * KB, // route JS on top of the shared JS
   formRouteJsGzip: 80 * KB,
   cssGzip: 25 * KB,
+  fontFiles: 2, // preloaded variable WOFF2 files per page (docs/06 §6)
+  fontBytes: 120 * KB,
 };
 // Pages that host an enquiry form island (docs/06 §6 "form pages").
 const FORM_ROUTE = /^\/services\/[^/]+$/;
@@ -235,6 +237,28 @@ const perRoute = pages.map((p) => {
   return { route: p.route, type: isForm ? "form" : "content", firstLoadJsGzip: sharedBytes + routeJs, routeJsGzip: routeJs, cssGzip: css, budgeted: !NOT_BUDGETED.has(p.route) };
 });
 
+// 7. Fonts (docs/06 §6): at most 2 preloaded WOFF2 files per page, ≤ 120 KB together (raw bytes:
+// WOFF2 is already compressed). Source: the font preload list next/font writes for each page.
+/** @type {{ page: string, files: number, bytes: number }[]} */
+const fontPreloads = [];
+{
+  const manifest = join(NEXT, "server", "next-font-manifest.json");
+  if (!existsSync(manifest)) fail(".next/server/next-font-manifest.json is missing.");
+  else {
+    for (const [page, files] of Object.entries(readJson(manifest).app ?? {})) {
+      const list = Array.isArray(files) ? files : [];
+      const bytes = list.reduce((n, f) => {
+        const abs = join(NEXT, f);
+        if (!existsSync(abs)) fail(`${page}: preloaded font ${f} is missing from .next.`);
+        return n + (existsSync(abs) ? readFileSync(abs).length : 0);
+      }, 0);
+      fontPreloads.push({ page, files: list.length, bytes });
+      if (list.length > BUDGET.fontFiles) fail(`${page}: ${list.length} preloaded font files (limit ${BUDGET.fontFiles}).`);
+      if (bytes > BUDGET.fontBytes) fail(`${page}: preloaded fonts ${fmt(bytes)} exceed ${fmt(BUDGET.fontBytes)}.`);
+    }
+  }
+}
+
 // ---------------------------------------------------------------------------
 
 const nextVersion = readJson(join(ROOT, "node_modules", "next", "package.json")).version;
@@ -247,6 +271,7 @@ const report = {
   routes: perRoute,
   routeTable,
   maxDurations,
+  fontPreloads,
   failures,
 };
 writeFileSync(join(NEXT, "budgets-report.json"), JSON.stringify(report, null, 2) + "\n");
@@ -257,6 +282,10 @@ for (const r of perRoute) {
   console.log(`  ${r.route.padEnd(28)} first-load ${fmt(r.firstLoadJsGzip).padStart(9)}  route +${fmt(r.routeJsGzip).padStart(8)}  css ${fmt(r.cssGzip).padStart(8)}  ${r.budgeted ? r.type : "not budgeted"}`);
 }
 for (const r of routeTable) console.log(`  route ${r.route} → ${r.kind}`);
+{
+  const worst = fontPreloads.reduce((a, b) => (b.bytes > a.bytes ? b : a), { page: "none", files: 0, bytes: 0 });
+  console.log(`  preloaded fonts: max ${worst.files} file(s), ${fmt(worst.bytes)} (limit ${BUDGET.fontFiles} files, ${fmt(BUDGET.fontBytes)})`);
+}
 
 if (RECORD) {
   if (failures.length > 0) {

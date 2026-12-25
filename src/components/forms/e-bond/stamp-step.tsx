@@ -11,27 +11,26 @@ import { getItem } from "@/data/catalogue";
 import { INDIAN_STATE_OPTIONS } from "@/data/geo/indian-states";
 import { STAMP_CATEGORIES } from "@/data/stamp/categories";
 import { DENOMINATION_IDS, DENOMINATIONS, stampValueInr, type DenominationId } from "@/data/stamp/denominations";
-import { COLLECTION_METHODS } from "@/lib/domain/enquiry/schema";
 import { fieldId, fillTemplate, type EnquiryFormValues } from "@/lib/forms/helpers";
 import type { FormsDictionary } from "@/lib/i18n/types";
 
 // e-Bond step 3 (docs/03 A5.3 #1, section 8): the stamp. `stamp.denomination` has the three owner-
 // confirmed branches of the schema: a standard value (six presets), another amount (typed by hand,
-// 10 to 5,00,000) and "Help me decide" (no amount, we call back). Only the branch that is chosen is
+// 10 to 1,000) and "Help me decide" (no amount, we call back). Only the branch that is chosen is
 // mounted, so the others are dropped from the request.
 //
 // The government stamp value shown is face value x quantity. It is the government face value only:
 // no mark-up and no service charge are added here (docs/05 4).
 
 export const DENOMINATION_KINDS = ["preset", "other", "help_me_decide"] as const;
-// Delivery options come from the shared schema, doorstep delivery first. None is pre-selected: the
-// customer chooses, because delivery carries an extra charge (no dark patterns, docs/05).
-export { COLLECTION_METHODS };
+// Delivery is not asked here: "How do you want to get this?" (DeliveryField) is the last question of
+// the form, in the Submit step (client request 2026-12).
 
+// Keep in step with EBondDetails in schema.ts. QUANTITY_MAX is a sanity cap that is never shown.
 const QUANTITY_MIN = 1;
-const QUANTITY_MAX = 10;
+const QUANTITY_MAX = 9_999;
 const OTHER_MIN = 10;
-const OTHER_MAX = 500_000;
+const OTHER_MAX = 1_000;
 const DOCUMENT_LABEL_MAX = 80;
 
 export type StampValue =
@@ -97,7 +96,6 @@ export function stampStepLabels(forms: FormsDictionary): Record<string, string> 
     "details.stamp.placeOfUse": f.placeState.label,
     "details.stamp.placeOfUse.state": f.placeState.label,
     "details.stamp.placeOfUse.district": f.placeDistrict.label,
-    "details.collection": f.collection.label,
   };
 }
 
@@ -120,7 +118,6 @@ export function StampStep() {
   const purposePath = "details.stamp.purpose";
   const placeStatePath = "details.stamp.placeOfUse.state";
   const placeDistrictPath = "details.stamp.placeOfUse.district";
-  const collectionPath = "details.collection";
 
   const docLabel = register(docLabelPath);
 
@@ -169,7 +166,7 @@ export function StampStep() {
       {kind === "other" ? (
         <Field id={fieldId(amountPath)} label={f.otherAmount.label} hint={f.otherAmount.hint} error={fieldError(amountPath)} requiredLabel={required}>
           {(control_) => (
-            <TextInput {...control_} inputMode="numeric" autoComplete="off" className="max-w-56" {...register(amountPath, { valueAsNumber: true })} />
+            <TextInput {...control_} inputMode="numeric" autoComplete="off" maxLength={4} className="max-w-56" {...register(amountPath, { valueAsNumber: true })} />
           )}
         </Field>
       ) : null}
@@ -178,7 +175,7 @@ export function StampStep() {
 
       <Field id={fieldId(quantityPath)} label={f.quantity.label} hint={f.quantity.hint} error={fieldError(quantityPath)} requiredLabel={required}>
         {(control_) => (
-          <TextInput {...control_} inputMode="numeric" autoComplete="off" className="max-w-32" {...register(quantityPath, { valueAsNumber: true })} />
+          <TextInput {...control_} inputMode="numeric" autoComplete="off" maxLength={4} className="max-w-32" {...register(quantityPath, { valueAsNumber: true })} />
         )}
       </Field>
 
@@ -186,7 +183,7 @@ export function StampStep() {
         {value && value.kind === "amount" ? stampValueText(forms, value) : ""}
       </p>
 
-      <Field id={fieldId(docLabelPath)} label={f.documentType.label} hint={f.documentType.hint} error={fieldError(docLabelPath)} requiredLabel={required}>
+      <Field id={fieldId(docLabelPath)} label={f.documentType.label} hint={f.documentType.hint} error={fieldError(docLabelPath)}>
         {(control_) => (
           <TextInput
             {...control_}
@@ -206,7 +203,7 @@ export function StampStep() {
       </Field>
       <input type="hidden" {...register(docIdPath)} />
 
-      <Field id={fieldId(purposePath)} label={f.purpose.label} hint={f.purpose.why} error={fieldError(purposePath)} requiredLabel={required}>
+      <Field id={fieldId(purposePath)} label={f.purpose.label} hint={f.purpose.why} error={fieldError(purposePath)}>
         {(control_) => <TextArea {...control_} rows={4} {...register(purposePath)} />}
       </Field>
 
@@ -226,17 +223,6 @@ export function StampStep() {
       <Field id={fieldId(placeDistrictPath)} label={f.placeDistrict.label} error={fieldError(placeDistrictPath)} requiredLabel={required}>
         {(control_) => <TextInput {...control_} autoComplete="off" {...register(placeDistrictPath)} />}
       </Field>
-
-      <RadioGroup
-        id={fieldId(collectionPath)}
-        name={collectionPath}
-        legend={f.collection.label}
-        hint={f.collection.hint}
-        requiredLabel={required}
-        error={fieldError(collectionPath)}
-        options={COLLECTION_METHODS.map((option) => ({ value: option, label: forms.eBond.collection[option] }))}
-        inputProps={register(collectionPath)}
-      />
     </div>
   );
 }

@@ -9,8 +9,11 @@ export const errors = {
   "errors.field.unknown": "This request has a field we do not recognise. Please reload the page and try again.",
   "errors.field.required": "This field is required.",
   "errors.number.invalid": "Enter a whole number in the allowed range.",
-  "errors.quantity.invalid": "Enter a quantity from 1 to 10.",
+  "errors.quantity.invalid": "Enter a whole number of stamp papers, 1 or more.",
   "errors.amount.invalid": "Enter an amount in rupees within the allowed range.",
+  "errors.stampAmount.invalid": "Enter a whole amount in rupees from 10 to 1,000.",
+  "errors.age.invalid": "Enter the age in whole years, from 1 to 120.",
+  "errors.fsc.invalid": "Enter the FSC number as printed on the card, using letters and digits only.",
   "errors.date.invalid": "Enter a real date.",
   "errors.date.workingDay": "Choose a date from today up to 60 days ahead. The office is closed on Sundays.",
 

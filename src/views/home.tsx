@@ -1,29 +1,31 @@
 import Link from "next/link";
-import { ARROW_LINK, ARROW_NUDGE, H2 } from "@/components/home/classes";
+import { ARROW_NUDGE } from "@/components/home/classes";
 import { DocumentFinder } from "@/components/home/document-finder";
 import { AudienceShowcase } from "@/components/home/audience-showcase";
 import { HomeHero } from "@/components/home/hero";
 import { HomeFaq } from "@/components/home/home-faq";
+import { HomeIcon } from "@/components/home/home-icons";
 import { LibraryHub, type LibraryKindLink } from "@/components/home/library-hub";
 import { ProcessFlow } from "@/components/home/process-flow";
-import { SealRule } from "@/components/home/seal-rule";
 import { Container } from "@/components/layout/container";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ServiceCard } from "@/components/services/service-card";
 import { ArrowRightIcon } from "@/components/ui/icons";
 import { staggerIndex } from "@/components/ui/reveal";
 import { CATALOGUE_KIND_SEGMENTS } from "@/data/catalogue/categories";
-import { SERVICE_ART } from "@/data/service-media";
+import { HOME_FEATURED_SERVICES } from "@/data/service-media";
 import { SITE } from "@/data/site";
 import { SERVICE_KEYS } from "@/lib/domain/services/keys";
 import type { CoreServiceContent } from "@/lib/domain/services/content-schema";
+import { fillTemplate } from "@/lib/i18n/fill-template";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/i18n/locales";
 import { buildProfessionalServiceJsonLd, buildWebSiteJsonLd } from "@/lib/seo/jsonld";
+import { serviceCardContent } from "./service-card-content";
 
 // Home page body (docs/11 Amendment A2): an editorial legal portal in six sections.
 //   1 Hero: editorial split with the request-lifecycle diagram (src/components/home/hero.tsx)
-//   2 Services: sticky document finder beside the 9 service cards in fixed order
+//   2 Services: document finder beside the 4 featured glass service cards and a link to all 9
 //   3 How it works: "The file moves", a pinned desk where one paper lands per step (docs/11 A8)
 //   4 Two audience worlds: Telangana professionals and NRIs abroad
 //   5 Document library and MeeSeva checklists
@@ -36,7 +38,7 @@ import { buildProfessionalServiceJsonLd, buildWebSiteJsonLd } from "@/lib/seo/js
 export function renderHome({ lang, services }: { lang: Locale; services: readonly CoreServiceContent[] }) {
   const { home, servicesStatic, meeseva, common } = getDictionary(lang);
   const byKey = new Map(services.map((service) => [service.key, service]));
-  const cards = SERVICE_KEYS.flatMap((key) => {
+  const featured = HOME_FEATURED_SERVICES.flatMap((key) => {
     const service = byKey.get(key);
     return service ? [{ key, service }] : [];
   });
@@ -53,32 +55,34 @@ export function renderHome({ lang, services }: { lang: Locale; services: readonl
 
       <HomeHero hero={home.hero} />
 
-      <section aria-labelledby="home-services" className="border-y border-border-subtle bg-surface-alt py-16 md:py-24">
-        <Container className="grid gap-10 lg:grid-cols-12 lg:gap-10">
-          <div className="flex flex-col gap-6 lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
-            <div>
-              <SealRule className="mb-3" />
-              <h2 id="home-services" className={`${H2} text-navy-900`}>
-                {home.services.heading}
+      {/* Services handled end-to-end (Stitch project "Hero Services Section Redesign", 2026-12):
+          a cool canvas with a 1 px architectural grid, a 5-column left rail (eyebrow, heading,
+          intro, document finder) and a 7-column stage (the 4 featured glass cards in a 2 x 2 grid
+          over the ambient teal/crimson glow, then a summary bar linking to all 9 on /services).
+          Stacks to one column below lg; the cards pair up from md. Server Components only. */}
+      <section aria-labelledby="home-services" className="relative isolate overflow-hidden border-y border-border-subtle bg-canvas-light bg-grid-architectural py-16 md:py-24">
+        {/* Teal (top right) and crimson (bottom right) washes behind the card stage. Full-bleed, so the
+            gradients never end on a visible box edge. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-glow-ambient" />
+        <Container className="grid items-start gap-8 lg:grid-cols-12">
+          <div className="flex flex-col gap-6 lg:col-span-5">
+            <div className="flex flex-col items-start gap-4">
+              <p className="inline-flex items-center gap-2.5 text-xs font-semibold tracking-widest text-brand-navy uppercase">
+                <span aria-hidden="true" className="block h-3.5 w-0.5 bg-brand-crimson" />
+                {home.services.eyebrow}
+              </p>
+              <h2 id="home-services" className="text-h2 font-semibold text-brand-navy">
+                {home.services.heading} <em className="text-brand-crimson italic">{home.services.headingHighlight}</em>
               </h2>
-              <p className="mt-3 max-w-prose text-text-secondary">{home.services.intro}</p>
+              <p className="max-w-prose text-pretty text-brand-navy-muted">{home.services.intro}</p>
             </div>
             <DocumentFinder finder={home.finder} />
-            <p>
-              <Link href={home.services.viewAll.href} className={ARROW_LINK}>
-                {home.services.viewAll.label}
-                <ArrowRightIcon className={ARROW_NUDGE} />
-              </Link>
-            </p>
           </div>
 
-          {/* One column below md (PAGE_PLAN-09 S1: two columns at 480–767 px crushed the text);
-              the ninth card fills the last two-column row at 768–1023 px (D3). */}
-          <ul className="reveal-stagger grid content-start gap-4 md:grid-cols-2 lg:col-span-8">
-            {cards.map(({ key, service }, index) => {
-              const last = index === cards.length - 1 && cards.length % 2 === 1;
-              return (
-                <li key={key} className={last ? "flex md:col-span-2 lg:col-span-1" : "flex"} style={staggerIndex(index % 2)}>
+          <div className="relative flex flex-col gap-6 lg:col-span-7">
+            <ul className="reveal-stagger grid gap-6 md:grid-cols-2">
+              {featured.map(({ key, service }, index) => (
+                <li key={key} className="flex" style={staggerIndex(index % 2)}>
                   <ServiceCard
                     serviceKey={key}
                     title={service.title}
@@ -86,15 +90,30 @@ export function renderHome({ lang, services }: { lang: Locale; services: readonl
                     isActive={service.isActive}
                     pausedLabel={servicesStatic.ui.card.pausedBadge}
                     ctaLabel={home.services.ctas[key]}
-                    art={SERVICE_ART[key]}
-                    variant="paper"
-                    wideAtMd={last}
+                    featured={index === 0}
                     className="w-full"
+                    {...serviceCardContent(key, lang)}
                   />
                 </li>
-              );
-            })}
-          </ul>
+              ))}
+            </ul>
+
+            <div className="glass-card-light flex flex-wrap items-center justify-between gap-4 rounded-card px-5 py-4 sm:px-6">
+              <p className="flex min-w-0 flex-1 basis-64 items-center gap-3 text-small text-brand-navy-muted tabular-nums">
+                <span aria-hidden="true" className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-navy-900/10 bg-white/90 text-brand-navy">
+                  <HomeIcon name="delivery" className="size-5" />
+                </span>
+                <span>{fillTemplate(home.services.summary, { shown: featured.length, total: SERVICE_KEYS.length })}</span>
+              </p>
+              <Link
+                href={home.services.viewAll.href}
+                className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand-navy px-5 text-small font-semibold text-white no-underline shadow-md shadow-navy-900/15 transition-colors hover:bg-brand-navy-slate active:bg-brand-navy-dark max-sm:w-full"
+              >
+                {home.services.viewAll.label}
+                <ArrowRightIcon className={ARROW_NUDGE} />
+              </Link>
+            </div>
+          </div>
         </Container>
       </section>
 

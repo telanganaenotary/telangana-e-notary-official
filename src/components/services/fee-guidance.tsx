@@ -2,6 +2,7 @@ import { SealRule } from "@/components/home/seal-rule";
 import type { FeeLine } from "@/lib/domain/services/content-schema";
 import { INTL_LOCALE, DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import type { ServicesStaticDictionary } from "@/lib/i18n/types";
+import { typeRecipe } from "@/styles/tokens";
 
 // FeeGuidance (docs/05 §2.6, docs/02 §5, PAGE_PLAN-10). A labelled list, one item per fee line, each
 // with an explicit "Paid to" / "Amount" pair, so it reads the same at 320 px and in the 5-column panel
@@ -63,7 +64,7 @@ export function FeeGuidance({ lines, serviceNote, feeNote, dict, locale = DEFAUL
                 <dt className="text-text-muted">{dict.columns.paidTo}</dt>
                 <dd className="font-semibold text-text-secondary">{dict.payableTo[line.payableTo]}</dd>
                 <dt className="text-text-muted">{dict.columns.amount}</dt>
-                <dd className="font-semibold text-navy-900 tabular-nums">{formatFeeAmount(line, dict.amount, locale)}</dd>
+                <dd className={`font-semibold text-navy-900 ${typeRecipe.figure}`}>{formatFeeAmount(line, dict.amount, locale)}</dd>
               </dl>
             </li>
           ))}

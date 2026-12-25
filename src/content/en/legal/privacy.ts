@@ -49,14 +49,26 @@ export const privacy = {
             "Resend",
           ],
           [
-            "Relation, relative\u2019s name, postal address and gender (stamp paper requests)",
-            "To complete the stamp vendor\u2019s sale register fields",
+            "Relation, relative\u2019s name, gender and address of the applicant (stamp paper, notarisation, document drafting, affidavit, MeeSeva and PAN requests)",
+            "To prepare the papers in the applicant\u2019s name and complete the stamp vendor\u2019s sale register fields",
             "Admin and archive mailboxes",
             "Resend",
           ],
           [
             "Organisation and representative details (stamp paper requests for an organisation)",
             "Same as above",
+            "Admin and archive mailboxes",
+            "Resend",
+          ],
+          [
+            "Name, relation, relative\u2019s name, age and residential address of each party (document drafting and advocate notice requests). No Aadhaar or other ID numbers",
+            "To prepare the draft with the correct party details",
+            "Admin and archive mailboxes",
+            "Resend",
+          ],
+          [
+            "Food Security Card (ration card) number, only if you give it (MeeSeva requests)",
+            "To prepare your MeeSeva application paperwork",
             "Admin and archive mailboxes",
             "Resend",
           ],

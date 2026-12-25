@@ -148,27 +148,29 @@ export function renderServiceDetail({ lang, service }: { lang: Locale; service: 
               <p className={`${EYEBROW} text-text-muted`}>{home.howItWorks.eyebrow}</p>
               <ProcessSteps steps={home.howItWorks.steps} className="mt-4" />
             </div>
+            {/* One plain div per dt/dd pair (the only wrapper a dl allows); the decorative icon sits
+                inside the dt, pinned in the row's left gutter. */}
             <dl className="flex flex-col gap-4 border-t border-border-subtle pt-6">
-              <div className="flex items-start gap-3">
-                <HomeIcon name="clock" className="mt-0.5 size-6" />
-                <div>
-                  <dt className={`${EYEBROW} text-text-muted`}>{common.footer.hoursLabel}</dt>
-                  <dd className="mt-0.5 font-semibold text-navy-900">{common.footer.hoursValue}</dd>
-                </div>
+              <div className="relative pl-9">
+                <dt className={`${EYEBROW} text-text-muted`}>
+                  <HomeIcon name="clock" className="absolute top-0.5 left-0 size-6" />
+                  {common.footer.hoursLabel}
+                </dt>
+                <dd className="mt-0.5 font-semibold text-navy-900">{common.footer.hoursValue}</dd>
               </div>
-              <div className="flex items-start gap-3">
-                <HomeIcon name="mail" className="mt-0.5 size-6" />
-                <div className="min-w-0">
-                  <dt className={`${EYEBROW} text-text-muted`}>{common.footer.emailLabel}</dt>
-                  <dd className="mt-0.5">
-                    <a
-                      href={`mailto:${SITE.email.support}`}
-                      className="-my-3 inline-block py-3 font-semibold [overflow-wrap:anywhere] text-teal-700 underline underline-offset-4 hover:text-teal-800"
-                    >
-                      {SITE.email.support}
-                    </a>
-                  </dd>
-                </div>
+              <div className="relative min-w-0 pl-9">
+                <dt className={`${EYEBROW} text-text-muted`}>
+                  <HomeIcon name="mail" className="absolute top-0.5 left-0 size-6" />
+                  {common.footer.emailLabel}
+                </dt>
+                <dd className="mt-0.5">
+                  <a
+                    href={`mailto:${SITE.email.support}`}
+                    className="-my-3 inline-block py-3 font-semibold [overflow-wrap:anywhere] text-teal-700 underline underline-offset-4 hover:text-teal-800"
+                  >
+                    {SITE.email.support}
+                  </a>
+                </dd>
               </div>
             </dl>
           </div>

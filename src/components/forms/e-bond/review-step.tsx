@@ -35,8 +35,11 @@ export function reviewStepLabels(forms: FormsDictionary): Record<string, string>
   return { "details.declarationAccepted": forms.eBond.fields.declaration.label };
 }
 
-/** The entered values as labelled rows, grouped like the steps. Blank answers read "Not provided". */
-export function buildReviewSections(forms: FormsDictionary, detailsInput: unknown): ReviewSection[] {
+/**
+ * The entered values as labelled rows, grouped like the steps. Blank answers read "Not provided".
+ * `fullName` is the applicant's name (`contact.fullName`), asked in the first step.
+ */
+export function buildReviewSections(forms: FormsDictionary, detailsInput: unknown, fullName: unknown = ""): ReviewSection[] {
   const details = bag(detailsInput);
   const f = forms.eBond.fields;
   const none = forms.eBond.notProvided;
@@ -59,16 +62,14 @@ export function buildReviewSections(forms: FormsDictionary, detailsInput: unknow
   }
 
   const applicant = bag(details.applicant);
-  const address = bag(applicant.address);
+  const a = forms.applicant.fields;
   const stateLabel = (id: unknown) => INDIAN_STATE_LABELS[text(id) as IndianStateId] ?? "";
-  const addressLine = [text(address.line1), text(address.villageTown), text(address.mandal), text(address.district), stateLabel(address.state), text(address.pin)]
-    .filter((part) => part !== "")
-    .join(", ");
   const applicantRows: ReviewRow[] = [
-    row(f.gender.label, GENDERS.find((g) => g.id === applicant.gender)?.label ?? ""),
-    row(f.relation.label, RELATIONS.find((r) => r.id === applicant.relation)?.label ?? ""),
-    row(f.relativeName.label, text(applicant.relativeName)),
-    row(f.addressLine1.label, addressLine),
+    row(forms.contact.fields.fullName.label, text(fullName)),
+    row(a.relation.label, RELATIONS.find((r) => r.id === applicant.relation)?.label ?? ""),
+    row(a.relativeName.label, text(applicant.relativeName)),
+    row(a.gender.label, GENDERS.find((g) => g.id === applicant.gender)?.label ?? ""),
+    row(a.address.label, text(applicant.address)),
   ];
 
   const stamp = bag(details.stamp);
@@ -86,7 +87,6 @@ export function buildReviewSections(forms: FormsDictionary, detailsInput: unknow
         : denomination.kind === "help_me_decide"
           ? forms.eBond.denominationKind.help_me_decide
           : "";
-  const collection = text(details.collection);
   const stampRows: ReviewRow[] = [
     row(f.stampCategory.label, STAMP_CATEGORIES.find((c) => c.id === stamp.category)?.label ?? ""),
     row(f.denomination.label, denominationText),
@@ -98,12 +98,11 @@ export function buildReviewSections(forms: FormsDictionary, detailsInput: unknow
       f.placeState.label,
       [text(place.district), stateLabel(place.state)].filter((part) => part !== "").join(", "),
     ),
-    row(f.collection.label, collection in forms.eBond.collection ? forms.eBond.collection[collection as keyof typeof forms.eBond.collection] : ""),
   ];
 
   return [
-    { heading: forms.eBond.steps[0], rows: purchaseRows },
-    { heading: forms.eBond.steps[1], rows: applicantRows },
+    { heading: forms.eBond.steps[0], rows: applicantRows },
+    { heading: forms.eBond.steps[1], rows: purchaseRows },
     { heading: forms.eBond.steps[2], rows: stampRows },
   ];
 }
@@ -119,7 +118,7 @@ export function ReviewStep({ active, declaration }: ReviewStepProps) {
   const { forms, fieldError } = useEnquiryForm();
   const { register, getValues } = useFormContext<EnquiryFormValues>();
   const path = "details.declarationAccepted";
-  const sections = active ? buildReviewSections(forms, getValues("details")) : [];
+  const sections = active ? buildReviewSections(forms, getValues("details"), getValues("contact.fullName")) : [];
 
   return (
     <div className="flex flex-col gap-6">

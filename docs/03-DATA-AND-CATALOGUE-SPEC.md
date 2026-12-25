@@ -312,11 +312,14 @@ export type EnquiryRequest = z.infer<typeof EnquiryRequest>;
 ```ts
 // 1 ── e-bond-paper (mirrors the R&S "Sale of Stamps" vendor screen; see §8)
 const Relation = z.enum(['son_of', 'daughter_of', 'wife_of', 'husband_of', 'care_of']);
-const PostalAddress = z.strictObject({
-  line1: Text(3, 120),                 // house/door no., street
-  villageTown: Text(2, 60), mandal: Text(2, 60).optional(),
-  district: Text(2, 60), state: z.enum(INDIAN_STATES_AND_UTS),
-  pin: z.string().regex(/^[1-9]\d{5}$/, 'errors.pin.invalid'),
+// Client request 2026-12: asked first on e-bond-paper, notarise-now, document-drafting, affidavit,
+// meeseva-application and pan-card. The name is contact.fullName; the address is one free-text box
+// (it replaced PostalAddress: line1, villageTown, mandal, district, state, pin).
+const Applicant = z.strictObject({
+  relation: Relation,
+  relativeName: PersonName,
+  gender: z.enum(['male', 'female', 'other']),
+  address: Text(10, 300),
 });
 const PurchaseFor = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('self') }),
@@ -326,17 +329,17 @@ const PurchaseFor = z.discriminatedUnion('kind', [
 ]);
 export const EBondDetails = z.strictObject({
   purchaseFor: PurchaseFor,
-  applicant: z.strictObject({ gender: z.enum(['male', 'female', 'other']), relation: Relation, relativeName: PersonName, address: PostalAddress }),
+  applicant: Applicant, // also the first key of the notarise, drafting, affidavit, MeeSeva and PAN details
   stamp: z.strictObject({
     category: z.enum(STAMP_CATEGORY_IDS),                       // 'non-judicial' | 'judicial' | 'special-adhesive' (labels: Non-Judicial Stamp / Judicial Stamp / Special Adhesive Stamp)
     denomination: z.discriminatedUnion('kind', [                // owner-confirmed portal options (T2.1)
       z.strictObject({ kind: z.literal('preset'), id: z.enum(DENOMINATION_IDS) }),               // 6 presets: inr-10, 20, 50, 100, 500, 1000
-      z.strictObject({ kind: z.literal('other'), amountInr: z.number().int().min(10).max(500_000) }), // portal "Other": manual amount
+      z.strictObject({ kind: z.literal('other'), amountInr: z.number().int().min(10).max(1_000) }), // portal "Other": manual amount (client, 10 to 1,000)
       z.strictObject({ kind: z.literal('help_me_decide') }),
     ]),
-    quantity: z.number().int().min(1).max(10),
-    documentType: z.strictObject({ catalogueId: CatalogueIdSchema.optional(), label: Text(2, 80) }),
-    purpose: Text(10, 500),
+    quantity: z.number().int().min(1).max(9_999), // no visible upper limit; sanity cap only
+    documentType: z.strictObject({ catalogueId: CatalogueIdSchema.optional(), label: Text(2, 80).optional() }).optional(), // optional (client)
+    purpose: Text(10, 500).optional(), // optional (client)
     placeOfUse: z.strictObject({ state: z.enum(INDIAN_STATES_AND_UTS), district: Text(2, 60) }),
   }),
   collection: z.enum(['in_person_office', 'authorised_person']),
@@ -357,7 +360,10 @@ export const NotariseDetails = z.strictObject({
 export const DraftingDetails = z.strictObject({
   catalogueItemId: CatalogueIdSchema.refine(isKind(['deed', 'agreement', 'nri'])).optional(),
   customTitle: Text(3, 80).optional(),
-  partiesCount: z.number().int().min(1).max(20),
+  // Client request 2026-12: one entry per party, shown after the contact full name. No Aadhaar or other
+  // ID numbers (option A): those are taken on the call or at signing.
+  parties: z.array(z.strictObject({ fullName: PersonName, relation: Relation, relativeName: PersonName,
+    age: z.number().int().min(1).max(120), address: Text(10, 240) })).min(2).max(10),
   involvesImmovableProperty: z.boolean(),
   propertyDistrict: Text(2, 60).optional(),
   briefFacts: Text(10, 1000),
@@ -368,11 +374,11 @@ export const DraftingDetails = z.strictObject({
 export const AffidavitDetails = z.strictObject({
   catalogueItemId: CatalogueIdSchema.refine(isKind(['affidavit'])).optional(),
   customTitle: Text(3, 80).optional(),
-  receivingAuthority: Text(2, 120),
+  // receivingAuthority and needStampPaper removed (client request 2026-12)
   purpose: Text(10, 500),
   deponentIsApplicant: z.boolean(),
   executionPlace: z.enum(['office_india', 'abroad_consulate', 'abroad_notary_apostille', 'not_sure']),
-  needStampPaper: z.boolean(),
+  denomination: z.enum(DENOMINATION_IDS), // 'Affidavit Denomination', Rs. 10 to Rs. 1,000 (client request 2026-12)
 }).refine((d) => d.catalogueItemId || d.customTitle, { path: ['customTitle'], message: 'errors.document.titleRequired' });
 
 // 5 ── meeseva-application (checklist gate)
@@ -380,7 +386,7 @@ export const MeeSevaDetails = z.strictObject({
   departmentId: z.enum(MEESEVA_DEPARTMENT_IDS),
   serviceId: z.string().max(80),
   checklist: z.record(z.string().max(80), z.enum(['have', 'need_help'])),
-  preferredVisit: z.enum(['visit_office', 'callback_first']),
+  fscNumber: Text(4, 30).optional(), // Food Security Card number; replaces preferredVisit (client request 2026-12)
   notes: Text(0, 500).optional(),
 }).superRefine(checklistCoversEveryItemOfService);   // every item of departments[departmentId].services[serviceId] answered; no extras
 
@@ -413,6 +419,9 @@ export const HireAdvocateDetails = z.strictObject({
 export const AdvocateNoticeDetails = z.strictObject({
   bciAcknowledged: z.literal(true),
   advocateReviewAcknowledged: z.literal(true),      // "issued only after an advocate reviews and I approve the final text"
+  // Client request 2026-12: same party shape as document drafting; they replace the contact full name on this
+  // form (contact.fullName = parties[0].fullName). A legal notice needs 2 parties, a public notice 1.
+  parties: z.array(DraftingParty).min(1).max(10),
   notice: z.discriminatedUnion('kind', [
     z.strictObject({ kind: z.literal('legal_notice'),
       topic: z.enum(['money_recovery', 'cheque_dishonour', 'tenancy_eviction', 'consumer_complaint', 'breach_of_contract', 'property_dispute', 'other']),
@@ -538,13 +547,13 @@ Source: a photo of `registration.telangana.gov.in` → "Sale of Stamps (New Chan
 | Whom Name | ✓ | self → `contact.fullName`; other → `whomName`; organisation → `organisationName` | Auto-filled for "self" |
 | Whom Address | ✓ | self → applicant address; other → `whomAddress`; organisation → `organisationAddress` | |
 | Category | ✓ | `stamp.category` | Owner-confirmed labels: Non-Judicial Stamp, Judicial Stamp, Special Adhesive Stamp |
-| Denomination | ✓ | `stamp.denomination` | Presets ₹10, ₹20, ₹50, ₹100, ₹500, ₹1,000 (`DENOMINATION_IDS`). "Other" shows a manual amount input (`amountInr`, whole rupees, ₹10 to ₹5,00,000). Or "Help me decide" |
+| Denomination | ✓ | `stamp.denomination` | Presets ₹10, ₹20, ₹50, ₹100, ₹500, ₹1,000 (`DENOMINATION_IDS`). "Other" shows a manual amount input (`amountInr`, whole rupees, ₹10 to ₹1,000). Or "Help me decide" |
 | Series | ✓ | — **vendor only** | Assigned from vendor stock |
-| Quantity | ✓ | `stamp.quantity` (1–10) | |
+| Quantity | ✓ | `stamp.quantity` (1 or more; 9,999 sanity cap, not shown) | |
 | From / To Sl. No. | auto | — vendor only | The portal note says serials are auto-assigned from stock order |
 | Bundles / Sheets / Labels | auto | — vendor only | |
 | Amount (INR) | auto | Shown as "Government stamp value = denomination × quantity" | Face value (preset face value, or `amountInr` for "Other") x quantity. No mark-up (docs/05 §4) |
-| — | — | `stamp.documentType`, `stamp.purpose`, `stamp.placeOfUse` | From the form guide. Needed to choose the correct stamp |
+| — | — | `stamp.documentType`, `stamp.purpose`, `stamp.placeOfUse` | From the form guide. Document type and purpose are optional (client request); place of use is required |
 | — | — | `collection`, `declarationAccepted` | Collection in person. Declaration text in docs/05 |
 
 The form guide's "upload supporting documents" step is **removed** in Phase 1 (ADR-08). It is replaced by "Bring these originals when you collect".

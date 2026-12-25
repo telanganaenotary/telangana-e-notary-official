@@ -1,22 +1,15 @@
 /*
  * Home page set-pieces (docs/11 Amendments A2–A7). Imported by src/app/(site)/globals.css after motion.css.
  *
- * The resting styles are the finished page: the hero document fanned, written, ticked, signed and
- * stamped; every rail drawn. Motion is added only under `prefers-reduced-motion: no-preference`:
- * - Hero intro "One request, sealed" (A5, docs/plans/PAGE_PLAN-02-hero.md): plays once at first
- *   paint, CSS only, ends by 3.2 s. Every entrance animation fills `backwards` only: hidden during
- *   its own delay, no effect after it, so the scroll and loop layers take over cleanly. The H1
- *   column never animates (LCP = H1 text).
- * - Hero ambient loop "shuffle" (D7, A7, docs/plans/PAGE_PLAN-03-hero-stamp-loop.md): one
- *   `--loop-period` cycle per act (stamp paper out and back, agreement nudge, stamp re-press),
- *   only while the HeroStage island is live, with a Pause/Play toggle, paused off screen and in
- *   hidden tabs. 0 % and 100 % equal the rest pose and fill is `none`: nothing resets.
- * - Layers never share an element: scroll exit (`.doc-stack`), intro settle (`.doc-settle`), loop
- *   (`.loop-paper`, `.loop-sheet`, `.stamp-press`, `.paper-lift`, `.loop-ripple`), then the
- *   sheets (rest fan and intro in translate / rotate). No pointer-driven motion (owner, 2026-12).
- * - Hero desk backdrop (desk-backdrop.tsx): static; from lg the rubber-stamp rings turn and the glow
- *   follows the loop, only while the HeroStage island is live.
- * - Hero scroll exit (lg + hover, scroll timelines): stack, note and copy over the first 70 vh.
+ * The resting styles are the finished page: the hero cards in place, every workflow node and rail
+ * drawn. Motion is added only under `prefers-reduced-motion: no-preference`:
+ * - Hero, "The Illuminated Pavilion" (docs/11 A11): the glass tray is a muted loop video
+ *   (public/media/hero-tray-loop.mp4) driven by the HeroGlassMotion island (Pause/Play toggle,
+ *   paused off screen, in hidden tabs and for reduced motion, which shows the poster frame). A
+ *   one-off CSS load sequence in every browser (never behind an `animation-timeline` gate),
+ *   0-1.2 s: the crimson underline, then the three glass cards with the workflow wire and its four
+ *   nodes. Entrance animations fill `backwards` only, so the resting styles are the finished
+ *   state. The H1, lead and actions never animate.
  * - How it works "The file moves" (A8, PAGE_PLAN-08): scroll-linked only. Pinned from lg on tall
  *   windows (one paper lands per step, the cord threads the punched steps); elsewhere the desk
  *   assembles on its own view. Needs `animation-timeline: view()`.
@@ -24,16 +17,9 @@
  *   the viewport (`--desk` view timeline). Scroll-linked only, never time-based.
  * - Audience NRI scene loop: arcs flow and pulses travel from each city to Hyderabad, only while
  *   the SceneLoop island is live, with a Pause/Play toggle, paused off screen and in hidden tabs.
- * Only transform (incl. translate / rotate / scale), opacity, stroke-dashoffset and a small
- * clip-path animate. No CSS filters (the stamp's SVG ink bleed is static).
+ * Only transform (incl. translate / rotate / scale), opacity and stroke-dashoffset animate. No CSS
+ * filters; the glass `backdrop-filter` is static and dropped on touch screens.
  */
-@keyframes seal-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.3);
-  }
-}
-
 @keyframes grow-y {
   from {
     transform: scaleY(0);
@@ -70,30 +56,7 @@
   }
 }
 
-/* ---- Hero storyboard keyframes (each runs once). ---- */
-@keyframes rule-in {
-  from {
-    transform: scaleX(0);
-  }
-}
-@keyframes panel-in {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes shadow-in {
-  from {
-    opacity: 0;
-  }
-}
-/* Sheets fan in from a flat, lowered pile to their resting fan (translate / rotate below). */
-@keyframes sheet-in {
-  from {
-    opacity: 0;
-    translate: 0 var(--dist-md);
-    rotate: 0deg;
-  }
-}
+/* ---- Ink strokes (pathLength 1): drawn from 1 to 0 with stroke-dashoffset. ---- */
 @keyframes ink-in {
   from {
     stroke-dashoffset: 1;
@@ -102,189 +65,25 @@
     stroke-dashoffset: 0;
   }
 }
-@keyframes bar-in {
-  from {
-    transform: scaleY(0);
-  }
-}
-/* The file note drops from above and settles with a 2° rotation past its rest (-2deg). */
-@keyframes slip-drop {
+/* ---- Hero, "The Illuminated Pavilion" (docs/11 A11). Entrance keyframes give only the start
+   pose (`from`); the resting styles are the end state. ---- */
+/* Glass cards rise into place. */
+@keyframes hg-rise {
   from {
     opacity: 0;
-    translate: 0 calc(var(--dist-lg) * -1);
-    rotate: 1deg;
-  }
-  70% {
-    opacity: 1;
-    rotate: -4deg;
+    translate: 0 16px;
   }
 }
-@keyframes ripple {
-  from {
-    opacity: 0.25;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.4);
-  }
-}
-@keyframes settle {
-  50% {
-    transform: translateY(2px);
-  }
-}
-
-/* ---- Hero scroll exit keyframes (scroll(root), 0 to 70 vh). ---- */
-@keyframes lift {
-  to {
-    translate: 0 -60px;
-  }
-}
-/* ---- Hero ambient loop keyframes (percent of --loop-period; PAGE_PLAN-03 table). Each keyframe
-   sets the easing of the segment that starts there. 0 % and 100 % are the rest pose. ---- */
-@keyframes paper-out {
-  0%,
-  50% {
-    translate: 0 0;
-    rotate: 0deg;
-    scale: 1;
-    animation-timing-function: var(--ease-spring);
-  }
-  64%,
-  78% {
-    translate: var(--pull-x) var(--pull-y);
-    rotate: -7deg;
-    scale: 1.03;
-    animation-timing-function: var(--ease-in-out);
-  }
-  92%,
-  100% {
-    translate: 0 0;
-    rotate: 0deg;
-    scale: 1;
-  }
-}
-@keyframes sheet-nudge {
-  0%,
-  50% {
-    translate: 0 0;
-    rotate: 0deg;
-    animation-timing-function: var(--ease-spring);
-  }
-  64%,
-  78% {
-    translate: var(--nudge-x) 2px;
-    rotate: 0.6deg;
-    animation-timing-function: var(--ease-in-out);
-  }
-  92%,
-  100% {
-    translate: 0 0;
-    rotate: 0deg;
-  }
-}
-@keyframes lift-shadow {
-  0%,
-  50% {
-    opacity: 0;
-    animation-timing-function: var(--ease-out);
-  }
-  56%,
-  88% {
-    opacity: 1;
-    animation-timing-function: var(--ease-in-out);
-  }
-  92%,
-  100% {
-    opacity: 0;
-  }
-}
-/* Re-press: lifts off (scale 1.15, opacity 0), lands (0.97 → 1); the artwork itself is at .92. */
-/* Desk backdrop loop (desktop only): the rubber-stamp rings turn continuously; the glow warms while the
-   stamp paper is pulled out (50-92 % of the loop, like paper-out). */
-@keyframes desk-turn {
-  to {
-    rotate: 360deg;
-  }
-}
-@keyframes desk-turn-back {
-  to {
-    rotate: -360deg;
-  }
-}
-@keyframes desk-glow {
-  0%,
-  50% {
-    opacity: 0.8;
-    scale: 1;
-    animation-timing-function: var(--ease-in-out);
-  }
-  66%,
-  80% {
-    opacity: 1;
-    scale: 1.06;
-    animation-timing-function: var(--ease-in-out);
-  }
-  96%,
-  100% {
-    opacity: 0.8;
-    scale: 1;
-  }
-}
-@keyframes stamp-press {
-  0%,
-  80% {
-    scale: 1;
-    opacity: 1;
-    animation-timing-function: var(--ease-in-out);
-  }
-  82% {
-    scale: 1.15;
-    opacity: 0;
-    animation-timing-function: var(--ease-out);
-  }
-  83.4% {
-    scale: 0.97;
-    opacity: 1;
-    animation-timing-function: var(--ease-out);
-  }
-  84%,
-  100% {
-    scale: 1;
-    opacity: 1;
-  }
-}
-@keyframes ripple-loop {
-  0%,
-  83.4% {
-    opacity: 0;
-    scale: 1;
-  }
-  83.5% {
-    opacity: 0.25;
-    scale: 1;
-    animation-timing-function: var(--ease-out);
-  }
-  88%,
-  100% {
-    opacity: 0;
-    scale: 1.3;
-  }
-}
-@keyframes linger {
-  to {
-    translate: 0 -20px;
-  }
-}
-@keyframes drift {
-  to {
-    translate: 0 20px;
-  }
-}
-@keyframes rule-view {
+/* Workflow wire draws left to right; each node lights up as the wire reaches it. */
+@keyframes hg-wire {
   from {
     transform: scaleX(0);
+  }
+}
+@keyframes hg-node {
+  from {
+    opacity: 0;
+    scale: 0.4;
   }
 }
 
@@ -576,282 +375,336 @@
 }
 
 @layer components {
-  /* Hero bleed (A5): how far the stage runs past the container to the viewport's right edge. */
-  .hero-bleed {
-    --hero-bleed: 0px;
-  }
-  @media (min-width: 64rem) {
-    .hero-bleed {
-      --hero-bleed: max(1.5rem, calc(50vw - 600px + 1.5rem));
-    }
-  }
-
-  /* Drafting desk: fine architectural grid, navy at 6.5 %. */
-  .blueprint-grid {
-    background-image:
-      linear-gradient(to right, rgb(15 41 66 / 0.04) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(15 41 66 / 0.04) 1px, transparent 1px);
-    background-size: 24px 24px;
-    background-position: -1px -1px;
-  }
-  /* SD-3 guilloche (static file as a mask): the field behind the stack at 6 %, and the security
-     band on the sheets. Generic pattern only (docs/11 SD-3). */
-  .guilloche-field,
+  /* SD-3 guilloche (static file as a mask): the security band on the How it works stamp paper.
+     Generic pattern only (docs/11 SD-3). Its colour is `currentColor` (artwork, not text). */
   .doc-band {
     background-color: currentColor;
-    -webkit-mask: url("/brand/pattern/guilloche-divider.svg") repeat 0 0 / 180px 18px;
-    mask: url("/brand/pattern/guilloche-divider.svg") repeat 0 0 / 180px 18px;
-  }
-  .guilloche-field {
-    opacity: 0.06;
-  }
-  .doc-band {
     -webkit-mask: url("/brand/pattern/guilloche-divider.svg") repeat-x left center / auto 100%;
     mask: url("/brand/pattern/guilloche-divider.svg") repeat-x left center / auto 100%;
   }
-  /* § 00 stage numeral (docs/11 §2.3): slab 800 in navy-100 with a faint navy outline. Decorative. */
-  .stage-numeral {
-    font-size: clamp(3.5rem, 1rem + 4vw, 5rem); /* smaller so the fanned stamp paper clears it */
-    -webkit-text-stroke: 1px rgb(15 41 66 / 0.07);
-  }
-  /* Crimson ribbon bookmark (notched tail), one per stage (docs/11 D6). */
-  .stage-bookmark {
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
-  }
 
-  /* ---- Hero desk backdrop, "proof table" (desk-backdrop.tsx). Static at rest: the resting styles
-     are the finished desk; motion below only turns the stamp rings and breathes the glow. Crimson
-     here is light, never ink: crimson-300 / -100 tints only, behind the papers. ---- */
-  .desk-frame {
-    right: var(--hero-bleed, 0px);
-  }
-  .desk-wash {
+  /* ---- Hero, "The Illuminated Pavilion" (docs/11 A11). Resting styles = the finished state. ---- */
+  /* The section is the loop video's own edge navy, sampled from public/media/hero-tray-loop.mp4
+     (left edge #0a1b2a; #071525 at the top-left corner, #0a1c2d at the bottom-left), so the masked
+     edges of the video meet the same colour. A Brand Crimson (#B91C1C) glow fills the bottom-right
+     corner, so on screens wider than the video the light never stops at the video's right edge.
+     Gradients only (no image file). #DC2626 on #0a1b2a keeps >= 3.5:1 for the H1 phrase. */
+  .hg-bg {
     background:
-      radial-gradient(55% 45% at 0% 100%, rgb(13 148 136 / 0.09), transparent 70%),
-      radial-gradient(40% 35% at 100% 100%, rgb(15 41 66 / 0.05), transparent 70%),
-      linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0) 45%);
-    box-shadow: inset 0 0 90px rgb(15 41 66 / 0.05);
+      radial-gradient(42% 62% at 100% 100%, rgb(185 28 28 / 0.42), transparent 72%),
+      linear-gradient(180deg, #091828 0%, #0a1b2a 35%, #0a1c2c 100%);
   }
-  /* Warm light behind the stamp paper (its centre is at 18 % / 36 % of the stack box), spreading
-     into a wide rose halo around the whole stack. */
-  .desk-glow {
-    left: 26%;
-    top: 40%;
-    width: 300%;
-    aspect-ratio: 1;
-    translate: -50% -50%;
-    opacity: 0.8;
-    background:
-      radial-gradient(closest-side at 44% 46%, rgb(188 38 38 / 0.26), rgb(229 155 155 / 0.22) 36%, transparent 66%),
-      radial-gradient(closest-side, rgb(229 155 155 / 0.34), rgb(246 226 226 / 0.62) 45%, rgb(246 226 226 / 0) 100%);
+  .hg-underline {
+    display: block;
+    width: clamp(210px, 54%, 340px);
+    height: 14px;
+    margin-top: 6px;
+    margin-bottom: 18px;
   }
-  /* Rose backlight hugging the fanned papers: a soft crimson shadow that shows around their edges. */
-  .desk-halo {
-    inset: -8% -4% 2% -30%;
-    border-radius: 1.5rem;
-    rotate: -3deg;
-    box-shadow:
-      0 0 60px 18px rgb(188 38 38 / 0.16),
-      0 30px 90px 30px rgb(229 155 155 / 0.3);
-  }
-  /* Cutting mat: 24 px minor, 96 px major lines, a dot on each major crossing; faded at the edges. */
-  .desk-grid {
-    background-image:
-      radial-gradient(circle at 0.5px 0.5px, rgb(15 41 66 / 0.3) 1.4px, transparent 2px),
-      linear-gradient(to right, rgb(15 41 66 / 0.075) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(15 41 66 / 0.075) 1px, transparent 1px),
-      linear-gradient(to right, rgb(15 41 66 / 0.04) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(15 41 66 / 0.04) 1px, transparent 1px);
-    background-size:
-      96px 96px,
-      96px 96px,
-      96px 96px,
-      24px 24px,
-      24px 24px;
-    background-position: -1px -1px;
-    -webkit-mask-image: radial-gradient(ellipse 80% 75% at 60% 42%, #000 35%, rgb(0 0 0 / 0.4) 75%, transparent 100%);
-    mask-image: radial-gradient(ellipse 80% 75% at 60% 42%, #000 35%, rgb(0 0 0 / 0.4) 75%, transparent 100%);
-  }
-  /* Rubber-stamp impression: centred on the stack's visual centre (the fan leans up and left),
-     2.2 x its width. */
-  .desk-impression {
-    left: 38%;
-    top: 44%;
-    width: 220%;
-    aspect-ratio: 1;
-    translate: -50% -50%;
-  }
-  .desk-ring {
-    overflow: visible;
-  }
-  /* Rulers on the top and left edges: ticks every 6 px, 24 px and 96 px, on the grid's lines. */
-  .desk-ruler-x {
-    background:
-      linear-gradient(to right, rgb(15 41 66 / 0.26) 1px, transparent 1px) -1px 0 / 96px 12px repeat-x,
-      linear-gradient(to right, rgb(15 41 66 / 0.18) 1px, transparent 1px) -1px 0 / 24px 7px repeat-x,
-      linear-gradient(to right, rgb(15 41 66 / 0.12) 1px, transparent 1px) -1px 0 / 6px 4px repeat-x;
-    -webkit-mask-image: linear-gradient(to right, #000 50%, transparent);
-    mask-image: linear-gradient(to right, #000 50%, transparent);
-  }
-  .desk-ruler-y {
-    background:
-      linear-gradient(to bottom, rgb(15 41 66 / 0.26) 1px, transparent 1px) 0 -1px / 12px 96px repeat-y,
-      linear-gradient(to bottom, rgb(15 41 66 / 0.18) 1px, transparent 1px) 0 -1px / 7px 24px repeat-y,
-      linear-gradient(to bottom, rgb(15 41 66 / 0.12) 1px, transparent 1px) 0 -1px / 4px 6px repeat-y;
-    -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 85%);
-    mask-image: linear-gradient(to bottom, #000 40%, transparent 85%);
-  }
-  .desk-mark {
-    opacity: 0.4;
-  }
-
-  /* Hero living document. The cast shadow layer exists from lg. */
-  .doc-shadow {
-    display: none;
-    box-shadow:
-      0 1px 2px rgb(15 41 66 / 0.08),
-      0 12px 20px -10px rgb(15 41 66 / 0.18),
-      0 36px 60px -26px rgb(15 41 66 / 0.32);
-  }
-  @media (min-width: 64rem) {
-    .doc-shadow {
-      display: block;
-    }
-  }
-  .doc-stamppaper {
-    box-shadow:
-      0 1px 2px rgb(15 41 66 / 0.08),
-      0 16px 28px -18px rgb(15 41 66 / 0.3);
-  }
-  /* Deeper shadow under the stamp paper while it is pulled out (opacity only; desktop loop). */
-  .paper-lift {
-    opacity: 0;
-    box-shadow: 0 28px 44px -18px rgb(15 41 66 / 0.4);
-  }
-  /* Rest fan in custom properties (percent of the sheet, so it scales with the stack). The stamp
-     paper fans up and left far enough that >= 40 % of it shows beside the agreement (D8). */
-  .doc-stamppaper,
-  .paper-lift,
-  .doc-affidavit {
-    translate: var(--fx) var(--fy);
-    rotate: var(--fr);
-  }
-  .doc-stamppaper,
-  .paper-lift {
-    --fx: -32%;
-    --fy: -14%;
-    --fr: -6deg;
-  }
-  .doc-affidavit {
-    --fx: 12px;
-    --fy: 6px;
-    --fr: 3deg;
-  }
-  @media (min-width: 30rem) {
-    .doc-affidavit {
-      --fx: 18px;
-      --fy: 8px;
-      --fr: 3.5deg;
-    }
-  }
-  /* Agreement fan (sheet and its ink stamp together): turned clockwise about its bottom edge, so
-     the title clears the stamp paper when it pulls out. Its own layer, because the loop animates
-     `.loop-sheet`'s rotate. */
-  .doc-agreement {
-    rotate: 7deg;
-    transform-origin: 50% 100%;
-  }
-  .doc-slip {
-    rotate: -2deg;
-    transform-origin: 70% 0;
-  }
-  .doc-ripple,
-  .loop-ripple {
-    opacity: 0;
-  }
-  .doc-bar {
-    transform-origin: center bottom;
-  }
-  .ledger-rule {
-    transform-origin: left center;
-  }
-  .doc-line,
-  .doc-sign,
-  .doc-tick {
+  .hg-underline path {
     stroke-dasharray: 1;
     stroke-dashoffset: 0;
   }
 
-  /* Ambient loop settings (D7). `--loop-period` is the owner's dial: any value from 6s to 10s.
-     The first cycle starts 1 s after the 3.2 s intro; the pull-out distances are shorter below lg. */
-  .hero-stage {
-    --loop-period: 8s;
-    --loop-delay: 4.2s;
-    --pull-x: -40px;
-    --pull-y: -22px;
-    --nudge-x: 6px;
+  /* Stage. Phones: the full-bleed 16:9 video (the container's 16 px gutters given back), then the
+     workflow card, then the face-value and NRI cards side by side from 400 px, then the footer. */
+  .hg-frame {
+    position: relative;
+    display: grid;
+    gap: 0.75rem;
   }
-  @media (min-width: 64rem) {
-    .hero-stage {
-      --pull-x: -64px;
-      --pull-y: -34px;
-      --nudge-x: 10px;
-    }
+  .hg-media {
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: 16 / 9;
+    margin-inline: -1rem;
+    pointer-events: none;
   }
-  /* The pull-out turns the stamp paper about its own centre (rest offset -32 %, -14 %). */
-  .loop-paper {
-    transform-origin: 18% 36%;
+  .hg-video {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    /* Phones: the sides are the screen edges; only the top and bottom melt into the section. */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 88%, transparent 100%);
   }
-  .loop-ripple {
+  /* A soft disc in the video's own crimson-navy that covers the generator's four-point sparkle
+     mark. The mark sits at the same place in every frame and the poster (x 1136-1183, y 576-623 of
+     1280 x 720, centre 90.6 % / 83.3 %), on a near-flat field of rgb(87-99 24-27 26-33). The disc
+     is 7.5 % of the frame wide: solid out to 60 % of its radius (about 29 px at 1280 px, the mark's
+     tips are 24 px from its centre), then a radial background (not a mask) fades it to transparent
+     so it leaves no edge. In % of
+     the 16:9 media box, so it tracks the video at every width; from lg that corner is usually
+     clipped by the section anyway. */
+  .hg-patch {
+    position: absolute;
+    left: 90.6%;
+    top: 83.3%;
+    width: 7.5%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 9999px;
+    background: radial-gradient(closest-side, rgb(92 25 29) 60%, rgb(92 25 29 / 0) 100%);
+  }
+  /* The brand seal, faint like a watermark, inside the patch's solid core (58 % of its width), so
+     the patch alone still hides the sparkle underneath. */
+  .hg-patch::after {
+    content: "";
+    position: absolute;
+    inset: 21%;
+    background: url("/brand/logo-mark.svg") center / contain no-repeat;
+    opacity: 0.4;
+  }
+  /* The video's light, continued past its edges (the frame plus 60 % on every side): its crimson
+     bottom-right glow (#B91C1C at 62 % in the corner, fading over 72 % of the width and 90 % of the
+     height, as measured along the video's bottom and right edges) and its lighter navy top-right. */
+  .hg-glow {
+    position: absolute;
+    z-index: -1;
+    top: -60%;
+    left: -60%;
+    width: 220%;
+    height: 220%;
+    background:
+      radial-gradient(
+        32.7% 40.9% at 72.7% 72.7%,
+        rgb(185 28 28 / 0.62),
+        rgb(185 28 28 / 0.44) 25%,
+        rgb(185 28 28 / 0.27) 50%,
+        rgb(185 28 28 / 0.12) 75%,
+        rgb(185 28 28 / 0.04) 90%,
+        rgb(185 28 28 / 0)
+      ),
+      radial-gradient(27.3% 22.7% at 65.9% 27.3%, rgb(38 62 92 / 0.32), rgb(38 62 92 / 0));
+  }
+  /* The blueprint grid beyond the video's left edge: only beside the copy (lg). */
+  .hg-grid {
     display: none;
   }
-  @media (min-width: 64rem) {
-    .loop-ripple {
-      display: block;
+
+  /* Frosted glass cards: smoky white 14-6 % glass, an 18 px blur that lets the video's sheen and
+     crimson light through, and a 1 px white 28 % rim. The soft text shadow keeps the white text
+     legible where the glass crosses the white paper. */
+  .hg-glass {
+    border: 1px solid rgb(255 255 255 / 0.28);
+    background: linear-gradient(135deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.06));
+    -webkit-backdrop-filter: blur(18px) saturate(135%);
+    backdrop-filter: blur(18px) saturate(135%);
+    box-shadow:
+      0 18px 40px -12px rgb(0 0 0 / 0.5),
+      inset 0 1px 0 rgb(255 255 255 / 0.35);
+    text-shadow: 0 1px 2px rgb(4 12 22 / 0.55);
+  }
+  a.hg-glass {
+    transition: background-color 200ms;
+  }
+  a.hg-glass:hover {
+    background-color: rgb(255 255 255 / 0.08);
+  }
+  /* Workflow card: a fine wire through the four node centres (first to last; the last column is
+     1.2 fr wide for "Speed Post"), and the nodes on it: luminous white rings with a warm halo and a
+     warm-white core. */
+  .hg-step {
+    font-size: 10.5px;
+  }
+  .hg-wire {
+    position: absolute;
+    top: 6px;
+    left: 11.9%;
+    right: 14.3%;
+    height: 1px;
+    background: rgb(255 255 255 / 0.2);
+  }
+  .hg-wire-fill {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgb(255 255 255 / 0.75), rgb(255 237 213 / 0.95));
+    box-shadow: 0 0 6px rgb(255 214 170 / 0.55);
+    transform-origin: left center;
+  }
+  .hg-node {
+    position: relative;
+    width: 13px;
+    height: 13px;
+    border: 1.5px solid rgb(255 255 255 / 0.92);
+    border-radius: 9999px;
+    background: rgb(10 27 42 / 0.85);
+    box-shadow:
+      0 0 0 3px rgb(255 255 255 / 0.07),
+      0 0 10px 1px rgb(255 200 150 / 0.45);
+  }
+  .hg-node::after {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border-radius: inherit;
+    background: radial-gradient(circle at 40% 35%, #fff, #fff1e0 60%, #fbd9b4);
+    box-shadow: 0 0 6px 1px rgb(255 214 170 / 0.6);
+  }
+  /* Toggle exists only while the island is live (motion allowed). `visibility` keeps its box,
+     so the caption beside it never moves (no CLS). */
+  .hg-toggle {
+    visibility: hidden;
+  }
+  .hg-stage[data-live] .hg-toggle {
+    visibility: visible;
+  }
+
+  @media (min-width: 25rem) and (max-width: 47.99rem) {
+    .hg-frame {
+      grid-template-columns: 1fr 1fr;
+    }
+    .hg-media,
+    .hg-pos-file,
+    .hg-foot {
+      grid-column: 1 / -1;
     }
   }
 
-  /* Toggle exists only while the island is live (motion allowed). `visibility` keeps its space, so
-     the caption beside it never moves (no CLS). */
-  .hero-toggle {
-    visibility: hidden;
-  }
-  .hero-stage[data-live] .hero-toggle {
-    visibility: visible;
-  }
-  .hero-stage[data-live] .doc-stamp {
-    cursor: pointer;
-  }
-  /* Secondary CTA: a navy ring draws in from the left (clip-path), on hover and on keyboard focus. */
-  .btn-draw {
-    position: relative;
-  }
-  .btn-draw::after {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    border: 2px solid var(--color-navy-900);
-    border-radius: inherit;
-    clip-path: inset(0 100% 0 0);
-    transition: clip-path var(--dur-base) var(--ease-out);
-    pointer-events: none;
-  }
-  .btn-draw:focus-visible::after {
-    clip-path: inset(0);
-  }
-  .btn-draw:active {
-    scale: 0.98;
-  }
-  /* Assurance icons lift 2 px on hover (decorative, the text carries the meaning). */
-  .trust-item svg {
-    transition: translate var(--dur-fast) var(--ease-out);
-  }
-  @media (hover: hover) {
-    .btn-draw:hover::after {
-      clip-path: inset(0);
+  /* From md the frame is the 16:9 video box (full bleed until lg) and the cards float over the
+     tray's edges, in % of the frame: the workflow card over the upper-left rim, face value over the
+     right rim, NRI desk over the lower-right rim. No card covers the printed stamp-paper band or the
+     crimson stamp in the video. The video melts into the section on all four sides: an 18 % fade on
+     the left, 8 % on the right, 7 % at the top and 6 % at the bottom. */
+  @media (min-width: 48rem) {
+    .hg-stage {
+      position: relative;
+      padding-bottom: 3.5rem;
     }
-    .trust-item:hover svg {
-      translate: 0 -2px;
+    .hg-frame {
+      --c1f: 0.06;
+      display: block;
+      aspect-ratio: 16 / 9;
+      margin-inline: -1.5rem;
+    }
+    .hg-media {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+    }
+    .hg-video {
+      -webkit-mask-image:
+        linear-gradient(to right, transparent 0%, #000 18%, #000 92%, transparent 100%),
+        linear-gradient(to bottom, transparent 0%, #000 7%, #000 94%, transparent 100%);
+      mask-image:
+        linear-gradient(to right, transparent 0%, #000 18%, #000 92%, transparent 100%),
+        linear-gradient(to bottom, transparent 0%, #000 7%, #000 94%, transparent 100%);
+      -webkit-mask-composite: source-in;
+      mask-composite: intersect;
+    }
+    .hg-pos-file,
+    .hg-pos-stamp,
+    .hg-pos-nri {
+      position: absolute;
+      z-index: 20;
+    }
+    .hg-pos-file {
+      top: 12%;
+      left: calc(var(--c1f) * 100%);
+      width: 14rem;
+    }
+    .hg-pos-stamp {
+      top: 45%;
+      right: 16%;
+    }
+    .hg-pos-nri {
+      top: 72%;
+      right: 19%;
+    }
+    .hg-foot {
+      position: absolute;
+      top: calc(100% + 0.5rem);
+      right: 1.5rem;
+    }
+  }
+
+  /* From lg the frame leaves the column. It is 61 % of the section wide (66 %, at most 1000 px,
+     from xl), placed so the workflow card starts 26 px right of the copy column, and centred on the
+     copy; on screens up to about 1700 px its right edge runs past the section's (clipped). The copy
+     paints above the video's faded left edge. `.hg-grid` continues the video's grid lines to the
+     left on its own rows (8.54, 15.76, 30.35, 50.07, 72.99 and 89.24 % of its height) and columns
+     (the line at 8.95 % of its width, then every 16.33 %), fading towards the far left. */
+  @media (min-width: 64rem) {
+    .hg-copy {
+      position: relative;
+      z-index: 1;
+    }
+    .hg-stage {
+      position: static;
+      padding-bottom: 0;
+    }
+    .hg-frame {
+      --vid-w: 61%;
+      --line: rgb(255 255 255 / 0.065);
+      position: absolute;
+      top: calc(50% + 32px);
+      left: calc(50% + 6px - var(--vid-w) * var(--c1f));
+      width: var(--vid-w);
+      margin: 0;
+      translate: 0 -50%;
+      container-type: inline-size;
+    }
+    .hg-grid {
+      display: block;
+      position: absolute;
+      z-index: -1;
+      top: 0;
+      right: 82%;
+      bottom: 0;
+      width: 200cqw;
+      background-image:
+        linear-gradient(
+          to bottom,
+          transparent calc(8.54% - 0.5px),
+          var(--line) 0 calc(8.54% + 0.5px),
+          transparent 0 calc(15.76% - 0.5px),
+          var(--line) 0 calc(15.76% + 0.5px),
+          transparent 0 calc(30.35% - 0.5px),
+          var(--line) 0 calc(30.35% + 0.5px),
+          transparent 0 calc(50.07% - 0.5px),
+          var(--line) 0 calc(50.07% + 0.5px),
+          transparent 0 calc(72.99% - 0.5px),
+          var(--line) 0 calc(72.99% + 0.5px),
+          transparent 0 calc(89.24% - 0.5px),
+          var(--line) 0 calc(89.24% + 0.5px),
+          transparent 0
+        ),
+        linear-gradient(to left, var(--line) 0 1px, transparent 1px);
+      background-size:
+        100% 100%,
+        16.33cqw 100%;
+      background-position:
+        0 0,
+        right calc(9.05cqw - 0.5px) top 0;
+      background-repeat: no-repeat, repeat-x;
+      -webkit-mask-image:
+        linear-gradient(to left, #000 0, #000 30cqw, rgb(0 0 0 / 0.45) 100cqw, rgb(0 0 0 / 0.3) 200cqw),
+        linear-gradient(to bottom, transparent 0%, #000 7%, #000 94%, transparent 100%);
+      mask-image:
+        linear-gradient(to left, #000 0, #000 30cqw, rgb(0 0 0 / 0.45) 100cqw, rgb(0 0 0 / 0.3) 200cqw),
+        linear-gradient(to bottom, transparent 0%, #000 7%, #000 94%, transparent 100%);
+      -webkit-mask-composite: source-in;
+      mask-composite: intersect;
+    }
+    .hg-foot {
+      right: 14%;
+    }
+  }
+  @media (min-width: 80rem) {
+    .hg-frame {
+      --vid-w: min(66%, 1000px);
+      --c1f: 0.13;
+      left: calc(50% - 2px - var(--vid-w) * var(--c1f));
+    }
+    .hg-pos-file {
+      width: 15.5rem;
+    }
+    .hg-step {
+      font-size: 11px;
     }
   }
 
@@ -1016,164 +869,41 @@
       --cv-h: 1000px;
     }
   }
+
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* ---- Storyboard (ms): rule 0 · panel 200 · sheets 200/290/380 · lines 700 + 70i · ledger
-     700/820 · note 1100 · ticks 1400 + 300i · signature 2000 · stamp 2640 · impact 2870. ---- */
-  .doc-stamppaper {
-    animation: sheet-in 520ms var(--ease-spring) 200ms backwards;
+  /* ---- Hero load sequence (docs/11 A11), every browser, 0-1.2 s. The H1, lead and actions never
+     animate; only the brushstroke, the glass cards and the workflow wire do. Fill `backwards`. ---- */
+  .hg-underline path {
+    animation: ink-in 700ms var(--ease-out) 80ms backwards;
   }
-  .doc-affidavit {
-    animation: sheet-in 520ms var(--ease-spring) 290ms backwards;
+  .hg-card {
+    animation: hg-rise 600ms var(--ease-out) 400ms backwards;
   }
-  .doc-sheet {
-    animation: sheet-in 520ms var(--ease-spring) 380ms backwards;
+  .hg-pos-stamp.hg-card {
+    animation-delay: 480ms;
   }
-  .doc-line {
-    animation: ink-in var(--line-dur, 180ms) var(--ease-in-out) var(--d, 0ms) backwards;
+  .hg-pos-nri.hg-card {
+    animation-delay: 560ms;
   }
-  .doc-slip {
-    animation: slip-drop 520ms var(--ease-spring) 1100ms backwards;
+  /* The wire draws 550-1150 ms; nodes 1-4 light as it reaches them. */
+  .hg-wire-fill {
+    animation: hg-wire 600ms linear 550ms backwards;
   }
-  .doc-tick {
-    animation: ink-in 260ms var(--ease-out) var(--d, 0ms) backwards;
+  .hg-node::after {
+    animation: hg-node 320ms var(--ease-spring) 550ms backwards;
   }
-  .doc-bar {
-    animation: bar-in 260ms var(--ease-out) var(--d, 0ms) backwards;
+  .hg-step:nth-child(2) .hg-node::after {
+    animation-delay: 750ms;
   }
-  .doc-sign {
-    animation: ink-in 600ms var(--ease-in-out) 2000ms backwards;
+  .hg-step:nth-child(3) .hg-node::after {
+    animation-delay: 950ms;
   }
-  /* §5.4 stamp keyframe (motion.css); impact at 55 %: 2640 + 0.55 x 420 = 2871 ms. */
-  .doc-stamp .stamp {
-    animation: stamp 420ms var(--ease-out) 2640ms backwards;
-  }
-  .doc-ripple {
-    animation: ripple 330ms var(--ease-out) 2870ms;
+  .hg-step:nth-child(4) .hg-node::after {
+    animation-delay: 1150ms;
   }
 
-  /* Desktop extras. Below lg (≤ 3 animating at once): no panel fade, no shadow fade, no settle;
-     shorter line writing; ledger hairlines draw on their own view instead of with the stage. */
-  @media (min-width: 64rem) {
-    .doc-panel {
-      animation: panel-in 400ms var(--ease-out) 200ms backwards;
-    }
-    .doc-shadow {
-      animation: shadow-in 520ms var(--ease-out) 380ms backwards;
-    }
-    .doc-settle {
-      animation: settle 160ms var(--ease-out) 2870ms;
-    }
-    .ledger-rule {
-      animation: rule-in 400ms var(--ease-out) var(--d, 0ms) backwards;
-    }
-  }
-  @media (max-width: 63.99rem) {
-    .doc-line {
-      --line-dur: 140ms;
-    }
-    @supports (animation-timeline: view()) {
-      .ledger-rule {
-        animation: rule-view linear both;
-        animation-timeline: view();
-        animation-range: entry 10% cover 30%;
-      }
-    }
-  }
-
-  /* ---- Ambient loop (D7, PAGE_PLAN-03). Only while the island is live and the intro is not held,
-     so without JS nothing loops and the loop never starts before the intro. Fill `none`: the 0 %
-     and 100 % frames are the rest pose. Max 3 movers on phones (no lift shadow, no ripple), 4 on
-     desktop. ---- */
-  .hero-stage[data-live]:not([data-hold]) .loop-paper {
-    animation: paper-out var(--loop-period) linear var(--loop-delay) infinite;
-  }
-  .hero-stage[data-live]:not([data-hold]) .loop-sheet {
-    animation: sheet-nudge var(--loop-period) linear var(--loop-delay) infinite;
-  }
-  .hero-stage[data-live]:not([data-hold]) .stamp-press {
-    animation: stamp-press var(--loop-period) linear var(--loop-delay) infinite;
-  }
-  /* The moving layers stay composited for the whole loop (no re-raster at each act). */
-  .hero-stage[data-live] :is(.loop-paper, .loop-sheet, .stamp-press) {
-    will-change: transform;
-  }
-  @media (min-width: 64rem) {
-    .hero-stage[data-live]:not([data-hold]) .paper-lift {
-      animation: lift-shadow var(--loop-period) linear var(--loop-delay) infinite;
-    }
-    .hero-stage[data-live]:not([data-hold]) .loop-ripple {
-      animation: ripple-loop var(--loop-period) linear var(--loop-delay) infinite;
-    }
-    /* Desk backdrop: rings turn in alternating directions (whole SVG layers, so the compositor
-       turns them without repainting); the glow follows the stamp paper's pull-out. */
-    .hero-stage[data-live]:not([data-hold]) .desk-ring-outer {
-      animation: desk-turn 240s linear infinite;
-    }
-    .hero-stage[data-live]:not([data-hold]) .desk-ring-mid {
-      animation: desk-turn-back 180s linear infinite;
-    }
-    .hero-stage[data-live]:not([data-hold]) .desk-ring-core {
-      animation: desk-turn 120s linear infinite;
-    }
-    .hero-stage[data-live]:not([data-hold]) .desk-glow {
-      animation: desk-glow var(--loop-period) linear var(--loop-delay) infinite;
-    }
-    .hero-stage[data-live] :is(.desk-ring, .desk-glow) {
-      will-change: transform, opacity;
-    }
-  }
-
-  /* Paused by the toggle (`data-paused`) or off screen / hidden tab (`data-off`): every time-based
-     animation holds its current pose. The scroll-linked stack and note keep following the scroll. */
-  .hero-stage:is([data-paused], [data-off]) *:not(.doc-stack, .doc-slip) {
-    animation-play-state: paused !important;
-  }
-  /* Restart hooks (HeroStage): `animation: none` for one reflow starts fresh animations. The desk
-     panel keeps its finished fade. "all" is used only by the start-on-view hold below lg. */
-  .hero-stage[data-reset="all"] *:not(.doc-panel),
-  .hero-stage[data-reset="stamp"] :is(.doc-stamp .stamp, .doc-ripple, .doc-settle) {
-    animation: none !important;
-  }
-  /* Held below lg until the art is within 10 % of a screen below the fold: paused at the start, so
-     hidden by the backwards fill (the island only sets this after it has checked the position). */
-  .hero-stage[data-hold] * {
-    animation-play-state: paused !important;
-  }
-  /* Stamp tap: the stamp lands at once; ripple and settle keep their offset from it (230 ms). */
-  .hero-stage[data-tap] .doc-stamp .stamp {
-    animation-delay: 0ms;
-  }
-  .hero-stage[data-tap] :is(.doc-ripple, .doc-settle) {
-    animation-delay: 230ms;
-  }
-
-  /* Scroll exit (desktop with hover; never on touch): 3 elements over the first 70 vh. At scroll 0
-     every one is at rest. It moves only the outer layers (stack, note, copy), never the loop's
-     elements, so the two compose. The note's entrance is listed after its scroll animation so it
-     wins while it runs, and fills backwards only, so the scroll layer governs once it ends. */
-  @supports (animation-timeline: scroll()) {
-    @media (hover: hover) and (min-width: 64rem) {
-      .doc-stack {
-        animation: lift linear both;
-        animation-timeline: scroll(root);
-        animation-range: 0 70vh;
-      }
-      .doc-slip {
-        animation:
-          linger linear both,
-          slip-drop 520ms var(--ease-spring) 1100ms backwards;
-        animation-timeline: scroll(root), auto;
-        animation-range: 0 70vh, normal;
-      }
-      .hero-copy {
-        animation: drift linear both;
-        animation-timeline: scroll(root);
-        animation-range: 0 70vh;
-      }
-    }
-  }
   @supports (animation-timeline: view()) {
     /* ---- How it works, "The file moves" (A8, PAGE_PLAN-08; owner redesign 2026-12). Nothing pins.
        Each step row is its own view timeline (--row). A part's window inside it is --t0..--t1
@@ -1318,31 +1048,22 @@
   }
 }
 
+/* Touch screens: no live blur behind the glass (scrolling stays at 60 fps, and nothing re-blurs
+   every video frame); the cards add a 60 % navy under the white tint instead. Unlayered, so it
+   overrides the backdrop-blur utilities. */
+@media (hover: none) {
+  .hg-glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: rgb(10 27 42 / 0.6);
+  }
+  .hg-dock {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 @media print {
-  .ledger-rule,
-  .doc-panel,
-  .doc-shadow,
-  .doc-settle,
-  .doc-stamppaper,
-  .doc-affidavit,
-  .doc-sheet,
-  .loop-paper,
-  .loop-sheet,
-  .paper-lift,
-  .stamp-press,
-  .loop-ripple,
-  .doc-line,
-  .doc-sign,
-  .doc-tick,
-  .doc-bar,
-  .doc-slip,
-  .doc-stamp,
-  .doc-stamp .stamp,
-  .doc-ripple,
-  .doc-stack,
-  .desk-ring,
-  .desk-glow,
-  .hero-copy,
   .journey-art,
   .journey-paper *,
   .journey-drift,
@@ -1350,15 +1071,16 @@
   .journey-cord,
   .journey-hole::after,
   .desk-scene *,
-  .scene-loop * {
+  .scene-loop *,
+  .hg-stage *,
+  .hg-node::after,
+  .hg-underline path {
     animation: none !important;
   }
-  .doc-line,
-  .doc-sign,
-  .doc-tick,
   .desk-sign,
   .desk-tick,
-  .j-ink {
+  .j-ink,
+  .hg-underline path {
     stroke-dashoffset: 0;
   }
 }

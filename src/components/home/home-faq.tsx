@@ -26,25 +26,27 @@ export function HomeFaq({ faq, hours, email }: HomeFaqProps) {
             {faq.heading}
           </h2>
           <p className="mt-3 text-text-secondary">{faq.intro}</p>
+          {/* Each dt/dd pair sits in one plain div (the only wrapper a dl allows). The decorative icon
+              is inside the dt, pinned in the row's 2.25 rem left gutter, so the layout is unchanged. */}
           <dl className="mt-6 flex flex-col gap-4 border-t border-border-subtle pt-5">
-            <div className="flex items-start gap-3">
-              <HomeIcon name="clock" className="mt-0.5 size-6" />
-              <div>
-                <dt className={`${EYEBROW} text-text-muted`}>{hours.label}</dt>
-                <dd className="mt-0.5 font-semibold text-navy-900">{hours.value}</dd>
-              </div>
+            <div className="relative pl-9">
+              <dt className={`${EYEBROW} text-text-muted`}>
+                <HomeIcon name="clock" className="absolute top-0.5 left-0 size-6" />
+                {hours.label}
+              </dt>
+              <dd className="mt-0.5 font-semibold text-navy-900">{hours.value}</dd>
             </div>
-            <div className="flex items-start gap-3">
-              <HomeIcon name="mail" className="mt-0.5 size-6" />
-              <div className="min-w-0">
-                <dt className={`${EYEBROW} text-text-muted`}>{faq.emailLabel}</dt>
-                <dd className="mt-0.5">
-                  {/* -my-3 + py-3 makes a 44 px tap target without moving the layout (PAGE_PLAN-09 F1). */}
-                  <a href={`mailto:${email}`} className="-my-3 inline-block py-3 text-small font-semibold [overflow-wrap:anywhere] text-teal-700 sm:text-body underline underline-offset-4 hover:text-teal-800">
-                    {email}
-                  </a>
-                </dd>
-              </div>
+            <div className="relative min-w-0 pl-9">
+              <dt className={`${EYEBROW} text-text-muted`}>
+                <HomeIcon name="mail" className="absolute top-0.5 left-0 size-6" />
+                {faq.emailLabel}
+              </dt>
+              <dd className="mt-0.5">
+                {/* -my-3 + py-3 makes a 44 px tap target without moving the layout (PAGE_PLAN-09 F1). */}
+                <a href={`mailto:${email}`} className="-my-3 inline-block py-3 text-small font-semibold [overflow-wrap:anywhere] text-teal-700 sm:text-body underline underline-offset-4 hover:text-teal-800">
+                  {email}
+                </a>
+              </dd>
             </div>
           </dl>
           <Link href={faq.cta.href} className={`${CTA_PRIMARY} group mt-7`}>

@@ -2,6 +2,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { BrandLogo } from '@/components/layout/brand-logo';
 import { Footer } from '@/components/layout/footer';
 import { Header } from '@/components/layout/header';
 import { PleadingMargin } from '@/components/layout/pleading-margin';
@@ -57,6 +58,7 @@ describe('motion primitives (docs/11 §5)', () => {
       'src/components/layout/scroll-progress.tsx',
       'src/components/layout/pleading-margin.tsx',
       'src/components/layout/wordmark.tsx',
+      'src/components/layout/brand-logo.tsx',
       'src/components/layout/seal-ring.tsx',
       'src/components/layout/signature-stroke.tsx',
       'src/components/layout/header.tsx',
@@ -121,13 +123,41 @@ describe('pattern assets (docs/11 §11)', () => {
 });
 
 describe('global chrome', () => {
-  it('header: one labelled home link with decorative logo SVGs, no motion classes on load', () => {
+  it('header: one labelled home link with the decorative supplied logo, no motion classes on load', () => {
     const out = html(<Header dict={common.header} />);
-    expect(out).toContain(`aria-label="${common.header.homeLabel}"`);
+    expect(out.match(new RegExp(`aria-label="${common.header.homeLabel}"`, 'g'))).toHaveLength(1);
     expect(out).toContain('class="site-header sticky top-0');
-    expect(out.match(/<svg[^>]*aria-hidden="true"/g)?.length).toBeGreaterThanOrEqual(3);
     expect(out).not.toMatch(/\breveal\b|\bstamp\b/);
     expect(out).not.toMatch(/Government|Official|Department/);
+  });
+
+  it('header logo is the supplied artwork (outlines, no retyped text) within the docs/06 6 KB budget', () => {
+    const logo = html(<BrandLogo className="h-11 w-auto" />);
+    expect(logo).toMatch(/^<svg viewBox="4 4 630 192" aria-hidden="true" focusable="false"/);
+    expect(logo).not.toContain('<text');
+    expect(logo).toContain('fill-seal');
+    expect(logo).toContain('fill-navy-900');
+    expect(logo).toContain('fill-teal-700');
+    expect(Buffer.byteLength(logo)).toBeLessThanOrEqual(6 * 1024);
+    // The dark glass header (docs/11 A11) renders the same artwork with only the wordmark in white.
+    const dark = html(<BrandLogo tone="dark" className="h-11 w-auto" />);
+    expect(dark).toBe(logo.replace('<g class="fill-navy-900">', '<g class="fill-white">'));
+    const header = html(<Header dict={common.header} />);
+    expect(header).toContain(dark);
+    expect(header).not.toContain('<text');
+  });
+
+  it('header is dark navy glass on every page: 64 px, 72 px from lg, light nav and a 44 px icon menu (docs/11 A11)', () => {
+    const out = html(<Header dict={common.header} />);
+    expect(out).toMatch(/^<header data-surface="dark" class="site-header sticky top-0 z-40 border-b border-white\/10 bg-navy-950\/88 backdrop-blur-md">/);
+    expect(out).toContain('relative flex h-[63px] items-center justify-between gap-4 lg:h-[71px]');
+    for (const l of common.header.nav) {
+      expect(out).toMatch(new RegExp(`<a class="[^"]*text-navy-100 [^"]*hover:bg-white/10 hover:text-white focus-visible:outline-teal-300" href="${l.href}">${l.label}</a>`));
+    }
+    expect(out).toMatch(/<a class="[^"]*rounded-xl border border-teal-300\/30 bg-teal-700 [^"]*shadow-\[0_0_22px_rgb\(13_148_136\/0\.35\)\] [^"]*max-lg:hidden" href="\/services">Start a request<\/a>/);
+    expect(out).toMatch(new RegExp(`<button type="button" aria-expanded="(?:true|false)" aria-controls="[^"]+" aria-label="${common.header.menuLabel}" class="[^"]*size-11 [^"]*text-white`));
+    // No top non-affiliation strip on any page (product guardrail 1).
+    expect(out).not.toMatch(/role="note"/);
   });
 
   it('footer keeps every legal string, link and the email, with no legal name or street address', () => {

@@ -87,6 +87,26 @@ describe('summary lines', () => {
     expect(lines.find((l) => l.label === 'Location')?.value).toBe('AE (Asia/Dubai), call back 16-19 IST');
   });
 
+  it('lists each drafting party on one line, with the relation and age', () => {
+    const lines = buildSummaryLines(parsed('document-drafting'));
+    expect(lines.find((l) => l.label === 'Parties')?.value).toBe('2');
+    expect(lines.find((l) => l.label === 'First party')?.value).toBe('Ravi Kumar, S/o Ramesh Kumar, age 45, 5-6-7 Station Road, Mancherial');
+    expect(lines.find((l) => l.label === 'Second party')?.value).toBe('Lakshmi Devi, W/o Suresh Rao, age 38, 12-3 Market Street, Sirpur Kagaznagar');
+  });
+
+  it.each(['e-bond-paper', 'notarise-now', 'document-drafting', 'affidavit', 'meeseva-application', 'advocate-notice', 'pan-card'] as const)(
+    '%s ends with the delivery choice',
+    (service) => {
+      const lines = buildSummaryLines(parsed(service));
+      expect(lines.at(-1)?.label).toBe('Delivery');
+      expect(lines.filter((l) => l.label === 'Delivery')).toHaveLength(1);
+    },
+  );
+
+  it.each(['legal-suggestion', 'hire-an-advocate'] as const)('%s has no delivery line', (service) => {
+    expect(buildSummaryLines(parsed(service)).some((l) => l.label === 'Delivery')).toBe(false);
+  });
+
   describe('e-bond-paper: every denomination and buyer branch', () => {
     const lineValue = (details: Record<string, unknown>, label: string) =>
       buildSummaryLines(parsed('e-bond-paper', details)).find((l) => l.label === label)?.value;
@@ -100,12 +120,21 @@ describe('summary lines', () => {
     it('help me decide', () => {
       expect(lineValue(eBondDetails({ denomination: { kind: 'help_me_decide' } }), 'Denomination')).toBe('Help me decide');
     });
+    it('leaves out the optional document type and purpose when blank', () => {
+      const d = eBondDetails();
+      const stamp = { ...(d.stamp as Record<string, unknown>) };
+      delete stamp.documentType;
+      delete stamp.purpose;
+      const details = { ...d, stamp };
+      expect(lineValue(details, 'Document type')).toBeUndefined();
+      expect(lineValue(details, 'Purpose')).toBeUndefined();
+      expect(lineValue(eBondDetails(), 'Document type')).toBeDefined();
+    });
     it.each([
-      ['courier_speed_post', 'Doorstep delivery by India Speed Post or courier (delivery charges extra)'],
-      ['in_person_office', 'Collect at the office'],
-      ['authorised_person', 'Authorised representative collects'],
-    ])('delivery %s', (collection, label) => {
-      expect(lineValue({ ...eBondDetails(), collection }, 'Delivery')).toBe(label);
+      ['soft_copy_and_doorstep', 'Soft copy + doorstep delivery by India Post (delivery charges extra)'],
+      ['soft_copy_only', 'Soft copy only'],
+    ])('delivery %s', (delivery, label) => {
+      expect(lineValue({ ...eBondDetails(), delivery }, 'Delivery')).toBe(label);
     });
     it('another individual', () => {
       const d = { ...eBondDetails(), purchaseFor: { kind: 'another_individual', whomName: 'Ravi Kumar', whomAddress: '5-6-7 Station Road, Mancherial' } };
@@ -131,11 +160,17 @@ describe('summary lines', () => {
       parsed('advocate-notice', {
         bciAcknowledged: true,
         advocateReviewAcknowledged: true,
+        parties: [{ fullName: 'Asha Rao', relation: 'daughter_of', relativeName: 'Venkat Rao', age: 41, address: '2-4-6 Main Road, Adilabad' }],
         notice: { kind: 'public_notice', topic: 'name_change', publication: 'both', district: 'Adilabad', briefFacts: 'Change of name after marriage, published in two dailies.' },
+        delivery: 'soft_copy_only',
       }),
     );
     expect(publicNotice.find((l) => l.label === 'Notice type')?.value).toBe('Public notice');
-    expect(buildSummaryLines(parsed('advocate-notice')).find((l) => l.label === 'Notice type')?.value).toBe('Legal notice');
+    expect(publicNotice.find((l) => l.label === 'Parties')?.value).toBe('1');
+    expect(publicNotice.find((l) => l.label === 'First party')?.value).toBe('Asha Rao, D/o Venkat Rao, age 41, 2-4-6 Main Road, Adilabad');
+    const legal = buildSummaryLines(parsed('advocate-notice'));
+    expect(legal.find((l) => l.label === 'Notice type')?.value).toBe('Legal notice');
+    expect(legal.find((l) => l.label === 'Second party')?.value).toBe('Ravi Kumar, S/o Ramesh Kumar, age 45, 5-6-7 Station Road, Mancherial');
   });
 });
 

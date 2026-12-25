@@ -35,6 +35,26 @@ export const forms = {
     change: "Change",
   },
 
+  applicant: {
+    heading: "Applicant details",
+    intro: "The person making this request, as the name should appear on the papers.",
+    fields: {
+      relation: { label: "S/o, D/o, W/o, H/o or C/o" },
+      relativeName: { label: "Name of father, mother, spouse or guardian" },
+      gender: { label: "Gender" },
+      address: { label: "Address", hint: "House number, street, village or town, district, state and PIN code." },
+    },
+  },
+
+  delivery: {
+    label: "How do you want to get this?",
+    hint: "We send the soft copy by email or WhatsApp. Doorstep delivery is by India Post to an address in India, and its charge is added separately.",
+    options: {
+      soft_copy_and_doorstep: "Soft copy + Doorstep delivery (India Post, delivery charges extra)",
+      soft_copy_only: "Only soft copy",
+    },
+  },
+
   contact: {
     heading: "Your contact details",
     intro: "We use these only to respond to this request.",
@@ -109,7 +129,7 @@ export const forms = {
   },
 
   eBond: {
-    steps: ["Purchase type", "Applicant", "Stamp details", "Review", "Submit"],
+    steps: ["Applicant details", "Purchase type", "Stamp details", "Review", "Submit"],
     fields: {
       purchaseFor: { label: "Who is the stamp paper for?" },
       whomName: { label: "Name of the person it is for", why: "The stamp vendor records who the stamp paper is bought for." },
@@ -118,36 +138,19 @@ export const forms = {
       representativeName: { label: "Representative's name" },
       representativeDesignation: { label: "Representative's designation" },
       organisationAddress: { label: "Organisation address" },
-      gender: { label: "Gender", why: "The stamp vendor's register asks for it." },
-      relation: { label: "Relation" },
-      relativeName: { label: "Name of father, mother, spouse or guardian", why: "The stamp vendor's register asks for it." },
-      addressLine1: { label: "House number and street" },
-      villageTown: { label: "Village or town" },
-      mandal: { label: "Mandal", hint: "Optional." },
-      addressDistrict: { label: "District" },
-      addressState: { label: "State or Union Territory" },
-      pin: { label: "PIN code" },
+
       stampCategory: { label: "Stamp category" },
       denomination: { label: "Stamp value", hint: "Choose \u201CHelp me decide\u201D if you are unsure. We confirm the correct value with you." },
-      otherAmount: { label: "Amount in rupees", hint: "From 10 to 5,00,000." },
-      quantity: { label: "Number of stamp papers", hint: "From 1 to 10." },
-      documentType: { label: "Document it is for", hint: "Search our list or type the name." },
-      purpose: { label: "What will the stamp paper be used for?", why: "To check that the stamp value suits the document." },
+      otherAmount: { label: "Amount in rupees", hint: "From 10 to 1,000." },
+      quantity: { label: "Number of stamp papers", hint: "1 or more." },
+      documentType: { label: "Document it is for", hint: "Optional. Search our list or type the name." },
+      purpose: { label: "What will the stamp paper be used for?", why: "Optional. It helps us check that the stamp value suits the document." },
       placeState: { label: "State where it will be used" },
       placeDistrict: { label: "District where it will be used" },
-      collection: {
-        label: "How should we deliver it?",
-        hint: "We dispatch to the applicant address above unless you give us another address on the call.",
-      },
       declaration: { label: "Declaration" },
     },
-    purchaseFor: { self: "Myself", another_individual: "Another person", organisation: "An organisation" },
+    purchaseFor: { self: "Self", another_individual: "Others", organisation: "Self and Others" },
     denominationKind: { preset: "A standard value", other: "Another amount", help_me_decide: "Help me decide" },
-    collection: {
-      courier_speed_post: "Doorstep Delivery via India Speed Post / Courier (extra charges apply)",
-      in_person_office: "I will collect it at the office",
-      authorised_person: "My authorised representative will collect it",
-    },
     reviewHeading: "Review your request",
     reviewIntro: "Check the details below. Use Back to change anything. Nothing is sent until you press Send request.",
     stampValueTemplate: "Government stamp value: Rs. {amount} for {quantity} stamp paper(s).",
@@ -193,24 +196,38 @@ export const forms = {
     fields: {
       catalogueItem: { label: "Document", hint: "Search our list of deeds and agreements." },
       customTitle: { label: "Or type the document name", hint: "Use this if you cannot find it in the list." },
-      partiesCount: { label: "Number of parties", hint: "People or organisations signing the document." },
+      partyFullName: { label: "Full name" },
+      partyRelation: { label: "S/o, D/o, W/o, H/o or C/o" },
+      partyRelativeName: { label: "Name of father, mother, spouse or guardian" },
+      partyAge: { label: "Age", hint: "In years." },
+      partyAddress: { label: "Residential address" },
       involvesImmovableProperty: { label: "Does it involve land or a building?" },
       propertyDistrict: { label: "District where the property is", hint: "Optional." },
       briefFacts: { label: "Brief facts", hint: "A few lines are enough. We ask for more by phone.", why: "To prepare the first draft." },
       needs: { label: "Do you also need" },
     },
     needs: { stampPaper: "Stamp paper", notarisation: "Notarisation", registrationGuidance: "Guidance on registration" },
+    parties: {
+      heading: "Parties to the document",
+      intro: "The people who will sign it. We take ID details such as Aadhaar on the call or when the document is signed, never on this website.",
+      first: "Details of the first party",
+      second: "Details of the second party",
+      /** `{number}` is 3, 4, ... */
+      otherTemplate: "Details of party {number}",
+      add: "+ Add another party",
+      remove: "Remove this party",
+      limitReached: "That is the most this form takes. Tell us about any other parties on the call.",
+    },
   },
 
   affidavit: {
     fields: {
       catalogueItem: { label: "Affidavit", hint: "Search our list of affidavits." },
       customTitle: { label: "Or type the affidavit name", hint: "Use this if you cannot find it in the list." },
-      receivingAuthority: { label: "Who will receive it?", hint: "For example a passport office, a college or a bank." },
       purpose: { label: "What is it for?", why: "To draft the right wording." },
       deponentIsApplicant: { label: "Is the person making the affidavit also the applicant?" },
       executionPlace: { label: "Where will it be signed?" },
-      needStampPaper: { label: "Do you need stamp paper?" },
+      denomination: { label: "Affidavit Denomination", hint: "The value of the stamp paper the affidavit is printed on." },
     },
     executionPlace: {
       office_india: "In India, before a Notary we arrange",
@@ -226,17 +243,21 @@ export const forms = {
       service: { label: "Service" },
       checklist: {
         label: "Your documents",
-        hint: "For each item, say whether you have it or need help. Documents are verified and shared securely with our team after your callback \u2014 do not enter ID numbers or upload files in this enquiry form.",
+        hint: "For each item, say whether you have it or need help. Documents are verified and shared securely with our team after your callback \u2014 do not enter Aadhaar or PAN numbers or upload files in this enquiry form.",
       },
-      preferredVisit: { label: "What would you like next?" },
+      fscNumber: { label: "Enter the FSC number", hint: "Optional. Your Food Security Card (ration card) number, if you have one." },
       notes: { label: "Anything else we should know?", hint: "Optional." },
     },
     checklistAnswer: { have: "I have it", need_help: "Need help" },
-    preferredVisit: { visit_office: "I would rather visit the office", callback_first: "Please call me first (phone or WhatsApp)" },
     incompleteNote: "Answer every item in the checklist to continue.",
   },
 
   advocate: {
+    noticeParties: {
+      heading: "Parties to the notice",
+      intro:
+        "The first party is the person the notice is from, and we use that name for this request. For a legal notice, the second party is the person it is sent to. We take ID details such as Aadhaar on the call, never on this website.",
+    },
     fields: {
       issueArea: { label: "Area of the issue" },
       briefFacts: { label: "Brief facts", hint: "Keep it short. An advocate will ask for more.", why: "So the advocate can decide whether to take it up." },
@@ -319,7 +340,7 @@ export const forms = {
   pan: {
     fields: {
       requestType: { label: "What do you need?" },
-      applicantType: { label: "Who is the PAN for?" },
+      applicantType: { label: "Who is it for?" },
       businessType: { label: "Type of business" },
       detailsToCorrect: {
         label: "Which details need correcting?",
@@ -331,7 +352,7 @@ export const forms = {
       },
     },
     requestType: { new_pan: "A new PAN", correction: "A correction to my PAN details" },
-    applicantType: { individual: "An individual", business: "A business" },
+    applicantType: { individual: "Self", business: "Business" },
     businessType: {
       company: "Company",
       firm_llp: "Partnership firm or LLP",

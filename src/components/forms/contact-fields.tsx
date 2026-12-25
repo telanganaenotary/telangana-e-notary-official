@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { useEnquiryForm } from "@/components/forms/enquiry-form-context";
 import { countryName, PhoneField, useDisplayNames, type PhoneValue } from "@/components/forms/phone-field";
@@ -123,7 +123,17 @@ function AbroadFields() {
   );
 }
 
-export function ContactFields() {
+interface ContactFieldsProps {
+  /** Service fields shown straight after the full name (document drafting: the parties). */
+  afterFullName?: ReactNode;
+  /**
+   * Leave the full name out: the service's own fields supply it (advocate notice: the first party's
+   * name, copied into `contact.fullName` by EnquiryForm). `afterFullName` then takes its place.
+   */
+  hideFullName?: boolean;
+}
+
+export function ContactFields({ afterFullName, hideFullName = false }: ContactFieldsProps = {}) {
   const { forms, errors, fieldError, fieldErrorKey } = useEnquiryForm();
   const { control, register } = useFormContext<EnquiryFormValues>();
   const kind = useWatch({ control, name: "contact.residency.kind" });
@@ -138,9 +148,13 @@ export function ContactFields() {
       <legend className="mb-1 text-h2 font-semibold text-text">{c.heading}</legend>
       <p className="text-text-secondary">{c.intro}</p>
 
-      <Field id={fieldId("contact.fullName")} label={c.fields.fullName.label} hint={c.fields.fullName.why} error={fieldError("contact.fullName")} requiredLabel={required}>
-        {(control_) => <TextInput {...control_} autoComplete="name" {...register("contact.fullName")} />}
-      </Field>
+      {hideFullName ? null : (
+        <Field id={fieldId("contact.fullName")} label={c.fields.fullName.label} hint={c.fields.fullName.why} error={fieldError("contact.fullName")} requiredLabel={required}>
+          {(control_) => <TextInput {...control_} autoComplete="name" {...register("contact.fullName")} />}
+        </Field>
+      )}
+
+      {afterFullName}
 
       <Controller
         control={control}

@@ -8,7 +8,6 @@ import { ProcessSteps } from "@/components/services/process-steps";
 import { ServiceCard } from "@/components/services/service-card";
 import { ArrowRightIcon } from "@/components/ui/icons";
 import { staggerIndex } from "@/components/ui/reveal";
-import { SERVICE_ART } from "@/data/service-media";
 import { SERVICE_KEYS } from "@/lib/domain/services/keys";
 import type { CoreServiceContent } from "@/lib/domain/services/content-schema";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
@@ -16,11 +15,12 @@ import type { Locale } from "@/lib/i18n/locales";
 import type { HomeIconName, NavLink } from "@/lib/i18n/types";
 import { buildBreadcrumbListJsonLd } from "@/lib/seo/jsonld";
 import { STATIC_PATHS } from "@/lib/seo/urls";
+import { serviceCardContent } from "./service-card-content";
 
 // Body of /services (docs/02 §4.2, PAGE_PLAN-10 §3): a PageHero with the five-step flow (the home
-// page's "How it works" copy), the 9 service cards with their art in fixed order (3 / 2 / 1
+// page's "How it works" copy), the 9 glass service cards with their photos in fixed order (3 / 2 / 1
 // columns), then two cross-links to the document library and the MeeSeva checklists (home copy).
-// /services keeps the default white card and the generic "Start request" cue.
+// /services uses the generic "Start request" cue; the home page has one cue per service.
 
 function CrossLink({ icon, heading, body, link }: { icon: HomeIconName; heading: string; body: string; link: NavLink }) {
   return (
@@ -74,24 +74,30 @@ export function renderServicesIndex({ lang, services }: { lang: Locale; services
         }
       />
 
-      <Container className="py-12 md:py-16">
-        <ul className="reveal-stagger grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {cards.map(({ key, service }, i) => (
-            <li key={key} className="flex" style={staggerIndex(i % 3)}>
-              <ServiceCard
-                serviceKey={key}
-                title={service.title}
-                subLabel={servicesStatic.services[key].subLabel}
-                isActive={service.isActive}
-                pausedLabel={servicesStatic.ui.card.pausedBadge}
-                ctaLabel={servicesStatic.ui.card.cta}
-                art={SERVICE_ART[key]}
-                className="w-full"
-              />
-            </li>
-          ))}
-        </ul>
-      </Container>
+      {/* The 9 glass cards with their photos (same anatomy as the home page) on the cool canvas,
+          the architectural grid and the ambient glow, in fixed order (3 / 2 / 1 columns). */}
+      <section aria-label={index.title} className="relative isolate overflow-hidden bg-canvas-light bg-grid-architectural">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-glow-ambient" />
+        <Container className="py-12 md:py-16">
+          <ul className="reveal-stagger grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {cards.map(({ key, service }, i) => (
+              <li key={key} className="flex" style={staggerIndex(i % 3)}>
+                <ServiceCard
+                  serviceKey={key}
+                  title={service.title}
+                  subLabel={servicesStatic.services[key].subLabel}
+                  isActive={service.isActive}
+                  pausedLabel={servicesStatic.ui.card.pausedBadge}
+                  ctaLabel={servicesStatic.ui.card.cta}
+                  headingLevel="h2"
+                  className="w-full"
+                  {...serviceCardContent(key, lang)}
+                />
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </section>
 
       <div className="border-t border-navy-900/8 bg-surface-alt py-12 md:py-16">
         <Container>

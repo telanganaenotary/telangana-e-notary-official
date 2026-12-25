@@ -48,18 +48,17 @@ export const envelope = (): Json => ({
   },
 });
 
-const address = () => ({
-  line1: '12-3-45 Main Road',
-  villageTown: 'Sirpur Kagaznagar',
-  mandal: 'Kagaznagar',
-  district: 'Komaram Bheem Asifabad',
-  state: 'telangana',
-  pin: '504296',
+/** Applicant details (client request 2026-12): asked first on six services. */
+const applicant = () => ({
+  relation: 'wife_of',
+  relativeName: 'Ravi Rao',
+  gender: 'female',
+  address: '12-3-45 Main Road, Sirpur Kagaznagar, Komaram Bheem Asifabad, Telangana 504296',
 });
 
 export const eBondDetails = (patch: Json = {}): Json => ({
   purchaseFor: { kind: 'self' },
-  applicant: { gender: 'female', relation: 'wife_of', relativeName: 'Ravi Rao', address: address() },
+  applicant: applicant(),
   stamp: {
     category: 'non-judicial',
     denomination: { kind: 'preset', id: 'inr-100' },
@@ -69,42 +68,52 @@ export const eBondDetails = (patch: Json = {}): Json => ({
     placeOfUse: { state: 'telangana', district: 'Komaram Bheem Asifabad' },
     ...patch,
   },
-  collection: 'in_person_office',
   declarationAccepted: true,
+  delivery: 'soft_copy_and_doorstep',
 });
 
 export const DETAILS: Record<ServiceKey, () => Json> = {
   'e-bond-paper': () => eBondDetails(),
   'notarise-now': () => ({
+    applicant: applicant(),
     documentKind: 'affidavit',
     documentStatus: 'ready_printed',
     signatories: 2,
     preferredDate: workingDate(),
     preferredSlot: '10-12',
     notes: 'Bring two witnesses.',
+    delivery: 'soft_copy_only',
   }),
   'document-drafting': () => ({
+    applicant: applicant(),
     catalogueItemId: catalogueId('deed'),
-    partiesCount: 2,
+    parties: [
+      { fullName: 'Ravi Kumar', relation: 'son_of', relativeName: 'Ramesh Kumar', age: 45, address: '5-6-7 Station Road, Mancherial' },
+      { fullName: 'Lakshmi Devi', relation: 'wife_of', relativeName: 'Suresh Rao', age: 38, address: '12-3 Market Street, Sirpur Kagaznagar' },
+    ],
     involvesImmovableProperty: true,
     propertyDistrict: 'Adilabad',
     briefFacts: 'Sale of an agricultural plot between two family members.',
     needs: { stampPaper: true, notarisation: false, registrationGuidance: true },
+    delivery: 'soft_copy_and_doorstep',
   }),
   affidavit: () => ({
+    applicant: applicant(),
     catalogueItemId: catalogueId('affidavit'),
-    receivingAuthority: 'Passport Seva Kendra',
     purpose: 'Name correction on an application form',
     deponentIsApplicant: true,
     executionPlace: 'office_india',
-    needStampPaper: true,
+    denomination: 'inr-100',
+    delivery: 'soft_copy_only',
   }),
   'meeseva-application': () => ({
+    applicant: applicant(),
     departmentId: meeseva.department.id,
     serviceId: meeseva.service.id,
     checklist: Object.fromEntries(meeseva.service.checklist.map((item, i) => [item.id, i % 2 === 0 ? 'have' : 'need_help'])),
-    preferredVisit: 'visit_office',
+    fscNumber: 'FSN578059416777',
     notes: 'Mornings are best.',
+    delivery: 'soft_copy_only',
   }),
   'legal-suggestion': () => ({
     bciAcknowledged: true,
@@ -128,6 +137,10 @@ export const DETAILS: Record<ServiceKey, () => Json> = {
   'advocate-notice': () => ({
     bciAcknowledged: true,
     advocateReviewAcknowledged: true,
+    parties: [
+      { fullName: 'Asha Rao', relation: 'daughter_of', relativeName: 'Venkat Rao', age: 41, address: '2-4-6 Main Road, Adilabad' },
+      { fullName: 'Ravi Kumar', relation: 'son_of', relativeName: 'Ramesh Kumar', age: 45, address: '5-6-7 Station Road, Mancherial' },
+    ],
     notice: {
       kind: 'legal_notice',
       topic: 'cheque_dishonour',
@@ -138,13 +151,16 @@ export const DETAILS: Record<ServiceKey, () => Json> = {
       amountInr: 150000,
       briefFacts: 'A cheque given for a loan was returned unpaid by the bank.',
     },
+    delivery: 'soft_copy_and_doorstep',
   }),
   'pan-card': () => ({
+    applicant: applicant(),
     requestType: 'correction',
     applicantType: 'business',
     businessType: 'firm_llp',
     detailsToCorrect: ['name', 'address'],
     notes: 'The firm moved to a new office last year.',
+    delivery: 'soft_copy_only',
   }),
 };
 

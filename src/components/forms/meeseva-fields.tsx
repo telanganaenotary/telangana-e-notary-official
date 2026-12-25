@@ -4,8 +4,7 @@ import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { useEnquiryForm } from "@/components/forms/enquiry-form-context";
 import { labelLookup } from "@/components/forms/field-controls";
 import { ChecklistInteractive, type ChecklistAnswer } from "@/components/meeseva/checklist-interactive";
-import { Field } from "@/components/ui/field";
-import { RadioGroup } from "@/components/ui/radio-group";
+import { Field, TextInput } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
 import { TextArea } from "@/components/ui/textarea";
 import { MEESEVA_DEPARTMENTS } from "@/data/meeseva/departments";
@@ -21,11 +20,10 @@ import type { FormsDictionary, MeeSevaDictionary } from "@/lib/i18n/types";
 // `ChecklistInteractive` gets the department, so `meeseva_checklist_completed` fires once when the
 // last item is answered.
 //
-// No document is uploaded or numbered here: the checklist hint says documents are verified and shared
-// securely with our team after the call-back (forms.meeseva.fields.checklist.hint).
+// No document is uploaded here: the checklist hint says documents are verified and shared securely with
+// our team after the call-back (forms.meeseva.fields.checklist.hint). The one number asked for is the
+// optional FSC (ration card) number (client request 2026-12); the schema refuses Aadhaar-like values.
 
-// Remote-first: the call-back option comes first (docs/11 positioning note). The enum is unchanged.
-const VISIT = ["callback_first", "visit_office"] as const;
 
 const checklistItemLabels = new Map<string, string>(
   MEESEVA_DEPARTMENTS.flatMap((department) => department.services.flatMap((service) => service.checklist.map((item) => [item.id, item.label] as const))),
@@ -38,7 +36,7 @@ export function meesevaFieldLabel(forms: FormsDictionary): (path: string) => str
     "details.departmentId": f.department.label,
     "details.serviceId": f.service.label,
     "details.checklist": f.checklist.label,
-    "details.preferredVisit": f.preferredVisit.label,
+    "details.fscNumber": f.fscNumber.label,
     "details.notes": f.notes.label,
   });
   return (path) => fixed(path) ?? (path.startsWith("details.checklist.") ? checklistItemLabels.get(path.slice("details.checklist.".length)) : undefined);
@@ -136,15 +134,11 @@ export function MeeSevaFields({ checklist }: MeeSevaFieldsProps) {
         </div>
       ) : null}
 
-      <RadioGroup
-        id={fieldId("details.preferredVisit")}
-        name="details.preferredVisit"
-        legend={f.preferredVisit.label}
-        requiredLabel={required}
-        error={fieldError("details.preferredVisit")}
-        options={VISIT.map((value) => ({ value, label: forms.meeseva.preferredVisit[value] }))}
-        inputProps={register("details.preferredVisit")}
-      />
+      <Field id={fieldId("details.fscNumber")} label={f.fscNumber.label} hint={f.fscNumber.hint} error={fieldError("details.fscNumber")}>
+        {(control_) => (
+          <TextInput {...control_} autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={30} className="max-w-80" {...register("details.fscNumber")} />
+        )}
+      </Field>
 
       <Field id={fieldId("details.notes")} label={f.notes.label} hint={f.notes.hint} error={fieldError("details.notes")}>
         {(control_) => <TextArea {...control_} rows={3} {...register("details.notes")} />}

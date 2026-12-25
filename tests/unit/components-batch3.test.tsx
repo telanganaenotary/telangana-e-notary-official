@@ -6,11 +6,13 @@ import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { FormProvider, useForm, useFormContext, type UseFormReturn } from 'react-hook-form';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AdvocateNoticeFields, advocateNoticeFieldLabel } from '@/components/forms/advocate-notice-fields';
+import { AdvocateNoticeFields, advocateNoticeFieldLabel, NoticeParties } from '@/components/forms/advocate-notice-fields';
 import { AffidavitFields, affidavitFieldLabel } from '@/components/forms/affidavit-fields';
 import { ContactFields, CONTACT_DEFAULTS } from '@/components/forms/contact-fields';
+import { DeliveryField, deliveryFieldLabels } from '@/components/forms/delivery-field';
 import { DraftingFields, draftingFieldLabel } from '@/components/forms/drafting-fields';
-import { ApplicantStep } from '@/components/forms/e-bond/applicant-step';
+import { DraftingParties, defaultParties, partyFieldLabel, partyHeading } from '@/components/forms/drafting-parties';
+import { ApplicantFields, applicantFieldLabels } from '@/components/forms/applicant-fields';
 import { EBondStepper, eBondFieldLabel } from '@/components/forms/e-bond/e-bond-stepper';
 import { PurchaseStep } from '@/components/forms/e-bond/purchase-step';
 import { buildReviewSections, ReviewStep } from '@/components/forms/e-bond/review-step';
@@ -38,7 +40,7 @@ import { servicesStatic } from '@/content/en/services-static';
 import { ALL_CATALOGUE_ITEMS } from '@/data/catalogue';
 import { MEESEVA_DEPARTMENTS } from '@/data/meeseva/departments';
 import { DENOMINATIONS } from '@/data/stamp/denominations';
-import { EnquiryRequest } from '@/lib/domain/enquiry/schema';
+import { DELIVERY_METHODS, EnquiryRequest } from '@/lib/domain/enquiry/schema';
 import { ADVOCATE_SERVICES, SERVICE_KEYS, type ServiceKey } from '@/lib/domain/services/keys';
 import type { EnquiryFormValues } from '@/lib/forms/helpers';
 import { DETAILS, envelope, eBondDetails, type Json } from './helpers/enquiry-fixtures';
@@ -91,11 +93,31 @@ function mount(node: ReactNode): { el: HTMLElement; unmount: () => void } {
   return view;
 }
 
+/** The services that start with the applicant details, as ServiceForm sets them (client request 2026-12). */
+const APPLICANT_SERVICES: readonly ServiceKey[] = ['e-bond-paper', 'notarise-now', 'document-drafting', 'affidavit', 'meeseva-application', 'pan-card'];
+
+/** Applicant labels come from EnquiryForm for those services; a field group's own labels cover the rest. */
+const withApplicantLabels = (label: (path: string) => string | undefined) => (path: string) => applicantFieldLabels(forms)[path] ?? label(path);
+
+/** The services that end with "How do you want to get this?", as ServiceForm sets them (client request 2026-12). */
+const DELIVERY_SERVICES: readonly ServiceKey[] = ['e-bond-paper', 'notarise-now', 'document-drafting', 'affidavit', 'meeseva-application', 'advocate-notice', 'pan-card'];
+
+/** The delivery label comes from EnquiryForm for those services, like the applicant labels. */
+const withDeliveryLabel = (label: (path: string) => string | undefined) => (path: string) => deliveryFieldLabels(forms)[path] ?? label(path);
+
 /** A live EnquiryForm for `service` with its field group and a probe that exposes react-hook-form. */
 function mountForm(service: ServiceKey, fields: ReactNode, options: { stepped?: boolean; details?: Json } = {}) {
   const box: { api?: Api } = {};
   const view = mount(
-    <EnquiryForm service={service} forms={forms} errors={errors} defaultDetails={options.details ?? defaultDetailsFor(service)} {...(options.stepped ? { stepped: true } : {})}>
+    <EnquiryForm
+      service={service}
+      forms={forms}
+      errors={errors}
+      defaultDetails={options.details ?? defaultDetailsFor(service)}
+      applicant={APPLICANT_SERVICES.includes(service)}
+      delivery={DELIVERY_SERVICES.includes(service)}
+      {...(options.stepped ? { stepped: true } : {})}
+    >
       <Probe onApi={(api) => (box.api = api)} />
       {fields}
     </EnquiryForm>,
@@ -188,28 +210,38 @@ describe('PurchaseStep (T8.40)', () => {
   });
 });
 
-describe('ApplicantStep (T8.41)', () => {
-  const out = staticFields(<ApplicantStep />);
+describe('ApplicantFields (client request 2026-12: applicant details first)', () => {
+  const out = staticFields(<ApplicantFields />);
 
-  it('uses the address autocomplete tokens', () => {
-    expect(out).toMatch(/id="details-applicant-address-line1"[^>]*autoComplete="street-address"|autoComplete="street-address"[^>]*id="details-applicant-address-line1"/i);
-    expect(out).toMatch(/autoComplete="postal-code"/i);
-    expect(out).toMatch(/id="details-applicant-address-pin"[^>]*inputMode="numeric"|inputMode="numeric"[^>]*id="details-applicant-address-pin"/i);
+  it('asks full name, relation and relative, gender and the address, in that order, all required', () => {
+    const order = ['contact-fullName', 'details-applicant-relation', 'details-applicant-relativeName', 'details-applicant-gender', 'details-applicant-address'];
+    const positions = order.map((id) => out.indexOf(`id="${id}"`));
+    for (const position of positions) expect(position).toBeGreaterThanOrEqual(0);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+    for (const id of order) expect(out).toMatch(new RegExp(`id="${id}"[^>]*required|required[^>]*id="${id}"`));
+    expect(out).toContain(forms.applicant.heading);
   });
 
-  it('lists 3 genders, 5 relations and all 36 states and Union Territories', () => {
-    expect(out.match(/name="details\.applicant\.gender"/g)).toHaveLength(3);
-    expect(out).toContain('S/o');
-    expect(out).toContain('C/o');
-    const stateSelect = /<select[^>]*id="details-applicant-address-state"[^>]*>(.*?)<\/select>/s.exec(out)?.[1] ?? '';
-    expect(stateSelect.match(/<option/g)).toHaveLength(37); // placeholder + 36
-    expect(stateSelect).toContain('Telangana');
+  it('uses dropdowns for relation and gender, and one text box for the address', () => {
+    const relation = /<select[^>]*id="details-applicant-relation"[^>]*>(.*?)<\/select>/s.exec(out)?.[1] ?? '';
+    for (const label of ['S/o', 'D/o', 'W/o', 'H/o', 'C/o']) expect(relation).toContain(`>${label}<`);
+    const gender = /<select[^>]*id="details-applicant-gender"[^>]*>(.*?)<\/select>/s.exec(out)?.[1] ?? '';
+    for (const label of ['Male', 'Female', 'Other']) expect(gender).toContain(`>${label}<`);
+    expect(out).toMatch(/<textarea[^>]*id="details-applicant-address"/);
+    expect(out).toMatch(/autoComplete="street-address"/i);
+    expect(out).not.toContain('details-applicant-address-pin');
   });
 
-  it('marks mandal as optional through its hint, not as required', () => {
-    const mandal = /<input[^>]*id="details-applicant-address-mandal"[^>]*>/.exec(out)?.[0] ?? '';
-    expect(mandal).not.toContain('required');
-    expect(out).toContain(forms.eBond.fields.mandal.hint);
+  it('comes first on the six services and is absent from the advocate services', () => {
+    const withApplicant: ServiceKey[] = ['notarise-now', 'document-drafting', 'affidavit', 'meeseva-application', 'pan-card'];
+    for (const service of withApplicant) {
+      mount(<ServiceForm {...serviceFormProps(service)} />);
+      const ids = [...document.querySelectorAll('input, select, textarea')].map((node) => node.id).filter(Boolean);
+      expect(ids[0], service).toBe('contact-fullName');
+      expect(ids.slice(1, 5), service).toEqual(['details-applicant-relation', 'details-applicant-relativeName', 'details-applicant-gender', 'details-applicant-address']);
+      expect(document.querySelectorAll('#contact-fullName'), service).toHaveLength(1);
+      for (const view of mounted.splice(0)) view.unmount();
+    }
   });
 });
 
@@ -234,10 +266,11 @@ describe('stampValueOf and StampStep (T8.42)', () => {
     expect(stampValueOf({ kind: 'preset', id: 'inr-9999' }, 2)).toBeNull();
     expect(stampValueOf({ kind: 'preset', id: 'inr-100' }, Number.NaN)).toBeNull();
     expect(stampValueOf({ kind: 'preset', id: 'inr-100' }, 0)).toBeNull();
-    expect(stampValueOf({ kind: 'preset', id: 'inr-100' }, 11)).toBeNull();
+    expect(stampValueOf({ kind: 'preset', id: 'inr-100' }, 10_000)).toBeNull();
     expect(stampValueOf({ kind: 'preset', id: 'inr-100' }, 1.5)).toBeNull();
     expect(stampValueOf({ kind: 'other', amountInr: 9 }, 1)).toBeNull();
-    expect(stampValueOf({ kind: 'other', amountInr: 500_001 }, 1)).toBeNull();
+    expect(stampValueOf({ kind: 'other', amountInr: 1_001 }, 1)).toBeNull();
+    expect(stampValueOf({ kind: 'other', amountInr: 1_000 }, 1)).toEqual({ kind: 'amount', faceValueInr: 1_000, quantity: 1, totalInr: 1_000 });
     expect(stampValueOf({ kind: 'other', amountInr: Number.NaN }, 1)).toBeNull();
     expect(stampValueOf({ kind: 'other' }, 1)).toBeNull();
     expect(stampValueOf({ kind: 'surprise' }, 1)).toBeNull();
@@ -276,28 +309,21 @@ describe('stampValueOf and StampStep (T8.42)', () => {
     expect(out).toContain(forms.eBond.helpMeDecideNote);
   });
 
-  it('keeps the category, quantity, document, purpose, place and collection fields in every branch', () => {
+  it('keeps the category, quantity, document, purpose and place fields in every branch', () => {
     const out = staticFields(<StampStep />, { stamp: { denomination: { kind: 'help_me_decide' } } });
     for (const id of ['category', 'quantity', 'documentType-label', 'purpose', 'placeOfUse-state', 'placeOfUse-district']) {
       expect(out).toContain(`id="details-stamp-${id}"`);
     }
-    expect(out).toContain('id="details-collection"');
     expect(out).toContain('Non-Judicial Stamp');
     expect(out).toContain('Special Adhesive Stamp');
   });
 
-  it('lists doorstep delivery by India Speed Post or courier first, with none pre-selected', () => {
+  it('no longer asks how to deliver the stamp paper: that is the last question of the form', () => {
     const out = staticFields(<StampStep />, {});
-    const labels = [forms.eBond.collection.courier_speed_post, forms.eBond.collection.in_person_office, forms.eBond.collection.authorised_person];
-    expect(forms.eBond.collection.courier_speed_post).toBe('Doorstep Delivery via India Speed Post / Courier (extra charges apply)');
-    const positions = labels.map((label) => out.indexOf(label));
-    expect(positions.every((p) => p > 0)).toBe(true);
-    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
-    expect(out).toContain('value="courier_speed_post"');
-    expect(out).toContain(forms.eBond.fields.collection.hint ?? '');
-    expect(out.match(/name="details.collection"[^>]*checked/g)).toBeNull();
+    expect(out).not.toContain('details-collection');
+    expect(out).not.toContain('details-delivery');
+    expect(out).not.toContain('collect it at the office');
   });
-
   it('shows the live government value as the person types, and drops the unused branch keys', () => {
     const form = mountForm('e-bond-paper', <StampStep />, { stepped: true });
     setField('details-stamp-denomination-id', 'inr-100');
@@ -334,19 +360,21 @@ describe('ReviewStep (T8.43)', () => {
   it('lists every entered value, grouped like the steps', () => {
     const sections = buildReviewSections(forms, details);
     expect(sections.map((s) => s.heading)).toEqual([forms.eBond.steps[0], forms.eBond.steps[1], forms.eBond.steps[2]]);
+    expect(forms.eBond.steps[0]).toBe(forms.applicant.heading);
+    const named = buildReviewSections(forms, details, 'Asha Rao');
+    expect(named[0]!.rows[0]).toEqual({ label: forms.contact.fields.fullName.label, value: 'Asha Rao' });
     const flat = Object.fromEntries(sections.flatMap((s) => s.rows.map((r) => [r.label, r.value])));
-    expect(flat[forms.eBond.fields.purchaseFor.label]).toBe('Myself');
-    expect(flat[forms.eBond.fields.relation.label]).toBe('W/o');
-    expect(flat[forms.eBond.fields.addressLine1.label]).toBe('12-3-45 Main Road, Sirpur Kagaznagar, Kagaznagar, Komaram Bheem Asifabad, Telangana, 504296');
+    expect(flat[forms.eBond.fields.purchaseFor.label]).toBe('Self');
+    expect(flat[forms.applicant.fields.relation.label]).toBe('W/o');
+    expect(flat[forms.applicant.fields.gender.label]).toBe('Female');
+    expect(flat[forms.applicant.fields.address.label]).toBe('12-3-45 Main Road, Sirpur Kagaznagar, Komaram Bheem Asifabad, Telangana 504296');
     expect(flat[forms.eBond.fields.denomination.label]).toBe('\u20B9100');
     expect(flat[forms.eBond.stampValueLabel]).toBe('Rs. 200 (\u20B9100 \u00D7 2)');
-    expect(flat[forms.eBond.fields.collection.label]).toBe(forms.eBond.collection.in_person_office);
-    const courier = buildReviewSections(forms, { ...details, collection: 'courier_speed_post' }).flatMap((s) => s.rows);
-    expect(courier.find((r) => r.label === forms.eBond.fields.collection.label)?.value).toBe(forms.eBond.collection.courier_speed_post);
+    expect(flat[forms.delivery.label]).toBeUndefined();
   });
 
   it('covers the other branches and says "Not provided" for blanks', () => {
-    const org = buildReviewSections(forms, { purchaseFor: { kind: 'organisation', organisationName: 'Shree Traders' } })[0]!.rows;
+    const org = buildReviewSections(forms, { purchaseFor: { kind: 'organisation', organisationName: 'Shree Traders' } })[1]!.rows;
     expect(org.map((r) => r.label)).toContain(forms.eBond.fields.representativeDesignation.label);
     expect(org.find((r) => r.label === forms.eBond.fields.organisationName.label)?.value).toBe('Shree Traders');
     expect(org.find((r) => r.label === forms.eBond.fields.representativeName.label)?.value).toBe(forms.eBond.notProvided);
@@ -410,54 +438,59 @@ describe('EBondStepper (T8.44)', () => {
     expect(source).not.toMatch(/\{step === \d+ \? <\w+Step/);
   });
 
+  /** Fills step 1 (applicant details) with valid values. */
+  function fillApplicant(): void {
+    setField('contact-fullName', 'Asha Rao');
+    setField('details-applicant-relation', 'wife_of');
+    setField('details-applicant-relativeName', 'Ravi Rao');
+    setField('details-applicant-gender', 'female');
+    setField('details-applicant-address', '12-3-45 Main Road, Sirpur Kagaznagar, Telangana 504296');
+  }
+
   it('moves focus to the new step heading, validates a step before leaving it, and never loses data on Back', async () => {
     const form = mountForm('e-bond-paper', stepper(), { stepped: true });
     expect(stepSection(1).hidden).toBe(false);
     expect(stepSection(2).hidden).toBe(true);
 
-    await press(forms.common.next, stepSection(1)); // "self" is valid
+    // step 1 (applicant details) is empty: Next stays here, shows errors and focuses the first invalid control
+    await press(forms.common.next, stepSection(1));
+    await frame();
+    expect(stepSection(1).hidden).toBe(false);
+    expect(stepSection(1).querySelector('[role="alert"]')?.textContent).toBe(forms.common.errorSummaryHeading);
+    expect(document.activeElement).toBe(byId('contact-fullName'));
+    expect(stepSection(2).hidden).toBe(true);
+
+    fillApplicant();
+    await press(forms.common.next, stepSection(1));
     expect(stepSection(1).hidden).toBe(true);
     expect(stepSection(2).hidden).toBe(false);
     expect(document.activeElement).toBe(byId('ebond-step-2-heading'));
     expect(stepSection(2).textContent).toContain('Step 2 of 5');
 
-    // step 2 is empty: Next stays here, shows errors and focuses the first invalid control
-    await press(forms.common.next, stepSection(2));
-    await frame();
-    expect(stepSection(2).hidden).toBe(false);
-    expect(stepSection(2).querySelector('[role="alert"]')?.textContent).toBe(forms.common.errorSummaryHeading);
-    expect(stepSection(2).querySelector('[aria-invalid="true"]')).not.toBeNull();
-    expect(document.activeElement).toBe(stepSection(2).querySelector('[aria-invalid="true"], fieldset[aria-describedby*="-error"] input'));
-    expect(stepSection(3).hidden).toBe(true);
-
     // Back and Next again: what was typed is still there, in the DOM and in the form
-    setField('details-applicant-relativeName', 'Ravi Rao');
     await press(forms.common.back, stepSection(2));
     expect(stepSection(1).hidden).toBe(false);
-    expect(stepSection(2).hidden).toBe(true);
     expect(document.activeElement).toBe(byId('ebond-step-1-heading'));
-    await press(forms.common.next, stepSection(1));
     expect(byId<HTMLInputElement>('details-applicant-relativeName').value).toBe('Ravi Rao');
     expect(form.api().getValues('details.applicant.relativeName')).toBe('Ravi Rao');
+    expect(form.api().getValues('contact.fullName')).toBe('Asha Rao');
+    await press(forms.common.next, stepSection(1));
+    expect(stepSection(2).hidden).toBe(false);
   });
 
   it('walks all five steps: Review needs the declaration, and the contact block appears only on step 5', async () => {
     const form = mountForm('e-bond-paper', stepper(), { stepped: true });
     const shell = () => document.querySelector<HTMLElement>('form > div[hidden], form > div.flex.flex-col.gap-8:last-child') as HTMLElement;
-    const contactHidden = () => byId('contact-fullName').closest('div[class*="gap-8"]')?.hasAttribute('hidden');
+    const contactHidden = () => byId('contact-phone-national').closest('div[class*="gap-8"]')?.hasAttribute('hidden');
     expect(contactHidden()).toBe(true);
     expect(shell()).toBeDefined();
+    // The name is asked once, in step 1; the contact block in step 5 has no name field.
+    expect(document.querySelectorAll('#contact-fullName')).toHaveLength(1);
+    expect(stepSection(1).contains(byId('contact-fullName'))).toBe(true);
 
+    fillApplicant();
     await press(forms.common.next, stepSection(1));
-    choose('details.applicant.gender', 'female');
-    setField('details-applicant-relation', 'wife_of');
-    setField('details-applicant-relativeName', 'Ravi Rao');
-    setField('details-applicant-address-line1', '12-3-45 Main Road');
-    setField('details-applicant-address-villageTown', 'Sirpur Kagaznagar');
-    setField('details-applicant-address-district', 'Komaram Bheem Asifabad');
-    setField('details-applicant-address-state', 'telangana');
-    setField('details-applicant-address-pin', '504296');
-    await press(forms.common.next, stepSection(2));
+    await press(forms.common.next, stepSection(2)); // "self" is valid
     expect(stepSection(3).hidden).toBe(false);
 
     setField('details-stamp-category', 'non-judicial');
@@ -466,11 +499,11 @@ describe('EBondStepper (T8.44)', () => {
     setField('details-stamp-documentType-label', 'Rental agreement');
     setField('details-stamp-purpose', 'Rental agreement for a shop in Sirpur Kagaznagar');
     setField('details-stamp-placeOfUse-district', 'Komaram Bheem Asifabad');
-    choose('details.collection', 'in_person_office');
     await press(forms.common.review, stepSection(3));
     expect(stepSection(4).hidden).toBe(false);
     expect(stepSection(4).textContent).toContain('Rs. 200 (\u20B9100 \u00D7 2)');
     expect(stepSection(4).textContent).toContain('Ravi Rao');
+    expect(stepSection(4).textContent).toContain('Asha Rao');
 
     // the declaration is required before the last step
     await press(forms.common.next, stepSection(4));
@@ -483,6 +516,15 @@ describe('EBondStepper (T8.44)', () => {
     expect(document.activeElement).toBe(byId('ebond-step-5-heading'));
     expect(form.api().getValues('details.declarationAccepted')).toBe(true);
 
+    // "How do you want to get this?" is in the last step, after the contact block and before consent
+    const delivery = byId('details-delivery');
+    expect(delivery.closest('[data-ebond-step]')).toBeNull();
+    expect(delivery.closest('div[class*="gap-8"]')?.hasAttribute('hidden')).toBe(false);
+    expect(byId('contact-phone-national').compareDocumentPosition(delivery) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(delivery.compareDocumentPosition(byId('consent-privacyNotice')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    choose('details.delivery', 'soft_copy_only');
+    expect(form.api().getValues('details.delivery')).toBe('soft_copy_only');
+
     // Back from the last step hides the contact block again
     await press(forms.common.back, stepSection(5));
     expect(contactHidden()).toBe(true);
@@ -492,10 +534,11 @@ describe('EBondStepper (T8.44)', () => {
     mountForm('e-bond-paper', stepper(), { stepped: true });
     const submit = vi.fn((event: Event) => event.preventDefault());
     document.querySelector('form')?.addEventListener('submit', submit);
-    const radio = document.querySelector<HTMLInputElement>('input[name="details.purchaseFor.kind"]')!;
+    fillApplicant();
+    const input = byId<HTMLInputElement>('contact-fullName');
     await act(async () => {
       const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
-      radio.dispatchEvent(event);
+      input.dispatchEvent(event);
       expect(event.defaultPrevented).toBe(true);
     });
     expect(submit).not.toHaveBeenCalled();
@@ -523,7 +566,7 @@ describe('EBondStepper (T8.44)', () => {
   });
 
   it('names every e-Bond details field for the error summary, in every branch', () => {
-    const label = eBondFieldLabel(forms);
+    const label = withDeliveryLabel(eBondFieldLabel(forms));
     const paths = [
       ...leafPaths('details', eBondDetails()),
       ...leafPaths('details', eBondDetails({ denomination: { kind: 'other', amountInr: 250 } })),
@@ -549,6 +592,30 @@ function leafPaths(prefix: string, value: unknown): string[] {
 // Notarise, drafting, affidavit (T8.45 to T8.47)
 // ---------------------------------------------------------------------------------------------
 
+describe('DeliveryField (client request 2026-12: "How do you want to get this?")', () => {
+  it('offers the two options in order, with the hint and none pre-selected', () => {
+    const out = staticFields(<DeliveryField />, {});
+    expect(out).toContain(forms.delivery.label);
+    expect(out).toContain(forms.delivery.hint);
+    expect(forms.delivery.options.soft_copy_and_doorstep).toBe('Soft copy + Doorstep delivery (India Post, delivery charges extra)');
+    expect(forms.delivery.options.soft_copy_only).toBe('Only soft copy');
+    const positions = DELIVERY_METHODS.map((option) => out.indexOf(forms.delivery.options[option]));
+    expect(positions.every((p) => p > 0)).toBe(true);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+    expect(out.match(/name="details.delivery"[^>]*checked/g)).toBeNull();
+  });
+
+  it('reports a missing choice as required, under its own label', async () => {
+    mountForm('affidavit', <AffidavitFields />);
+    await act(async () => {
+      document.querySelector('form')?.requestSubmit();
+    });
+    expect(byId('details-delivery-error').textContent).toBe(errors['errors.field.required']);
+    const link = document.querySelector<HTMLAnchorElement>('a[href="#details-delivery"]');
+    expect(link?.textContent).toContain(forms.delivery.label);
+  });
+});
+
 describe('ContactFields optional email (Phase 9 hygiene)', () => {
   it('shows the optional mark without making the email input required', () => {
     mountForm('affidavit', <ContactFields />);
@@ -564,6 +631,26 @@ describe('ContactFields optional email (Phase 9 hygiene)', () => {
   it('still marks the full name as required', () => {
     mountForm('affidavit', <ContactFields />);
     expect(byId<HTMLInputElement>('contact-fullName').required).toBe(true);
+  });
+});
+
+describe('PhoneField layout (country code and number line up)', () => {
+  it('puts both labels, then both boxes, in one grid, with the hint below both', () => {
+    mountForm('affidavit', <ContactFields />);
+    const country = byId<HTMLSelectElement>('contact-phone-country');
+    const number = byId<HTMLInputElement>('contact-phone-national');
+    const grid = country.parentElement!;
+    // Same grid cell parent: the two boxes share a row on wide screens, whatever the labels say.
+    expect(number.parentElement).toBe(grid);
+    expect(grid.className).toMatch(/sm:grid-flow-col/);
+    expect([...grid.children].map((node) => node.tagName)).toEqual(['LABEL', 'SELECT', 'LABEL', 'INPUT']);
+    // The hint is outside the grid, after both boxes, and still describes the number.
+    const hint = byId('contact-phone-national-hint');
+    expect(grid.contains(hint)).toBe(false);
+    expect(number.getAttribute('aria-describedby')).toContain('contact-phone-national-hint');
+    expect(number.required).toBe(true);
+    expect(document.querySelector('label[for="contact-phone-national"]')?.textContent).toContain(`(${forms.common.requiredMark})`);
+    expect(document.querySelector('label[for="contact-phone-country"]')?.textContent).toBe(forms.contact.fields.phoneCountry.label);
   });
 });
 
@@ -621,7 +708,7 @@ describe('NotariseFields (T8.45)', () => {
   });
 
   it('names its fields', () => {
-    const label = notariseFieldLabel(forms);
+    const label = withDeliveryLabel(withApplicantLabels(notariseFieldLabel(forms)));
     for (const path of leafPaths('details', DETAILS['notarise-now']())) expect(label(path), path).toBeTruthy();
   });
 });
@@ -631,10 +718,12 @@ describe('DraftingFields (T8.46)', () => {
     const out = staticFields(<DraftingFields />);
     expect(out).toContain('id="details-catalogueItemId"');
     expect(out).toContain('type="search"');
-    for (const id of ['customTitle', 'partiesCount', 'briefFacts', 'needs']) expect(out).toContain(`id="details-${id}"`);
+    for (const id of ['customTitle', 'briefFacts', 'needs']) expect(out).toContain(`id="details-${id}"`);
     expect(out.match(/name="details-involvesImmovableProperty"/g)).toHaveLength(2);
     expect(out.match(/type="checkbox"/g)).toHaveLength(3);
     expect(out).not.toContain('details-propertyDistrict');
+    // The parties are their own block after the full name (DraftingParties), not a count.
+    expect(out).not.toContain('details-partiesCount');
   });
 
   it('pre-selects a deed, agreement or NRI title from the form default (the ?item= path)', () => {
@@ -681,19 +770,146 @@ describe('DraftingFields (T8.46)', () => {
   });
 
   it('names its fields', () => {
-    const label = draftingFieldLabel(forms);
+    const label = withDeliveryLabel(withApplicantLabels(draftingFieldLabel(forms)));
     for (const path of leafPaths('details', DETAILS['document-drafting']())) expect(label(path), path).toBeTruthy();
   });
 });
 
+describe('DraftingParties (client request: party details after the full name)', () => {
+  const p = forms.drafting.parties;
+  const partyIds = (index: number) => ['fullName', 'relation', 'relativeName', 'age', 'address'].map((name) => `details-parties-${index}-${name}`);
+
+  it('shows the first and second party with every field, and no ID-number field', () => {
+    const out = staticFields(<DraftingParties />, { parties: defaultParties() });
+    expect(out).toContain(p.first);
+    expect(out).toContain(p.second);
+    for (const id of [...partyIds(0), ...partyIds(1)]) expect(out).toContain(`id="${id}"`);
+    expect(out).not.toContain('details-parties-2-');
+    expect(out).not.toMatch(/name="[^"]*aadh?aa?r/i);
+    expect(out).toContain(p.add);
+    expect(out).not.toContain(p.remove);
+    for (const relation of ['S/o', 'D/o', 'W/o', 'H/o', 'C/o']) expect(out).toContain(`>${relation}<`);
+    expect(out).toMatch(/id="details-parties-0-age"[^>]*inputMode="numeric"|inputMode="numeric"[^>]*id="details-parties-0-age"/i);
+    expect(out).toMatch(/<textarea[^>]*id="details-parties-1-address"/);
+  });
+
+  it('adds parties up to the limit, removes added ones, and keeps the first two', async () => {
+    const form = mountForm('document-drafting', <DraftingParties />);
+    await press(p.add);
+    expect(document.body.textContent).toContain(partyHeading(forms, 2));
+    expect(document.activeElement?.id).toBe('details-parties-2-fullName');
+    setField('details-parties-2-fullName', 'Third Person');
+    expect((form.api().getValues('details.parties') as unknown[]).length).toBe(3);
+
+    await press(p.remove);
+    expect(document.getElementById('details-parties-2-fullName')).toBeNull();
+    expect((form.api().getValues('details.parties') as unknown[]).length).toBe(2);
+
+    for (let i = 2; i < 10; i += 1) await press(p.add);
+    expect(document.getElementById('details-parties-9-fullName')).not.toBeNull();
+    expect(document.body.textContent).toContain(p.limitReached);
+    expect([...document.querySelectorAll('button')].some((b) => b.textContent === p.add)).toBe(false);
+    // Only the added parties (3 to 10) can be removed.
+    expect([...document.querySelectorAll('button')].filter((b) => b.textContent === p.remove)).toHaveLength(8);
+  });
+
+  it('labels party errors with the party, for the error summary', () => {
+    expect(partyFieldLabel(forms, 'details.parties.0.age')).toBe(`${p.first}: ${forms.drafting.fields.partyAge.label}`);
+    expect(partyFieldLabel(forms, 'details.parties.4.address')).toBe(`${partyHeading(forms, 4)}: ${forms.drafting.fields.partyAddress.label}`);
+    expect(partyFieldLabel(forms, 'details.parties.4.aadhaar')).toBeUndefined();
+    expect(draftingFieldLabel(forms)('details.parties.1.relation')).toBe(`${p.second}: ${forms.drafting.fields.partyRelation.label}`);
+  });
+
+  it('is placed straight after the full name in the drafting form', () => {
+    mount(
+      <EnquiryForm service="document-drafting" forms={forms} errors={errors} defaultDetails={defaultDetailsFor('document-drafting')} afterFullName={<DraftingParties />}>
+        <DraftingFields />
+      </EnquiryForm>,
+    );
+    const ids = [...document.querySelectorAll('input, select, textarea')].map((node) => node.id).filter(Boolean);
+    const name = ids.indexOf('contact-fullName');
+    expect(name).toBeGreaterThanOrEqual(0);
+    expect(ids[name + 1]).toBe('details-parties-0-fullName');
+    expect(ids.indexOf('details-parties-1-address')).toBeLessThan(ids.indexOf('contact-phone-national'));
+  });
+});
+
+describe('Advocate notice parties in place of the full name (client request 2026-12)', () => {
+  function mountNotice() {
+    const box: { api?: Api } = {};
+    mount(
+      <EnquiryForm
+        service="advocate-notice"
+        forms={forms}
+        errors={errors}
+        defaultDetails={defaultDetailsFor('advocate-notice')}
+        afterFullName={<NoticeParties />}
+        fullNameFromFirstParty
+      >
+        <Probe onApi={(api) => (box.api = api)} />
+        <AdvocateNoticeFields />
+      </EnquiryForm>,
+    );
+    return () => box.api as Api;
+  }
+
+  it('shows the first and second party where the full name was, and no full name field', () => {
+    mountNotice();
+    expect(document.getElementById('contact-fullName')).toBeNull();
+    const ids = [...document.querySelectorAll('input, select, textarea')].map((node) => node.id).filter(Boolean);
+    expect(ids[0]).toBe('details-parties-0-fullName');
+    expect(ids.indexOf('details-parties-1-address')).toBeLessThan(ids.indexOf('contact-phone-national'));
+    expect(document.body.textContent).toContain(forms.advocate.noticeParties.heading);
+    expect([...document.querySelectorAll('button')].some((b) => b.textContent === forms.drafting.parties.remove)).toBe(false);
+  });
+
+  it('sends the first party name as the contact name', async () => {
+    const api = mountNotice();
+    await act(async () => {
+      await api().trigger();
+    });
+    // Blank first party: the name error sits on the party, not on a hidden contact field.
+    expect(api().getFieldState('details.parties.0.fullName').invalid).toBe(true);
+    setField('details-parties-0-fullName', 'Asha Rao');
+    await act(async () => {
+      await api().trigger();
+    });
+    expect(api().getFieldState('contact.fullName').invalid).toBe(false);
+  });
+
+  it('a public notice needs only the first party: the second can be removed, and comes back for a legal notice', async () => {
+    mountNotice();
+    choose('details.notice.kind', 'public_notice');
+    await press(forms.drafting.parties.remove);
+    expect(document.getElementById('details-parties-1-fullName')).toBeNull();
+    choose('details.notice.kind', 'legal_notice');
+    expect(document.getElementById('details-parties-1-fullName')).not.toBeNull();
+  });
+
+  it('labels party errors with the notice heading for the list itself', () => {
+    const label = advocateNoticeFieldLabel(forms);
+    expect(label('details.parties')).toBe(forms.advocate.noticeParties.heading);
+    expect(label('details.parties.1.age')).toBe(`${forms.drafting.parties.second}: ${forms.drafting.fields.partyAge.label}`);
+  });
+});
+
 describe('AffidavitFields (T8.47)', () => {
-  it('shows the affidavit picker, title, authority, purpose, place and the two yes/no questions', () => {
+  it('shows the affidavit picker, title, purpose, deponent question, place and the denomination last', () => {
     const out = staticFields(<AffidavitFields />);
-    for (const id of ['catalogueItemId', 'customTitle', 'receivingAuthority', 'purpose', 'executionPlace']) expect(out).toContain(`id="details-${id}"`);
+    for (const id of ['catalogueItemId', 'customTitle', 'purpose', 'executionPlace', 'denomination']) expect(out).toContain(`id="details-${id}"`);
     expect(out.match(/name="details\.executionPlace"/g)).toHaveLength(4);
     expect(out.match(/name="details-deponentIsApplicant"/g)).toHaveLength(2);
-    expect(out.match(/name="details-needStampPaper"/g)).toHaveLength(2);
     for (const label of Object.values(forms.affidavit.executionPlace)) expect(out).toContain(label);
+    // Removed at the client's request.
+    expect(out).not.toContain('details-receivingAuthority');
+    expect(out).not.toContain('details-needStampPaper');
+    // "Affidavit Denomination": a required select with the six stamp values, Rs. 10 to Rs. 1,000, at the bottom.
+    expect(out).toContain(forms.affidavit.fields.denomination.label);
+    const select = /<select[^>]*id="details-denomination"[^>]*>(.*?)<\/select>/s.exec(out);
+    expect(select?.[0]).toMatch(/required/);
+    expect(select?.[1]?.match(/<option/g)).toHaveLength(DENOMINATIONS.length + 1);
+    for (const d of DENOMINATIONS) expect(select?.[1]).toContain(`value="${d.id}">${d.label}<`);
+    expect(out.lastIndexOf('id="details-denomination"')).toBeGreaterThan(out.lastIndexOf('details.executionPlace'));
   });
 
   it('pre-selects an affidavit title from the form default', () => {
@@ -711,7 +927,7 @@ describe('AffidavitFields (T8.47)', () => {
   });
 
   it('names its fields', () => {
-    const label = affidavitFieldLabel(forms);
+    const label = withDeliveryLabel(withApplicantLabels(affidavitFieldLabel(forms)));
     for (const path of leafPaths('details', DETAILS.affidavit())) expect(label(path), path).toBeTruthy();
   });
 });
@@ -730,7 +946,13 @@ describe('MeeSevaFields (T8.48)', () => {
     const select = /<select[^>]*id="details-departmentId"[^>]*>(.*?)<\/select>/s.exec(out)?.[1] ?? '';
     expect(select.match(/<option/g)).toHaveLength(10);
     expect(out).not.toContain('id="details-checklist"');
-    expect(out.match(/name="details\.preferredVisit"/g)).toHaveLength(2);
+    // "What would you like next?" was removed; the optional FSC number took its place.
+    expect(out).not.toContain('details.preferredVisit');
+    const fsc = /<input[^>]*id="details-fscNumber"[^>]*>/.exec(out)?.[0] ?? '';
+    expect(fsc).not.toBe('');
+    expect(fsc).not.toMatch(/required/);
+    expect(out).toContain(forms.meeseva.fields.fscNumber.label);
+    expect(out.indexOf('id="details-fscNumber"')).toBeLessThan(out.indexOf('id="details-notes"'));
   });
 
   it('shows the services of the chosen department and the checklist of the chosen service', () => {
@@ -774,7 +996,7 @@ describe('MeeSevaFields (T8.48)', () => {
   });
 
   it('names its fields, and a checklist item by its own label', () => {
-    const label = meesevaFieldLabel(forms);
+    const label = withDeliveryLabel(withApplicantLabels(meesevaFieldLabel(forms)));
     for (const path of leafPaths('details', { ...DETAILS['meeseva-application'](), checklist: undefined }).filter((p) => !p.endsWith('.checklist'))) expect(label(path), path).toBeTruthy();
     const item = service.checklist[0]!;
     expect(label(`details.checklist.${item.id}`)).toBe(item.label);
@@ -872,7 +1094,7 @@ describe('advocate field groups (T8.49 to T8.51)', () => {
   it('names its fields, in both notice branches', () => {
     for (const path of leafPaths('details', DETAILS['legal-suggestion']())) expect(legalSuggestionFieldLabel(forms)(path), path).toBeTruthy();
     for (const path of leafPaths('details', DETAILS['hire-an-advocate']())) expect(hireAdvocateFieldLabel(forms)(path), path).toBeTruthy();
-    const label = advocateNoticeFieldLabel(forms);
+    const label = withDeliveryLabel(advocateNoticeFieldLabel(forms));
     const publicNotice = { ...DETAILS['advocate-notice'](), notice: { kind: 'public_notice', topic: 'name_change', publication: 'both', district: 'x', briefFacts: 'y' } };
     for (const path of [...leafPaths('details', DETAILS['advocate-notice']()), ...leafPaths('details', publicNotice)]) expect(label(path), path).toBeTruthy();
   });
@@ -959,7 +1181,7 @@ describe('PanCardFields (9th service: NSDL PAN support)', () => {
   });
 
   it('names its fields', () => {
-    const label = panCardFieldLabel(forms);
+    const label = withDeliveryLabel(withApplicantLabels(panCardFieldLabel(forms)));
     for (const path of leafPaths('details', DETAILS['pan-card']())) expect(label(path), path).toBeTruthy();
   });
 });
@@ -998,6 +1220,37 @@ describe('ServiceForm (T8.52)', () => {
     expect(SERVICE_KEYS.filter(isAdvocateService)).toEqual(['legal-suggestion', 'hire-an-advocate', 'advocate-notice']);
   });
 
+  it.each(DELIVERY_SERVICES.filter((s) => !isAdvocateService(s)))('%s ends with "How do you want to get this?", just before consent', (service) => {
+    const out = html(<ServiceForm {...serviceFormProps(service)} />);
+    const at = out.indexOf('id="details-delivery"');
+    expect(at).toBeGreaterThan(0);
+    expect(out.match(/name="details.delivery"/g)).toHaveLength(DELIVERY_METHODS.length);
+    expect(at).toBeGreaterThan(out.indexOf('id="contact-phone-national"'));
+    expect(at).toBeLessThan(out.indexOf('id="consent-privacyNotice"'));
+    // every other details field comes before it
+    const lastOther = Math.max(...[...out.matchAll(/id="details-(?!delivery)[^"]*"/g)].map((m) => m.index ?? -1));
+    expect(lastOther).toBeLessThan(at);
+  });
+
+  // Gate acceptance lives in sessionStorage: clear it so these tests neither depend on nor leak it.
+  it('advocate notice ends with the delivery question once the gate is accepted', async () => {
+    window.sessionStorage.clear();
+    mount(<ServiceForm {...serviceFormProps('advocate-notice')} />);
+    await press(servicesStatic.bciGate.agree);
+    const delivery = byId('details-delivery');
+    expect(delivery.compareDocumentPosition(byId('consent-privacyNotice')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    window.sessionStorage.clear();
+  });
+
+  it.each(['legal-suggestion', 'hire-an-advocate'] as const)('%s does not ask the delivery question', async (service) => {
+    window.sessionStorage.clear();
+    mount(<ServiceForm {...serviceFormProps(service)} />);
+    await press(servicesStatic.bciGate.agree);
+    expect(document.querySelector('form')).not.toBeNull();
+    expect(document.getElementById('details-delivery')).toBeNull();
+    window.sessionStorage.clear();
+  });
+
   it('shows the form after the gate is accepted, with bciAcknowledged already true', async () => {
     mount(<ServiceForm {...serviceFormProps('legal-suggestion')} revealedHeading="Ask about a legal issue" />);
     expect(document.querySelector('form')).toBeNull();
@@ -1015,7 +1268,7 @@ describe('ServiceForm (T8.52)', () => {
       const result = EnquiryRequest.safeParse({ service, ...envelope(), details: { ...rest, bciAcknowledged: defaultDetailsFor(service).bciAcknowledged } });
       expect(result.success, service).toBe(true);
     }
-    expect(defaultDetailsFor('advocate-notice')).toEqual({ bciAcknowledged: true, notice: { kind: 'legal_notice' } });
+    expect(defaultDetailsFor('advocate-notice')).toEqual({ bciAcknowledged: true, parties: defaultParties(), notice: { kind: 'legal_notice' } });
   });
 
   it('defaults set the first branch of each union', () => {
@@ -1050,7 +1303,8 @@ describe('ServiceForm (T8.52)', () => {
     });
 
     it('feeds the default details of each catalogue service', () => {
-      expect(defaultDetailsFor('document-drafting', deed)).toEqual({ catalogueItemId: deed.id });
+      expect(defaultDetailsFor('document-drafting', deed)).toEqual({ catalogueItemId: deed.id, parties: defaultParties() });
+      expect(defaultDetailsFor('document-drafting')).toEqual({ parties: defaultParties() });
       expect(defaultDetailsFor('affidavit', affidavit)).toEqual({ catalogueItemId: affidavit.id });
       expect(defaultDetailsFor('e-bond-paper', deed)).toMatchObject({ stamp: { documentType: { catalogueId: deed.id, label: deed.title.slice(0, 80) } } });
       expect(defaultDetailsFor('notarise-now', deed)).toEqual({});
@@ -1197,7 +1451,7 @@ describe('ServiceFormLoader (T8.53)', () => {
 
 const BATCH3_FILES = [
   'src/components/forms/e-bond/purchase-step.tsx',
-  'src/components/forms/e-bond/applicant-step.tsx',
+  'src/components/forms/applicant-fields.tsx',
   'src/components/forms/e-bond/stamp-step.tsx',
   'src/components/forms/e-bond/review-step.tsx',
   'src/components/forms/e-bond/e-bond-stepper.tsx',
