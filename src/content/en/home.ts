@@ -37,7 +37,7 @@ export const home = {
     secondaryCta: { label: "Browse Documents", href: "/documents" },
     // Each label is set on two lines in the glass dock; "\n" is the break (CSS white-space: pre-line).
     assurances: [
-      { icon: "callback", label: "Phone & WhatsApp\nCall-Back" },
+      { icon: "callback", label: "Phone & WhatsApp\nCallback" },
       { icon: "card", label: "Secure Razorpay\nPayment Link" },
       { icon: "delivery", label: "Speed Post\nDoorstep Delivery" },
     ],

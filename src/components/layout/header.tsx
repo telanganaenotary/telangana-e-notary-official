@@ -16,7 +16,7 @@ import { MobileNav } from "./mobile-nav";
 // teal glow and a teal-300 hairline) at lg; below lg the MobileNav island. Static labels only (tech.md A2).
 
 const NAV_LINK =
-  "inline-flex min-h-11 items-center rounded-lg px-3.5 py-2 font-medium text-navy-100 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-teal-300";
+  "inline-flex min-h-11 items-center rounded-lg px-3.5 py-2 text-small font-medium text-navy-100 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-teal-300";
 
 export function Header({ dict }: { dict: CommonDictionary["header"] }) {
   return (

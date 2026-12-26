@@ -61,7 +61,7 @@ export function MobileNav({ menuLabel, navLabel, links, cta, className }: Mobile
                 <Link
                   href={l.href}
                   onClick={close}
-                  className="-mx-3 flex min-h-12 items-center rounded-lg px-3 text-body-lg font-semibold text-navy-100 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-teal-300"
+                  className="-mx-3 flex min-h-12 items-center rounded-lg px-3 text-[15px] font-medium text-navy-100 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-teal-300"
                 >
                   {l.label}
                 </Link>
