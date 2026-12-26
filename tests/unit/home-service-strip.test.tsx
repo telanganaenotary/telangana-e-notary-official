@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ServiceStrip } from '@/components/home/service-strip';
 import { ServiceStripMotion, ServiceStripToggle } from '@/components/home/service-strip-motion';
 import { home } from '@/content/en/home';
-import { SERVICE_PHOTOS } from '@/data/service-media';
+import { SERVICE_STRIP_THUMBS } from '@/data/service-media';
 import { SERVICES_FALLBACK } from '@/data/services-fallback';
 import { DENOMINATIONS } from '@/data/stamp/denominations';
 import { SERVICE_KEYS } from '@/lib/domain/services/keys';
@@ -64,16 +64,17 @@ describe('service strip markup', () => {
     }
   });
 
-  it('gives every capsule a 64 px lazy WebP medallion from SERVICE_PHOTOS that exists on disk', () => {
+  it('gives every capsule a 64 px eager WebP medallion from SERVICE_STRIP_THUMBS (at most 4 KB) that exists on disk', () => {
     for (const [i, a] of realLinks.entries()) {
       const key = SERVICE_KEYS[i] ?? 'e-bond-paper';
       const img = a.querySelector('.svs-medal img');
-      expect(img?.getAttribute('src')).toBe(SERVICE_PHOTOS[key].src);
+      expect(img?.getAttribute('src')).toBe(SERVICE_STRIP_THUMBS[key]);
       expect([img?.getAttribute('width'), img?.getAttribute('height')]).toEqual(['64', '64']);
-      expect([img?.getAttribute('loading'), img?.getAttribute('decoding'), img?.getAttribute('alt')]).toEqual(['lazy', 'async', '']);
-      const bytes = readFileSync(join(process.cwd(), 'public', SERVICE_PHOTOS[key].src));
+      expect([img?.getAttribute('loading'), img?.getAttribute('decoding'), img?.getAttribute('alt')]).toEqual([null, 'async', '']);
+      const bytes = readFileSync(join(process.cwd(), 'public', SERVICE_STRIP_THUMBS[key]));
       expect(bytes.subarray(0, 4).toString('ascii')).toBe('RIFF');
       expect(bytes.subarray(8, 12).toString('ascii')).toBe('WEBP');
+      expect(bytes.length).toBeLessThanOrEqual(4096);
     }
   });
 

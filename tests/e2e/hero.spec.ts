@@ -44,12 +44,23 @@ test.describe('hero first screen', () => {
     await expect(hero.getByRole('link', { name: 'Explore Services' })).toHaveAttribute('href', '/services');
     await expect(hero.getByRole('link', { name: 'Browse Documents', exact: true })).toHaveAttribute('href', '/documents');
     await expect(hero.getByText(COPY.note, { exact: true })).toBeVisible();
-    for (const s of ['Phone & WhatsApp Call-Back', 'Secure Razorpay Payment Link', 'Speed Post Doorstep Delivery']) {
+    for (const s of ['Phone & WhatsApp Callback', 'Secure Razorpay Payment Link', 'Speed Post Doorstep Delivery']) {
       await expect(hero.getByText(s, { exact: true })).toBeVisible();
     }
-    for (const s of ['Online Enquiry', 'Callback', 'Razorpay Link', 'Speed Post Delivery', '\u20b910\u2013\u20b91,000', 'Stamp Face Value', 'USA \u00b7 UAE \u00b7 UK \u00b7 Canada', 'Illustration only']) {
+    for (const s of ['Online Enquiry', 'Callback', 'Razorpay Link', 'Speed Post Delivery']) {
       await expect(hero.getByText(s, { exact: true })).toBeVisible();
     }
+    const width = page.viewportSize()?.width ?? 1280;
+    // Below sm (640 px) the face-value and NRI cards are hidden; the face value is in the dock instead.
+    for (const s of ['\u20b910\u2013\u20b91,000', 'USA \u00b7 UAE \u00b7 UK \u00b7 Canada']) {
+      const card = hero.locator('.hg-card').filter({ hasText: s });
+      if (width < 640) await expect(card).toBeHidden();
+      else await expect(card).toBeVisible();
+    }
+    // The caption and the Pause/Play toggle are hidden below md (768 px), shown from md.
+    const caption = hero.getByText('Illustration only', { exact: true });
+    if (width < 768) await expect(caption).toBeHidden();
+    else await expect(caption).toBeVisible();
     // The card labels are uppercase by CSS only; the DOM keeps the approved wording.
     for (const s of ['4-step doorstep workflow', 'NRI desk']) await expect(hero.getByText(s, { exact: true })).toHaveCSS('text-transform', 'uppercase');
     await expect(hero.getByRole('list', { name: '4-step doorstep workflow' }).getByRole('listitem')).toHaveCount(4);
