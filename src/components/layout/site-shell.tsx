@@ -28,6 +28,7 @@ export function SiteShell({ dict, children }: { dict: CommonDictionary; children
         email={SITE.email.support}
         phone={readBusinessPhone()}
         sealRingText={dict.footer.sealRingText}
+        social={SITE.social}
       />
     </>
   );

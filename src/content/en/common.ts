@@ -82,6 +82,11 @@ export const common = {
     emailLabel: "Email",
     grievance: { label: "Grievance officer", href: "/legal/grievance" },
     contactLink: { label: "Contact us", href: "/contact" },
+    socialHeading: "Follow us",
+    socialLabels: {
+      facebook: "Telangana e-Notary on Facebook (opens in a new tab)",
+      instagram: "Telangana e-Notary on Instagram (opens in a new tab)",
+    },
     disclaimerHeading: "Disclaimer",
     disclaimer: [
       "Telangana e-Notary is an independent private service. It is not a website of the Government of India, the Government of Telangana, MeeSeva or any court. Notarial acts are performed only in person by a Notary appointed under the Notaries Act, 1952; we do not offer online notarisation. Information here is general and is not legal advice.",
