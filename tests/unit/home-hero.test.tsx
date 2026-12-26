@@ -141,8 +141,8 @@ describe('home hero, "The Illuminated Pavilion" (docs/11 A11)', () => {
   });
 
   it('has the crimson glass eyebrow pill with a star, the lead, a teal and a frosted action, then the note', () => {
-    // Phones: a quiet sentence-case chip. From sm: the solid crimson uppercase pill with its glow.
-    expect(copy).toMatch(new RegExp(`<p class="hg-in inline-flex [^"]*rounded-lg border border-seal/60 bg-seal/15 [^"]*text-xs [^"]*text-white [^"]*sm:border-seal sm:bg-seal/70 sm:px-4 sm:py-1\\.5 sm:text-\\[11px\\] sm:font-semibold sm:tracking-\\[0\\.12em\\] sm:uppercase sm:shadow-\\[0_0_24px_rgb\\(185_28_28/0\\.35\\)\\]"><svg viewBox="0 0 12 12" aria-hidden="true" focusable="false" class="size-3 shrink-0 fill-white"><path [^>]*></path></svg>${esc(hero.eyebrow)}</p>`));
+    // Phones: a sentence-case chip on the same solid crimson. From sm: uppercase, tracked, with the glow.
+    expect(copy).toMatch(new RegExp(`<p class="hg-in inline-flex [^"]*rounded-lg border border-seal bg-seal/70 [^"]*text-xs [^"]*text-white [^"]*sm:px-4 sm:py-1\\.5 sm:text-\\[11px\\] sm:font-semibold sm:tracking-\\[0\\.12em\\] sm:uppercase sm:shadow-\\[0_0_24px_rgb\\(185_28_28/0\\.35\\)\\]"><svg viewBox="0 0 12 12" aria-hidden="true" focusable="false" class="size-3 shrink-0 fill-white"><path [^>]*></path></svg>${esc(hero.eyebrow)}</p>`));
     expect(copy).toContain(`<p style="--hg-at:180ms" class="hg-in max-w-xl text-base leading-relaxed text-navy-100/90 sm:text-lg">${esc(hero.subline)}</p>`);
     expect(copy).toContain('<div style="--hg-at:180ms" class="hg-in mt-8 flex flex-col gap-3 ');
     expect(copy).toMatch(new RegExp(`<a href="${hero.primaryCta.href}" class="[^"]*min-h-12[^"]*rounded-xl[^"]*bg-teal-700 text-white shadow-\\[0_0_28px_rgb\\(13_148_136/0\\.45\\)\\] hover:bg-teal-800[^"]*">${esc(hero.primaryCta.label)}<svg`));
@@ -154,22 +154,19 @@ describe('home hero, "The Illuminated Pavilion" (docs/11 A11)', () => {
     expect(copy).toMatch(/<p style="--hg-at:180ms" class="hg-in mt-4 flex items-start gap-2 text-xs leading-normal text-navy-100\/75[^"]*"><svg [^>]*aria-hidden="true"/);
   });
 
-  it('lists the three assurances in a glass dock: one line each on phones, two lines from sm, plus a phone-only face-value row', () => {
+  it('lists the three assurances in a horizontal glass dock: icon tile left, two-line label right', () => {
     const dock = /<ul style="--hg-at:280ms" class="hg-dock hg-in duo-on-dark [^"]*">([\s\S]*?)<\/ul>/.exec(copy);
     expect(dock?.[0]).toMatch(/class="hg-dock hg-in duo-on-dark mt-9 flex flex-col gap-3 rounded-xl border border-white\/15 bg-white\/\[0\.05\] px-4 py-3 backdrop-blur-md sm:flex-row sm:items-center sm:gap-0 sm:divide-x sm:divide-white\/12 lg:mt-10"/);
     const items = dock?.[1]?.match(/<li [\s\S]*?<\/li>/g) ?? [];
-    expect(items).toHaveLength(4);
+    expect(items).toHaveLength(3);
     for (const [i, item] of hero.assurances.entries()) {
       expect(item.label.split('\n')).toHaveLength(2);
       const li = items[i] ?? '';
-      // Icon first, then the label: one line below sm (whitespace-normal), the two authored lines from sm.
+      // Icon first, then the label set with `whitespace-pre` (exactly the two authored lines).
       expect(li.indexOf(`data-icon="${item.icon}"`)).toBeGreaterThan(0);
       expect(li.indexOf(`data-icon="${item.icon}"`)).toBeLessThan(li.indexOf(esc(item.label)));
-      expect(li).toMatch(/class="[^"]* whitespace-normal sm:whitespace-pre">/);
+      expect(li).toMatch(/class="[^"]*whitespace-pre text-white[^"]*">/);
     }
-    // Phones only: the stamp face-value range (it replaces the stage's face-value card there).
-    expect(items[3]).toMatch(/^<li class="flex items-center gap-3 sm:hidden">/);
-    expect(items[3]).toContain('\u20b910\u2013\u20b91,000</span> Stamp Face Value');
   });
 
   it('marks the copy column for the CSS entrance only: no scroll reveals, and inline styles only for the stagger', () => {
