@@ -83,6 +83,23 @@ export const SERVICE_PHOTOS: Readonly<Record<ServiceKey, ServicePhoto>> = {
 };
 
 /**
+ * 128 x 128 WebP crops (1-3 KB each, about 17 KB in all) for the 64 px medals of the home "All 9
+ * services" strip only. They are centre crops of the SERVICE_PHOTOS files, so the full photos on
+ * the other sections are untouched. Small enough to load eagerly.
+ */
+export const SERVICE_STRIP_THUMBS: Readonly<Record<ServiceKey, `/media/services/strip/${string}.webp`>> = {
+  "e-bond-paper": "/media/services/strip/e-bond-paper.webp",
+  "notarise-now": "/media/services/strip/notarise-now.webp",
+  "document-drafting": "/media/services/strip/generate-document.webp",
+  affidavit: "/media/services/strip/affidavit.webp",
+  "meeseva-application": "/media/services/strip/meeseva-application.webp",
+  "legal-suggestion": "/media/services/strip/legal-suggestion.webp",
+  "hire-an-advocate": "/media/services/strip/hire-an-advocate.webp",
+  "advocate-notice": "/media/services/strip/general-notice-by-advocate.webp",
+  "pan-card": "/media/services/strip/nsdl-pan-card.webp",
+};
+
+/**
  * Metadata pill inside each photo frame. The words are in the dictionary
  * (servicesStatic.services[key].cardTag); this sets the tone only. `figure` sets the label in
  * JetBrains Mono with tabular numerals (prices and face values).
