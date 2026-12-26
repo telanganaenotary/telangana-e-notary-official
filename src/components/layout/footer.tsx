@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { formatBusinessPhone } from "@/lib/business-phone";
+import type { SocialNetwork, SocialProfile } from "@/data/site";
 import type { CommonDictionary, NavLink } from "@/lib/i18n/types";
 import { SERVICE_KEYS, serviceHref } from "@/lib/domain/services/keys";
 import { GuillocheDivider } from "@/components/ui/guilloche";
@@ -35,7 +36,26 @@ interface FooterProps {
   phone?: string | undefined;
   /** Decorative text around the footer seal: brand and service area (common.footer.sealRingText). */
   sealRingText: string;
+  /** Social profiles (SITE.social in src/data/site.ts), shown as icon links in the contact card. */
+  social: readonly SocialProfile[];
 }
+
+// Inline SVG brand glyphs (no image requests, tech.md A8). 24 px viewBox, drawn in currentColor.
+const SOCIAL_ICONS: Record<SocialNetwork, ReactNode> = {
+  facebook: (
+    <path
+      fill="currentColor"
+      d="M13.5 21.95V14.5h2.55l.38-2.95H13.5V9.67c0-.85.24-1.43 1.46-1.43h1.56V5.6a21 21 0 0 0-2.27-.12c-2.25 0-3.79 1.37-3.79 3.89v2.18H7.9v2.95h2.56v7.45a10 10 0 1 1 3.04 0Z"
+    />
+  ),
+  instagram: (
+    <g fill="none" stroke="currentColor" strokeWidth="1.8">
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4.2" />
+      <circle cx="17.4" cy="6.6" r="0.6" fill="currentColor" stroke="none" />
+    </g>
+  ),
+};
 
 // Links are at least 44 px tall (docs/02 §7 target size), with no extra gap between rows. Hover and focus
 // turn the text white and add a teal underline (no motion, so nothing to gate for reduced motion).
@@ -85,7 +105,7 @@ function HoursValue({ value }: { value: string }) {
   );
 }
 
-export function Footer({ dict, serviceLabels, email, phone, sealRingText }: FooterProps) {
+export function Footer({ dict, serviceLabels, email, phone, sealRingText, social }: FooterProps) {
   const services = SERVICE_KEYS.map((key) => ({ label: serviceLabels[key], href: serviceHref(key) }));
   const at = email.indexOf("@");
 
@@ -165,6 +185,29 @@ export function Footer({ dict, serviceLabels, email, phone, sealRingText }: Foot
                   </Link>
                 </li>
               </ul>
+              {social.length > 0 ? (
+                <div className="mt-3 border-t border-white/10 pt-3">
+                  <p className="font-semibold text-white">{dict.socialHeading}</p>
+                  <ul className="mt-2 flex gap-2">
+                    {social.map((s) => (
+                      <li key={s.network}>
+                        <a
+                          href={s.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={dict.socialLabels[s.network]}
+                          title={dict.socialLabels[s.network]}
+                          className="inline-flex size-11 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-[#cbd5e1] hover:border-teal-300/40 hover:text-white focus-visible:text-white"
+                        >
+                          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" className="size-5">
+                            {SOCIAL_ICONS[s.network]}
+                          </svg>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
             </div>
           </div>
         </div>

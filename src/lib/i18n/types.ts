@@ -46,6 +46,9 @@ export interface CommonDictionary {
     emailLabel: string;
     grievance: NavLink;
     contactLink: NavLink;
+    socialHeading: string;
+    /** Accessible names of the icon-only social links (they open in a new tab). */
+    socialLabels: { facebook: string; instagram: string };
     disclaimerHeading: string;
     /** Paragraphs of the site-wide disclaimer shown in the footer (docs/05 Â§2.1). */
     disclaimer: readonly string[];

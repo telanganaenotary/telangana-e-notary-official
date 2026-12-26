@@ -173,6 +173,7 @@ describe('global chrome', () => {
           email={SITE.email.support}
           phone={BUSINESS_PHONE_E164}
           sealRingText={common.footer.sealRingText}
+          social={SITE.social}
         />,
       ),
     );
@@ -209,6 +210,13 @@ describe('global chrome', () => {
     expect(card.indexOf('href="/contact"')).toBeLessThan(card.indexOf(`href="${f.grievance.href}">${f.grievance.label}`));
     expect(out.match(/href="\/contact"/g)).toHaveLength(1);
     expect(out).toContain('data-surface="dark"');
+    // Social profiles: Facebook and Instagram only, opening in a new tab, with accessible names.
+    expect(out).toContain(f.socialHeading);
+    for (const s of SITE.social) {
+      expect(out).toContain(`href="${s.url}"`);
+      expect(out).toContain(`aria-label="${f.socialLabels[s.network]}"`);
+    }
+    expect(out.match(/target="_blank" rel="noopener noreferrer" aria-label=/g)).toHaveLength(SITE.social.length);
     // Business positioning amendment (docs/11): the chrome never names the legal entity or the street.
     expect(out).not.toContain(SITE.legalName);
     expect(out).not.toContain(SITE.address.streetAddress);

@@ -47,7 +47,15 @@ export const SITE = {
   // TODO(T1.10): MeeSeva authorised centre ID, only if the operator is an authorised centre.
   // When set, the MeeSeva service note uses the "authorised centre" sentence (docs/05 2.3).
   meesevaAuthorisedCentreId: null as string | null,
+  // Official social profiles of the business, linked from the footer. Order is the footer order.
+  social: [
+    { network: "facebook", url: "https://www.facebook.com/share/1DXxc2N2Gv/" },
+    { network: "instagram", url: "https://www.instagram.com/telangana_e_notary/" },
+  ],
 } as const;
+
+export type SocialNetwork = (typeof SITE.social)[number]["network"];
+export type SocialProfile = { readonly network: SocialNetwork; readonly url: string };
 
 /** Shown wherever a required owner detail has not been supplied yet. */
 export const PENDING_NOTICE = "To be updated prior to launch";
