@@ -192,7 +192,17 @@ export function Footer({ dict, serviceLabels, email, phone, sealRingText }: Foot
                 </span>
               </Link>
             </p>
-            <p className="pb-3 font-mono text-xs tracking-tight text-slate-on-dark sm:pb-0">{dict.copyright}</p>
+            <p className="pb-3 font-mono text-xs tracking-tight text-slate-on-dark sm:pb-0">
+              {dict.copyright} • Developed and maintained by{" "}
+              <a
+                href="https://www.blogspage.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-teal-on-dark hover:text-white hover:underline focus-visible:text-white"
+              >
+                Blogspage
+              </a>
+            </p>
           </div>
         </section>
       </Container>
