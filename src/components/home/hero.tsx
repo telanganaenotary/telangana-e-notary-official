@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { ArrowRightIcon, InfoIcon } from "@/components/ui/icons";
-import { DENOMINATIONS } from "@/data/stamp/denominations";
 import type { HomeDictionary } from "@/lib/i18n/types";
 import { entryAt, HeroGlassStage } from "./hero-glass-stage";
 import { HomeIcon } from "./home-icons";
@@ -81,22 +80,17 @@ function Star() {
   );
 }
 
-const DOCK_ICON = "grid size-9 shrink-0 place-items-center rounded-lg border border-white/12 bg-white/[0.06] sm:size-8 lg:max-xl:size-7";
-const DOCK_LABEL = "text-sm leading-snug font-medium text-white sm:text-[13px] lg:max-xl:text-xs";
-
 export function HomeHero({ hero }: { hero: Hero }) {
   const [before, highlight, after] = splitTitle(hero.title, hero.titleHighlight);
-  const [first] = DENOMINATIONS;
-  const faceValues = `${first.label}\u2013${(DENOMINATIONS.at(-1) ?? first).label}`;
 
   return (
     <section aria-labelledby="home-hero" data-surface="dark" className="hero hg-bg relative isolate -mt-16 overflow-clip lg:-mt-[72px]">
       <Container className="grid gap-12 pt-24 pb-8 md:gap-14 md:pt-28 md:pb-10 lg:grid-cols-12 lg:items-center lg:gap-10 lg:pt-[8.5rem] lg:pb-12 xl:gap-14">
         <div className="hg-copy lg:col-span-6">
-          {/* Below sm (2026-12-26): a quiet one-line chip in sentence case, a faint crimson fill and no
-              glow, so it no longer competes with the H1 and "NRIs" does not read as "NRIS". From sm
-              the solid crimson uppercase pill is unchanged. */}
-          <p className="hg-in inline-flex max-w-full items-center gap-2 rounded-lg border border-seal/60 bg-seal/15 px-3 py-1 text-xs leading-snug font-medium text-white text-balance backdrop-blur-sm sm:border-seal sm:bg-seal/70 sm:px-4 sm:py-1.5 sm:text-[11px] sm:font-semibold sm:tracking-[0.12em] sm:uppercase sm:shadow-[0_0_24px_rgb(185_28_28/0.35)]">
+          {/* Below sm (2026-12-26): a one-line chip in sentence case on the same solid crimson as from
+              sm, so "NRIs" does not read as "NRIS" and the chip stays one line. From sm: uppercase,
+              tracked, with the crimson glow. */}
+          <p className="hg-in inline-flex max-w-full items-center gap-2 rounded-lg border border-seal bg-seal/70 px-3 py-1 text-xs leading-snug font-medium text-white text-balance backdrop-blur-sm sm:px-4 sm:py-1.5 sm:text-[11px] sm:font-semibold sm:tracking-[0.12em] sm:uppercase sm:shadow-[0_0_24px_rgb(185_28_28/0.35)]">
             <Star />
             {hero.eyebrow}
           </p>
@@ -131,28 +125,17 @@ export function HomeHero({ hero }: { hero: Hero }) {
             <span>{hero.notarisationNote}</span>
           </p>
 
-          {/* Glass assurance dock. Phones (below sm, 2026-12-26): a list, one line per item (the "\n"
-              collapses to a space), 36 px icon tiles, plus a fourth row with the stamp face-value
-              range, which replaces the stage's face-value card there. From sm: the horizontal dock,
-              icon left and two-line label right (`whitespace-pre` keeps exactly the "\n" lines). */}
+          {/* Horizontal glass assurance dock: icon left, two-line label right (the "\n" in each label;
+              `whitespace-pre` keeps exactly those two lines). Items size to their text. */}
           <ul style={entryAt(280)} className="hg-dock hg-in duo-on-dark mt-9 flex flex-col gap-3 rounded-xl border border-white/15 bg-white/[0.05] px-4 py-3 backdrop-blur-md sm:flex-row sm:items-center sm:gap-0 sm:divide-x sm:divide-white/12 lg:mt-10">
             {hero.assurances.map((item) => (
-              <li key={item.label} className="flex items-center gap-3 sm:flex-auto sm:gap-2.5 sm:px-3 sm:first:pl-0 sm:last:pr-0 lg:max-xl:gap-2 lg:max-xl:px-2">
-                <span className={DOCK_ICON}>
+              <li key={item.label} className="flex items-center gap-2.5 sm:flex-auto sm:px-3 sm:first:pl-0 sm:last:pr-0 lg:max-xl:gap-2 lg:max-xl:px-2">
+                <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-white/12 bg-white/[0.06] lg:max-xl:size-7">
                   <HomeIcon name={item.icon} className="size-5" />
                 </span>
-                <span className={`${DOCK_LABEL} whitespace-normal sm:whitespace-pre`}>{item.label}</span>
+                <span className="text-[13px] leading-snug font-medium whitespace-pre text-white lg:max-xl:text-xs">{item.label}</span>
               </li>
             ))}
-            <li className="flex items-center gap-3 sm:hidden">
-              <span className={DOCK_ICON}>
-                <HomeIcon name="deed" className="size-5" />
-              </span>
-              {/* The range is set in Fraunces, as on the stage card: "₹" in Geist would fetch Geist latin-ext. */}
-              <span className={DOCK_LABEL}>
-                <span className="font-display font-semibold tabular-nums">{faceValues}</span> {hero.lifecycle.facts.stampPaper.label}
-              </span>
-            </li>
           </ul>
         </div>
 

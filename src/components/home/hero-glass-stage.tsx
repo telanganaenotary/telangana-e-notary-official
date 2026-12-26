@@ -98,15 +98,13 @@ export function HeroGlassStage({ hero }: { hero: Hero }) {
         {/* Stamp face value: the range comes from the stamp data. The value is set in Fraunces:
             "₹" (U+20B9) is outside both preloaded latin files, and in Geist it would fetch Geist
             latin-ext and re-lay the header and hero text after first paint (measured CLS 0.0001). */}
-        <p className="hg-pos-stamp hg-card hg-glass rounded-xl px-4 py-2.5 max-sm:hidden">
+        <p className="hg-pos-stamp hg-card hg-glass rounded-xl px-4 py-2.5">
           <span className="block font-display text-lg leading-tight font-semibold text-white tabular-nums xl:text-xl">{`${first.label}\u2013${last.label}`}</span>
           <span className="mt-0.5 block text-xs text-white/85">{stampPaper.label}</span>
         </p>
 
-        {/* NRI DESK: the whole card is the link. Below sm the face-value and NRI cards are hidden to
-            shorten the hero (2026-12-26): the face value moves into the assurance dock (hero.tsx), and
-            the NRI section further down the page covers the NRI desk. */}
-        <Link href={nriDesk.link.href} className="hg-pos-nri hg-card hg-glass group block rounded-xl px-4 py-2.5 max-sm:hidden">
+        {/* NRI DESK: the whole card is the link. */}
+        <Link href={nriDesk.link.href} className="hg-pos-nri hg-card hg-glass group block rounded-xl px-4 py-2.5">
           <span className={`${LABEL} block text-white`}>{nriDesk.label}</span>
           <span className="mt-0.5 flex items-center gap-1.5 text-xs font-medium text-white sm:text-sm">
             {nriDesk.countries.join(" \u00b7 ")}
