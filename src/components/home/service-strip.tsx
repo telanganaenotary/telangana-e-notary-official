@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { ArrowRightIcon } from "@/components/ui/icons";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
-import { SERVICE_PHOTOS } from "@/data/service-media";
+import { SERVICE_STRIP_THUMBS } from "@/data/service-media";
 import { DENOMINATIONS } from "@/data/stamp/denominations";
 import { serviceHref, SERVICE_KEYS, type ServiceKey } from "@/lib/domain/services/keys";
 import type { CoreServiceContent } from "@/lib/domain/services/content-schema";
@@ -43,8 +43,9 @@ import { ServiceStripMotion, ServiceStripToggle } from "./service-strip-motion";
 //
 // Everything here is a Server Component. The only client JS is service-strip-motion.tsx (the
 // one-shot entry observer and the Pause/Play toggle). Photos are the 9 service WebPs from
-// SERVICE_PHOTOS as plain lazy <img> (no next/image, tech.md 8); they are decorative, because the
-// capsule title names the service.
+// SERVICE_STRIP_THUMBS (128 px WebP crops, 1-3 KB each) as plain eager <img> (no next/image,
+// tech.md 8). The full photos are 50-142 KB and loaded lazily, so the medals sat empty on arrival.
+// The images are decorative, because the capsule title names the service.
 
 type Strip = HomeDictionary["serviceStrip"];
 
@@ -138,13 +139,13 @@ interface CapsuleProps {
 }
 
 function Capsule({ serviceKey, title, tag, clone }: CapsuleProps) {
-  const photo = SERVICE_PHOTOS[serviceKey];
+  const thumb = SERVICE_STRIP_THUMBS[serviceKey];
   return (
     <li>
       <Link href={serviceHref(serviceKey)} className={CAP} data-service={serviceKey} tabIndex={clone ? -1 : undefined}>
         <span className={MEDAL}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photo.src} width={64} height={64} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
+          <img src={thumb} width={64} height={64} alt="" decoding="async" className="size-full object-cover" />
         </span>
         <span className="flex min-w-0 flex-col">
           <span className="svs-title font-display leading-tight font-semibold tracking-[-0.01em] whitespace-nowrap">{title}</span>
