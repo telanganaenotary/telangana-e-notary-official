@@ -44,7 +44,7 @@ describe('404 pages link to /contact', () => {
 });
 
 describe('DeferredAnalytics', () => {
-  it('renders nothing while NEXT_PUBLIC_GA_MEASUREMENT_ID is unset', () => {
+  it('renders nothing while neither NEXT_PUBLIC_GTM_ID nor NEXT_PUBLIC_GA_MEASUREMENT_ID is set', () => {
     expect(renderToStaticMarkup(<DeferredAnalytics />)).toBe('');
   });
 });
