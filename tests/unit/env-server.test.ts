@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getServerEnv, parseServerEnv, resetServerEnvForTests, type RawEnv } from '@/lib/env/server';
-
-const NO_PHONE = { businessPhone: null } as const;
+import { BUSINESS_PHONE_E164 } from '@/data/site';
 
 const PUBLIC_VARS: RawEnv = {
   NEXT_PUBLIC_SITE_URL: 'https://telanganaenotary.com',
@@ -25,11 +24,9 @@ const SERVER_VARS: RawEnv = {
 const WHATSAPP_VARS: RawEnv = {
   WHATSAPP_ACCESS_TOKEN: 'wa',
   WHATSAPP_PHONE_NUMBER_ID: '123456789012',
-  WHATSAPP_ADMIN_RECIPIENT: '919000000001',
-  WHATSAPP_TEMPLATE_ADMIN: 'admin_new_enquiry_v1',
-  WHATSAPP_TEMPLATE_CUSTOMER: 'customer_enquiry_ack_v1',
+  WHATSAPP_ADMIN_PHONE: '919000000001',
   WHATSAPP_TEMPLATE_LANG: 'en',
-  WHATSAPP_GRAPH_VERSION: 'v23.0',
+  WHATSAPP_API_VERSION: 'v25.0',
   WHATSAPP_APP_SECRET: 'app',
   WHATSAPP_VERIFY_TOKEN: 'verify',
 };
@@ -42,7 +39,7 @@ function without(env: RawEnv, ...keys: string[]): RawEnv {
 
 describe('parseServerEnv (development)', () => {
   it('accepts an empty environment and reports every fallback', () => {
-    const env = parseServerEnv({}, NO_PHONE);
+    const env = parseServerEnv({});
     expect(env.isProduction).toBe(false);
     expect(env.fallbacks).toEqual({ turnstile: true, rateLimitStore: true, email: true, whatsapp: true, sanityWebhook: true });
     expect(env.TURNSTILE_SECRET_KEY).toBe('1x0000000000000000000000000000000AA');
@@ -52,7 +49,7 @@ describe('parseServerEnv (development)', () => {
   });
 
   it('applies defaults for the optional switches', () => {
-    const env = parseServerEnv({}, NO_PHONE);
+    const env = parseServerEnv({});
     expect(env.WHATSAPP_CUSTOMER_ENABLED).toBe(false);
     expect(env.WHATSAPP_CUSTOMER_COUNTRIES).toEqual(['IN']);
     expect(env.WHATSAPP_DAILY_CAP_CUSTOMER).toBe(100);
@@ -60,24 +57,23 @@ describe('parseServerEnv (development)', () => {
   });
 
   it('treats empty strings as unset', () => {
-    const env = parseServerEnv({ RESEND_API_KEY: '', SANITY_WEBHOOK_SECRET: '  ' }, NO_PHONE);
+    const env = parseServerEnv({ RESEND_API_KEY: '', SANITY_WEBHOOK_SECRET: '  ' });
     expect(env.fallbacks.email).toBe(true);
     expect(env.fallbacks.sanityWebhook).toBe(true);
   });
 
   it('clears fallback flags when everything is configured', () => {
-    const env = parseServerEnv({ ...SERVER_VARS, ...WHATSAPP_VARS }, NO_PHONE);
+    const env = parseServerEnv({ ...SERVER_VARS, ...WHATSAPP_VARS });
     expect(env.fallbacks).toEqual({ turnstile: false, rateLimitStore: false, email: false, whatsapp: false, sanityWebhook: false });
   });
 
   it('still rejects present-but-invalid values', () => {
-    expect(() => parseServerEnv({ ADMIN_ALERT_EMAIL: 'not-an-email' }, NO_PHONE)).toThrow(/ADMIN_ALERT_EMAIL/);
-    expect(() => parseServerEnv({ ADMIN_ALERT_EMAIL: 'a@x.com,b@x.com,c@x.com,d@x.com' }, NO_PHONE)).toThrow(/ADMIN_ALERT_EMAIL/);
-    expect(() => parseServerEnv({ WHATSAPP_GRAPH_VERSION: '23' }, NO_PHONE)).toThrow(/WHATSAPP_GRAPH_VERSION/);
+    expect(() => parseServerEnv({ ADMIN_ALERT_EMAIL: 'not-an-email' })).toThrow(/ADMIN_ALERT_EMAIL/);
+    expect(() => parseServerEnv({ ADMIN_ALERT_EMAIL: 'a@x.com,b@x.com,c@x.com,d@x.com' })).toThrow(/ADMIN_ALERT_EMAIL/);
   });
 
   it('parses comma-separated lists', () => {
-    const env = parseServerEnv({ ADMIN_ALERT_EMAIL: 'a@x.com, b@x.com', WHATSAPP_CUSTOMER_COUNTRIES: 'in, ae' }, NO_PHONE);
+    const env = parseServerEnv({ ADMIN_ALERT_EMAIL: 'a@x.com, b@x.com', WHATSAPP_CUSTOMER_COUNTRIES: 'in, ae' });
     expect(env.ADMIN_ALERT_EMAIL).toEqual(['a@x.com', 'b@x.com']);
     expect(env.WHATSAPP_CUSTOMER_COUNTRIES).toEqual(['IN', 'AE']);
   });
@@ -85,7 +81,7 @@ describe('parseServerEnv (development)', () => {
 
 describe('parseServerEnv (production)', () => {
   it('accepts a complete environment', () => {
-    const env = parseServerEnv(PROD, NO_PHONE);
+    const env = parseServerEnv(PROD);
     expect(env.isProduction).toBe(true);
     expect(env.fallbacks.whatsapp).toBe(false);
   });
@@ -100,59 +96,142 @@ describe('parseServerEnv (production)', () => {
     'EMAIL_FROM',
     'ADMIN_ALERT_EMAIL',
     'LOG_HASH_SECRET',
-    'WHATSAPP_ACCESS_TOKEN',
-    'WHATSAPP_VERIFY_TOKEN',
   ])('requires %s', (key) => {
-    expect(() => parseServerEnv(without(PROD, key), NO_PHONE)).toThrow(new RegExp(key));
+    expect(() => parseServerEnv(without(PROD, key))).toThrow(new RegExp(key));
   });
 
   it('does not require ADMIN_ARCHIVE_EMAIL or the WhatsApp switches', () => {
-    expect(() => parseServerEnv(PROD, NO_PHONE)).not.toThrow();
+    expect(() => parseServerEnv(PROD)).not.toThrow();
   });
 
-  it('allows omitting every WhatsApp variable when 2+ alert addresses are listed', () => {
-    const raw = { ...without(PROD, ...Object.keys(WHATSAPP_VARS)), ADMIN_ALERT_EMAIL: 'a@x.com,b@x.com' };
-    const env = parseServerEnv(raw, NO_PHONE);
+  it('reports no WhatsApp issues when everything is set', () => {
+    expect(parseServerEnv(PROD).whatsappIssues).toEqual([]);
+  });
+
+  it('never fails the build for missing WhatsApp variables: it lists them and switches WhatsApp off', () => {
+    const env = parseServerEnv(without(PROD, ...Object.keys(WHATSAPP_VARS)));
     expect(env.fallbacks.whatsapp).toBe(true);
+    expect(env.fallbacks.email).toBe(false); // Resend is unaffected
+    expect(env.whatsappIssues).toEqual([
+      'WHATSAPP_ACCESS_TOKEN:missing',
+      'WHATSAPP_PHONE_NUMBER_ID:missing',
+      'WHATSAPP_ADMIN_PHONE:missing',
+      'WHATSAPP_APP_SECRET:missing',
+      'WHATSAPP_VERIFY_TOKEN:missing',
+    ]);
+    expect(env.WHATSAPP_API_VERSION).toBe('v25.0');
+    expect(env.WHATSAPP_TEMPLATE_LANG).toBe('en');
   });
 
-  it('still requires WhatsApp variables with a single alert address', () => {
-    const raw = without(PROD, ...Object.keys(WHATSAPP_VARS));
-    expect(() => parseServerEnv(raw, NO_PHONE)).toThrow(/WHATSAPP_/);
+  it('keeps sending (visitor confirmations) without an admin phone', () => {
+    const env = parseServerEnv(without(PROD, 'WHATSAPP_ADMIN_PHONE'));
+    expect(env.fallbacks.whatsapp).toBe(false);
+    expect(env.WHATSAPP_ADMIN_PHONE).toBeUndefined();
+    expect(env.whatsappIssues).toEqual(['WHATSAPP_ADMIN_PHONE:missing']);
+  });
+
+  it('degrades malformed WhatsApp values instead of throwing, and never echoes them', () => {
+    const env = parseServerEnv(
+      {
+        ...PROD,
+        WHATSAPP_ADMIN_PHONE: '040 2345 6789',
+        WHATSAPP_PHONE_NUMBER_ID: 'abc',
+        WHATSAPP_API_VERSION: '25',
+        WHATSAPP_TEMPLATE_LANG: 'english',
+        WHATSAPP_DAILY_CAP_ADMIN: '-4',
+        WHATSAPP_CUSTOMER_COUNTRIES: 'india',
+      },
+    );
+    expect(env.WHATSAPP_ADMIN_PHONE).toBeUndefined();
+    expect(env.WHATSAPP_PHONE_NUMBER_ID).toBeUndefined();
+    expect(env.fallbacks.whatsapp).toBe(true);
+    expect(env.WHATSAPP_API_VERSION).toBe('v25.0');
+    expect(env.WHATSAPP_TEMPLATE_LANG).toBe('en');
+    expect(env.WHATSAPP_DAILY_CAP_ADMIN).toBe(300);
+    expect(env.WHATSAPP_CUSTOMER_COUNTRIES).toEqual(['IN']);
+    expect(env.whatsappIssues).toEqual([
+      'WHATSAPP_PHONE_NUMBER_ID:invalid',
+      'WHATSAPP_ADMIN_PHONE:invalid',
+      'WHATSAPP_API_VERSION:invalid',
+      'WHATSAPP_TEMPLATE_LANG:invalid',
+    ]);
+    expect(env.whatsappIssues.join()).not.toMatch(/2345|english/);
+  });
+
+  it('flags a template language other than en (Meta 132001), but honours it', () => {
+    const env = parseServerEnv({ ...PROD, WHATSAPP_TEMPLATE_LANG: 'en_US' });
+    expect(env.WHATSAPP_TEMPLATE_LANG).toBe('en_US');
+    expect(env.whatsappIssues).toEqual(['WHATSAPP_TEMPLATE_LANG:not_en']);
+  });
+
+  it('normalises the admin phone to 91XXXXXXXXXX', () => {
+    expect(parseServerEnv({ ...PROD, WHATSAPP_ADMIN_PHONE: '+91 90000 00001' }).WHATSAPP_ADMIN_PHONE).toBe('919000000001');
+    expect(parseServerEnv({ ...PROD, WHATSAPP_ADMIN_PHONE: '09000000001' }).WHATSAPP_ADMIN_PHONE).toBe('919000000001');
+  });
+
+  it('reads the legacy names when the new ones are unset, and prefers the new ones', () => {
+    const legacy = { ...without(PROD, 'WHATSAPP_ADMIN_PHONE', 'WHATSAPP_API_VERSION'), WHATSAPP_ADMIN_RECIPIENT: '919000000002', WHATSAPP_GRAPH_VERSION: 'v23.0' };
+    const env = parseServerEnv(legacy);
+    expect(env.WHATSAPP_ADMIN_PHONE).toBe('919000000002');
+    expect(env.WHATSAPP_API_VERSION).toBe('v23.0');
+    expect(env.whatsappIssues).toEqual([]);
+    const both = parseServerEnv({ ...PROD, WHATSAPP_ADMIN_RECIPIENT: '919000000002', WHATSAPP_GRAPH_VERSION: 'v23.0' });
+    expect(both.WHATSAPP_ADMIN_PHONE).toBe('919000000001');
+    expect(both.WHATSAPP_API_VERSION).toBe('v25.0');
+  });
+
+  it.each([
+    ['true', true],
+    ['false', false],
+    ['TRUE', false],
+    ['1', false],
+    ['yes', false],
+  ])('WHATSAPP_CUSTOMER_ENABLED=%s gives %s without throwing', (value, expected) => {
+    expect(parseServerEnv({ ...PROD, WHATSAPP_CUSTOMER_ENABLED: value }).WHATSAPP_CUSTOMER_ENABLED).toBe(expected);
   });
 
   it('does not leak values in error messages', () => {
     try {
-      parseServerEnv({ ...PROD, WHATSAPP_ADMIN_RECIPIENT: 'secret-not-a-number' }, NO_PHONE);
+      parseServerEnv({ ...PROD, ADMIN_ALERT_EMAIL: 'secret-not-an-email' });
       expect.unreachable();
     } catch (error) {
-      expect(String(error)).toContain('WHATSAPP_ADMIN_RECIPIENT');
-      expect(String(error)).not.toContain('secret-not-a-number');
+      expect(String(error)).toContain('ADMIN_ALERT_EMAIL');
+      expect(String(error)).not.toContain('secret-not-an-email');
     }
   });
 
-  describe('BUSINESS_PHONE_E164 vs WHATSAPP_ADMIN_RECIPIENT', () => {
-    it('is skipped when the business number is absent', () => {
-      expect(() => parseServerEnv(PROD, { businessPhone: null })).not.toThrow();
+  describe('WHATSAPP_ADMIN_PHONE vs WHATSAPP_SENDER_PHONE (self-loop guard)', () => {
+    const SENDER = '919000000009';
+
+    it('passes when the admin recipient differs from the Cloud API sender', () => {
+      const env = parseServerEnv({ ...PROD, WHATSAPP_SENDER_PHONE: SENDER });
+      expect(env.WHATSAPP_ADMIN_PHONE).toBe('919000000001');
+      expect(env.whatsappIssues).toEqual([]);
     });
 
-    it('passes when the numbers differ', () => {
-      expect(() => parseServerEnv(PROD, { businessPhone: '+919000000002' })).not.toThrow();
+    it('switches only the admin alert off when the recipient is the sender, whatever the formatting', () => {
+      for (const sender of ['919000000001', '+91 90000 00001', '09000000001']) {
+        const env = parseServerEnv({ ...PROD, WHATSAPP_SENDER_PHONE: sender });
+        expect(env.WHATSAPP_ADMIN_PHONE).toBeUndefined();
+        expect(env.fallbacks.whatsapp).toBe(false); // visitor confirmations can still be sent
+        expect(env.whatsappIssues).toEqual(['WHATSAPP_ADMIN_PHONE:equals_sender']);
+      }
     });
 
-    it('fails when the national digits match, whatever the formatting', () => {
-      expect(() => parseServerEnv(PROD, { businessPhone: '+91 90000 00001' })).toThrow(/WHATSAPP_ADMIN_RECIPIENT/);
-      expect(() => parseServerEnv(PROD, { businessPhone: '+919000000001' })).toThrow(/BUSINESS_PHONE_E164/);
+    it('accepts the public business line as the admin recipient (owner decision)', () => {
+      const env = parseServerEnv({ ...PROD, WHATSAPP_ADMIN_PHONE: BUSINESS_PHONE_E164, WHATSAPP_SENDER_PHONE: SENDER });
+      expect(env.WHATSAPP_ADMIN_PHONE).toBe(BUSINESS_PHONE_E164.replace(/\D/g, ''));
+      expect(env.whatsappIssues).toEqual([]);
     });
 
-    it('is not enforced outside production', () => {
-      const raw = { ...SERVER_VARS, ...WHATSAPP_VARS };
-      expect(() => parseServerEnv(raw, { businessPhone: '+919000000001' })).not.toThrow();
+    it('also guards the legacy WHATSAPP_ADMIN_RECIPIENT', () => {
+      const legacy = { ...without(PROD, 'WHATSAPP_ADMIN_PHONE'), WHATSAPP_ADMIN_RECIPIENT: '919000000001', WHATSAPP_SENDER_PHONE: '919000000001' };
+      expect(parseServerEnv(legacy).whatsappIssues).toEqual(['WHATSAPP_ADMIN_RECIPIENT:equals_sender']);
     });
 
-    it('is skipped in production when WhatsApp is omitted', () => {
-      const raw = { ...without(PROD, ...Object.keys(WHATSAPP_VARS)), ADMIN_ALERT_EMAIL: 'a@x.com,b@x.com' };
-      expect(() => parseServerEnv(raw, { businessPhone: '+919000000001' })).not.toThrow();
+    it('is skipped while WHATSAPP_SENDER_PHONE is unset, and flags a malformed one', () => {
+      expect(parseServerEnv(PROD).whatsappIssues).toEqual([]);
+      expect(parseServerEnv({ ...PROD, WHATSAPP_SENDER_PHONE: '040 2345 6789' }).whatsappIssues).toEqual(['WHATSAPP_SENDER_PHONE:invalid']);
     });
   });
 });
@@ -176,6 +255,28 @@ describe('getServerEnv', () => {
     expect(getServerEnv().RESEND_API_KEY).toBe('first');
     resetServerEnvForTests();
     expect(getServerEnv().RESEND_API_KEY).toBe('second');
+  });
+
+  it('logs one env.whatsapp_degraded warning for a malformed WhatsApp value, with names only', () => {
+    vi.stubEnv('WHATSAPP_API_VERSION', 'not-a-version');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    getServerEnv();
+    getServerEnv();
+    const lines = warn.mock.calls.map((c) => String(c[0]));
+    expect(lines.filter((l) => l.includes('env.whatsapp_degraded'))).toHaveLength(1);
+    expect(lines.join()).toContain('WHATSAPP_API_VERSION:invalid');
+    expect(lines.join()).not.toContain('not-a-version');
+  });
+
+  it('logs the self-loop at error level, with names only', () => {
+    vi.stubEnv('WHATSAPP_ADMIN_PHONE', '919000000001');
+    vi.stubEnv('WHATSAPP_SENDER_PHONE', '+91 90000 00001');
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect(getServerEnv().WHATSAPP_ADMIN_PHONE).toBeUndefined();
+    const lines = error.mock.calls.map((c) => String(c[0]));
+    expect(lines.filter((l) => l.includes('env.whatsapp_degraded'))).toHaveLength(1);
+    expect(lines.join()).toContain('WHATSAPP_ADMIN_PHONE:equals_sender');
+    expect(lines.join()).not.toMatch(/9000000001|90000 00001/);
   });
 
   it('logs one warning for development fallbacks, with no values', () => {

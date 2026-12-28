@@ -5,12 +5,27 @@
 export const TURNSTILE_MS = 4000;
 /** Each Upstash call. An error fails open (`degraded`). */
 export const UPSTASH_MS = 1500;
-/** Each Stage 1 provider: admin email, admin WhatsApp, repository create. */
+/** Each Stage 1 provider: admin email, admin WhatsApp (both attempts), repository create. */
 export const STAGE1_PROVIDER_MS = 7000;
-/** Each Stage 2 provider (inside `after()`): customer email, customer WhatsApp. */
+/** Each Stage 2 email provider (inside `after()`): customer email. */
 export const STAGE2_PROVIDER_MS = 7000;
-/** Wait before the single WhatsApp retry (error 131056 pair rate limit). */
-export const WA_RETRY_WAIT_MS = 7000;
+
+/** One Graph API attempt for the visitor confirmation (Stage 2, after the response). */
+export const WA_ATTEMPT_TIMEOUT_MS = 8000;
+/**
+ * One Graph API attempt for the admin alert. Shorter than the visitor attempt because Stage 1 holds
+ * the HTTP response: two attempts plus the backoff must fit in STAGE1_PROVIDER_MS.
+ */
+export const WA_ADMIN_ATTEMPT_TIMEOUT_MS = 3200;
+/** Wait before the single WhatsApp retry (network error, timeout, HTTP 429 or 5xx only). */
+export const WA_RETRY_BACKOFF_MS = 400;
+/** Worst case of one admin alert: attempt, backoff, attempt. */
+export const WA_ADMIN_WORST_CASE_MS = WA_ADMIN_ATTEMPT_TIMEOUT_MS + WA_RETRY_BACKOFF_MS + WA_ADMIN_ATTEMPT_TIMEOUT_MS;
+/** Worst case of one visitor confirmation: attempt, backoff, attempt. */
+export const WA_VISITOR_WORST_CASE_MS = WA_ATTEMPT_TIMEOUT_MS + WA_RETRY_BACKOFF_MS + WA_ATTEMPT_TIMEOUT_MS;
+/** Hard deadline the dispatch puts around the visitor confirmation (both attempts). */
+export const STAGE2_WHATSAPP_MS = 17000;
+
 /** Browser fetch timeout for the enquiry POST. */
 export const CLIENT_TIMEOUT_MS = 20000;
 /** `export const maxDuration` of /api/enquiry. Hobby allows up to 300 s. `after()` shares it. */
@@ -23,11 +38,8 @@ export const ENQUIRY_MAX_DURATION_S = 60;
  */
 export const WORST_CASE_RESPONSE_MS = UPSTASH_MS + TURNSTILE_MS + UPSTASH_MS + UPSTASH_MS + STAGE1_PROVIDER_MS + UPSTASH_MS;
 
-/**
- * Worst case of Stage 2 after the response: customer email and WhatsApp run together (one
- * provider timeout), then the WhatsApp retry waits and calls once more.
- */
-export const WORST_CASE_STAGE2_MS = STAGE2_PROVIDER_MS + WA_RETRY_WAIT_MS + STAGE2_PROVIDER_MS;
+/** Worst case of Stage 2 after the response: customer email and visitor WhatsApp run together. */
+export const WORST_CASE_STAGE2_MS = Math.max(STAGE2_PROVIDER_MS, STAGE2_WHATSAPP_MS);
 
 /** Whole function lifetime, response plus Stage 2. Must stay below ENQUIRY_MAX_DURATION_S. */
 export const WORST_CASE_TOTAL_MS = WORST_CASE_RESPONSE_MS + WORST_CASE_STAGE2_MS;

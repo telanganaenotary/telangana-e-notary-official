@@ -197,9 +197,9 @@ Channel encoders:
 | Channel | Encoder | Rules |
 |---|---|---|
 | HTML email | React Email JSX (auto-escaped) | Never `dangerouslySetInnerHTML`. URLs typed by users render as plain text (no auto-linking). The subject has CR/LF stripped and is at most 120 chars |
-| WhatsApp template param | `toWaParam(s, max)` | Replace `\r\n`, `\n`, `\t` with ` · `; collapse `\s{2,}` to one space (**error 132018**: newline, tab or more than 4 consecutive spaces); strip `{{` and `}}`; truncate to `max` (default 120, name 60) with `…`; empty becomes `—` (empty parameters are rejected) |
+| WhatsApp template param | `sanitizeTemplateParam(s, { max, fallback })` (`src/lib/domain/whatsapp/templates.ts`) | Replace every control character (`\r`, `\n`, `\t` included) with a space; strip bidi/zero-width characters and `{{` / `}}`; collapse every whitespace run to one space (**error 132018**: newline, tab or more than 4 consecutive spaces); trim; truncate to `max` (name and service 80, details 200) with `…`; empty becomes the fallback (`Not provided`; `General Notary Enquiry` for the service; `No additional details provided` for details), because empty parameters are rejected |
 | Plain-text summary (503 / mailto) | `toSummary()` | `Label: value` lines, at most 3,000 chars. The mailto body is URL-encoded and capped at 1,800 chars, with a note to paste the rest if truncated |
-| GA4 event params | `track()` allowlist | Only `service`, `state`, `department`, `kind`, `metric`, `value`, `rating`, each validated against an enum or number. Anything else is dropped (§10.2) |
+| GA4 event params | `track()` allowlist | Only `service`, `state`, `department`, `kind`, `metric`, `value`, `rating`, `area`, `network` (each validated against an enum or number), `link_path` (internal route pattern, no query or hash) and `button_label` (letters-and-hyphens slug, no digits). Anything else is dropped (§10.2) |
 
 ---
 
@@ -240,37 +240,33 @@ Channel encoders:
 1. Meta Business verification for "Shree Krishna Non Judicial Stamp".
 2. WhatsApp Business Account with a **dedicated business sender number**. It must not be the owner's personal number, and it cannot also run the regular WhatsApp app unless Coexistence onboarding is used.
 3. Display name "Telangana eNotary" (Meta reviews it against the website).
-4. A System User with the `whatsapp_business_messaging` permission and a non-expiring token (`WHATSAPP_ACCESS_TOKEN`). Pin `WHATSAPP_GRAPH_VERSION` to the newest stable version on Day 1.
+4. A System User with the `whatsapp_business_messaging` permission and a non-expiring token (`WHATSAPP_ACCESS_TOKEN`). Pin `WHATSAPP_API_VERSION` (default `v25.0`) to a stable version.
 5. The owner messages the business number once and opts in to alerts (consent record kept).
+6. Admin alert recipient `WHATSAPP_ADMIN_PHONE`: it may be the public business line (`BUSINESS_PHONE_E164`, owner decision), and `check-forbidden.mjs` no longer compares the two. It must not be the Cloud API sender (`WHATSAPP_SENDER_PHONE`), because a number cannot message itself. `check-forbidden.mjs` fails on that match, and `src/lib/env/server.ts` switches the admin alert off and logs `env.whatsapp_degraded` (`…:equals_sender`) at error level. Numbers are never printed.
 
 ### 8.2 Templates (category **Utility**, language `en`, positional parameters)
 
-`admin_new_enquiry_v1`
-```text
-New website enquiry {{1}} for {{2}}.
-Name: {{3}}
-Phone: {{4}}
-Location: {{5}}
-Preferred contact: {{6}}
-Full details have been sent to your email.
-```
-Footer: `Telangana eNotary internal alert`. Samples: `TEN-261217-7KQ2M` · `Affidavit` · `Ravi Kumar` · `+91 98xxx xxxxx` · `Kagaznagar, Telangana` · `Call`.
+The approved names are code constants in `src/lib/domain/whatsapp/templates.ts` (`WA_TEMPLATES`), because each name is tied to its parameter count. `WHATSAPP_TEMPLATE_LANG` must stay `en`: `en_US` fails with 132001.
 
-`customer_enquiry_ack_v1`
-```text
-Hello {{1}}, we have received your request {{2}} for {{3}}.
-Our team will contact you during office hours (Mon to Sat, 10:00 AM to 9:00 PM IST).
-Please keep this reference number for any follow-up.
-Telangana eNotary is an independent private service and not a government website.
-```
-Footer: `Reply STOP to stop WhatsApp updates`.
+`admin_new_enquiry_alert` (to `WHATSAPP_ADMIN_PHONE`, Stage 1), body parameters in this order:
+1. Customer name (max 80)
+2. Customer phone, human-readable: `+91 9876543210` for an Indian mobile, international format otherwise (max 40)
+3. Service label, fallback `General Notary Enquiry` (max 80)
+4. Details: location, preferred contact and the service details as `Label: value | Label: value`, fallback `No additional details provided` (max 200). The admin email carries the full record.
+
+`visitor_enquiry_confirmation` (to the visitor, Stage 2), body parameters in this order:
+1. Customer name (max 80)
+2. Service label, same value as the admin alert
+3. Enquiry reference `TEN-YYMMDD-XXXXX`, the same one returned by `POST /api/enquiry` and used in both emails
+
+It has a static **Call Support** phone button configured in WhatsApp Manager. The API never sends a `button` component for it (Meta wants button components only for dynamic URL, quick-reply and copy-code buttons).
 
 Wording rules: no offers, discounts, promotions or links in utility templates. Promotional content gets a template reclassified as Marketing (₹0.8631 + GST). Template line breaks are fixed text, which is allowed. **Parameters** may not contain line breaks.
 
 ### 8.3 Payload
 
 ```json
-POST https://graph.facebook.com/{WHATSAPP_GRAPH_VERSION}/{WHATSAPP_PHONE_NUMBER_ID}/messages
+POST https://graph.facebook.com/{WHATSAPP_API_VERSION}/{WHATSAPP_PHONE_NUMBER_ID}/messages
 Authorization: Bearer {WHATSAPP_ACCESS_TOKEN}
 Content-Type: application/json
 {
@@ -279,22 +275,22 @@ Content-Type: application/json
   "to": "919876543210",
   "type": "template",
   "template": {
-    "name": "customer_enquiry_ack_v1",
+    "name": "visitor_enquiry_confirmation",
     "language": { "code": "en" },
     "components": [{ "type": "body", "parameters": [
-      { "type": "text", "text": "Ravi" },
-      { "type": "text", "text": "TEN-261217-7KQ2M" },
-      { "type": "text", "text": "Affidavit" } ] }]
+      { "type": "text", "text": "Ravi Kumar" },
+      { "type": "text", "text": "Affidavit" },
+      { "type": "text", "text": "TEN-261217-7KQ2M" } ] }]
   }
 }
 ```
 
-Sent with native `fetch(url, { method: 'POST', headers, body, signal: AbortSignal.timeout(7000) })`. `to` is E.164 **without** `+`. A response containing `messages[0].id` counts as **accepted**.
+Sent by `sendWhatsAppTemplate()` (`src/lib/adapters/meta-whatsapp/client.ts`) with native `fetch` and an `AbortController` deadline per attempt (admin 3,200 ms, visitor 8,000 ms). `to` is `91XXXXXXXXXX` from `normalizeIndianWhatsAppPhone()`; a number that is not an Indian mobile is skipped without a call. A response containing `messages[0].id` counts as **accepted**. One retry after a 400 ms backoff, **only** on a network error, a timeout, HTTP 429 or HTTP 5xx; any other 4xx is final. A retry after a timeout can deliver twice if the first request reached Meta. The helper never throws and returns `{ ok: true, messageId } | { ok: false, skipped?, reason, errorCode?, httpStatus?, fbTraceId? }`.
 
 ### 8.4 Cost protection (about ₹0.14 per message in India including GST)
 
 A customer WhatsApp is sent only when **all** of these hold:
-`WHATSAPP_CUSTOMER_ENABLED` ∧ HTTP status was 200 ∧ `consent.whatsappUpdates` ∧ Turnstile `verified` ∧ not a duplicate ∧ phone type MOBILE or FIXED_LINE_OR_MOBILE ∧ country ∈ `WHATSAPP_CUSTOMER_COUNTRIES` (default `IN`, because international rates are higher) ∧ `SET NX wa:cust:ph:{hmac} EX 86400` succeeds ∧ `INCR wa:cust:day:{IST date}` ≤ `WHATSAPP_DAILY_CAP_CUSTOMER` ∧ not opted out (`wa:optout:{hmac}`).
+`WHATSAPP_CUSTOMER_ENABLED` is exactly `true` ∧ the number is an Indian mobile (`normalizeIndianWhatsAppPhone`) ∧ HTTP status was 200 ∧ `consent.whatsappUpdates` ∧ Turnstile `verified` ∧ not a duplicate ∧ phone type MOBILE or FIXED_LINE_OR_MOBILE ∧ country ∈ `WHATSAPP_CUSTOMER_COUNTRIES` (default `IN`, because international rates are higher) ∧ `SET NX wa:cust:ph:{hmac} EX 86400` succeeds ∧ `INCR wa:cust:day:{IST date}` ≤ `WHATSAPP_DAILY_CAP_CUSTOMER` ∧ not opted out (`wa:optout:{hmac}`).
 
 Admin alerts: `INCR wa:admin:day:{IST date}` ≤ `WHATSAPP_DAILY_CAP_ADMIN`. Past the cap, admin email only, plus one "daily alert cap reached" WhatsApp. Skips are noted in the admin email's delivery line and the `enquiry.outcome` log.
 
@@ -310,20 +306,22 @@ Cloud API numbers deliver customer replies **only** to a webhook. Without one, "
 
 ### 8.6 Error mapping (`src/lib/adapters/meta-whatsapp/errors.ts`)
 
-| Code | Meaning | Handling |
-|---|---|---|
-| 132018 | Problem with template parameters (newline, tab or more than 4 consecutive spaces) | Bug in the encoder: `failed`, not retryable, log `wa.param_format` |
-| 132000 | Parameter count mismatch | `failed`, not retryable. Template and code versions out of sync |
-| 132001 | Template missing or not approved in this language | `failed`, not retryable. Check the env template name |
-| 132012 | Parameter format mismatch | `failed`, not retryable |
-| 132015 / 132016 | Template paused / disabled (quality) | `failed`, not retryable. Admin email warning, auto-disable customer sends for 24 h |
-| 131026 | Message undeliverable (not a WhatsApp user, old app) | `failed`, not retryable. Customer: no action |
-| 131056 | Pair rate limit (too many to the same number) | `failed`, **retryable**. Retry once after 7 s in `after()`. The admin email already covers Stage 1 |
-| 130429 / 131048 | Throughput or spam rate limit | `failed`, retryable once in `after()` |
-| 131047 | 24-hour window expired (free-form) | Not expected (templates only). Log |
-| 190 / 10 / 200 | Token expired or permission | `failed`, not retryable. Admin email "WhatsApp token invalid" (once per day) |
-| 131000 / 1 / 2 | Generic or temporary | `failed`, retryable once in `after()` |
+Retrying depends on the transport, not on the Meta code: network error, timeout, HTTP 429 or 5xx get one retry after 400 ms; every other 4xx is final. The code only picks the log `tag`.
 
+| Code | Meaning | Handling (`tag`) |
+|---|---|---|
+| 132018 | Problem with template parameters (newline, tab or more than 4 consecutive spaces) | Bug in the encoder: log `wa.param_format` (`log_param_format`) |
+| 132000 | Parameter count mismatch | Template and code out of sync (`check_template`) |
+| 132001 | Template missing or not approved in this language | Check `WHATSAPP_TEMPLATE_LANG` is `en` (`check_template`) |
+| 132012 | Parameter format mismatch | `check_template` |
+| 132015 / 132016 | Template paused / disabled (quality) | Review it in WhatsApp Manager (`template_quality`) |
+| 131026 | Message undeliverable (not a WhatsApp user, old app) | No action (`none`) |
+| 131056 / 130429 / 131048 | Pair, throughput or spam rate limit | Retried once only when it came with HTTP 429 (`transient`) |
+| 131047 | 24-hour window expired (free-form) | Not expected (templates only) (`log_only`) |
+| 190 / 10 / 200 | Token expired or permission | Replace `WHATSAPP_ACCESS_TOKEN` (`alert_token_invalid`) |
+| 131000 / 1 / 2 | Generic or temporary | Retried once only when it came with HTTP 5xx (`transient`) |
+
+Logs: `wa.sent` (template, attempt, `msgHash` = HMAC of the wamid with `LOG_HASH_SECRET`; the raw wamid embeds the recipient number), `wa.failed` / `wa.param_format` (template, `reason`, HTTP status in `code`, `tag`, `traceId` = Meta `fbtrace_id`), `wa.retry`, `wa.skipped`. Never the token, a phone number, an email, a parameter or Meta's error text.
 ### 8.7 Phone formatting (`src/lib/phone.ts`)
 
 - Input is `{ country, national }`. Parse with `parsePhoneNumberFromString(national, country)`. Accept `098765 43210`, `+91 98765-43210`, `9876543210` for IN; `050 123 4567` for AE becomes `+971501234567`.
@@ -339,10 +337,10 @@ Cloud API numbers deliver customer replies **only** to a webhook. Without one, "
 |---|---|---|
 | Turnstile siteverify (native `fetch`) | 4,000 ms | Network error → `unverified_outage` |
 | Each Upstash call | 1,500 ms | Error → fail open (`degraded`) |
-| **Stage 1** `Promise.allSettled([repo.create, email.admin, wa.admin])` | **7,000 ms per provider** | `repo.create` is the NoOp in Phase 1 (instant) |
-| HTTP response | ≈ 13 s worst case, p95 < 3 s | Client timeout 20 s |
-| **Stage 2** in `after()`: customer email ∥ customer WhatsApp | 7,000 ms per provider | Only after a 200 |
-| Optional single WhatsApp retry (131056 / retryable codes) | 7 s wait + 7,000 ms | Stage 2 finishes by ≈ 35 s worst case |
+| **Stage 1** `Promise.allSettled([repo.create, email.admin, wa.admin])` | **7,000 ms per provider** | `repo.create` is the NoOp in Phase 1 (instant). The admin WhatsApp fits two 3,200 ms attempts and the 400 ms backoff in its 7,000 ms. A WhatsApp failure never blocks the email or the 200 |
+| HTTP response | ≈ 17 s worst case, p95 < 3 s | Client timeout 20 s |
+| **Stage 2** in `after()`: `Promise.allSettled([customer email, visitor WhatsApp])` | Email 7,000 ms; WhatsApp two 8,000 ms attempts and a 400 ms backoff, hard deadline 17,000 ms | Only after a 200, so a visitor is never told "received" for an enquiry the admin did not get |
+| Single WhatsApp retry (network, timeout, 429, 5xx) | 400 ms backoff, inside each budget above | Stage 2 finishes by ≈ 34 s worst case |
 | `export const maxDuration = 60` on `/api/enquiry` | — | Hobby max is 300 s. `after()` shares this limit |
 
 - Adapters never throw. Every rejection is converted to a `DeliveryOutcome` or `RepoError`.
@@ -355,7 +353,7 @@ Cloud API numbers deliver customer replies **only** to a webhook. Without one, "
 
 ### 10.1 Server logs
 
-`logger.event(name, fields)` accepts only these keys: `ref, service, state, channel, outcome, code, reason, ms, degraded, attempt, tag, kind`. All other keys are dropped. Values are length-capped and checked against the phone regex, with matches replaced by `[redacted]`. Hobby keeps runtime logs for 1 hour.
+`logger.event(name, fields)` accepts only these keys: `ref, service, state, channel, outcome, code, reason, ms, degraded, attempt, tag, kind, traceId, msgHash`. All other keys are dropped. Values are length-capped and checked against the phone regex, with matches replaced by `[redacted]`. Hobby keeps runtime logs for 1 hour.
 
 | Event | When |
 |---|---|
@@ -372,10 +370,10 @@ Cloud API numbers deliver customer replies **only** to a webhook. Without one, "
 
 | Item | Spec |
 |---|---|
-| Loader | `src/components/analytics/analytics.tsx` in the `(site)` root layout only (never in `(studio)` or `global-not-found`). Renders nothing unless `NEXT_PUBLIC_GA_MEASUREMENT_ID` is set (Production scope only) |
+| Loader | `src/components/analytics/analytics.tsx` in the `(site)` root layout only (never in `(studio)` or `global-not-found`). Renders nothing unless `NEXT_PUBLIC_GTM_ID` or `NEXT_PUBLIC_GA_MEASUREMENT_ID` is set (Production scope only). GTM wins when both are set |
 | Consent default (cookieless) | An inline `next/script` with `id="ga-consent-default"`, `strategy="beforeInteractive"`, placed in the Server Component **`src/components/analytics/ga-consent-default.tsx`**, which `src/app/(site)/layout.tsx` renders. Next requires `beforeInteractive` scripts to be rendered by a root layout; rendering the component from the root layout satisfies this (the `@next/next/no-before-interactive-script-outside-document` lint rule does not fire under `app/`). Keeping the script in `src/components/analytics/*` keeps every `gtag(` call inside the analytics choke point (tech.md §6), so the forbidden-pattern rule stays strict. The component renders nothing unless the measurement ID is set. It runs **before** gtag: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}` then `gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'})` then `gtag('set',{allow_google_signals:false,allow_ad_personalization_signals:false})`. With storage denied, GA4 sends cookieless pings and sets no `_ga` cookie |
-| Tag | `<GoogleAnalytics gaId={id} />` from `@next/third-parties/google` (loads `gtag.js` `afterInteractive`) |
-| Events | Only through `src/lib/analytics/track.ts` → `sendGAEvent('event', name, params)` with this catalogue: `enquiry_started {service}`, `enquiry_submitted {service}`, `enquiry_failed {service, state ∈ not_delivered\|throttled\|forbidden\|invalid\|network}`, `bci_acknowledged {service}`, `meeseva_checklist_completed {department}`, `catalogue_search {kind}` (**no search term**), `web_vitals {metric, value, rating}` via `useReportWebVitals` |
+| Tag | `<GoogleTagManager gtmId={id} />` (loads `gtm.js`; GA4 is a Google tag inside the container) or, without GTM, `<GoogleAnalytics gaId={id} />` (loads `gtag.js`). Both from `@next/third-parties/google`, `afterInteractive` |
+| Events | Only through `src/lib/analytics/track.ts` → `sendGTMEvent({ event: name, ...params })` with GTM, else `sendGAEvent('event', name, params)`, with this catalogue: `enquiry_started {service}`, `enquiry_submit_attempted {service}`, `enquiry_submitted {service}`, `enquiry_failed {service, state ∈ not_delivered\|throttled\|forbidden\|invalid\|network}`, `bci_acknowledged {service}`, `meeseva_checklist_completed {department}`, `catalogue_search {kind}` (**no search term**), `web_vitals {metric, value, rating}` via `useReportWebVitals`, and from the delegated listener `src/components/analytics/click-tracker.tsx`: `phone_click {area}`, `email_click {area}`, `social_click {network, area}`, `link_click {area, link_path}`, `button_click {area, button_label}` (`area ∈ header\|footer\|main\|form\|dialog`). Other outbound links are left to Enhanced Measurement |
 | Never sent | Names, phones, emails, refs, free text, search terms, catalogue item titles typed by users, form field values |
 | GA4 property settings (Day 10) | Data retention **2 months**; Google Signals **off**; no Google Ads link; Enhanced Measurement: page views, scrolls and outbound clicks **on**, **site search off** (would capture `?q=`), **form interactions off**; **Data redaction on** for email addresses and the query parameters `q` and `item`; reporting time zone Asia/Kolkata; internal-traffic filter for the office IP |
 | Alerting | GA4 custom insight: email the owner when `enquiry_failed` with `state = not_delivered` is ≥ 1 in a day |

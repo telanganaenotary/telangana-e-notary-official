@@ -11,29 +11,43 @@ import type {
   WhatsAppMessage,
   WhatsAppParam,
 } from "@/lib/ports/notification-gateway";
-import { STAGE1_PROVIDER_MS, STAGE2_PROVIDER_MS, WA_RETRY_WAIT_MS } from "@/lib/timeouts";
+import {
+  STAGE1_PROVIDER_MS,
+  STAGE2_PROVIDER_MS,
+  STAGE2_WHATSAPP_MS,
+  WA_ADMIN_ATTEMPT_TIMEOUT_MS,
+  WA_ATTEMPT_TIMEOUT_MS,
+} from "@/lib/timeouts";
+import {
+  WA_TEMPLATES,
+  adminAlertParams,
+  formatIndianWhatsAppPhone,
+  normalizeIndianWhatsAppPhone,
+  visitorConfirmationParams,
+} from "@/lib/domain/whatsapp/templates";
 import { customerWhatsAppSkipReason, istDay, type CustomerWhatsAppFacts } from "./guards";
 import type { EnquiryRecord } from "./record";
-import { describeLocation } from "./summary-lines";
-import { toWaParam } from "./sanitize";
 import { toSummary } from "./summary";
 import type { EnquiryRef } from "./reference";
 
 // Dispatch (docs/01 A5 steps I to M, A6; docs/04 A8.4, A9).
 //
-// Stage 1 runs before the HTTP response: repo.create, admin email and admin WhatsApp together. The
-// response is 200 when at least one admin channel was accepted by its provider, else 503 with the
-// copyable summary. repo.create never makes a 200 on its own (docs/01 A6 rule 1).
+// Stage 1 runs before the HTTP response: repo.create, the admin Resend email and the admin WhatsApp
+// alert, together (Promise.allSettled). The response is 200 when at least one admin channel was
+// accepted by its provider, else 503 with the copyable summary. repo.create never makes a 200 on its
+// own (docs/01 A6 rule 1). A WhatsApp failure therefore never blocks the email or causes a 500.
 //
-// Stage 2 is returned as a function for the route to run in `after()`: customer email and customer
-// WhatsApp together, one retry for retryable WhatsApp failures, then repo.updateDelivery.
+// Stage 2 is returned as a function for the route to run in `after()`: the customer email and the
+// visitor WhatsApp confirmation, together (Promise.allSettled), then repo.updateDelivery. It runs only
+// after a fresh 200, so a visitor is never told "received" for an enquiry the admin never got.
+// The WhatsApp client retries a transient failure once by itself; the dispatch does not retry.
 // Gateways never throw, but nothing here relies on that: a rejection becomes a `failed` outcome.
 
 export interface DispatchConfig {
   readonly adminEmails: readonly string[];
   /** ADMIN_ARCHIVE_EMAIL: BCC on the admin email only. */
   readonly archiveEmail: string | undefined;
-  /** WHATSAPP_ADMIN_RECIPIENT, already in E.164. Undefined while WhatsApp is not configured. */
+  /** WHATSAPP_ADMIN_PHONE (Indian mobile) in E.164. Undefined while WhatsApp or the recipient is not configured. */
   readonly adminWhatsAppRecipient: E164 | undefined;
   readonly adminDailyCap: number;
   readonly customerWhatsApp: {
@@ -53,10 +67,8 @@ export interface DispatchDeps {
   readonly isAcceptedPhoneType: (e164: string, country: string) => boolean;
   readonly now: () => Date;
   readonly config: DispatchConfig;
-  /** Injectable for tests. Defaults to a real timer. */
-  readonly sleep?: (ms: number) => Promise<void>;
   /** Injectable for tests. Defaults to the values in src/lib/timeouts.ts. */
-  readonly timeouts?: { readonly stage1Ms: number; readonly stage2Ms: number; readonly retryWaitMs: number };
+  readonly timeouts?: { readonly stage1Ms: number; readonly stage2Ms: number; readonly stage2WhatsAppMs?: number };
 }
 
 export type AdminOutcomes = Pick<DeliveryReport, "adminEmail" | "adminWhatsApp">;
@@ -92,9 +104,8 @@ export type DispatchResult =
 const ADMIN_DAY_TTL_S = 2 * 24 * 60 * 60;
 const CUSTOMER_PHONE_TTL_S = 24 * 60 * 60;
 
-const defaultSleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
-
-const PREFERRED_CONTACT_LABEL = { call: "Call", whatsapp: "WhatsApp", email: "Email" } as const;
+/** Contact lines left out of the admin alert's details: they are parameters of their own, or noise. */
+const DETAILS_SKIP_LABELS: ReadonlySet<string> = new Set(["Name", "Phone", "Email", "Preferred language"]);
 
 // ---------------------------------------------------------------------------------------------
 // Helpers
@@ -132,39 +143,59 @@ function settled<T>(result: PromiseSettledResult<T>, onRejected: () => T): T {
 
 const firstName = (fullName: string): string => fullName.split(" ")[0] ?? fullName;
 
-const waText = (value: string, max?: number): WhatsAppParam => ({ type: "text", text: toWaParam(value, max) });
+const waParams = (values: readonly string[]): WhatsAppParam[] => values.map((text) => ({ type: "text", text }));
 
-/** `admin_new_enquiry_v1`: ref, service, name, phone, location, preferred contact (docs/04 A8.2). */
+/** Service label for the templates. `undefined` falls back to "General Notary Enquiry" in the builder. */
+const serviceLabel = (record: EnquiryRecord): string | undefined =>
+  (common.serviceLabels as Readonly<Record<string, string | undefined>>)[record.service];
+
+/** `+91 XXXXXXXXXX` for an Indian mobile, otherwise the international format (NRI customers). */
+const displayPhone = (e164: E164): string => formatIndianWhatsAppPhone(e164) ?? formatInternational(e164);
+
+/**
+ * One line for the admin alert's {{4}}: location, preferred contact and the service details, as
+ * "Label: value | Label: value". The builder cleans and cuts it to 200 characters; the admin email
+ * carries the full record.
+ */
+function detailsLine(record: EnquiryRecord): string {
+  return record.summary
+    .filter((line) => !DETAILS_SKIP_LABELS.has(line.label) && line.value.trim().length > 0)
+    .map((line) => `${line.label}: ${line.value}`)
+    .join(" | ");
+}
+
+/** `admin_new_enquiry_alert`: name, phone, service, details (docs/04 A8.2). */
 function adminWhatsAppMessage(record: EnquiryRecord, to: E164): WhatsAppMessage {
   const { customer } = record;
   return {
     channel: "whatsapp",
     toE164: to,
-    template: "admin_new_enquiry_v1",
-    params: [
-      waText(record.ref),
-      waText(common.serviceLabels[record.service]),
-      waText(customer.fullName, 60),
-      waText(formatInternational(customer.phoneE164)),
-      waText(describeLocation(customer.residency)),
-      waText(PREFERRED_CONTACT_LABEL[customer.preferredContact]),
-    ],
-    idempotencyKey: `${record.ref}:admin_new_enquiry_v1`,
+    template: WA_TEMPLATES.adminAlert,
+    params: waParams(
+      adminAlertParams({
+        name: customer.fullName,
+        phone: displayPhone(customer.phoneE164),
+        service: serviceLabel(record),
+        details: detailsLine(record),
+      }),
+    ),
+    idempotencyKey: `${record.ref}:${WA_TEMPLATES.adminAlert}`,
+    // Two attempts plus the backoff fit in the Stage 1 budget that holds the HTTP response.
+    attemptTimeoutMs: WA_ADMIN_ATTEMPT_TIMEOUT_MS,
   };
 }
 
-/** `customer_enquiry_ack_v1`: first name, ref, service. */
+/** `visitor_enquiry_confirmation`: name, service, the same reference as the API response and emails. */
 function customerWhatsAppMessage(record: EnquiryRecord): WhatsAppMessage {
   return {
     channel: "whatsapp",
     toE164: record.customer.phoneE164,
-    template: "customer_enquiry_ack_v1",
-    params: [
-      waText(firstName(record.customer.fullName), 60),
-      waText(record.ref),
-      waText(common.serviceLabels[record.service]),
-    ],
-    idempotencyKey: `${record.ref}:customer_enquiry_ack_v1`,
+    template: WA_TEMPLATES.visitorConfirmation,
+    params: waParams(
+      visitorConfirmationParams({ name: record.customer.fullName, service: serviceLabel(record), ref: record.ref }),
+    ),
+    idempotencyKey: `${record.ref}:${WA_TEMPLATES.visitorConfirmation}`,
+    attemptTimeoutMs: WA_ATTEMPT_TIMEOUT_MS,
   };
 }
 
@@ -279,28 +310,12 @@ async function kvAttempt<T>(call: () => Promise<T | "degraded">): Promise<T | "d
   }
 }
 
-/** Sends a WhatsApp message once more after the wait when the first outcome is a retryable failure. */
-async function retryOnce(
-  deps: DispatchDeps,
-  first: DeliveryOutcome,
-  message: WhatsAppMessage,
-  stage2Ms: number,
-  retryWaitMs: number,
-  label: string,
-): Promise<DeliveryOutcome> {
-  if (first.state !== "failed" || !first.retryable) return first;
-  logger.event("wa.retry", { channel: "whatsapp", code: first.errorCode, kind: label, attempt: 2 });
-  await (deps.sleep ?? defaultSleep)(retryWaitMs);
-  return withDeadline(deps, stage2Ms, (signal) => deps.whatsapp.send(message, signal));
-}
-
-/** docs/04 A8.4: every condition, with the store-derived ones evaluated only when needed. */
-async function customerWhatsApp(
-  record: EnquiryRecord,
-  deps: DispatchDeps,
-  stage2Ms: number,
-  retryWaitMs: number,
-): Promise<DeliveryOutcome> {
+/**
+ * docs/04 A8.4: every condition, with the store-derived ones evaluated only when needed. The number
+ * must also be a valid Indian mobile (`normalizeIndianWhatsAppPhone`); anything else is skipped as
+ * `phone_type` without failing the request.
+ */
+async function customerWhatsApp(record: EnquiryRecord, deps: DispatchDeps, whatsappMs: number): Promise<DeliveryOutcome> {
   const { customer, consent } = record;
   const { customerWhatsApp: cfg } = deps.config;
   const country = customer.phoneCountry;
@@ -310,7 +325,8 @@ async function customerWhatsApp(
     whatsappOptIn: consent.whatsappOptIn,
     turnstile: record.turnstile,
     duplicate: false,
-    phoneTypeAccepted: deps.isAcceptedPhoneType(customer.phoneE164, country),
+    phoneTypeAccepted:
+      normalizeIndianWhatsAppPhone(customer.phoneE164) !== null && deps.isAcceptedPhoneType(customer.phoneE164, country),
     country,
     allowedCountries: cfg.countries,
     // Neutral until read from the store below.
@@ -342,8 +358,7 @@ async function customerWhatsApp(
   if (early) return early;
 
   const message = customerWhatsAppMessage(record);
-  const outcome = await withDeadline(deps, stage2Ms, (signal) => deps.whatsapp.send(message, signal));
-  return retryOnce(deps, outcome, message, stage2Ms, retryWaitMs, "customer");
+  return withDeadline(deps, whatsappMs, (signal) => deps.whatsapp.send(message, signal));
 }
 
 function customerEmail(record: EnquiryRecord, deps: DispatchDeps, stage2Ms: number): Promise<DeliveryOutcome> {
@@ -370,32 +385,25 @@ function customerEmail(record: EnquiryRecord, deps: DispatchDeps, stage2Ms: numb
 }
 
 /**
- * Stage 2 (docs/01 A5 step M). Customer email, customer WhatsApp and the admin WhatsApp retry run
- * together, so the worst case is one provider timeout, the retry wait and one more timeout
- * (WORST_CASE_STAGE2_MS). Ends with repo.updateDelivery and one `enquiry.delivery` log line.
+ * Stage 2 (docs/01 A5 step M). The customer email and the visitor WhatsApp run together, so the worst
+ * case is the longer of the two (WORST_CASE_STAGE2_MS). Ends with repo.updateDelivery and one
+ * `enquiry.delivery` log line.
  */
 async function runStage2(record: EnquiryRecord, stage1: AdminOutcomes, deps: DispatchDeps): Promise<void> {
   try {
     const stage2Ms = deps.timeouts?.stage2Ms ?? STAGE2_PROVIDER_MS;
-    const retryWaitMs = deps.timeouts?.retryWaitMs ?? WA_RETRY_WAIT_MS;
-    const adminTo = deps.config.adminWhatsAppRecipient;
+    const whatsappMs = deps.timeouts?.stage2WhatsAppMs ?? STAGE2_WHATSAPP_MS;
 
-    const [customerEmailOutcome, customerWhatsAppOutcome, adminWhatsAppOutcome] = await Promise.all([
-      customerEmail(record, deps, stage2Ms).catch(() => failed(deps, "exception")),
-      customerWhatsApp(record, deps, stage2Ms, retryWaitMs).catch(() => failed(deps, "exception")),
-      // Admin WhatsApp hit a retryable limit in Stage 1 (131056 pair limit and similar): one retry.
-      adminTo === undefined
-        ? Promise.resolve(stage1.adminWhatsApp)
-        : retryOnce(deps, stage1.adminWhatsApp, adminWhatsAppMessage(record, adminTo), stage2Ms, retryWaitMs, "admin").catch(() =>
-            failed(deps, "exception"),
-          ),
+    const [emailResult, whatsappResult] = await Promise.allSettled([
+      customerEmail(record, deps, stage2Ms),
+      customerWhatsApp(record, deps, whatsappMs),
     ]);
 
     const report: DeliveryReport = {
       adminEmail: stage1.adminEmail,
-      adminWhatsApp: adminWhatsAppOutcome,
-      customerEmail: customerEmailOutcome,
-      customerWhatsApp: customerWhatsAppOutcome,
+      adminWhatsApp: stage1.adminWhatsApp,
+      customerEmail: settled(emailResult, () => failed(deps, "exception")),
+      customerWhatsApp: settled(whatsappResult, () => failed(deps, "exception")),
     };
 
     const update = await deps.repo.updateDelivery(record.ref, report).catch(() => null);

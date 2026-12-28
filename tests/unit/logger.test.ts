@@ -16,7 +16,7 @@ describe('logger.event', () => {
 
   it('allowlists exactly the documented keys', () => {
     expect([...LOG_FIELD_KEYS]).toEqual([
-      'ref', 'service', 'state', 'channel', 'outcome', 'code', 'reason', 'ms', 'degraded', 'attempt', 'tag', 'kind',
+      'ref', 'service', 'state', 'channel', 'outcome', 'code', 'reason', 'ms', 'degraded', 'attempt', 'tag', 'kind', 'traceId', 'msgHash',
     ]);
   });
 

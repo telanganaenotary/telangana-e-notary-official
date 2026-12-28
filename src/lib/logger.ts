@@ -19,6 +19,13 @@ export const LOG_FIELD_KEYS = [
   "attempt",
   "tag",
   "kind",
+  /** Meta `fbtrace_id` of a failed Graph API call (opaque, quoted to Meta support). */
+  "traceId",
+  /**
+   * HMAC (LOG_HASH_SECRET) of a Meta `wamid`, base64url, first 16 characters. The raw wamid is never
+   * logged: it embeds the recipient's phone number in base64.
+   */
+  "msgHash",
 ] as const;
 export type LogFieldKey = (typeof LOG_FIELD_KEYS)[number];
 

@@ -43,9 +43,9 @@ export function getServiceContentRepository(): ServiceContentRepository {
 /**
  * Everything `handleEnquiry` needs (T7.1). Vendor adapters when their env is set. Outside production,
  * a missing variable switches that adapter to its local fallback (tech.md A5). In production the env
- * parser already requires Resend, Upstash and Turnstile; WhatsApp may be absent (docs/08), and then
- * WhatsApp is switched off instead of falling back to the console gateway, because the console
- * gateway reports `accepted` and a production enquiry must never count that as delivered.
+ * parser already requires Resend, Upstash and Turnstile; WhatsApp may be absent or partly configured,
+ * and then the missing part is switched off instead of falling back to the console gateway, because
+ * the console gateway reports `accepted` and a production enquiry must never count that as delivered.
  */
 export function getEnquiryDeps(): EnquiryDeps {
   enquiryDeps ??= buildEnquiryDeps(getServerEnv());
@@ -65,7 +65,7 @@ export function buildEnquiryDeps(env: ServerEnv): EnquiryDeps {
   const { rateLimiter, kv } = buildStores(env);
 
   const whatsappOff = isProduction && fallbacks.whatsapp;
-  const adminRecipient = env.WHATSAPP_ADMIN_RECIPIENT;
+  const adminRecipient = env.WHATSAPP_ADMIN_PHONE; // already `91XXXXXXXXXX`, or undefined
 
   const siteOrigin = new URL(siteUrl).origin;
   const allowedHostnames = [...new Set([new URL(SITE.origin).hostname, new URL(siteUrl).hostname, "localhost"])];
@@ -89,7 +89,7 @@ export function buildEnquiryDeps(env: ServerEnv): EnquiryDeps {
     config: {
       adminEmails: env.ADMIN_ALERT_EMAIL,
       archiveEmail: env.ADMIN_ARCHIVE_EMAIL,
-      adminWhatsAppRecipient: adminRecipient && !whatsappOff ? toE164(adminRecipient) : undefined,
+      adminWhatsAppRecipient: adminRecipient && !whatsappOff ? (`+${adminRecipient}` as E164) : undefined,
       adminDailyCap: env.WHATSAPP_DAILY_CAP_ADMIN,
       customerWhatsApp: {
         enabled: env.WHATSAPP_CUSTOMER_ENABLED && !whatsappOff,
@@ -100,7 +100,6 @@ export function buildEnquiryDeps(env: ServerEnv): EnquiryDeps {
   };
 }
 
-const toE164 = (value: string): E164 => (value.startsWith("+") ? value : `+${value}`) as E164;
 
 function buildStores(env: ServerEnv): { rateLimiter: RateLimiter; kv: KeyValueStore } {
   const { UPSTASH_REDIS_REST_URL: url, UPSTASH_REDIS_REST_TOKEN: token } = env;
@@ -130,12 +129,11 @@ function buildWhatsApp(env: ServerEnv): NotificationGateway<"whatsapp"> {
     return new MetaWhatsAppGateway({
       accessToken: env.WHATSAPP_ACCESS_TOKEN as string,
       phoneNumberId: env.WHATSAPP_PHONE_NUMBER_ID as string,
-      graphVersion: env.WHATSAPP_GRAPH_VERSION ?? "v23.0",
-      templateLang: env.WHATSAPP_TEMPLATE_LANG ?? "en",
-      templateNames: {
-        admin_new_enquiry_v1: env.WHATSAPP_TEMPLATE_ADMIN ?? "admin_new_enquiry_v1",
-        customer_enquiry_ack_v1: env.WHATSAPP_TEMPLATE_CUSTOMER ?? "customer_enquiry_ack_v1",
-      },
+      apiVersion: env.WHATSAPP_API_VERSION,
+      templateLang: env.WHATSAPP_TEMPLATE_LANG,
+      // Logs carry an HMAC (LOG_HASH_SECRET) of the wamid, never the wamid itself: it embeds the
+      // recipient number. base64url, so the logger's digit-run redaction never mangles it.
+      hashMessageId: (id) => Buffer.from(hmacHex(id), "hex").toString("base64url"),
     });
   }
   if (!env.isProduction) return new ConsoleWhatsAppGateway();

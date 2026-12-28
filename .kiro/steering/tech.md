@@ -93,7 +93,8 @@ The website holds **no Sanity API token**. The datasets are public, reads are an
 | `NEXT_PUBLIC_SANITY_PROJECT_ID` | public | P | unset → fallback content, Studio shows a "not configured" notice | Identifier, not a secret |
 | `NEXT_PUBLIC_SANITY_DATASET` | public | P | `development` | **Public** dataset holding only `coreService` documents |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | public | P | Cloudflare test key `1x00000000000000000000AA` | |
-| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | public | | unset → GA4 not loaded | `G-XXXXXXXXXX`. Set **only** in the Production scope, so Preview and dev traffic never reach GA4 |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | public | | unset → GA4 not loaded | `G-XXXXXXXXXX`. Set **only** in the Production scope, so Preview and dev traffic never reach GA4. Ignored when `NEXT_PUBLIC_GTM_ID` is set |
+| `NEXT_PUBLIC_GTM_ID` | public | | unset → GTM not loaded | `GTM-T7GTB8MF`. Production scope only. When set, GTM is the loader (GA4 is configured inside the container) and `track()` pushes `{ event, ...params }` to the dataLayer |
 | `SANITY_WEBHOOK_SECRET` | server | P | unset → `/api/revalidate` returns 503 | HMAC secret for `/api/revalidate` |
 | `TURNSTILE_SECRET_KEY` | server | P | test secret `1x0000000000000000000000000000000AA` | |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | server | P | in-memory limiter and KV (single process) | |
@@ -101,16 +102,19 @@ The website holds **no Sanity API token**. The datasets are public, reads are an
 | `EMAIL_FROM`, `EMAIL_REPLY_TO` | server | P | defaults | `noreply@mail.telanganaenotary.com`, `support@telanganaenotary.com` |
 | `ADMIN_ALERT_EMAIL` | server | P | dev inbox | 1–3 comma-separated addresses (the real-time admin email channel) |
 | `ADMIN_ARCHIVE_EMAIL` | server | | unset → no BCC | One address, added as **BCC** on every admin alert. This is the ₹0 enquiry ledger (docs/04 §7) |
-| `WHATSAPP_ACCESS_TOKEN` | server | P | `ConsoleWhatsAppGateway` (redacted) | System User token, `whatsapp_business_messaging` permission only |
-| `WHATSAPP_PHONE_NUMBER_ID` | server | P | — | The business sender number (not the owner's personal number) |
-| `WHATSAPP_ADMIN_RECIPIENT` | server | P | — | Owner's personal WhatsApp number in E.164 digits. **Never logged, never rendered, never sent to the browser** |
-| `WHATSAPP_TEMPLATE_ADMIN`, `WHATSAPP_TEMPLATE_CUSTOMER`, `WHATSAPP_TEMPLATE_LANG` | server | P | — | `admin_new_enquiry_v1`, `customer_enquiry_ack_v1`, `en` |
-| `WHATSAPP_GRAPH_VERSION` | server | P | — | Pinned Graph API version (set on Day 1) |
-| `WHATSAPP_CUSTOMER_ENABLED` | server | | `false` | Kill switch for customer auto-replies |
+| `WHATSAPP_ACCESS_TOKEN` | server | W | `ConsoleWhatsAppGateway` (redacted) | Permanent System User token, `whatsapp_business_messaging` permission only |
+| `WHATSAPP_PHONE_NUMBER_ID` | server | W | — | Phone Number ID of the business sender number (not the owner's personal number) |
+| `WHATSAPP_ADMIN_PHONE` | server | W | — | Admin alert recipient, an Indian mobile normalised to `91XXXXXXXXXX`. May be the public business line (`BUSINESS_PHONE_E164`, owner decision); must not be the Cloud API sender. Legacy name `WHATSAPP_ADMIN_RECIPIENT` is read when unset. Never logged |
+| `WHATSAPP_SENDER_PHONE` | server | | unset → self-loop guard skipped | Display number of the Cloud API sender behind `WHATSAPP_PHONE_NUMBER_ID`. If it equals `WHATSAPP_ADMIN_PHONE`, the admin WhatsApp alert is switched off and `env.whatsapp_degraded` logs `…:equals_sender` at error level |
+| `WHATSAPP_API_VERSION` | server | | `v25.0` | Graph API version. Legacy name `WHATSAPP_GRAPH_VERSION` is read when unset |
+| `WHATSAPP_TEMPLATE_LANG` | server | | `en` | Must stay `en` (`en_US` fails with 132001). Template names are code constants: `admin_new_enquiry_alert`, `visitor_enquiry_confirmation` (`src/lib/domain/whatsapp/templates.ts`) |
+| `WHATSAPP_CUSTOMER_ENABLED` | server | | `false` | Visitor confirmations: exactly `true` enables them, any other value keeps them off. Admin alerts are unaffected |
 | `WHATSAPP_CUSTOMER_COUNTRIES` | server | | `IN` | ISO-2 allowlist for paid customer auto-replies (India only by default) |
 | `WHATSAPP_DAILY_CAP_CUSTOMER`, `WHATSAPP_DAILY_CAP_ADMIN` | server | | `100`, `300` | Cost circuit breakers (IST day) |
-| `WHATSAPP_APP_SECRET` | server | P | — | Verifies `X-Hub-Signature-256` on `/api/whatsapp/webhook` |
-| `WHATSAPP_VERIFY_TOKEN` | server | P | — | Webhook subscription handshake |
+| `WHATSAPP_APP_SECRET` | server | W | unset → webhook returns 503 | Verifies `X-Hub-Signature-256` on `/api/whatsapp/webhook` |
+| `WHATSAPP_VERIFY_TOKEN` | server | W | unset → webhook returns 503 | Webhook subscription handshake |
+
+**W** = expected in production but never fails the build. A missing or malformed WhatsApp value switches that part of WhatsApp off (or uses its default) and `getServerEnv()` logs one `env.whatsapp_degraded` warning naming the variables. Resend email delivery is unaffected.
 | `LOG_HASH_SECRET` | server | P | random per boot | HMAC key for hashing phone/IP in logs and Redis keys |
 
 Constants that are **not** env vars: `SANITY_API_VERSION = '2026-12-01'`, `PRIVACY_POLICY_VERSION`, `TERMS_VERSION` (in `src/content/en/legal/versions.ts`), the provider timeouts in §8.
@@ -144,7 +148,7 @@ Constants that are **not** env vars: `SANITY_API_VERSION = '2026-12-01'`, `PRIVA
 **Business contact number allowlist.** The owner's dedicated public business number (Razorpay KYC, Contact Us, footer) is declared once, as a plain string literal, in `src/data/site.ts`: `export const BUSINESS_PHONE_E164 = '+91XXXXXXXXXX';`. `check-forbidden.mjs` reads that literal and then:
 - allows that number in `src/data/site.ts` only (every other file in `src/` must import the constant; a literal copy elsewhere still fails), and in `public/` and the build output in any formatting (`+91 98xxx xxxxx`, `tel:+91…`);
 - fails if the constant is declared more than once or is not a plain literal;
-- fails if its national digits equal those of `WHATSAPP_ADMIN_RECIPIENT`, whenever that variable is present in the scan's environment (CI reads it from the optional GitHub Actions secret of the same name; when it is absent the script prints a notice and skips this one assertion). `src/lib/env/server.ts` repeats the same inequality check in production, so a Vercel build with a matching number fails as well.
+- no longer compares it with `WHATSAPP_ADMIN_PHONE`: admin alerts may go to the public business line (owner decision). Instead it fails if `WHATSAPP_ADMIN_PHONE` (or the legacy `WHATSAPP_ADMIN_RECIPIENT`) has the same national digits as `WHATSAPP_SENDER_PHONE`, the Cloud API sender, because a sender cannot message itself. Both values are read from the scan's environment or `.env.local` (CI reads the optional GitHub Actions secrets of the same names); when either is absent the script prints a notice and skips this one assertion. Numbers are never printed. `src/lib/env/server.ts` applies the same self-loop check at runtime: it switches the admin WhatsApp alert off and logs `env.whatsapp_degraded` at error level with `…:equals_sender`, without throwing.
 
 Until the owner provides the number, the constant is absent and every mobile-pattern match fails.
 
@@ -165,7 +169,7 @@ Phase 1 runs on **Vercel Hobby**. Hobby is licensed for **personal, non-commerci
 | **0 cron jobs** | `vercel.json` contains only `"regions": ["bom1"]`. No `crons` key | forbidden-pattern scan |
 | **Single region** | `"regions": ["bom1"]` (Mumbai). Hobby allows exactly one function region | `vercel inspect --json` on Day 14 |
 | **Explicit `maxDuration`** | `/api/enquiry` → `export const maxDuration = 60`; `/api/revalidate` → `15`; `/api/whatsapp/webhook` → `15`. Hobby maximum is 300 s | unit test reads the exports |
-| **Provider timeouts** | Turnstile verify `AbortSignal.timeout(4000)`; Upstash calls 1,500 ms each; **Stage 1 providers (admin email, admin WhatsApp) `AbortSignal.timeout(7000)`**; Stage 2 providers `7000`; the single WhatsApp 131056 retry waits 7 s. Worst case: response at ≈ 13 s, Stage 2 done by ≈ 35 s, below `maxDuration = 60` | unit test on the budget constants |
+| **Provider timeouts** | Turnstile verify `AbortSignal.timeout(4000)`; Upstash calls 1,500 ms each; **Stage 1 providers (admin email, admin WhatsApp) 7,000 ms each**; the admin WhatsApp gets two 3,200 ms attempts with a 400 ms backoff inside that budget. Stage 2: customer email 7,000 ms, visitor WhatsApp two 8,000 ms attempts with a 400 ms backoff (hard deadline 17,000 ms). WhatsApp retries once only on a network error, timeout, HTTP 429 or 5xx, never another 4xx. Worst case: response at ≈ 17 s, Stage 2 done by ≈ 34 s, below `maxDuration = 60` | unit test on the budget constants |
 | **Lean route handlers** | `/api/enquiry`, `/api/revalidate`, `/api/whatsapp/webhook` import only `next/*`, `next-sanity/webhook` (`parseBody`), and `src/lib/**`. Meta Cloud API and Turnstile siteverify use **native `fetch`**. Resend and Upstash SDKs are thin `fetch` wrappers and allowed. No Sanity client, no Studio code, no React Email in the webhook routes | import-boundary lint + function bundle size report (≤ 1 MB per handler) |
 | Abuse ceiling | Rate limits and the global breaker (docs/04 §4) cap enquiry invocations. During a flood, enable Vercel Firewall Attack Challenge Mode | runbook |
 | Weekly usage check | Owner checks the Vercel Usage page weekly. Upgrade at 50 % of any allotment | runbook |

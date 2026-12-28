@@ -26,14 +26,14 @@ describe('ConsoleWhatsAppGateway', () => {
   const message: WhatsAppMessage = {
     channel: 'whatsapp',
     toE164: '+919000000001' as E164,
-    template: 'admin_new_enquiry_v1',
+    template: 'admin_new_enquiry_alert',
     params: [
-      { type: 'text', text: 'TEN-261218-ABCDE' },
-      { type: 'text', text: 'Affidavit' },
       { type: 'text', text: 'Ravi Kumar' },
-      { type: 'text', text: '+91 90000 00001' },
+      { type: 'text', text: '+91 9000000001' },
+      { type: 'text', text: 'Affidavit' },
+      { type: 'text', text: 'Location: Adilabad' },
     ],
-    idempotencyKey: 'TEN-261218-ABCDE:admin_new_enquiry_v1',
+    idempotencyKey: 'TEN-261218-ABCDE:admin_new_enquiry_alert',
   };
 
   it('accepts, and logs one redacted event with the template name only', async () => {
@@ -45,7 +45,7 @@ describe('ConsoleWhatsAppGateway', () => {
     expect(parseLogLines(warn.mock.calls)[0]).toEqual({
       event: 'wa.console',
       channel: 'whatsapp',
-      kind: 'admin_new_enquiry_v1',
+      kind: 'admin_new_enquiry_alert',
       state: 'accepted',
       reason: 'dev_console',
     });
@@ -54,7 +54,7 @@ describe('ConsoleWhatsAppGateway', () => {
   it('never writes the recipient number or the template parameters to the log', async () => {
     await new ConsoleWhatsAppGateway().send(message, AbortSignal.timeout(1000));
     const output = String(warn.mock.calls[0]?.[0]);
-    for (const secret of ['9000000001', '90000 00001', 'Ravi Kumar']) expect(output).not.toContain(secret);
+    for (const secret of ['9000000001', 'Ravi Kumar', 'Adilabad']) expect(output).not.toContain(secret);
   });
 
   it('logs nothing and returns failed("aborted") for an aborted signal', async () => {

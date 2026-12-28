@@ -1,50 +1,55 @@
 import { describe, expect, it } from 'vitest';
-import { mapWhatsAppError, type WhatsAppAction } from '@/lib/adapters/meta-whatsapp/errors';
+import { mapWhatsAppError, parseWhatsAppErrorCode, type WhatsAppAction } from '@/lib/adapters/meta-whatsapp/errors';
 
 // One row per code in docs/04 A8.6.
-const ROWS: readonly [code: number, retryable: boolean, action: WhatsAppAction][] = [
-  [132018, false, 'log_param_format'],
-  [132000, false, 'check_template'],
-  [132001, false, 'check_template'],
-  [132012, false, 'check_template'],
-  [132015, false, 'disable_customer_24h'],
-  [132016, false, 'disable_customer_24h'],
-  [131026, false, 'none'],
-  [131056, true, 'retry_once'],
-  [130429, true, 'retry_once'],
-  [131048, true, 'retry_once'],
-  [131047, false, 'log_only'],
-  [190, false, 'alert_token_invalid'],
-  [10, false, 'alert_token_invalid'],
-  [200, false, 'alert_token_invalid'],
-  [131000, true, 'retry_once'],
-  [1, true, 'retry_once'],
-  [2, true, 'retry_once'],
+const ROWS: readonly [code: number, action: WhatsAppAction][] = [
+  [132018, 'log_param_format'],
+  [132000, 'check_template'],
+  [132001, 'check_template'],
+  [132012, 'check_template'],
+  [132015, 'template_quality'],
+  [132016, 'template_quality'],
+  [131026, 'none'],
+  [131056, 'transient'],
+  [130429, 'transient'],
+  [131048, 'transient'],
+  [131047, 'log_only'],
+  [190, 'alert_token_invalid'],
+  [10, 'alert_token_invalid'],
+  [200, 'alert_token_invalid'],
+  [131000, 'transient'],
+  [1, 'transient'],
+  [2, 'transient'],
 ];
 
 describe('mapWhatsAppError', () => {
-  it.each(ROWS)('code %i: retryable %s, action %s', (code, retryable, action) => {
-    expect(mapWhatsAppError(code)).toEqual({ errorCode: `wa_${code}`, retryable, action });
+  it.each(ROWS)('code %i: action %s', (code, action) => {
+    expect(mapWhatsAppError(code)).toEqual({ errorCode: `wa_${code}`, action });
   });
 
   it('accepts a numeric string', () => {
-    expect(mapWhatsAppError('131056')).toEqual({ errorCode: 'wa_131056', retryable: true, action: 'retry_once' });
+    expect(mapWhatsAppError('131056')).toEqual({ errorCode: 'wa_131056', action: 'transient' });
     expect(mapWhatsAppError(' 190 ')).toMatchObject({ errorCode: 'wa_190' });
   });
 
   it.each([[999999], [0], [-1], [131056.5], ['abc'], ['1e3'], [''], [null], [undefined], [{}], [[131056]], [Number.NaN]])(
-    'maps %j to a permanent, non-retryable failure',
+    'maps %j to an unknown code',
     (code) => {
-      expect(mapWhatsAppError(code)).toEqual({ errorCode: 'wa_unknown', retryable: false, action: 'log_only' });
+      expect(mapWhatsAppError(code)).toEqual({ errorCode: 'wa_unknown', action: 'log_only' });
     },
   );
 
-  it('retries only the temporary and rate-limit codes', () => {
-    const retryable = ROWS.filter(([, r]) => r).map(([code]) => code);
-    expect(retryable).toEqual([131056, 130429, 131048, 131000, 1, 2]);
-  });
-
   it('never returns the same errorCode for two different known codes', () => {
     expect(new Set(ROWS.map(([code]) => mapWhatsAppError(code).errorCode)).size).toBe(ROWS.length);
+  });
+});
+
+describe('parseWhatsAppErrorCode', () => {
+  it('returns positive integers only', () => {
+    expect(parseWhatsAppErrorCode(132000)).toBe(132000);
+    expect(parseWhatsAppErrorCode('190')).toBe(190);
+    expect(parseWhatsAppErrorCode(0)).toBeUndefined();
+    expect(parseWhatsAppErrorCode(1.5)).toBeUndefined();
+    expect(parseWhatsAppErrorCode('x')).toBeUndefined();
   });
 });

@@ -38,8 +38,10 @@ jobs:
       - name: Forbidden patterns (source)
         run: npm run check:forbidden
         env:
-          # Optional secret. When set, asserts BUSINESS_PHONE_E164 != the owner's personal number (tech.md §6).
-          WHATSAPP_ADMIN_RECIPIENT: ${{ secrets.WHATSAPP_ADMIN_RECIPIENT }}
+          # Optional secrets. When both are set, asserts the admin alert recipient != the Cloud API
+          # sender, so alerts cannot loop back to the sender (tech.md §6).
+          WHATSAPP_ADMIN_PHONE: ${{ secrets.WHATSAPP_ADMIN_PHONE }}
+          WHATSAPP_SENDER_PHONE: ${{ secrets.WHATSAPP_SENDER_PHONE }}
 
       - name: Catalogue
         run: npm run check:catalogue
@@ -60,7 +62,8 @@ jobs:
       - name: Forbidden patterns (build output)
         run: npm run check:forbidden:build
         env:
-          WHATSAPP_ADMIN_RECIPIENT: ${{ secrets.WHATSAPP_ADMIN_RECIPIENT }}
+          WHATSAPP_ADMIN_PHONE: ${{ secrets.WHATSAPP_ADMIN_PHONE }}
+          WHATSAPP_SENDER_PHONE: ${{ secrets.WHATSAPP_SENDER_PHONE }}
 
       - name: Hobby and bundle budgets
         run: npm run check:budgets
