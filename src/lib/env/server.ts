@@ -1,12 +1,18 @@
 import "server-only";
 import { z } from "zod";
-import * as siteData from "@/data/site";
+import {
+  WA_DEFAULT_API_VERSION,
+  WA_DEFAULT_TEMPLATE_LANG,
+  normalizeIndianWhatsAppPhone,
+} from "@/lib/domain/whatsapp/templates";
 import { logger } from "@/lib/logger";
 
 // Server environment (tech.md A5). Parsed once, memoised, validated with Zod.
 // - Production (VERCEL_ENV === 'production'): every P variable is required; a missing or invalid one
-//   throws, which fails the build. WhatsApp variables may be omitted when ADMIN_ALERT_EMAIL lists
-//   2 or more addresses (docs/08 fallback: two independent inboxes are the real-time channels).
+//   throws, which fails the build.
+// - WhatsApp variables never fail the build. A missing or invalid one switches that part of WhatsApp
+//   off (or falls back to its default) and is listed in `whatsappIssues`, which getServerEnv logs as
+//   one `env.whatsapp_degraded` warning. Resend email delivery is unaffected.
 // - Anywhere else: missing values switch the matching adapter to its local fallback, exposed through
 //   `fallbacks`, with one warning logged.
 // Error messages name variables, never values.
@@ -30,14 +36,11 @@ const SERVER_REQUIRED_IN_PRODUCTION = [
   "LOG_HASH_SECRET",
 ] as const;
 
-const WHATSAPP_REQUIRED_IN_PRODUCTION = [
+/** Expected in production; each one missing is reported in `whatsappIssues`, never thrown. */
+const WHATSAPP_EXPECTED_IN_PRODUCTION = [
   "WHATSAPP_ACCESS_TOKEN",
   "WHATSAPP_PHONE_NUMBER_ID",
-  "WHATSAPP_ADMIN_RECIPIENT",
-  "WHATSAPP_TEMPLATE_ADMIN",
-  "WHATSAPP_TEMPLATE_CUSTOMER",
-  "WHATSAPP_TEMPLATE_LANG",
-  "WHATSAPP_GRAPH_VERSION",
+  "WHATSAPP_ADMIN_PHONE",
   "WHATSAPP_APP_SECRET",
   "WHATSAPP_VERIFY_TOKEN",
 ] as const;
@@ -46,7 +49,14 @@ const KNOWN_KEYS = [
   "VERCEL_ENV",
   ...PUBLIC_REQUIRED_IN_PRODUCTION,
   ...SERVER_REQUIRED_IN_PRODUCTION,
-  ...WHATSAPP_REQUIRED_IN_PRODUCTION,
+  ...WHATSAPP_EXPECTED_IN_PRODUCTION,
+  "WHATSAPP_API_VERSION",
+  "WHATSAPP_TEMPLATE_LANG",
+  // Display number of the Cloud API sender, only to stop admin alerts from looping back to it.
+  "WHATSAPP_SENDER_PHONE",
+  // Legacy names, read only when the new name is unset.
+  "WHATSAPP_ADMIN_RECIPIENT",
+  "WHATSAPP_GRAPH_VERSION",
   "ADMIN_ARCHIVE_EMAIL",
   "WHATSAPP_CUSTOMER_ENABLED",
   "WHATSAPP_CUSTOMER_COUNTRIES",
@@ -61,6 +71,12 @@ const DEFAULT_EMAIL_FROM = "noreply@mail.telanganaenotary.com";
 const DEFAULT_EMAIL_REPLY_TO = "support@telanganaenotary.com";
 
 const text = z.string().min(1).max(512);
+/** A WhatsApp value: any present string. Its format is checked after parsing, without throwing. */
+const loose = z.string().max(512).optional().catch(undefined);
+
+const PHONE_NUMBER_ID = /^\d{5,30}$/;
+const API_VERSION = /^v\d{1,3}\.\d{1,2}$/;
+const TEMPLATE_LANG = /^[a-z]{2,3}(?:_[A-Z]{2})?$/;
 const emailList = z
   .string()
   .max(512)
@@ -72,18 +88,7 @@ const emailList = z
   )
   .pipe(z.array(z.email()).min(1).max(3));
 
-/** Last 10 digits: the national number, whatever the country-code formatting. */
-function nationalDigits(value: string): string {
-  return value.replace(/\D/g, "").slice(-10);
-}
-
-/** Declared in src/data/site.ts once the owner provides it. Absent until then (tech.md A6). */
-function declaredBusinessPhone(): string | null {
-  const value = (siteData as Readonly<Record<string, unknown>>).BUSINESS_PHONE_E164;
-  return typeof value === "string" && value.trim().length > 0 ? value : null;
-}
-
-function buildSchema(businessPhone: string | null) {
+function buildSchema() {
   return z
     .object({
       VERCEL_ENV: z.enum(["production", "preview", "development"]).optional(),
@@ -103,16 +108,18 @@ function buildSchema(businessPhone: string | null) {
       ADMIN_ARCHIVE_EMAIL: z.email().optional(),
       LOG_HASH_SECRET: text.optional(),
 
-      WHATSAPP_ACCESS_TOKEN: text.optional(),
-      WHATSAPP_PHONE_NUMBER_ID: z.string().regex(/^\d{5,30}$/).optional(),
-      WHATSAPP_ADMIN_RECIPIENT: z.string().regex(/^\+?[1-9]\d{7,14}$/).optional(),
-      WHATSAPP_TEMPLATE_ADMIN: z.string().regex(/^[a-z0-9_]{1,512}$/).optional(),
-      WHATSAPP_TEMPLATE_CUSTOMER: z.string().regex(/^[a-z0-9_]{1,512}$/).optional(),
-      WHATSAPP_TEMPLATE_LANG: z.string().regex(/^[a-z]{2,3}(?:_[A-Z]{2})?$/).optional(),
-      WHATSAPP_GRAPH_VERSION: z.string().regex(/^v\d+\.\d+$/).optional(),
-      WHATSAPP_APP_SECRET: text.optional(),
-      WHATSAPP_VERIFY_TOKEN: text.optional(),
-      WHATSAPP_CUSTOMER_ENABLED: z.enum(["true", "false"]).default("false"),
+      WHATSAPP_ACCESS_TOKEN: loose,
+      WHATSAPP_PHONE_NUMBER_ID: loose,
+      WHATSAPP_ADMIN_PHONE: loose,
+      WHATSAPP_ADMIN_RECIPIENT: loose,
+      WHATSAPP_SENDER_PHONE: loose,
+      WHATSAPP_API_VERSION: loose,
+      WHATSAPP_GRAPH_VERSION: loose,
+      WHATSAPP_TEMPLATE_LANG: loose,
+      WHATSAPP_APP_SECRET: loose,
+      WHATSAPP_VERIFY_TOKEN: loose,
+      // "true" turns visitor confirmations on. Anything else, or unset, keeps them off.
+      WHATSAPP_CUSTOMER_ENABLED: loose,
       WHATSAPP_CUSTOMER_COUNTRIES: z
         .string()
         .max(256)
@@ -123,9 +130,10 @@ function buildSchema(businessPhone: string | null) {
             .map((part) => part.trim().toUpperCase())
             .filter((part) => part.length > 0),
         )
-        .pipe(z.array(z.string().regex(/^[A-Z]{2}$/)).min(1).max(50)),
-      WHATSAPP_DAILY_CAP_CUSTOMER: z.coerce.number().int().positive().max(100_000).default(100),
-      WHATSAPP_DAILY_CAP_ADMIN: z.coerce.number().int().positive().max(100_000).default(300),
+        .pipe(z.array(z.string().regex(/^[A-Z]{2}$/)).min(1).max(50))
+        .catch(["IN"]),
+      WHATSAPP_DAILY_CAP_CUSTOMER: z.coerce.number().int().positive().max(100_000).default(100).catch(100),
+      WHATSAPP_DAILY_CAP_ADMIN: z.coerce.number().int().positive().max(100_000).default(300).catch(300),
     })
     .superRefine((env, ctx) => {
       if (env.VERCEL_ENV !== "production") return;
@@ -136,22 +144,6 @@ function buildSchema(businessPhone: string | null) {
         if (env[key] === undefined) fail(key, "required in production");
       }
 
-      const alertAddresses = env.ADMIN_ALERT_EMAIL?.length ?? 0;
-      if (alertAddresses < 2) {
-        for (const key of WHATSAPP_REQUIRED_IN_PRODUCTION) {
-          if (env[key] === undefined) fail(key, "required in production unless ADMIN_ALERT_EMAIL lists 2 or more addresses");
-        }
-      }
-
-      // The owner's personal WhatsApp number must never double as the public business number.
-      // Skipped while BUSINESS_PHONE_E164 is not declared in src/data/site.ts.
-      if (
-        businessPhone !== null &&
-        env.WHATSAPP_ADMIN_RECIPIENT !== undefined &&
-        nationalDigits(businessPhone) === nationalDigits(env.WHATSAPP_ADMIN_RECIPIENT)
-      ) {
-        fail("WHATSAPP_ADMIN_RECIPIENT", "must differ from BUSINESS_PHONE_E164 (src/data/site.ts)");
-      }
     });
 }
 
@@ -181,28 +173,34 @@ export interface ServerEnv {
   readonly ADMIN_ARCHIVE_EMAIL: string | undefined;
   readonly LOG_HASH_SECRET: string;
   readonly WHATSAPP_ACCESS_TOKEN: string | undefined;
+  /** Digits only, or undefined when missing or malformed. */
   readonly WHATSAPP_PHONE_NUMBER_ID: string | undefined;
-  /** Owner's personal number. Never log, render or send to the browser. */
-  readonly WHATSAPP_ADMIN_RECIPIENT: string | undefined;
-  readonly WHATSAPP_TEMPLATE_ADMIN: string | undefined;
-  readonly WHATSAPP_TEMPLATE_CUSTOMER: string | undefined;
-  readonly WHATSAPP_TEMPLATE_LANG: string | undefined;
-  readonly WHATSAPP_GRAPH_VERSION: string | undefined;
+  /**
+   * Admin alert recipient as `91XXXXXXXXXX` (WHATSAPP_ADMIN_PHONE, else the legacy
+   * WHATSAPP_ADMIN_RECIPIENT). It may be the public business line (owner decision). Undefined when
+   * missing, not an Indian mobile, or equal to WHATSAPP_SENDER_PHONE (alerts would loop back to the
+   * Cloud API sender). Never logged.
+   */
+  readonly WHATSAPP_ADMIN_PHONE: string | undefined;
+  /** WHATSAPP_API_VERSION (else the legacy WHATSAPP_GRAPH_VERSION), default `v25.0`. */
+  readonly WHATSAPP_API_VERSION: string;
+  /** Default `en`, the language both templates are approved in. */
+  readonly WHATSAPP_TEMPLATE_LANG: string;
   readonly WHATSAPP_APP_SECRET: string | undefined;
   readonly WHATSAPP_VERIFY_TOKEN: string | undefined;
   readonly WHATSAPP_CUSTOMER_ENABLED: boolean;
   readonly WHATSAPP_CUSTOMER_COUNTRIES: readonly string[];
   readonly WHATSAPP_DAILY_CAP_CUSTOMER: number;
   readonly WHATSAPP_DAILY_CAP_ADMIN: number;
+  /**
+   * WhatsApp variables that are missing (production only) or malformed, as `NAME:missing` or
+   * `NAME:invalid`. Names only, never values. Empty when WhatsApp is fully configured.
+   */
+  readonly whatsappIssues: readonly string[];
   readonly fallbacks: ServerEnvFallbacks;
 }
 
 export type RawEnv = Readonly<Record<string, string | undefined>>;
-
-export interface ParseOptions {
-  /** `BUSINESS_PHONE_E164` from src/data/site.ts, or null while the owner has not provided it. */
-  readonly businessPhone: string | null;
-}
 
 function pickKnown(raw: RawEnv): Record<string, string> {
   const out: Record<string, string> = {};
@@ -214,23 +212,23 @@ function pickKnown(raw: RawEnv): Record<string, string> {
 }
 
 /** Pure parser. Throws an Error naming the variables at fault (never their values). */
-export function parseServerEnv(raw: RawEnv, options: ParseOptions): ServerEnv {
-  const result = buildSchema(options.businessPhone).safeParse(pickKnown(raw));
+export function parseServerEnv(raw: RawEnv): ServerEnv {
+  const result = buildSchema().safeParse(pickKnown(raw));
   if (!result.success) {
     const details = result.error.issues.map((issue) => `${issue.path.join(".") || "env"}: ${issue.message}`);
     throw new Error(`Invalid server environment. ${details.join("; ")}`);
   }
   const env = result.data;
   const isProduction = env.VERCEL_ENV === "production";
+  const whatsapp = resolveWhatsApp(env, isProduction);
 
-  const whatsappConfigured = Boolean(
-    env.WHATSAPP_ACCESS_TOKEN && env.WHATSAPP_PHONE_NUMBER_ID && env.WHATSAPP_ADMIN_RECIPIENT,
-  );
   const fallbacks: ServerEnvFallbacks = {
     turnstile: env.TURNSTILE_SECRET_KEY === undefined,
     rateLimitStore: !(env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN),
     email: env.RESEND_API_KEY === undefined,
-    whatsapp: !whatsappConfigured,
+    // Sending needs the token and the sender id. The admin recipient is optional: without it only
+    // the admin alert is skipped, and visitor confirmations can still go out when enabled.
+    whatsapp: !(whatsapp.accessToken && whatsapp.phoneNumberId),
     sanityWebhook: env.SANITY_WEBHOOK_SECRET === undefined,
   };
 
@@ -247,21 +245,91 @@ export function parseServerEnv(raw: RawEnv, options: ParseOptions): ServerEnv {
     ADMIN_ARCHIVE_EMAIL: env.ADMIN_ARCHIVE_EMAIL,
     // Random per boot is acceptable only outside production (production requires the variable).
     LOG_HASH_SECRET: env.LOG_HASH_SECRET ?? globalThis.crypto.randomUUID(),
-    WHATSAPP_ACCESS_TOKEN: env.WHATSAPP_ACCESS_TOKEN,
-    WHATSAPP_PHONE_NUMBER_ID: env.WHATSAPP_PHONE_NUMBER_ID,
-    WHATSAPP_ADMIN_RECIPIENT: env.WHATSAPP_ADMIN_RECIPIENT,
-    WHATSAPP_TEMPLATE_ADMIN: env.WHATSAPP_TEMPLATE_ADMIN,
-    WHATSAPP_TEMPLATE_CUSTOMER: env.WHATSAPP_TEMPLATE_CUSTOMER,
-    WHATSAPP_TEMPLATE_LANG: env.WHATSAPP_TEMPLATE_LANG,
-    WHATSAPP_GRAPH_VERSION: env.WHATSAPP_GRAPH_VERSION,
+    WHATSAPP_ACCESS_TOKEN: whatsapp.accessToken,
+    WHATSAPP_PHONE_NUMBER_ID: whatsapp.phoneNumberId,
+    WHATSAPP_ADMIN_PHONE: whatsapp.adminPhone,
+    WHATSAPP_API_VERSION: whatsapp.apiVersion,
+    WHATSAPP_TEMPLATE_LANG: whatsapp.templateLang,
     WHATSAPP_APP_SECRET: env.WHATSAPP_APP_SECRET,
     WHATSAPP_VERIFY_TOKEN: env.WHATSAPP_VERIFY_TOKEN,
     WHATSAPP_CUSTOMER_ENABLED: env.WHATSAPP_CUSTOMER_ENABLED === "true",
     WHATSAPP_CUSTOMER_COUNTRIES: env.WHATSAPP_CUSTOMER_COUNTRIES,
     WHATSAPP_DAILY_CAP_CUSTOMER: env.WHATSAPP_DAILY_CAP_CUSTOMER,
     WHATSAPP_DAILY_CAP_ADMIN: env.WHATSAPP_DAILY_CAP_ADMIN,
+    whatsappIssues: whatsapp.issues,
     fallbacks,
   };
+}
+
+interface ResolvedWhatsApp {
+  readonly accessToken: string | undefined;
+  readonly phoneNumberId: string | undefined;
+  readonly adminPhone: string | undefined;
+  readonly apiVersion: string;
+  readonly templateLang: string;
+  readonly issues: readonly string[];
+}
+
+type WhatsAppRaw = {
+  readonly [K in
+    | (typeof WHATSAPP_EXPECTED_IN_PRODUCTION)[number]
+    | "WHATSAPP_ADMIN_RECIPIENT"
+    | "WHATSAPP_SENDER_PHONE"
+    | "WHATSAPP_API_VERSION"
+    | "WHATSAPP_GRAPH_VERSION"
+    | "WHATSAPP_TEMPLATE_LANG"]?: string | undefined;
+};
+
+/** Checks each WhatsApp value; a bad one is dropped (or defaulted) and named in `issues`. Never throws. */
+function resolveWhatsApp(env: WhatsAppRaw, isProduction: boolean): ResolvedWhatsApp {
+  const issues: string[] = [];
+  const check = (name: string, value: string | undefined, valid: (v: string) => boolean): string | undefined => {
+    if (value === undefined) return undefined;
+    if (valid(value)) return value;
+    issues.push(`${name}:invalid`);
+    return undefined;
+  };
+
+  const accessToken = env.WHATSAPP_ACCESS_TOKEN;
+  const phoneNumberId = check("WHATSAPP_PHONE_NUMBER_ID", env.WHATSAPP_PHONE_NUMBER_ID, (v) => PHONE_NUMBER_ID.test(v));
+
+  const adminName = env.WHATSAPP_ADMIN_PHONE !== undefined ? "WHATSAPP_ADMIN_PHONE" : "WHATSAPP_ADMIN_RECIPIENT";
+  const adminRaw = env.WHATSAPP_ADMIN_PHONE ?? env.WHATSAPP_ADMIN_RECIPIENT;
+  let adminPhone = adminRaw === undefined ? undefined : (normalizeIndianWhatsAppPhone(adminRaw) ?? undefined);
+  if (adminRaw !== undefined && adminPhone === undefined) issues.push(`${adminName}:invalid`);
+
+  // Self-loop guard: the Cloud API sender cannot message itself, so an admin recipient equal to the
+  // sender would fail every alert. The admin alert is switched off (email still carries the 200).
+  // The admin recipient MAY equal BUSINESS_PHONE_E164 (owner decision); that is not checked.
+  const senderRaw = env.WHATSAPP_SENDER_PHONE;
+  const senderPhone = senderRaw === undefined ? undefined : (normalizeIndianWhatsAppPhone(senderRaw) ?? undefined);
+  if (senderRaw !== undefined && senderPhone === undefined) issues.push("WHATSAPP_SENDER_PHONE:invalid");
+  if (adminPhone !== undefined && adminPhone === senderPhone) {
+    issues.push(`${adminName}:equals_sender`);
+    adminPhone = undefined;
+  }
+
+  const versionName = env.WHATSAPP_API_VERSION !== undefined ? "WHATSAPP_API_VERSION" : "WHATSAPP_GRAPH_VERSION";
+  const apiVersion =
+    check(versionName, env.WHATSAPP_API_VERSION ?? env.WHATSAPP_GRAPH_VERSION, (v) => API_VERSION.test(v)) ?? WA_DEFAULT_API_VERSION;
+  const templateLang =
+    check("WHATSAPP_TEMPLATE_LANG", env.WHATSAPP_TEMPLATE_LANG, (v) => TEMPLATE_LANG.test(v)) ?? WA_DEFAULT_TEMPLATE_LANG;
+  // Both templates are approved in `en`; another code (such as `en_US`) fails every send with 132001.
+  if (templateLang !== WA_DEFAULT_TEMPLATE_LANG) issues.push("WHATSAPP_TEMPLATE_LANG:not_en");
+
+  if (isProduction) {
+    const present: Record<(typeof WHATSAPP_EXPECTED_IN_PRODUCTION)[number], unknown> = {
+      WHATSAPP_ACCESS_TOKEN: accessToken,
+      WHATSAPP_PHONE_NUMBER_ID: env.WHATSAPP_PHONE_NUMBER_ID,
+      WHATSAPP_ADMIN_PHONE: adminRaw,
+      WHATSAPP_APP_SECRET: env.WHATSAPP_APP_SECRET,
+      WHATSAPP_VERIFY_TOKEN: env.WHATSAPP_VERIFY_TOKEN,
+    };
+    for (const key of WHATSAPP_EXPECTED_IN_PRODUCTION) {
+      if (present[key] === undefined) issues.push(`${key}:missing`);
+    }
+  }
+  return { accessToken, phoneNumberId, adminPhone, apiVersion, templateLang, issues };
 }
 
 let memo: ServerEnv | undefined;
@@ -269,12 +337,17 @@ let memo: ServerEnv | undefined;
 /** Parsed once per process. Throws in production when a P variable is missing or invalid. */
 export function getServerEnv(): ServerEnv {
   if (memo) return memo;
-  const parsed = parseServerEnv(process.env, { businessPhone: declaredBusinessPhone() });
+  const parsed = parseServerEnv(process.env);
   const active = Object.entries(parsed.fallbacks)
     .filter(([, on]) => on)
     .map(([name]) => name);
   if (!parsed.isProduction && active.length > 0) {
     logger.event("env.fallback", { kind: "server-env", reason: active.join(",") });
+  }
+  if (parsed.whatsappIssues.length > 0) {
+    // Names only. WhatsApp is switched off (or defaulted) where needed; email delivery is unaffected.
+    const selfLoop = parsed.whatsappIssues.some((issue) => issue.endsWith(":equals_sender"));
+    logger.event("env.whatsapp_degraded", { channel: "whatsapp", reason: parsed.whatsappIssues.join(",") }, selfLoop ? "error" : "warn");
   }
   memo = parsed;
   return parsed;

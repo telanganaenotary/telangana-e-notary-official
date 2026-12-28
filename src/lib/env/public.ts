@@ -10,3 +10,14 @@ export const turnstileSiteKey: string = process.env.NEXT_PUBLIC_TURNSTILE_SITE_K
 
 /** `G-XXXXXXXXXX`. Set in the Production scope only; unset means GA4 is not loaded. */
 export const gaMeasurementId: string | undefined = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || undefined;
+
+/**
+ * Google Tag Manager container ID (`GTM-XXXXXXX`). Set in the Production scope only. When set, GTM
+ * is the loader and GA4 is configured inside the container; `gaMeasurementId` is then ignored so
+ * page views are not counted twice. A value that is not a GTM ID is ignored.
+ */
+const rawGtmId = process.env.NEXT_PUBLIC_GTM_ID || "";
+export const gtmId: string | undefined = /^GTM-[A-Z0-9]{4,12}$/.test(rawGtmId) ? rawGtmId : undefined;
+
+/** True when either analytics loader is configured. */
+export const analyticsEnabled: boolean = Boolean(gtmId || gaMeasurementId);

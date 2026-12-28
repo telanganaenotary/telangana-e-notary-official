@@ -4,7 +4,6 @@ import {
   findGovernmentId,
   sanitizeText,
   toEmailSubject,
-  toWaParam,
 } from '@/lib/domain/enquiry/sanitize';
 
 /** Small deterministic PRNG (mulberry32), so a failing case can be reproduced. */
@@ -91,65 +90,6 @@ describe('sanitizeText (docs/04 A6 steps 1 to 4)', () => {
         expect(sanitizeText(out, { multiline })).toBe(out);
         if (!multiline) expect(out).not.toContain('\n');
       }
-    }
-  });
-});
-
-describe('toWaParam (error 132018)', () => {
-  it('turns line breaks and tabs into a middle dot separator', () => {
-    expect(toWaParam('a\nb')).toBe('a \u00B7 b');
-    expect(toWaParam('a\r\nb')).toBe('a \u00B7 b');
-    expect(toWaParam('a\tb')).toBe('a \u00B7 b');
-  });
-
-  it('collapses runs of whitespace to one space', () => {
-    expect(toWaParam('a          b')).toBe('a b');
-  });
-
-  it('strips braces pairs, including ones that re-form after stripping', () => {
-    expect(toWaParam('x {{name}} y')).toBe('x name y');
-    expect(toWaParam('{{{{a}}}}')).toBe('a');
-    expect(toWaParam('{{{a}}}')).not.toMatch(/\{\{|\}\}/);
-  });
-
-  it('truncates to max with an ellipsis (default 120, name 60)', () => {
-    const long = 'word '.repeat(100);
-    const out = toWaParam(long);
-    expect([...out].length).toBeLessThanOrEqual(120);
-    expect(out.endsWith('\u2026')).toBe(true);
-    expect([...toWaParam(long, 60)].length).toBeLessThanOrEqual(60);
-  });
-
-  it('does not truncate text that fits exactly', () => {
-    const exact = 'x'.repeat(60);
-    expect(toWaParam(exact, 60)).toBe(exact);
-  });
-
-  it('never splits a surrogate pair when truncating', () => {
-    const out = toWaParam('\uD83D\uDE00'.repeat(50), 10);
-    expect([...out].length).toBeLessThanOrEqual(10);
-    expect(out).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/);
-  });
-
-  it('replaces an empty value with an em dash', () => {
-    expect(toWaParam('')).toBe('\u2014');
-    expect(toWaParam('   \n\t  ')).toBe('\u2014');
-    expect(toWaParam('{{}}')).toBe('\u2014');
-  });
-
-  it('property: no newline, tab, 5+ spaces or brace pairs, never empty, within max', () => {
-    const next = rng(42);
-    for (let i = 0; i < 1000; i++) {
-      const input = randomString(next, 120);
-      const max = 1 + Math.floor(next() * 150);
-      const out = toWaParam(input, max);
-      expect(out).not.toMatch(/[\n\r\t]/);
-      expect(out).not.toMatch(/ {5,}/);
-      expect(out).not.toMatch(/\s{2,}/);
-      expect(out).not.toMatch(/\{\{|\}\}/);
-      expect(out.length).toBeGreaterThan(0);
-      expect([...out].length).toBeLessThanOrEqual(max);
-      expect(out).toBe(out.trim());
     }
   });
 });

@@ -9,11 +9,17 @@ describe('analytics event catalogue', () => {
     expect(Object.keys(EVENT_SPECS).sort()).toEqual(
       [
         'bci_acknowledged',
+        'button_click',
         'catalogue_search',
+        'email_click',
         'enquiry_failed',
         'enquiry_started',
+        'enquiry_submit_attempted',
         'enquiry_submitted',
+        'link_click',
         'meeseva_checklist_completed',
+        'phone_click',
+        'social_click',
         'web_vitals',
       ].sort(),
     );
@@ -30,7 +36,7 @@ describe('analytics event catalogue', () => {
   it('never allows a free-text parameter', () => {
     for (const spec of Object.values(EVENT_SPECS)) {
       for (const rule of Object.values(spec)) {
-        expect(rule === 'number' || Array.isArray(rule)).toBe(true);
+        expect(rule === 'number' || rule === 'path' || rule === 'slug' || Array.isArray(rule)).toBe(true);
       }
     }
   });
@@ -78,21 +84,46 @@ describe('sanitizeEventParams', () => {
     expect(sanitizeEventParams('bci_acknowledged', 'affidavit')).toEqual({});
     expect(sanitizeEventParams('bci_acknowledged', Object.create({ service: 'affidavit' }))).toEqual({});
   });
+
+  it('accepts only internal route paths for link_path', () => {
+    expect(sanitizeEventParams('link_click', { area: 'header', link_path: '/services/e-bond-paper' })).toEqual({
+      area: 'header',
+      link_path: '/services/e-bond-paper',
+    });
+    expect(sanitizeEventParams('link_click', { area: 'main', link_path: '/' })).toEqual({ area: 'main', link_path: '/' });
+    for (const bad of ['/contact?name=Rahul', '/a#b', 'https://x.example/', '/9812345678', '/A Person', `/${'a'.repeat(130)}`]) {
+      expect(sanitizeEventParams('link_click', { area: 'main', link_path: bad })).toEqual({ area: 'main' });
+    }
+  });
+
+  it('accepts only letter slugs for button_label', () => {
+    expect(sanitizeEventParams('button_click', { area: 'form', button_label: 'send-enquiry' })).toEqual({
+      area: 'form',
+      button_label: 'send-enquiry',
+    });
+    for (const bad of ['Send enquiry', 'call-9812345678', 'a@b', '', 'a'.repeat(41)]) {
+      expect(sanitizeEventParams('button_click', { area: 'form', button_label: bad })).toEqual({ area: 'form' });
+    }
+  });
 });
 
 describe('track', () => {
   const sendGAEvent = vi.fn();
+  const sendGTMEvent = vi.fn();
   // track() loads @next/third-parties on first use, so let its dynamic import settle before asserting a no-op.
   const flush = () => new Promise<void>((resolve) => setTimeout(resolve, 20));
 
-  async function load(gaId: string | undefined) {
+  async function load(gaId: string | undefined, gtmId?: string) {
     vi.resetModules();
-    vi.doMock('@next/third-parties/google', () => ({ sendGAEvent }));
-    vi.doMock('@/lib/env/public', () => ({ gaMeasurementId: gaId }));
+    vi.doMock('@next/third-parties/google', () => ({ sendGAEvent, sendGTMEvent }));
+    vi.doMock('@/lib/env/public', () => ({ gaMeasurementId: gaId, gtmId }));
     return (await import('@/lib/analytics/track')).track;
   }
 
-  beforeEach(() => sendGAEvent.mockReset());
+  beforeEach(() => {
+    sendGAEvent.mockReset();
+    sendGTMEvent.mockReset();
+  });
   afterEach(() => {
     vi.doUnmock('@next/third-parties/google');
     vi.doUnmock('@/lib/env/public');
@@ -102,6 +133,16 @@ describe('track', () => {
     const track = await load(undefined);
     track('enquiry_started', { service: 'affidavit' });
     await flush();
+    expect(sendGAEvent).not.toHaveBeenCalled();
+    expect(sendGTMEvent).not.toHaveBeenCalled();
+  });
+
+  it('pushes a dataLayer event, and not a gtag event, when GTM is configured', async () => {
+    const track = await load('G-TEST123456', 'GTM-TEST123');
+    const loose = { area: 'footer', phone: '+919812345678' } as unknown as { area: 'footer' };
+    track('phone_click', loose);
+    await vi.waitFor(() => expect(sendGTMEvent).toHaveBeenCalledTimes(1));
+    expect(sendGTMEvent).toHaveBeenCalledWith({ event: 'phone_click', area: 'footer' });
     expect(sendGAEvent).not.toHaveBeenCalled();
   });
 

@@ -1,6 +1,7 @@
 import type { EnquiryRecord } from "@/lib/domain/enquiry/record";
 import type { EnquiryRef } from "@/lib/domain/enquiry/reference";
 import type { ServiceKey } from "@/lib/domain/services/keys";
+import type { WhatsAppTemplateName } from "@/lib/domain/whatsapp/templates";
 import type { E164 } from "@/lib/phone";
 
 // Outbound notifications (docs/03 A4). Adapters implement `NotificationGateway` for one channel and
@@ -44,7 +45,7 @@ export type EmailMessage =
   | (EmailBase & { readonly template: "customer-ack"; readonly data: CustomerAckEmailData })
   | (EmailBase & { readonly template: "admin-wa-reply"; readonly data: AdminWaReplyEmailData });
 
-/** One positional template parameter. Build the text with `toWaParam` (no newlines, tabs or braces). */
+/** One positional template parameter. Build the text with `sanitizeTemplateParam` (src/lib/domain/whatsapp/templates.ts). */
 export interface WhatsAppParam {
   readonly type: "text";
   readonly text: string;
@@ -53,9 +54,11 @@ export interface WhatsAppParam {
 export interface WhatsAppMessage {
   readonly channel: "whatsapp";
   readonly toE164: E164;
-  readonly template: "admin_new_enquiry_v1" | "customer_enquiry_ack_v1";
+  readonly template: WhatsAppTemplateName;
   readonly params: readonly WhatsAppParam[];
   readonly idempotencyKey: string;
+  /** Deadline of each provider attempt, when the caller's stage needs a shorter one than the default. */
+  readonly attemptTimeoutMs?: number;
 }
 
 export type OutboundMessage = EmailMessage | WhatsAppMessage;

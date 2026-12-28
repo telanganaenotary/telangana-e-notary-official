@@ -1,5 +1,6 @@
 // Input sanitisation and channel encoders (docs/04 A6). Pure TypeScript, no imports: used by the
-// shared schema (client and server), the summary and the WhatsApp gateway.
+// shared schema (client and server) and the summary. WhatsApp parameters use
+// sanitizeTemplateParam (src/lib/domain/whatsapp/templates.ts).
 
 const ELLIPSIS = "\u2026";
 const EM_DASH = "\u2014";
@@ -47,27 +48,6 @@ function truncate(text: string, max: number): string {
   if (points.length <= max) return text;
   if (max <= 1) return ELLIPSIS;
   return points.slice(0, max - 1).join("").trimEnd() + ELLIPSIS;
-}
-
-/**
- * One WhatsApp template parameter (docs/04 A6). Meta rejects parameters with a newline, a tab or more
- * than four consecutive spaces (error 132018), with `{{` or `}}`, or empty.
- * Line breaks and tabs become " \u00B7 ", whitespace runs collapse to one space, braces pairs are
- * stripped, the text is cut to `max` characters (default 120, use 60 for names) and an empty result
- * becomes an em dash.
- */
-export function toWaParam(value: string, max = 120): string {
-  let text = String(value);
-  // Stripping one pair can join neighbours into a new pair ("{{{{"), so repeat until stable.
-  for (let previous = ""; previous !== text; ) {
-    previous = text;
-    text = text.replace(/\{\{|\}\}/g, "");
-  }
-  // Edges are trimmed first so leading or trailing breaks vanish; a run of breaks becomes one separator.
-  text = text.trim().replace(/\s*[\r\n\t]\s*/g, " \u00B7 ");
-  text = text.replace(/\s+/g, " ").trim();
-  text = truncate(text, Math.max(1, Math.floor(max)));
-  return text.length > 0 ? text : EM_DASH;
 }
 
 /** Longest email subject (docs/04 A6). */

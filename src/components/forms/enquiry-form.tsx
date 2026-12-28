@@ -325,6 +325,7 @@ export function EnquiryForm({ service, forms, errors, children, defaultDetails, 
   }
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
+    track("enquiry_submit_attempted", { service });
     const submitter = event.nativeEvent instanceof SubmitEvent ? event.nativeEvent.submitter : null;
     returnFocus.current = submitter instanceof HTMLElement ? submitter : null;
     return handleSubmit(onValid, onInvalid)(event);

@@ -58,15 +58,19 @@ describe('Stage 1: the decision (docs/01 6)', () => {
       idempotencyKey: `${record.ref}:admin-enquiry`,
     });
     const [adminWa] = h.whatsapp.sent as WhatsAppMessage[];
-    expect(adminWa).toMatchObject({ toE164: '+919000000001', template: 'admin_new_enquiry_v1' });
-    expect(adminWa?.params.map((p) => p.text)).toEqual([
-      record.ref,
-      'Affidavit',
-      'Asha Rao',
-      '+91 98765 43210',
-      'Adilabad',
-      'Call',
-    ]);
+    expect(adminWa).toMatchObject({
+      toE164: '+919000000001',
+      template: 'admin_new_enquiry_alert',
+      idempotencyKey: `${record.ref}:admin_new_enquiry_alert`,
+      attemptTimeoutMs: 3200,
+    });
+    const params = adminWa?.params.map((p) => p.text) ?? [];
+    expect(params).toHaveLength(4);
+    expect(params.slice(0, 3)).toEqual(['Asha Rao', '+91 9876543210', 'Affidavit']);
+    expect(params[3]).toMatch(/^Location: Adilabad \| Preferred contact: Call/);
+    expect([...(params[3] ?? '')].length).toBeLessThanOrEqual(200);
+    // Name, phone and email are their own parameters or stay in the admin email.
+    expect(params[3]).not.toMatch(/Name:|Phone:|Email:|asha@example\.com/);
   });
 
   it('200 when only the admin email is accepted (WhatsApp down)', async () => {
@@ -138,7 +142,7 @@ describe('Stage 1: the decision (docs/01 6)', () => {
   });
 
   it('cuts off a gateway that ignores the abort signal', async () => {
-    const h = harness({}, { timeouts: { stage1Ms: 20, stage2Ms: 20, retryWaitMs: 0 } });
+    const h = harness({}, { timeouts: { stage1Ms: 20, stage2Ms: 20 } });
     h.email.script = () => new Promise(() => undefined);
     const result = await dispatchEnquiry(makeRecord(), h.deps);
     expect(result.status).toBe(200);
@@ -146,7 +150,7 @@ describe('Stage 1: the decision (docs/01 6)', () => {
   });
 
   it('does not wait for a repository that hangs', async () => {
-    const h = harness({}, { timeouts: { stage1Ms: 20, stage2Ms: 20, retryWaitMs: 0 } });
+    const h = harness({}, { timeouts: { stage1Ms: 20, stage2Ms: 20 } });
     h.repo.createResult = () => new Promise(() => undefined);
     h.email.script = () => failedOutcome('x');
     h.whatsapp.script = () => failedOutcome('y');
@@ -181,10 +185,28 @@ describe('Stage 1: the decision (docs/01 6)', () => {
     expect(h.whatsapp.sent).toHaveLength(0);
   });
 
-  it('describes an NRI by country in the admin WhatsApp location', async () => {
+  it('describes an NRI by country in the admin alert details, with the phone in international format', async () => {
     const h = harness();
     await dispatchEnquiry(makeRecord({ nri: true }), h.deps);
-    expect(h.whatsapp.sent[0]?.params[4]?.text).toBe('AE (Asia/Dubai), call back 16-19 IST');
+    expect(h.whatsapp.sent[0]?.params[1]?.text).toBe('+971 50 123 4567');
+    expect(h.whatsapp.sent[0]?.params[3]?.text).toContain('Location: AE (Asia/Dubai), call back 16-19 IST');
+  });
+
+  it('a WhatsApp gateway that rejects never blocks the admin email or the 200', async () => {
+    const h = harness();
+    h.whatsapp.script = () => Promise.reject(new Error('meta down'));
+    const result = await dispatchEnquiry(makeRecord(), h.deps);
+    expect(result.status).toBe(200);
+    expect(h.email.sent.map((m) => m.template)).toEqual(['admin-enquiry']);
+    expect(result.stage1.adminWhatsApp).toMatchObject({ state: 'failed', errorCode: 'exception' });
+  });
+
+  it('a WhatsApp gateway that hangs is cut off at the Stage 1 deadline and the email still answers 200', async () => {
+    const h = harness({}, { timeouts: { stage1Ms: 20, stage2Ms: 20 } });
+    h.whatsapp.script = () => new Promise(() => undefined);
+    const result = await dispatchEnquiry(makeRecord(), h.deps);
+    expect(result.status).toBe(200);
+    expect(result.stage1.adminWhatsApp).toMatchObject({ state: 'failed', errorCode: 'timeout' });
   });
 });
 
@@ -246,9 +268,14 @@ describe('Stage 2 (docs/01 5 step M)', () => {
     });
     expect(customerEmail).not.toHaveProperty('bcc');
 
-    const customerWa = h.whatsapp.sent.find((m) => m.template === 'customer_enquiry_ack_v1');
-    expect(customerWa).toMatchObject({ toE164: '+919876543210' });
-    expect(customerWa?.params.map((p) => p.text)).toEqual(['Asha', record.ref, 'Affidavit']);
+    const customerWa = h.whatsapp.sent.find((m) => m.template === 'visitor_enquiry_confirmation');
+    expect(customerWa).toMatchObject({
+      toE164: '+919876543210',
+      idempotencyKey: `${record.ref}:visitor_enquiry_confirmation`,
+      attemptTimeoutMs: 8000,
+    });
+    // Same reference as the API response and the customer email.
+    expect(customerWa?.params.map((p) => p.text)).toEqual(['Asha Rao', 'Affidavit', record.ref]);
 
     expect(h.repo.updates).toHaveLength(1);
     const update = h.repo.updates[0];
@@ -281,7 +308,7 @@ describe('Stage 2 (docs/01 5 step M)', () => {
     const reasonFor = async (h: Harness, record = makeRecord()) => {
       await runStage2(h, record);
       const outcome = h.repo.updates[0]?.report.customerWhatsApp;
-      expect(h.whatsapp.sent.map((m) => m.template)).not.toContain('customer_enquiry_ack_v1');
+      expect(h.whatsapp.sent.map((m) => m.template)).not.toContain('visitor_enquiry_confirmation');
       return outcome;
     };
 
@@ -302,6 +329,11 @@ describe('Stage 2 (docs/01 5 step M)', () => {
     it('not a mobile number', async () => {
       const h = harness({}, { isAcceptedPhoneType: () => false });
       expect(await reasonFor(h)).toMatchObject({ reason: 'phone_type' });
+    });
+    it('not an Indian mobile, even when its country is allowed', async () => {
+      const h = harness({ customerWhatsApp: { enabled: true, countries: ['IN', 'AE'], dailyCap: 100 } });
+      expect(await reasonFor(h, makeRecord({ nri: true }))).toMatchObject({ reason: 'phone_type' });
+      expect(h.kv.data.size).toBe(0);
     });
     it('the customer replied STOP', async () => {
       const h = harness();
@@ -338,61 +370,35 @@ describe('Stage 2 (docs/01 5 step M)', () => {
       // The admin alert fails open on a degraded counter, so only the customer message is held back.
       await runStage2(h);
       expect(h.repo.updates[0]?.report.customerWhatsApp).toMatchObject({ reason: 'store_unavailable' });
-      expect(waTemplates(h)).toEqual(['admin_new_enquiry_v1']);
+      expect(waTemplates(h)).toEqual(['admin_new_enquiry_alert']);
     });
   });
 
-  describe('WhatsApp retry (docs/04 8.6)', () => {
-    it('retries a retryable customer failure once after the 7 s wait', async () => {
+  describe('no dispatch-level WhatsApp retry (the client retries transient failures itself)', () => {
+    it('sends the visitor confirmation once, even after a transient failure', async () => {
       const h = harness();
-      h.whatsapp.script = (m, _s, call) =>
-        m.template === 'customer_enquiry_ack_v1' && call === 2 ? failedOutcome('131056', true) : accepted(`m${call}`);
+      h.whatsapp.script = (m) => (m.template === 'visitor_enquiry_confirmation' ? failedOutcome('http_503', true) : accepted());
       await runStage2(h);
-      expect(h.sleeps).toEqual([7000]);
-      expect(h.whatsapp.sent.filter((m) => m.template === 'customer_enquiry_ack_v1')).toHaveLength(2);
-      expect(h.repo.updates[0]?.report.customerWhatsApp.state).toBe('accepted');
+      expect(waTemplates(h)).toEqual(['admin_new_enquiry_alert', 'visitor_enquiry_confirmation']);
+      expect(h.repo.updates[0]?.report.customerWhatsApp).toMatchObject({ state: 'failed', errorCode: 'http_503' });
     });
 
-    it('gives up after one retry', async () => {
+    it('does not re-send a failed admin alert in Stage 2, and keeps its Stage 1 outcome', async () => {
       const h = harness();
-      h.whatsapp.script = (m) => (m.template === 'customer_enquiry_ack_v1' ? failedOutcome('131056', true) : accepted());
-      await runStage2(h);
-      expect(h.whatsapp.sent.filter((m) => m.template === 'customer_enquiry_ack_v1')).toHaveLength(2);
-      expect(h.repo.updates[0]?.report.customerWhatsApp).toMatchObject({ state: 'failed', errorCode: '131056' });
-    });
-
-    it('does not retry a failure that is not retryable', async () => {
-      const h = harness();
-      h.whatsapp.script = (m) => (m.template === 'customer_enquiry_ack_v1' ? failedOutcome('131026', false) : accepted());
-      await runStage2(h);
-      expect(h.sleeps).toEqual([]);
-      expect(h.whatsapp.sent.filter((m) => m.template === 'customer_enquiry_ack_v1')).toHaveLength(1);
-    });
-
-    it('retries the admin WhatsApp once when Stage 1 hit the pair rate limit', async () => {
-      const h = harness();
-      h.whatsapp.script = (m, _s, call) => (m.template === 'admin_new_enquiry_v1' && call === 1 ? failedOutcome('131056', true) : accepted());
+      h.whatsapp.script = (m) => (m.template === 'admin_new_enquiry_alert' ? failedOutcome('wa_131056') : accepted());
       await runStage2(h, makeRecord({ optIn: false }));
-      expect(waTemplates(h)).toEqual(['admin_new_enquiry_v1', 'admin_new_enquiry_v1']);
-      expect(h.sleeps).toEqual([7000]);
-      expect(h.repo.updates[0]?.report.adminWhatsApp.state).toBe('accepted');
+      expect(waTemplates(h)).toEqual(['admin_new_enquiry_alert']);
+      expect(h.repo.updates[0]?.report.adminWhatsApp).toMatchObject({ state: 'failed', errorCode: 'wa_131056' });
     });
 
-    it('does not retry the admin WhatsApp when it is not configured', async () => {
-      const h = harness({ adminWhatsAppRecipient: undefined });
-      await runStage2(h, makeRecord({ optIn: false }));
-      expect(h.sleeps).toEqual([]);
-      expect(h.repo.updates[0]?.report.adminWhatsApp).toMatchObject({ state: 'skipped', reason: 'not_configured' });
-    });
-
-    it('uses the real retry wait from timeouts.ts by default', async () => {
-      const h = harness({}, { timeouts: { stage1Ms: 7000, stage2Ms: 7000, retryWaitMs: 5 }, sleep: undefined });
-      h.whatsapp.script = (m, _s, call) => (m.template === 'customer_enquiry_ack_v1' && call === 2 ? failedOutcome('130429', true) : accepted());
+    it('cuts off a visitor confirmation that hangs at the Stage 2 WhatsApp deadline', async () => {
+      const h = harness({}, { timeouts: { stage1Ms: 1000, stage2Ms: 1000, stage2WhatsAppMs: 20 } });
+      h.whatsapp.script = (m) => (m.template === 'visitor_enquiry_confirmation' ? new Promise(() => undefined) : accepted());
       await runStage2(h);
-      expect(h.whatsapp.sent.filter((m) => m.template === 'customer_enquiry_ack_v1')).toHaveLength(2);
+      expect(h.repo.updates[0]?.report.customerWhatsApp).toMatchObject({ state: 'failed', errorCode: 'timeout' });
+      expect(h.repo.updates[0]?.report.customerEmail.state).toBe('accepted');
     });
   });
-
   describe('never rejects', () => {
     it('survives a repository that reports an error from updateDelivery', async () => {
       const h = harness();
@@ -419,7 +425,7 @@ describe('Stage 2 (docs/01 5 step M)', () => {
     it('turns a rejecting customer gateway into a failed outcome', async () => {
       const h = harness();
       h.email.script = (m) => (m.template === 'customer-ack' ? Promise.reject(new Error('boom')) : accepted());
-      h.whatsapp.script = (m) => (m.template === 'customer_enquiry_ack_v1' ? Promise.reject(new Error('boom')) : accepted());
+      h.whatsapp.script = (m) => (m.template === 'visitor_enquiry_confirmation' ? Promise.reject(new Error('boom')) : accepted());
       await runStage2(h);
       expect(h.repo.updates[0]?.report.customerEmail).toMatchObject({ state: 'failed', errorCode: 'exception' });
       expect(h.repo.updates[0]?.report.customerWhatsApp).toMatchObject({ state: 'failed', errorCode: 'exception' });

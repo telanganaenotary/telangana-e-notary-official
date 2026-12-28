@@ -110,27 +110,40 @@ function loadBusinessPhone(srcFiles) {
   return nationalDigits(m[2]);
 }
 
-function readAdminRecipient() {
-  const fromEnv = process.env.WHATSAPP_ADMIN_RECIPIENT;
-  if (fromEnv) return { value: fromEnv, source: "environment" };
-  const envLocal = join(ROOT, ".env.local");
-  if (existsSync(envLocal)) {
-    const parsed = parseEnv(readFileSync(envLocal, "utf8"));
-    if (parsed.WHATSAPP_ADMIN_RECIPIENT) return { value: parsed.WHATSAPP_ADMIN_RECIPIENT, source: ".env.local" };
+// Admin alert recipient vs the Cloud API sender. Owner decision: admin alerts may go to the public
+// business line (BUSINESS_PHONE_E164), so that equality is allowed. What must never happen is the
+// recipient being the Cloud API sender itself: a number cannot receive its own messages, so every
+// admin alert would fail. Numbers are compared by national digits and never printed.
+const ADMIN_PHONE_KEYS = ["WHATSAPP_ADMIN_PHONE", "WHATSAPP_ADMIN_RECIPIENT"];
+const SENDER_PHONE_KEY = "WHATSAPP_SENDER_PHONE";
+
+let envLocalValues;
+function readEnvValue(keys) {
+  for (const key of keys) {
+    const fromEnv = process.env[key]?.trim();
+    if (fromEnv) return { value: fromEnv, key, file: "(environment)" };
+  }
+  if (envLocalValues === undefined) {
+    const envLocal = join(ROOT, ".env.local");
+    envLocalValues = existsSync(envLocal) ? parseEnv(readFileSync(envLocal, "utf8")) : {};
+  }
+  for (const key of keys) {
+    const fromFile = envLocalValues[key]?.trim();
+    if (fromFile) return { value: fromFile, key, file: ".env.local" };
   }
   return null;
 }
 
-function assertBusinessNotPersonal(business) {
-  if (!business) return;
-  const recipient = readAdminRecipient();
-  if (!recipient) {
-    notices.push(`WHATSAPP_ADMIN_RECIPIENT is not set: skipped the "${PHONE_CONST} != personal number" assertion.`);
+function assertAdminNotSender() {
+  const admin = readEnvValue(ADMIN_PHONE_KEYS);
+  const sender = readEnvValue([SENDER_PHONE_KEY]);
+  if (!admin || !sender) {
+    const missing = !admin ? "WHATSAPP_ADMIN_PHONE" : SENDER_PHONE_KEY;
+    notices.push(`${missing} is not set: skipped the "admin alert recipient != Cloud API sender" assertion.`);
     return;
   }
-  if (nationalDigits(recipient.value) === business) {
-    // Never print the number itself.
-    reportFile(SITE_FILE, "business-phone", `${PHONE_CONST} equals WHATSAPP_ADMIN_RECIPIENT (${recipient.source}). The public number must be a dedicated business number.`);
+  if (nationalDigits(admin.value) === nationalDigits(sender.value)) {
+    reportFile(admin.file, "whatsapp-self-loop", `${admin.key} equals ${SENDER_PHONE_KEY}. Admin alerts cannot be sent to the Cloud API sender number itself; use a different WhatsApp line.`);
   }
 }
 
@@ -218,8 +231,8 @@ const SOURCE_RULES = [
   },
   {
     id: "analytics-choke-point",
-    re: /\bsendGAEvent\b|\bgtag\(/g,
-    why: "sendGAEvent/gtag( only in src/lib/analytics/track.ts and src/components/analytics/*.",
+    re: /\bsendGAEvent\b|\bsendGTMEvent\b|\bdataLayer\.push\b|\bgtag\(/g,
+    why: "sendGAEvent/sendGTMEvent/dataLayer.push/gtag( only in src/lib/analytics/track.ts and src/components/analytics/*.",
     applies: (f) => isSrc(f) && f !== "src/lib/analytics/track.ts" && !f.startsWith("src/components/analytics/"),
   },
   {
@@ -372,7 +385,7 @@ function runSource() {
   const everyFile = walk(ROOT).map(rel); // for proxy/middleware "any location"
 
   const business = loadBusinessPhone(srcFiles);
-  assertBusinessNotPersonal(business);
+  assertAdminNotSender();
 
   for (const abs of [...rootFiles, ...srcFiles, ...publicFiles]) {
     if (!isTextFile(abs)) continue;
@@ -453,7 +466,7 @@ function runBuild() {
     process.exit(2);
   }
   const business = loadBusinessPhone(walk(join(ROOT, "src")));
-  assertBusinessNotPersonal(business);
+  assertAdminNotSender();
 
   const keep = (abs) => isTextFile(abs) && !abs.endsWith(".map") && !abs.endsWith(".nft.json");
   const appFiles = walk(join(nextDir, "server", "app"), { skip: new Set() }).filter(keep);

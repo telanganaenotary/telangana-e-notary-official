@@ -2,8 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MetaWhatsAppGateway } from '@/lib/adapters/meta-whatsapp/whatsapp-gateway';
 import type { E164 } from '@/lib/phone';
 import type { WhatsAppMessage } from '@/lib/ports/notification-gateway';
-import { parseLogLines } from '../unit/helpers/fakes';
 import { describeNotificationGateway } from './notification-gateway.contract';
+
+// The gateway maps `sendWhatsAppTemplate` results onto the port. Retry, timeout and payload rules
+// are covered in tests/unit/whatsapp-client.test.ts.
 
 const FIXED = new Date('2026-12-18T05:00:00.000Z');
 const TOKEN = 'EAAB-secret-token';
@@ -11,28 +13,29 @@ const TOKEN = 'EAAB-secret-token';
 const MESSAGE: WhatsAppMessage = {
   channel: 'whatsapp',
   toE164: '+919000000001' as E164,
-  template: 'customer_enquiry_ack_v1',
+  template: 'visitor_enquiry_confirmation',
   params: [
     { type: 'text', text: 'Ravi' },
-    { type: 'text', text: 'TEN-261217-7KQ2M' },
     { type: 'text', text: 'Affidavit' },
+    { type: 'text', text: 'TEN-261217-7KQ2M' },
   ],
-  idempotencyKey: 'TEN-261217-7KQ2M:customer_enquiry_ack_v1',
+  idempotencyKey: 'TEN-261217-7KQ2M:visitor_enquiry_confirmation',
 };
 
-const ok = (id = 'wamid.HBgM123') => new Response(JSON.stringify({ messaging_product: 'whatsapp', contacts: [{ wa_id: '919000000001' }], messages: [{ id }] }), { status: 200 });
-const graphError = (code: unknown, status = 400) => new Response(JSON.stringify({ error: { message: 'Message with a number 919000000001', type: 'OAuthException', code, fbtrace_id: 'x' } }), { status });
+const ok = (id = 'wamid.HBgM123') => new Response(JSON.stringify({ messages: [{ id }] }), { status: 200 });
+const graphError = (code: unknown, status = 400) =>
+  new Response(JSON.stringify({ error: { message: 'Message with a number 919000000001', code, fbtrace_id: 'x' } }), { status });
 
-function gateway(fetchImpl: typeof fetch, timeoutMs?: number) {
+function gateway(fetchImpl: typeof fetch, extra: { attemptTimeoutMs?: number } = {}) {
   return new MetaWhatsAppGateway({
     accessToken: TOKEN,
-    phoneNumberId: '123456789012',
-    graphVersion: 'v23.0',
+    phoneNumberId: '1454136544458830',
+    apiVersion: 'v25.0',
     templateLang: 'en',
-    templateNames: { admin_new_enquiry_v1: 'admin_new_enquiry_v1', customer_enquiry_ack_v1: 'customer_ack_live' },
     fetch: fetchImpl,
-    timeoutMs,
+    sleep: async () => undefined,
     now: () => FIXED,
+    ...extra,
   });
 }
 const answering = (make: () => Response) => vi.fn<typeof fetch>(async () => make());
@@ -43,58 +46,22 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describeNotificationGateway('MetaWhatsAppGateway (mocked fetch)', () => gateway(answering(() => ok())));
-describeNotificationGateway('MetaWhatsAppGateway (mocked fetch, errors)', () => gateway(answering(() => graphError(131056))));
+describeNotificationGateway('MetaWhatsAppGateway (mocked fetch, errors)', () => gateway(answering(() => graphError(132000))));
 
 describe('MetaWhatsAppGateway', () => {
-  it('posts the template payload of docs/04 A8.3 to the Graph API', async () => {
+  it('posts the approved template with "to" as E.164 digits without "+"', async () => {
     const fetchMock = answering(() => ok());
     await gateway(fetchMock).send(MESSAGE, AbortSignal.timeout(1000));
-
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe('https://graph.facebook.com/v23.0/123456789012/messages');
-    expect(init.method).toBe('POST');
-    expect(init.headers).toEqual({ Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' });
-    expect(JSON.parse(init.body as string)).toEqual({
-      messaging_product: 'whatsapp',
-      recipient_type: 'individual',
-      to: '919000000001', // E.164 without "+"
-      type: 'template',
-      template: {
-        name: 'customer_ack_live', // the approved name from env, not the logical name
-        language: { code: 'en' },
-        components: [
-          {
-            type: 'body',
-            parameters: [
-              { type: 'text', text: 'Ravi' },
-              { type: 'text', text: 'TEN-261217-7KQ2M' },
-              { type: 'text', text: 'Affidavit' },
-            ],
-          },
-        ],
-      },
-    });
+    expect(url).toBe('https://graph.facebook.com/v25.0/1454136544458830/messages');
+    const body = JSON.parse(init.body as string);
+    expect(body.to).toBe('919000000001');
+    expect(body.template.name).toBe('visitor_enquiry_confirmation');
+    expect(body.template.language).toEqual({ code: 'en' });
+    expect(body.template.components).toHaveLength(1);
   });
 
-  it('passes every parameter through toWaParam (no newline, tab or braces; empty becomes an em dash)', async () => {
-    const fetchMock = answering(() => ok());
-    const message: WhatsAppMessage = { ...MESSAGE, params: [{ type: 'text', text: 'Line one\nLine two\t{{x}}' }, { type: 'text', text: '   ' }, { type: 'text', text: 'a'.repeat(300) }] };
-    await gateway(fetchMock).send(message, AbortSignal.timeout(1000));
-    const params = JSON.parse((fetchMock.mock.calls[0]?.[1] as RequestInit).body as string).template.components[0].parameters as { text: string }[];
-    expect(params[0]?.text).toBe('Line one \u00B7 Line two \u00B7 x');
-    expect(params[1]?.text).toBe('\u2014');
-    expect(params[2]?.text.length).toBeLessThanOrEqual(120);
-    for (const p of params) expect(p.text).not.toMatch(/[\n\t]|\{\{|\}\}/);
-  });
-
-  it('url-encodes the version and phone number id', async () => {
-    const fetchMock = answering(() => ok());
-    const g = new MetaWhatsAppGateway({ accessToken: TOKEN, phoneNumberId: '1/../2', graphVersion: 'v1?x', templateLang: 'en', templateNames: { admin_new_enquiry_v1: 'a', customer_enquiry_ack_v1: 'c' }, fetch: fetchMock });
-    await g.send(MESSAGE, AbortSignal.timeout(1000));
-    expect(fetchMock.mock.calls[0]?.[0]).toBe('https://graph.facebook.com/v1%3Fx/1%2F..%2F2/messages');
-  });
-
-  it('accepts when messages[0].id is present, and stamps a valid ISO time', async () => {
+  it('accepts when messages[0].id is present', async () => {
     expect(await gateway(answering(() => ok('wamid.ABC'))).send(MESSAGE, AbortSignal.timeout(1000))).toEqual({
       state: 'accepted',
       providerMessageId: 'wamid.ABC',
@@ -103,130 +70,68 @@ describe('MetaWhatsAppGateway', () => {
   });
 
   it.each([
-    ['an empty messages array', { messages: [] }],
-    ['an empty id', { messages: [{ id: '' }] }],
-    ['a numeric id', { messages: [{ id: 5 }] }],
-    ['no messages key', { contacts: [] }],
-  ])('is not accepted for a 200 with %s (and is not retried: it may have been sent)', async (_label, body) => {
-    const outcome = await gateway(answering(() => new Response(JSON.stringify(body), { status: 200 }))).send(MESSAGE, AbortSignal.timeout(1000));
-    expect(outcome).toEqual({ state: 'failed', errorCode: 'no_message_id', retryable: false, at: FIXED.toISOString() });
+    [132000, 400, 'wa_132000', false],
+    [132001, 400, 'wa_132001', false],
+    [190, 401, 'wa_190', false],
+    [4242, 400, 'wa_unknown', false],
+    [130429, 429, 'wa_130429', true],
+    [131000, 500, 'wa_131000', true],
+  ])('Graph error %i (HTTP %i) becomes %s, retryable %s', async (code, status, errorCode, retryable) => {
+    const outcome = await gateway(answering(() => graphError(code, status))).send(MESSAGE, AbortSignal.timeout(1000));
+    expect(outcome).toEqual({ state: 'failed', errorCode, retryable, at: FIXED.toISOString() });
   });
 
-  it('does not accept messages[0].id on a non-2xx status', async () => {
-    const outcome = await gateway(answering(() => new Response(JSON.stringify({ messages: [{ id: 'wamid.X' }] }), { status: 500 }))).send(MESSAGE, AbortSignal.timeout(1000));
-    expect(outcome).toMatchObject({ state: 'failed', errorCode: 'http_500', retryable: true });
+  it('retries a 5xx once inside the client, then reports it', async () => {
+    const fetchMock = answering(() => new Response('<html>gateway</html>', { status: 502 }));
+    expect(await gateway(fetchMock).send(MESSAGE, AbortSignal.timeout(1000))).toMatchObject({ state: 'failed', errorCode: 'http_502', retryable: true });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  describe('error mapping', () => {
-    it.each([
-      [131056, 'wa_131056', true],
-      [130429, 'wa_130429', true],
-      [131048, 'wa_131048', true],
-      [131000, 'wa_131000', true],
-      [132018, 'wa_132018', false],
-      [132001, 'wa_132001', false],
-      [132015, 'wa_132015', false],
-      [131026, 'wa_131026', false],
-      [190, 'wa_190', false],
-      [4242, 'wa_unknown', false],
-    ])('Graph error code %i becomes %s (retryable: %s)', async (code, errorCode, retryable) => {
-      const outcome = await gateway(answering(() => graphError(code))).send(MESSAGE, AbortSignal.timeout(1000));
-      expect(outcome).toEqual({ state: 'failed', errorCode, retryable, at: FIXED.toISOString() });
-    });
-
-    it('maps the error code whatever the HTTP status, and a string code too', async () => {
-      expect(await gateway(answering(() => graphError('131056', 429))).send(MESSAGE, AbortSignal.timeout(1000))).toMatchObject({ errorCode: 'wa_131056', retryable: true });
-    });
-
-    it('treats an error object without a code as unknown and permanent', async () => {
-      const outcome = await gateway(answering(() => new Response(JSON.stringify({ error: {} }), { status: 400 }))).send(MESSAGE, AbortSignal.timeout(1000));
-      expect(outcome).toMatchObject({ errorCode: 'wa_unknown', retryable: false });
-    });
-
-    it.each([
-      [502, true],
-      [503, true],
-      [400, false],
-      [401, false],
-      [404, false],
-    ])('maps an HTTP %i with no Graph error body to http_%i (retryable: %s)', async (status, retryable) => {
-      const outcome = await gateway(answering(() => new Response('<html>gateway</html>', { status }))).send(MESSAGE, AbortSignal.timeout(1000));
-      expect(outcome).toMatchObject({ state: 'failed', errorCode: `http_${status}`, retryable });
-    });
-
-    it('logs wa.param_format for 132018 and wa.failed otherwise, never the number, token or Meta text', async () => {
-      const warn = vi.mocked(console.warn);
-      await gateway(answering(() => graphError(132018))).send(MESSAGE, AbortSignal.timeout(1000));
-      await gateway(answering(() => graphError(131056, 429))).send(MESSAGE, AbortSignal.timeout(1000));
-      const lines = parseLogLines(warn.mock.calls);
-      expect(lines[0]).toMatchObject({ event: 'wa.param_format', kind: 'customer_enquiry_ack_v1', reason: 'wa_132018', code: 400 });
-      expect(lines[1]).toMatchObject({ event: 'wa.failed', reason: 'wa_131056', code: 429 });
-      const output = warn.mock.calls.map((c) => String(c[0])).join('');
-      for (const secret of ['919000000001', TOKEN, 'Ravi', 'OAuthException']) expect(output).not.toContain(secret);
-    });
+  it('honours the per-message attempt timeout', async () => {
+    const hanging = vi.fn<typeof fetch>((_url, init) => new Promise<Response>((_r, reject) => init?.signal?.addEventListener('abort', () => reject(new Error('aborted')))));
+    const outcome = await gateway(hanging, { attemptTimeoutMs: 60_000 }).send({ ...MESSAGE, attemptTimeoutMs: 10 }, new AbortController().signal);
+    expect(outcome).toMatchObject({ state: 'failed', errorCode: 'timeout', retryable: true });
+    expect(hanging).toHaveBeenCalledTimes(2);
   });
 
-  describe('abort, timeout and network failure', () => {
-    it('checks signal.aborted before any network call', async () => {
-      const fetchMock = answering(() => ok());
-      const controller = new AbortController();
-      controller.abort();
-      const outcome = await gateway(fetchMock).send(MESSAGE, controller.signal);
-      expect(outcome).toEqual({ state: 'failed', errorCode: 'aborted', retryable: false, at: FIXED.toISOString() });
-      expect(fetchMock).not.toHaveBeenCalled();
-    });
+  it('skips a recipient that is not an Indian mobile as phone_type, without a call', async () => {
+    const fetchMock = answering(() => ok());
+    const outcome = await gateway(fetchMock).send({ ...MESSAGE, toE164: '+971501234567' as E164 }, AbortSignal.timeout(1000));
+    expect(outcome).toEqual({ state: 'skipped', reason: 'phone_type', at: FIXED.toISOString() });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 
-    it('returns failed("aborted") when the caller aborts during the request, and aborts the fetch', async () => {
-      let seen: AbortSignal | undefined;
-      const hanging = vi.fn<typeof fetch>((_url, init) => {
-        seen = init?.signal ?? undefined;
-        return new Promise<Response>(() => undefined);
-      });
-      const controller = new AbortController();
-      const pending = gateway(hanging).send(MESSAGE, controller.signal);
-      controller.abort();
-      expect(await pending).toMatchObject({ state: 'failed', errorCode: 'aborted', retryable: false });
-      expect(seen?.aborted).toBe(true);
-    });
+  it('skips as not_configured without credentials', async () => {
+    const g = new MetaWhatsAppGateway({ accessToken: '', phoneNumberId: '', apiVersion: 'v25.0', templateLang: 'en', now: () => FIXED });
+    expect(await g.send(MESSAGE, AbortSignal.timeout(1000))).toEqual({ state: 'skipped', reason: 'not_configured', at: FIXED.toISOString() });
+  });
 
-    it('times out, aborts the fetch and does not retry (the message may already be sent)', async () => {
-      let seen: AbortSignal | undefined;
-      const hanging = vi.fn<typeof fetch>((_url, init) => {
-        seen = init?.signal ?? undefined;
-        return new Promise<Response>(() => undefined);
-      });
-      const outcome = await gateway(hanging, 20).send(MESSAGE, new AbortController().signal);
-      expect(outcome).toEqual({ state: 'failed', errorCode: 'timeout', retryable: false, at: FIXED.toISOString() });
-      expect(seen?.aborted).toBe(true);
-    });
+  it('checks signal.aborted before any network call', async () => {
+    const fetchMock = answering(() => ok());
+    const controller = new AbortController();
+    controller.abort();
+    expect(await gateway(fetchMock).send(MESSAGE, controller.signal)).toEqual({ state: 'failed', errorCode: 'aborted', retryable: false, at: FIXED.toISOString() });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 
-    it('uses the 7 s Stage 1 deadline by default', async () => {
-      vi.useFakeTimers();
-      try {
-        const hanging = vi.fn<typeof fetch>(() => new Promise<Response>(() => undefined));
-        const pending = gateway(hanging).send(MESSAGE, new AbortController().signal);
-        await vi.advanceTimersByTimeAsync(6999);
-        let settled = false;
-        void pending.then(() => (settled = true));
-        await vi.advanceTimersByTimeAsync(0);
-        expect(settled).toBe(false);
-        await vi.advanceTimersByTimeAsync(1);
-        expect(await pending).toMatchObject({ errorCode: 'timeout' });
-      } finally {
-        vi.useRealTimers();
-      }
+  it('returns failed("aborted") when the caller aborts during the request, and aborts the fetch', async () => {
+    let seen: AbortSignal | undefined;
+    const hanging = vi.fn<typeof fetch>((_url, init) => {
+      seen = init?.signal ?? undefined;
+      return new Promise<Response>(() => undefined);
     });
+    const controller = new AbortController();
+    const pending = gateway(hanging).send(MESSAGE, controller.signal);
+    controller.abort();
+    expect(await pending).toMatchObject({ state: 'failed', errorCode: 'aborted', retryable: false });
+    expect(seen?.aborted).toBe(true);
+  });
 
-    it('maps a network error to failed("network"), not retryable, and never throws', async () => {
-      const outcome = await gateway(vi.fn<typeof fetch>(async () => Promise.reject(new TypeError('fetch failed')))).send(MESSAGE, AbortSignal.timeout(1000));
-      expect(outcome).toEqual({ state: 'failed', errorCode: 'network', retryable: false, at: FIXED.toISOString() });
-    });
-
-    it('survives a fetch that throws synchronously', async () => {
-      const throwing = vi.fn<typeof fetch>(() => {
-        throw new Error('boom');
-      });
-      expect(await gateway(throwing).send(MESSAGE, AbortSignal.timeout(1000))).toMatchObject({ state: 'failed', errorCode: 'network' });
-    });
+  it('never writes the token, number or parameters to the log', async () => {
+    const warn = vi.mocked(console.warn);
+    await gateway(answering(() => graphError(132018))).send(MESSAGE, AbortSignal.timeout(1000));
+    await gateway(answering(() => ok())).send(MESSAGE, AbortSignal.timeout(1000));
+    const output = warn.mock.calls.map((c) => String(c[0])).join('');
+    for (const secret of ['919000000001', TOKEN, 'Ravi', 'wamid.HBgM123']) expect(output).not.toContain(secret);
   });
 });

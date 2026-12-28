@@ -116,7 +116,6 @@ export interface Harness {
   email: ReturnType<typeof fakeEmail>;
   whatsapp: ReturnType<typeof fakeWhatsApp>;
   kv: FakeKv;
-  sleeps: number[];
   deps: DispatchDeps;
 }
 
@@ -125,7 +124,6 @@ export function harness(config: Partial<DispatchConfig> = {}, overrides: Partial
   const email = fakeEmail();
   const whatsapp = fakeWhatsApp();
   const kv = new FakeKv();
-  const sleeps: number[] = [];
   const deps: DispatchDeps = {
     repo,
     email,
@@ -135,12 +133,9 @@ export function harness(config: Partial<DispatchConfig> = {}, overrides: Partial
     isAcceptedPhoneType: () => true,
     now: () => FIXED_NOW,
     config: baseConfig(config),
-    sleep: async (ms) => {
-      sleeps.push(ms);
-    },
     ...overrides,
   };
-  return { repo, email, whatsapp, kv, sleeps, deps };
+  return { repo, email, whatsapp, kv, deps };
 }
 
 /** Lines written through console.warn / console.error by the logger, parsed. */

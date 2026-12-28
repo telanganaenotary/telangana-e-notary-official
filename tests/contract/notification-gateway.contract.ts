@@ -31,13 +31,13 @@ function whatsAppMessages(): WhatsAppMessage[] {
     {
       channel: 'whatsapp',
       toE164: '+919000000001' as E164,
-      template: 'customer_enquiry_ack_v1',
+      template: 'visitor_enquiry_confirmation',
       params: [
         { type: 'text', text: 'Asha' },
-        { type: 'text', text: ref },
         { type: 'text', text: 'Affidavit' },
+        { type: 'text', text: ref },
       ],
-      idempotencyKey: `${ref}:customer_enquiry_ack_v1`,
+      idempotencyKey: `${ref}:visitor_enquiry_confirmation`,
     },
   ];
 }

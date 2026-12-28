@@ -16,19 +16,16 @@ import { getServerEnv, parseServerEnv, resetServerEnvForTests, type RawEnv } fro
 import { canonicalJson, hmacHex, sha256Hex } from '@/lib/hash';
 import { isAcceptedPhoneType } from '@/lib/phone-type';
 
-const NO_PHONE = { businessPhone: null } as const;
-const env = (raw: RawEnv = {}) => parseServerEnv(raw, NO_PHONE);
+const env = (raw: RawEnv = {}) => parseServerEnv(raw);
 
 const UPSTASH: RawEnv = { UPSTASH_REDIS_REST_URL: 'https://example.upstash.io', UPSTASH_REDIS_REST_TOKEN: 'token' };
 const RESEND: RawEnv = { RESEND_API_KEY: 'key', EMAIL_FROM: 'noreply@mail.example.com', EMAIL_REPLY_TO: 'support@example.com' };
 const WHATSAPP: RawEnv = {
   WHATSAPP_ACCESS_TOKEN: 'wa-token',
   WHATSAPP_PHONE_NUMBER_ID: '123456789012',
-  WHATSAPP_ADMIN_RECIPIENT: '919000000001',
-  WHATSAPP_TEMPLATE_ADMIN: 'admin_live',
-  WHATSAPP_TEMPLATE_CUSTOMER: 'customer_live',
+  WHATSAPP_ADMIN_PHONE: '919000000001',
   WHATSAPP_TEMPLATE_LANG: 'en',
-  WHATSAPP_GRAPH_VERSION: 'v23.0',
+  WHATSAPP_API_VERSION: 'v25.0',
   WHATSAPP_APP_SECRET: 'app',
   WHATSAPP_VERIFY_TOKEN: 'verify',
 };
@@ -122,9 +119,26 @@ describe('buildEnquiryDeps: configured vendors', () => {
     });
   });
 
-  it('keeps a recipient that already has "+" as it is', () => {
-    const { config } = buildEnquiryDeps(env({ ...PRODUCTION_BASE, ...WHATSAPP, WHATSAPP_ADMIN_RECIPIENT: '+919000000001' }));
-    expect(config.adminWhatsAppRecipient).toBe('+919000000001');
+  it('normalises the admin phone whatever its format, and accepts the legacy name', () => {
+    for (const value of ['+919000000001', '+91 90000 00001', '09000000001']) {
+      expect(buildEnquiryDeps(env({ ...PRODUCTION_BASE, ...WHATSAPP, WHATSAPP_ADMIN_PHONE: value })).config.adminWhatsAppRecipient).toBe('+919000000001');
+    }
+    const legacy = { ...PRODUCTION_BASE, ...WHATSAPP, WHATSAPP_ADMIN_PHONE: undefined, WHATSAPP_ADMIN_RECIPIENT: '919000000002' };
+    expect(buildEnquiryDeps(env(legacy)).config.adminWhatsAppRecipient).toBe('+919000000002');
+  });
+
+  it('skips only the admin alert when the admin phone is the Cloud API sender (self-loop)', () => {
+    const deps = buildEnquiryDeps(env({ ...PRODUCTION_BASE, ...WHATSAPP, WHATSAPP_SENDER_PHONE: '+91 90000 00001', WHATSAPP_CUSTOMER_ENABLED: 'true' }));
+    expect(deps.whatsapp).toBeInstanceOf(MetaWhatsAppGateway);
+    expect(deps.config.adminWhatsAppRecipient).toBeUndefined();
+    expect(deps.config.customerWhatsApp.enabled).toBe(true);
+  });
+
+  it('skips only the admin alert when the admin phone is not an Indian mobile', () => {
+    const deps = buildEnquiryDeps(env({ ...PRODUCTION_BASE, ...WHATSAPP, WHATSAPP_ADMIN_PHONE: '040 2345 6789', WHATSAPP_CUSTOMER_ENABLED: 'true' }));
+    expect(deps.whatsapp).toBeInstanceOf(MetaWhatsAppGateway);
+    expect(deps.config.adminWhatsAppRecipient).toBeUndefined();
+    expect(deps.config.customerWhatsApp.enabled).toBe(true);
   });
 
   it('allows exactly one origin in production: the site origin, with no extra localhost entry', () => {
@@ -134,8 +148,8 @@ describe('buildEnquiryDeps: configured vendors', () => {
   });
 });
 
-describe('buildEnquiryDeps: production without WhatsApp (two admin inboxes)', () => {
-  const noWhatsApp = () => buildEnquiryDeps(env({ ...PRODUCTION_BASE, WHATSAPP_CUSTOMER_ENABLED: 'true', WHATSAPP_ADMIN_RECIPIENT: '919000000001' }));
+describe('buildEnquiryDeps: production without WhatsApp credentials', () => {
+  const noWhatsApp = () => buildEnquiryDeps(env({ ...PRODUCTION_BASE, WHATSAPP_CUSTOMER_ENABLED: 'true', WHATSAPP_ADMIN_PHONE: '919000000001' }));
 
   it('never binds the console gateway, because it reports "accepted" for a message that is not sent', async () => {
     const { whatsapp } = noWhatsApp();
@@ -152,7 +166,7 @@ describe('buildEnquiryDeps: production without WhatsApp (two admin inboxes)', ()
   it('answers any send with skipped("not_configured")', async () => {
     const { whatsapp } = noWhatsApp();
     const outcome = await whatsapp.send(
-      { channel: 'whatsapp', toE164: '+15555550100' as never, template: 'customer_enquiry_ack_v1', params: [], idempotencyKey: 'k' },
+      { channel: 'whatsapp', toE164: '+15555550100' as never, template: 'visitor_enquiry_confirmation', params: [], idempotencyKey: 'k' },
       new AbortController().signal,
     );
     expect(outcome).toMatchObject({ state: 'skipped', reason: 'not_configured' });
