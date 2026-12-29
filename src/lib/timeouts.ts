@@ -43,3 +43,18 @@ export const WORST_CASE_STAGE2_MS = Math.max(STAGE2_PROVIDER_MS, STAGE2_WHATSAPP
 
 /** Whole function lifetime, response plus Stage 2. Must stay below ENQUIRY_MAX_DURATION_S. */
 export const WORST_CASE_TOTAL_MS = WORST_CASE_RESPONSE_MS + WORST_CASE_STAGE2_MS;
+
+// Inbound WhatsApp webhook and digest flush (docs/04 A8.5).
+
+/** QStash publish (schedule one delayed digest flush). A failure flushes inline instead. */
+export const QSTASH_MS = 3000;
+/** One Graph API attempt for an automated reply inside the 24 h customer service window. */
+export const WA_REPLY_ATTEMPT_TIMEOUT_MS = WA_ADMIN_ATTEMPT_TIMEOUT_MS;
+/** `export const maxDuration` of /api/whatsapp/webhook. */
+export const WA_WEBHOOK_MAX_DURATION_S = 15;
+/** Budget for the webhook's `after()` work (inline flush fallback, admin forward, replies). */
+export const WA_INBOUND_FOLLOWUP_MS = 11000;
+/** `export const maxDuration` of /api/whatsapp/flush. */
+export const WA_FLUSH_MAX_DURATION_S = 30;
+/** Budget for one flush: drain, quota, digest email, optional cap notice. Below WA_FLUSH_MAX_DURATION_S. */
+export const WA_FLUSH_BUDGET_MS = 20000;

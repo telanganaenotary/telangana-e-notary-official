@@ -1,5 +1,6 @@
 import "server-only";
 import { runBounded } from "@/lib/adapters/shared/deadline";
+import { buildSessionMessagePayload, type OutboundReply, type SessionRecipient } from "@/lib/domain/whatsapp/auto-responder";
 import {
   buildTemplatePayload,
   normalizeIndianWhatsAppPhone,
@@ -168,7 +169,7 @@ async function attemptOnce(
   }
 }
 
-function logOutcome(template: WhatsAppTemplateName, result: WhatsAppSendResult, attempt: number, hash?: (id: string) => string): void {
+function logOutcome(template: WhatsAppTemplateName | "session_text" | "session_list", result: WhatsAppSendResult, attempt: number, hash?: (id: string) => string): void {
   if (result.ok) {
     let msgHash: string | undefined;
     try {
@@ -247,6 +248,55 @@ export async function sendWhatsAppTemplate(
   } catch {
     // Defensive: nothing above is expected to throw.
     logger.event("wa.failed", { channel: "whatsapp", kind: template, state: "failed", reason: "exception" }, "error");
+    return { ok: false, reason: "exception" };
+  }
+}
+
+/**
+ * Sends one free-form message (text or interactive list) inside the 24 h customer service window
+ * opened by the customer's own message. `to` is the phone number when known, otherwise `recipient`
+ * is the BSUID. Same deadline, retry and logging rules as templates. Never rejects.
+ */
+export async function sendWhatsAppSessionMessage(
+  config: Pick<WhatsAppClientConfig, "accessToken" | "phoneNumberId" | "apiVersion">,
+  recipient: SessionRecipient,
+  reply: OutboundReply,
+  options: SendWhatsAppOptions = {},
+): Promise<WhatsAppSendResult> {
+  const kind = reply.kind === "text" ? "session_text" : "session_list";
+  try {
+    const { accessToken, phoneNumberId } = config;
+    if (!accessToken || !phoneNumberId) {
+      const result: WhatsAppSendResult = { ok: false, skipped: true, reason: "not_configured" };
+      logOutcome(kind, result, 0);
+      return result;
+    }
+    const payload = buildSessionMessagePayload(recipient, reply);
+    if (!payload) {
+      const result: WhatsAppSendResult = { ok: false, skipped: true, reason: "invalid_recipient" };
+      logOutcome(kind, result, 0);
+      return result;
+    }
+    if (options.signal?.aborted) return { ok: false, reason: "aborted" };
+
+    const url = `https://graph.facebook.com/${encodeURIComponent(config.apiVersion)}/${encodeURIComponent(phoneNumberId)}/messages`;
+    const init = { headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" }, body: JSON.stringify(payload) };
+    const fetchImpl = options.fetch ?? ((input, init2) => globalThis.fetch(input, init2));
+    const timeoutMs = options.attemptTimeoutMs ?? WA_ATTEMPT_TIMEOUT_MS;
+
+    let attempt = 1;
+    let outcome = await attemptOnce(url, init, timeoutMs, fetchImpl, options.signal);
+    if (!outcome.result.ok && outcome.transient && !options.signal?.aborted) {
+      await (options.sleep ?? defaultSleep)(options.retryDelayMs ?? WA_RETRY_BACKOFF_MS, options.signal);
+      if (!options.signal?.aborted) {
+        attempt = 2;
+        outcome = await attemptOnce(url, init, timeoutMs, fetchImpl, options.signal);
+      }
+    }
+    logOutcome(kind, outcome.result, attempt, options.hashMessageId);
+    return outcome.result;
+  } catch {
+    logger.event("wa.failed", { channel: "whatsapp", kind, state: "failed", reason: "exception" }, "error");
     return { ok: false, reason: "exception" };
   }
 }

@@ -873,3 +873,45 @@ export interface FormsDictionary {
 
   turnstile: { label: string; failed: string; retry: string; pending: string };
 }
+/** One row of the automated WhatsApp list menu. Meta limits: title 24, description 72 characters. */
+export interface WhatsAppMenuRowCopy {
+  readonly title: string;
+  readonly description: string;
+}
+
+export type WhatsAppMenuTopic = "services" | "meeseva" | "process" | "support";
+
+/**
+ * Automated WhatsApp replies and the admin digest email (src/content/en/whatsapp.ts). Not page copy,
+ * so it is not part of `Dictionary`. Placeholders: {site} {phoneLine} {email} {office} {hours} {docType}.
+ */
+export interface WhatsAppDictionary {
+  readonly menu: {
+    readonly header: string;
+    readonly body: string;
+    readonly footer: string;
+    readonly button: string;
+    readonly sectionTitle: string;
+    readonly rows: Readonly<Record<WhatsAppMenuTopic, WhatsAppMenuRowCopy>>;
+  };
+  readonly replies: Readonly<Record<WhatsAppMenuTopic | "fees" | "inPersonOnly" | "meesevaKeyword" | "documentType" | "location" | "media" | "capNotice", string>>;
+  readonly documentTypes: Readonly<Record<"affidavit" | "poa" | "agreement" | "attestation" | "deed" | "notarisation", string>>;
+  /** Shown only when the public business line is configured. Ends with a line break. */
+  readonly supportPhoneLine: string;
+  /** Used instead of `supportPhoneLine` when no public number may be shown. Ends with a line break. */
+  readonly noPhoneLine: string;
+  readonly digest: {
+    readonly subjectTemplate: string;
+    readonly fallbackSender: string;
+    readonly intro: string;
+    readonly nameLabel: string;
+    readonly nameMissing: string;
+    readonly phoneLabel: string;
+    readonly phoneHidden: string;
+    readonly messagesHeading: string;
+    readonly droppedTemplate: string;
+    readonly replyReminder: string;
+    readonly mediaNote: string;
+    readonly nonAffiliation: string;
+  };
+}

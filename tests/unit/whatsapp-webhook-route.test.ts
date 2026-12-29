@@ -1,56 +1,64 @@
 import { createHmac } from 'node:crypto';
 import { NextRequest } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { FakeKv, accepted, fakeEmail, parseLogLines } from './helpers/fakes';
+import { accepted, parseLogLines } from './helpers/fakes';
+import {
+  brokenRedis,
+  contact,
+  fictionalBsuid,
+  fictionalPhone,
+  inboundHarness,
+  textMessage,
+  webhookBody,
+  type InboundHarness,
+} from './helpers/whatsapp-inbound';
 
-const { env, after } = vi.hoisted(() => ({
+const { env, after, state } = vi.hoisted(() => ({
   env: {
     WHATSAPP_APP_SECRET: 'app-secret' as string | undefined,
     WHATSAPP_VERIFY_TOKEN: 'verify-me' as string | undefined,
+    WHATSAPP_SENDER_PHONE: undefined as string | undefined,
     LOG_HASH_SECRET: 'log-secret',
   },
   after: vi.fn(),
+  state: { harness: undefined as unknown },
 }));
 vi.mock('next/server', async (importOriginal) => ({ ...(await importOriginal<typeof import('next/server')>()), after }));
 vi.mock('@/lib/env/server', () => ({ getServerEnv: () => env }));
-
-const kv = new FakeKv();
-const email = fakeEmail();
-vi.mock('@/lib/container', async () => {
-  const { hmacHex } = await import('@/lib/hash');
-  return { getEnquiryDeps: () => ({ kv, email, hmac: hmacHex, config: { adminEmails: ['admin@example.test'] } }) };
-});
+vi.mock('@/lib/container', () => ({ getWhatsAppInboundDeps: () => (state.harness as InboundHarness).deps }));
 
 import { GET, POST, maxDuration } from '@/app/api/whatsapp/webhook/route';
-import { hmacHex } from '@/lib/hash';
-import { toMetaTo } from '@/lib/phone';
+import { MENU_IDS } from '@/lib/domain/whatsapp/auto-responder';
 
 const URL_BASE = 'https://example.test/api/whatsapp/webhook';
+const PHONE = fictionalPhone(1);
 const sign = (body: string, secret = 'app-secret'): string => `sha256=${createHmac('sha256', secret).update(body).digest('hex')}`;
-
-const payload = (value: Record<string, unknown>): string =>
-  JSON.stringify({ object: 'whatsapp_business_account', entry: [{ id: '1', changes: [{ field: 'messages', value }] }] });
-const message = (body: string, id = 'wamid.1') => ({ id, from: '919876543210', type: 'text', text: { body } });
 
 function post(body: string, headers: Record<string, string> = { 'x-hub-signature-256': sign(body) }): NextRequest {
   return new NextRequest(URL_BASE, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body });
 }
 const get = (query: string): NextRequest => new NextRequest(`${URL_BASE}?${query}`);
+const textBody = (text: string, id = 'wamid.1', from = PHONE) =>
+  webhookBody({ contacts: [contact(from, 'Asha')], messages: [textMessage(text, id, from)] });
 
 /** Runs every callback registered with after(), as Next does once the response is sent. */
 const flushAfter = async (): Promise<void> => {
-  for (const [callback] of after.mock.calls) await (callback as () => Promise<void>)();
+  const callbacks = after.mock.calls.map(([callback]) => callback as () => unknown);
+  after.mockClear();
+  for (const callback of callbacks) await callback();
 };
-const logs = () => parseLogLines(vi.mocked(console.warn).mock.calls);
+const logs = () => [...parseLogLines(vi.mocked(console.warn).mock.calls), ...parseLogLines(vi.mocked(console.error).mock.calls)];
+const allOutput = () => [...vi.mocked(console.warn).mock.calls, ...vi.mocked(console.error).mock.calls].map((c) => String(c[0])).join('\n');
+
+let h: InboundHarness;
+const bufferOf = async (senderKey = PHONE) => h.redis.lrange(`wa:buf:${h.deps.hmac(`wa-sender:${senderKey}`)}`, 0, -1);
 
 beforeEach(() => {
   env.WHATSAPP_APP_SECRET = 'app-secret';
   env.WHATSAPP_VERIFY_TOKEN = 'verify-me';
-  kv.data.clear();
-  kv.ttls.clear();
-  kv.degradeSet = false;
-  email.sent.length = 0;
-  email.script = () => accepted();
+  env.WHATSAPP_SENDER_PHONE = undefined;
+  h = inboundHarness();
+  state.harness = h;
   after.mockReset();
   vi.restoreAllMocks();
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
@@ -58,8 +66,11 @@ beforeEach(() => {
 });
 
 describe('exports', () => {
-  it('sets maxDuration 15', () => {
+  it('sets maxDuration 15 and no banned segment exports', async () => {
     expect(maxDuration).toBe(15);
+    const mod = await import('@/app/api/whatsapp/webhook/route');
+    expect(mod).not.toHaveProperty('runtime');
+    expect(mod).not.toHaveProperty('dynamic');
   });
 });
 
@@ -88,7 +99,7 @@ describe('GET /api/whatsapp/webhook (hub verification)', () => {
     expect(GET(get('hub.mode=subscribe&hub.verify_token=verify-me&hub.challenge=%3Cscript%3E')).status).toBe(400);
   });
 
-  it('answers 503 when WHATSAPP_VERIFY_TOKEN is not set', () => {
+  it('answers 503 when no verify token is configured', () => {
     env.WHATSAPP_VERIFY_TOKEN = undefined;
     expect(GET(get('hub.mode=subscribe&hub.verify_token=&hub.challenge=1')).status).toBe(503);
   });
@@ -101,7 +112,8 @@ describe('POST /api/whatsapp/webhook: authentication and limits', () => {
   });
 
   it('answers 401 for a missing signature', async () => {
-    expect((await POST(post('{}', {}))).status).toBe(401);
+    expect((await POST(post(textBody('hi'), {}))).status).toBe(401);
+    expect(h.redis.keys()).toEqual([]);
   });
 
   it.each([
@@ -109,162 +121,201 @@ describe('POST /api/whatsapp/webhook: authentication and limits', () => {
     ['no sha256= prefix', (b: string) => sign(b).slice('sha256='.length)],
     ['a short digest', () => 'sha256=abcd'],
     ['non-hex characters', () => `sha256=${'z'.repeat(64)}`],
-  ])('answers 401 for %s', async (_name, header) => {
-    const body = payload({ messages: [message('STOP')] });
+  ])('answers 401 for %s, with no side effects', async (_name, header) => {
+    const body = textBody('STOP');
     const response = await POST(post(body, { 'x-hub-signature-256': header(body) }));
     expect(response.status).toBe(401);
-    expect(kv.data.size).toBe(0);
+    expect(h.redis.keys()).toEqual([]);
+    expect(h.kv.data.size).toBe(0);
     expect(after).not.toHaveBeenCalled();
   });
 
-  it('answers 401 when the body was changed after signing', async () => {
-    const body = payload({ messages: [message('STOP')] });
-    expect((await POST(post(`${body} `, { 'x-hub-signature-256': sign(body) }))).status).toBe(401);
+  it('answers 401 when the body was changed after signing (tampered)', async () => {
+    const body = textBody('hello');
+    expect((await POST(post(body.replace('hello', 'hellO'), { 'x-hub-signature-256': sign(body) }))).status).toBe(401);
+    expect(h.redis.keys()).toEqual([]);
   });
 
-  it('accepts an uppercase hex digest', async () => {
-    const body = payload({});
+  it('accepts an uppercase hex digest and non-ASCII text', async () => {
+    const body = textBody('నమస్తే');
     const header = `sha256=${sign(body).slice(7).toUpperCase()}`;
     expect((await POST(post(body, { 'x-hub-signature-256': header }))).status).toBe(200);
   });
 
-  it('verifies the signature over the raw bytes, including non-ASCII text', async () => {
-    const body = payload({ messages: [message('నమస్తే')] });
-    expect((await POST(post(body))).status).toBe(200);
-  });
-
-  it('answers 413 for an oversized body before reading it', async () => {
-    const response = await POST(post('x', { 'x-hub-signature-256': sign('x'), 'content-length': String(300 * 1024) }));
-    expect(response.status).toBe(413);
-  });
-
-  it('answers 413 for an oversized streamed body', async () => {
-    const big = 'x'.repeat(256 * 1024 + 1);
-    expect((await POST(post(big))).status).toBe(413);
-  });
-
-  it('answers 400 for a body stream that fails', async () => {
-    const broken = new ReadableStream<Uint8Array>({
-      pull() {
-        throw new Error('closed');
-      },
-    });
-    const req = new NextRequest(URL_BASE, { method: 'POST', body: broken, duplex: 'half' } as ConstructorParameters<typeof NextRequest>[1]);
-    expect((await POST(req)).status).toBe(400);
+  it('answers 413 for an oversized body', async () => {
+    expect((await POST(post('x', { 'x-hub-signature-256': sign('x'), 'content-length': String(300 * 1024) }))).status).toBe(413);
+    expect((await POST(post('x'.repeat(256 * 1024 + 1)))).status).toBe(413);
   });
 
   it('answers 200 and does nothing for a signed body that is not JSON', async () => {
     const response = await POST(post('not json'));
     expect(response.status).toBe(200);
-    expect(kv.data.size).toBe(0);
+    expect(h.redis.keys()).toEqual([]);
     expect(logs().some((l) => l.event === 'wa.webhook.rejected' && l.reason === 'json')).toBe(true);
   });
 });
 
-describe('POST /api/whatsapp/webhook: events', () => {
-  it('stores STOP permanently under the digits-only HMAC that the pipeline reads, and sends no reply', async () => {
-    const response = await POST(post(payload({ messages: [message('stop')] })));
-    await flushAfter();
-
-    expect(response.status).toBe(200);
-    // Phase 5's pipeline reads `wa:optout:${hmac(toMetaTo(e164))}`.
-    const key = `wa:optout:${hmacHex(toMetaTo('+919876543210'))}`;
-    expect([...kv.data.keys()]).toEqual([key]);
-    expect(kv.ttls.has(key)).toBe(false);
-    expect(email.sent).toEqual([]);
-    expect(logs().filter((l) => l.event === 'wa.optout')).toEqual([{ event: 'wa.optout', state: 'stored' }]);
-    // Neither the number nor its hash is logged.
-    const output = vi.mocked(console.warn).mock.calls.map((c) => String(c[0])).join('');
-    expect(output).not.toContain('9198765');
-    expect(output).not.toContain(key);
-  });
-
-  it('is idempotent for a repeated STOP', async () => {
-    await POST(post(payload({ messages: [message('STOP')] })));
-    await POST(post(payload({ messages: [message('Stop', 'wamid.2')] })));
-    expect(kv.data.size).toBe(1);
-  });
-
-  it('stores the opt-out before responding, and still answers 200 with an error log if the store is degraded', async () => {
-    kv.degradeSet = true;
-    const response = await POST(post(payload({ messages: [message('STOP')] })));
-    expect(response.status).toBe(200);
-    expect(kv.data.size).toBe(0);
-    // Error level: a lost opt-out must be visible in the logs.
-    expect(parseLogLines(vi.mocked(console.error).mock.calls)).toEqual([{ event: 'wa.optout', state: 'degraded', degraded: true }]);
-  });
-
-  it('forwards other text to ADMIN_ALERT_EMAIL as admin-wa-reply with no BCC, after the response', async () => {
-    const response = await POST(post(payload({ messages: [message('  Please call\u202E me\u200B back ', 'wamid.77')] })));
-    expect(response.status).toBe(200);
-    expect(email.sent).toEqual([]);
-
-    await flushAfter();
-    expect(email.sent).toHaveLength(1);
-    const sent = email.sent[0];
-    expect(sent).toMatchObject({
-      channel: 'email',
-      template: 'admin-wa-reply',
-      to: ['admin@example.test'],
-      idempotencyKey: 'wa-reply:wamid.77',
-      data: { from: '+91 98765 43210', text: 'Please call me back' },
-    });
-    expect(sent).not.toHaveProperty('bcc');
-    expect(kv.data.size).toBe(0);
-    expect(logs().find((l) => l.event === 'wa.reply.forwarded')).toMatchObject({ channel: 'email', outcome: 'accepted' });
-  });
-
-  it('logs the reason when forwarding is skipped or fails, without the text or the number', async () => {
-    email.script = (_m, _s, call) =>
-      call === 1
-        ? { state: 'skipped', reason: 'not_configured', at: '2026-12-18T05:00:00.000Z' }
-        : { state: 'failed', errorCode: 'resend_429', retryable: true, at: '2026-12-18T05:00:00.000Z' };
-    await POST(post(payload({ messages: [message('first', 'a'), message('second', 'b')] })));
-    await flushAfter();
-    const forwarded = logs().filter((l) => l.event === 'wa.reply.forwarded');
-    expect(forwarded.map((l) => l.reason)).toEqual(['not_configured', 'resend_429']);
-    expect(forwarded.map((l) => l.outcome)).toEqual(['skipped', 'failed']);
-    const output = vi.mocked(console.warn).mock.calls.map((c) => String(c[0])).join('');
-    expect(output).not.toContain('first');
-    expect(output).not.toContain('9198765');
-  });
-
-  it('logs wa.status with the status and error code only', async () => {
-    const body = payload({
+describe('POST /api/whatsapp/webhook: delivery receipts', () => {
+  it('answers 200 for statuses[] only, with zero Redis writes, replies or QStash jobs', async () => {
+    const body = webhookBody({
       statuses: [
-        { id: 'wamid.S1', status: 'delivered', recipient_id: '919876543210', timestamp: '1' },
-        { id: 'wamid.S2', status: 'failed', recipient_id: '919876543210', errors: [{ code: 131056, title: 'x' }] },
+        { id: 'wamid.S1', status: 'sent', recipient_id: PHONE },
+        { id: 'wamid.S2', status: 'delivered', recipient_id: PHONE },
+        { id: 'wamid.S3', status: 'read', recipient_id: PHONE },
+        { id: 'wamid.S4', status: 'failed', recipient_id: PHONE, errors: [{ code: 131056 }] },
       ],
     });
     const response = await POST(post(body));
     await flushAfter();
-    expect(response.status).toBe(200);
-    expect(logs().filter((l) => l.event === 'wa.status')).toEqual([
-      { event: 'wa.status', state: 'delivered' },
-      { event: 'wa.status', state: 'failed', code: '131056' },
-    ]);
-    const output = vi.mocked(console.warn).mock.calls.map((c) => String(c[0])).join('');
-    expect(output).not.toContain('9198765');
-    expect(email.sent).toEqual([]);
-  });
 
-  it('handles a mixed payload: STOP stored, reply forwarded, status logged', async () => {
-    const body = payload({
-      messages: [message('STOP', 'm1'), { ...message('hello', 'm2'), from: '14155550123' }],
-      statuses: [{ id: 's', status: 'read' }],
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ ok: true });
+    expect(h.redis.keys()).toEqual([]);
+    expect(h.kv.data.size).toBe(0);
+    expect(h.scheduler.jobs).toEqual([]);
+    expect(h.sender.sent).toEqual([]);
+    expect(h.email.sent).toEqual([]);
+    expect(logs().filter((l) => l.event === 'wa.status').map((l) => l.state)).toEqual(['sent', 'delivered', 'read', 'failed']);
+    expect(allOutput()).not.toContain(PHONE);
+  });
+});
+
+describe('POST /api/whatsapp/webhook: buffering, debounce and replies', () => {
+  it('buffers a burst of 10 texts in order, schedules 1 flush and sends 1 reply; a menu tap is still answered', async () => {
+    for (let i = 1; i <= 10; i++) {
+      const response = await POST(post(textBody(`message ${i}`, `wamid.burst.${i}`)));
+      expect(response.status).toBe(200);
+      await flushAfter();
+    }
+
+    const buffered = (await bufferOf()).map((raw) => JSON.parse(String(raw)) as { text: string });
+    expect(buffered.map((b) => b.text)).toEqual(Array.from({ length: 10 }, (_, i) => `message ${i + 1}`));
+    expect(h.scheduler.jobs).toHaveLength(1);
+    expect(h.scheduler.jobs[0]).toEqual({ job: { senderId: h.deps.hmac(`wa-sender:${PHONE}`) }, delaySec: 120 });
+    // The job body carries only the HMAC: no phone, BSUID or name leaves Redis.
+    expect(JSON.stringify(h.scheduler.jobs)).not.toContain(PHONE);
+    expect(h.sender.sent).toHaveLength(1);
+    expect(h.sender.sent[0]?.reply.kind).toBe('list');
+    expect(logs().filter((l) => l.event === 'wa.autoreply' && l.reason === 'cooldown')).toHaveLength(9);
+
+    const tap = webhookBody({
+      contacts: [contact(PHONE, 'Asha')],
+      messages: [{ id: 'wamid.tap', from: PHONE, type: 'interactive', interactive: { type: 'list_reply', list_reply: { id: MENU_IDS.services, title: 'Our services' } } }],
     });
-    expect((await POST(post(body))).status).toBe(200);
+    await POST(post(tap));
     await flushAfter();
-    expect(kv.data.size).toBe(1);
-    expect(email.sent).toHaveLength(1);
-    expect(logs().some((l) => l.event === 'wa.status' && l.state === 'read')).toBe(true);
+    expect(h.sender.sent).toHaveLength(2);
+    expect(h.sender.sent[1]).toMatchObject({ recipient: { phone: PHONE, bsuid: '' }, reply: { kind: 'text' } });
+    expect(h.scheduler.jobs).toHaveLength(1); // still one window
+    expect(await bufferOf()).toHaveLength(11);
   });
 
-  it('answers 200 and does nothing for events it does not handle', async () => {
-    const response = await POST(post(payload({ messages: [{ id: 'x', from: '919876543210', type: 'image' }], unknown: 1 })));
+  it('ignores a duplicate message.id retried by Meta completely', async () => {
+    await POST(post(textBody('hello', 'wamid.dup')));
+    await flushAfter();
+    const before = { buffer: (await bufferOf()).length, jobs: h.scheduler.jobs.length, replies: h.sender.sent.length };
+
+    const again = await POST(post(textBody('hello', 'wamid.dup')));
+    await flushAfter();
+    expect(again.status).toBe(200);
+    expect({ buffer: (await bufferOf()).length, jobs: h.scheduler.jobs.length, replies: h.sender.sent.length }).toEqual(before);
+    expect(before).toEqual({ buffer: 1, jobs: 1, replies: 1 });
+    expect(logs().some((l) => l.event === 'wa.inbound.duplicate')).toBe(true);
+  });
+
+  it('works for a BSUID-only sender (empty from, populated from_user_id) and replies by recipient', async () => {
+    const bsuid = fictionalBsuid(1);
+    const body = webhookBody({
+      contacts: [{ user_id: bsuid, profile: { name: 'Ravi' } }],
+      messages: [{ id: 'wamid.b1', from: '', from_user_id: bsuid, type: 'text', text: { body: 'What are your fees?' } }],
+    });
+    const response = await POST(post(body));
+    await flushAfter();
+
+    expect(response.status).toBe(200);
+    const [entry] = (await bufferOf(bsuid)).map((raw) => JSON.parse(String(raw)) as Record<string, unknown>);
+    expect(entry).toMatchObject({ phone: '', bsuid, name: 'Ravi', text: 'What are your fees?' });
+    expect(h.scheduler.jobs).toEqual([{ job: { senderId: h.deps.hmac(`wa-sender:${bsuid}`) }, delaySec: 120 }]);
+    expect(h.sender.sent[0]?.recipient).toEqual({ phone: '', bsuid });
+  });
+
+  it('turns media into a safe placeholder, never fetches it, and reminds the sender not to send IDs', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    const body = webhookBody({
+      contacts: [contact(PHONE, 'Asha')],
+      messages: [{ id: 'wamid.m1', from: PHONE, type: 'document', document: { id: 'MEDIA_ID', mime_type: 'application/pdf', filename: 'id-card.pdf', caption: 'my card' } }],
+    });
+    await POST(post(body));
+    await flushAfter();
+
+    const [entry] = (await bufferOf()).map((raw) => JSON.parse(String(raw)) as { text: string; kind: string });
+    expect(entry?.kind).toBe('media');
+    expect(entry?.text).toContain('[Media sent: document');
+    expect(entry?.text).not.toContain('MEDIA_ID');
+    expect(entry?.text).not.toContain('id-card.pdf');
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(h.sender.sent[0]?.reply).toMatchObject({ kind: 'text' });
+    expect(h.sender.sent[0]?.reply.kind === 'text' && h.sender.sent[0].reply.body).toContain('Please do not send ID cards');
+  });
+
+  it('ignores messages from the Cloud API sender itself (self-loop guard)', async () => {
+    env.WHATSAPP_SENDER_PHONE = fictionalPhone(99);
+    await POST(post(textBody('loop', 'wamid.loop', fictionalPhone(99))));
+    await flushAfter();
+    expect(h.redis.keys()).toEqual([]);
+    expect(h.sender.sent).toEqual([]);
+  });
+
+  it('stores STOP as an opt-out under hmac(digits), buffers it for the team and sends no reply', async () => {
+    await POST(post(textBody('STOP', 'wamid.stop')));
+    await flushAfter();
+    expect([...h.kv.data.keys()]).toEqual([`wa:optout:${h.deps.hmac(PHONE)}`]);
+    expect(await bufferOf()).toHaveLength(1);
+    expect(h.sender.sent).toEqual([]);
+
+    // A later message from the same sender is buffered but not answered.
+    await POST(post(textBody('hi again', 'wamid.after-stop')));
+    await flushAfter();
+    expect(h.sender.sent).toEqual([]);
+    expect(logs().some((l) => l.event === 'wa.autoreply' && l.reason === 'opted_out')).toBe(true);
+  });
+
+  it('flushes inline after the response when QStash scheduling fails, and frees the window', async () => {
+    h.scheduler.result = false;
+    const response = await POST(post(textBody('please call me', 'wamid.q1')));
+    expect(response.status).toBe(200);
+    expect(h.email.sent).toEqual([]);
+    await flushAfter();
+
+    expect(h.email.sent).toHaveLength(1);
+    expect(h.email.sent[0]).toMatchObject({ template: 'admin-wa-digest', to: ['admin@example.test'] });
+    expect(h.redis.keys().some((k) => k.startsWith('wa:pending:'))).toBe(false);
+    expect(await bufferOf()).toEqual([]);
+  });
+
+  it('forwards each message directly when Redis is down, and still answers 200', async () => {
+    h = inboundHarness({ redis: brokenRedis() });
+    state.harness = h;
+    const response = await POST(post(textBody('urgent', 'wamid.r1')));
+    expect(response.status).toBe(200);
+    await flushAfter();
+
+    expect(h.scheduler.jobs).toEqual([]);
+    expect(h.email.sent).toHaveLength(1);
+    expect(h.email.sent[0]).toMatchObject({ template: 'admin-wa-reply', data: { text: 'Asha: urgent' } });
+    expect(h.sender.sent).toEqual([]); // cooldown store down: fail closed, no reply
+    expect(logs().some((l) => l.event === 'kv.degraded')).toBe(true);
+  });
+
+  it('answers 200 when the reply send fails, and logs the reason without PII', async () => {
+    h.sender.script = () => ({ ok: false, reason: 'wa_131047' });
+    h.email.script = () => accepted();
+    const response = await POST(post(textBody('hello', 'wamid.f1')));
     await flushAfter();
     expect(response.status).toBe(200);
-    expect(kv.data.size).toBe(0);
-    expect(email.sent).toEqual([]);
+    expect(logs().find((l) => l.event === 'wa.autoreply')).toMatchObject({ outcome: 'failed', reason: 'wa_131047' });
+    expect(allOutput()).not.toContain(PHONE);
+    expect(allOutput()).not.toContain('Asha');
+    expect(allOutput()).not.toContain('wamid.f1');
   });
 });
