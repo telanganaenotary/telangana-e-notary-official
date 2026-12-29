@@ -33,7 +33,7 @@ interface FooterProps {
   serviceLabels: CommonDictionary["serviceLabels"];
   email: string;
   /** Business phone in E.164 (src/data/site.ts). Shown in the contact card only; omitted when absent. */
-  phone?: string | undefined;
+  phones?: readonly string[] | undefined;
   /** Decorative text around the footer seal: brand and service area (common.footer.sealRingText). */
   sealRingText: string;
   /** Social profiles (SITE.social in src/data/site.ts), shown as icon links in the contact card. */
@@ -105,7 +105,7 @@ function HoursValue({ value }: { value: string }) {
   );
 }
 
-export function Footer({ dict, serviceLabels, email, phone, sealRingText, social }: FooterProps) {
+export function Footer({ dict, serviceLabels, email, phones, sealRingText, social }: FooterProps) {
   const services = SERVICE_KEYS.map((key) => ({ label: serviceLabels[key], href: serviceHref(key) }));
   const at = email.indexOf("@");
 
@@ -144,13 +144,15 @@ export function Footer({ dict, serviceLabels, email, phone, sealRingText, social
                     <HoursValue value={dict.hoursValue} />
                   </dd>
                 </div>
-                {phone ? (
+                {phones && phones.length > 0 ? (
                   <div>
                     <dt className="font-semibold text-white">{dict.phoneLabel}</dt>
                     <dd>
-                      <a href={`tel:${phone}`} className={TEAL_LINK}>
-                        {formatBusinessPhone(phone)}
-                      </a>
+                      {phones.map((phone) => (
+                        <a key={phone} href={`tel:${phone}`} className={`${TEAL_LINK} block`}>
+                          {formatBusinessPhone(phone)}
+                        </a>
+                      ))}
                     </dd>
                   </div>
                 ) : null}

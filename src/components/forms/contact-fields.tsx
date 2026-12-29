@@ -131,9 +131,11 @@ interface ContactFieldsProps {
    * name, copied into `contact.fullName` by EnquiryForm). `afterFullName` then takes its place.
    */
   hideFullName?: boolean;
+  /** The work email is required (Corporate Legal Desk), not optional. */
+  emailRequired?: boolean;
 }
 
-export function ContactFields({ afterFullName, hideFullName = false }: ContactFieldsProps = {}) {
+export function ContactFields({ afterFullName, hideFullName = false, emailRequired = false }: ContactFieldsProps = {}) {
   const { forms, errors, fieldError, fieldErrorKey } = useEnquiryForm();
   const { control, register } = useFormContext<EnquiryFormValues>();
   const kind = useWatch({ control, name: "contact.residency.kind" });
@@ -177,7 +179,7 @@ export function ContactFields({ afterFullName, hideFullName = false }: ContactFi
         }}
       />
 
-      <Field id={fieldId("contact.email")} label={c.fields.email.label} hint={`${c.fields.email.hint ?? ""} ${c.fields.email.why ?? ""}`.trim()} error={fieldError("contact.email")} optionalLabel={optional}>
+      <Field id={fieldId("contact.email")} label={c.fields.email.label} hint={`${c.fields.email.hint ?? ""} ${c.fields.email.why ?? ""}`.trim()} error={fieldError("contact.email")} {...(emailRequired ? { requiredLabel: required } : { optionalLabel: optional })}>
         {(control_) => (
           <TextInput {...control_} type="email" inputMode="email" autoComplete="email" autoCapitalize="off" spellCheck={false} {...register("contact.email")} />
         )}

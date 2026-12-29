@@ -10,6 +10,9 @@
 /** The dedicated public business number (not the owner's personal number). Declared once. */
 export const BUSINESS_PHONE_E164 = "+918340006050";
 
+/** The second public business number. Declared once; shown beside the first in the footer and on /contact. */
+export const BUSINESS_PHONE_2_E164 = "+918340006080";
+
 /** The one public email address: support, privacy requests and grievances all come here. */
 const PUBLIC_EMAIL = "support@telanganaenotary.com";
 

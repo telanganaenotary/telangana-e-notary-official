@@ -1,6 +1,7 @@
 import { about } from "@/content/en/about";
 import { common } from "@/content/en/common";
 import { contact } from "@/content/en/contact";
+import { corporateDesk } from "@/content/en/corporate-desk";
 import { documents } from "@/content/en/documents";
 import { errors } from "@/content/en/errors";
 import { errorPage } from "@/content/en/error-page";
@@ -24,6 +25,7 @@ const en = {
   home,
   about,
   contact,
+  corporateDesk,
   nri,
   legality,
   meeseva,

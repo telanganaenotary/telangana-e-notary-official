@@ -2,7 +2,7 @@
 
 import { createContext, useContext } from "react";
 import { get, useFormContext } from "react-hook-form";
-import type { ServiceKey } from "@/lib/domain/services/keys";
+import type { EnquiryServiceKey } from "@/lib/domain/enquiry/schema";
 import { errorText, type EnquiryFormValues } from "@/lib/forms/helpers";
 import type { ErrorsDictionary, FormsDictionary } from "@/lib/i18n/types";
 
@@ -19,7 +19,7 @@ import type { ErrorsDictionary, FormsDictionary } from "@/lib/i18n/types";
 // what the error summary links to.
 
 export interface EnquiryFormContextValue {
-  service: ServiceKey;
+  service: EnquiryServiceKey;
   forms: FormsDictionary;
   errors: ErrorsDictionary;
   /** True while a request is in flight. */

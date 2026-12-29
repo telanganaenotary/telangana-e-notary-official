@@ -74,11 +74,12 @@ function reportFile(file, rule, why) {
 
 const SITE_FILE = "src/data/site.ts";
 const PHONE_CONST = "BUSINESS_PHONE_E164";
+const PHONE_CONST_2 = "BUSINESS_PHONE_2_E164";
 
 const nationalDigits = (s) => s.replace(/\D/g, "").slice(-10);
 
 /** Returns the national (10-digit) business number, or null when not declared yet. */
-function loadBusinessPhone(srcFiles) {
+function loadBusinessPhone(srcFiles, PHONE_CONST = "BUSINESS_PHONE_E164") {
   const declRe = new RegExp(`\\b(?:const|let|var)\\s+${PHONE_CONST}\\b`, "g");
   /** @type {{file: string, index: number, text: string}[]} */
   const decls = [];
@@ -159,7 +160,7 @@ const maskNextTokens = (text) => text.replace(NEXT_PARAM_TOKEN_RE, (t) => " ".re
 
 function scanMobile(file, text, { business, allowBusinessHere }) {
   for (const m of maskNextTokens(text).matchAll(MOBILE_RE)) {
-    if (business && allowBusinessHere && nationalDigits(m[0]) === business) continue;
+    if (allowBusinessHere && business.includes(nationalDigits(m[0]))) continue;
     report(file, text, m.index, "indian-mobile", "Indian mobile number pattern. The personal number must never ship (tech.md §6).");
   }
 }
@@ -384,7 +385,7 @@ function runSource() {
   const publicFiles = walk(join(ROOT, "public"));
   const everyFile = walk(ROOT).map(rel); // for proxy/middleware "any location"
 
-  const business = loadBusinessPhone(srcFiles);
+  const business = [loadBusinessPhone(srcFiles), loadBusinessPhone(srcFiles, PHONE_CONST_2)].filter(Boolean);
   assertAdminNotSender();
 
   for (const abs of [...rootFiles, ...srcFiles, ...publicFiles]) {
@@ -465,7 +466,8 @@ function runBuild() {
     console.error("check-forbidden --build: no .next/BUILD_ID. Run `npm run build` first.");
     process.exit(2);
   }
-  const business = loadBusinessPhone(walk(join(ROOT, "src")));
+  const srcAll = walk(join(ROOT, "src"));
+  const business = [loadBusinessPhone(srcAll), loadBusinessPhone(srcAll, PHONE_CONST_2)].filter(Boolean);
   assertAdminNotSender();
 
   const keep = (abs) => isTextFile(abs) && !abs.endsWith(".map") && !abs.endsWith(".nft.json");

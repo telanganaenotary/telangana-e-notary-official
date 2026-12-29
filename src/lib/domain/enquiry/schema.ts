@@ -566,6 +566,47 @@ function requireNotariseSlotUnlessAbroad(
 }
 
 // ---------------------------------------------------------------------------------------------
+// Corporate Legal Desk (/corporate-desk). An enquiry-only service: it is NOT one of the 9 core
+// services (no card, no CMS document, no catalogue entry), so it is not in SERVICE_KEYS. It adds one
+// member to the request union and leaves the nine existing members unchanged. The work email is
+// required here, although `contact.email` is optional elsewhere.
+// ---------------------------------------------------------------------------------------------
+
+export const CORPORATE_DESK_SERVICE = "corporate-desk" as const;
+
+export const CORPORATE_ROLES = [
+  "founder_director",
+  "legal_compliance",
+  "procurement_sales",
+  "admin_operations",
+  "hr_people_ops",
+  "finance",
+  "other",
+] as const;
+
+export const CORPORATE_REQUIREMENTS = [
+  "tenders_gem_psu",
+  "leases_operations",
+  "b2b_contracts_stamping",
+  "external_legal_notices",
+  "hr_high_stakes",
+  "other_corporate",
+] as const;
+
+export const CorporateDeskDetails = obj({
+  companyName: Text(2, 120),
+  roleDepartment: oneOf(CORPORATE_ROLES),
+  requirementCategory: oneOf(CORPORATE_REQUIREMENTS),
+  city: Text(2, 60).optional(),
+  requirement: Text(20, 1500, { multiline: true }),
+});
+
+function requireWorkEmail(request: { contact: { email?: string | undefined } }, ctx: z.RefinementCtx): void {
+  if (!request.contact.email) {
+    ctx.addIssue({ code: "custom", path: ["contact", "email"], message: "errors.field.required" satisfies ErrorKey });
+  }
+}
+// ---------------------------------------------------------------------------------------------
 // Request union and response (docs/03 A5.2, A5.4)
 // ---------------------------------------------------------------------------------------------
 
@@ -591,7 +632,20 @@ export const EnquiryRequest = z.discriminatedUnion(
 export type EnquiryRequest = z.output<typeof EnquiryRequest>;
 /** What a form sends: raw phone `{ country, national }` and unsanitised text. */
 export type EnquiryRequestInput = z.input<typeof EnquiryRequest>;
-export type EnquiryServiceKey = EnquiryRequest["service"];
+
+/** The Corporate Legal Desk member. Kept apart from `EnquiryRequest`, which stays the 9 core services. */
+export const CorporateDeskRequest = obj({ service: z.literal(CORPORATE_DESK_SERVICE), ...envelope, details: CorporateDeskDetails }).superRefine(
+  requireWorkEmail,
+);
+
+/**
+ * What POST /api/enquiry accepts: the 9 core services plus the enquiry-only Corporate Legal Desk. The
+ * browser form, the pipeline, the record and the summary use this one. `EnquiryRequest` is unchanged.
+ */
+export const AnyEnquiryRequest = z.discriminatedUnion("service", [...EnquiryRequest.options, CorporateDeskRequest], INVALID);
+export type AnyEnquiryRequest = z.output<typeof AnyEnquiryRequest>;
+export type AnyEnquiryRequestInput = z.input<typeof AnyEnquiryRequest>;
+export type EnquiryServiceKey = AnyEnquiryRequest["service"];
 
 export type EBondDetails = z.output<typeof EBondDetails>;
 export type NotariseDetails = z.output<typeof NotariseDetails>;
@@ -604,6 +658,7 @@ export type LegalSuggestionDetails = z.output<typeof LegalSuggestionDetails>;
 export type HireAdvocateDetails = z.output<typeof HireAdvocateDetails>;
 export type AdvocateNoticeDetails = z.output<typeof AdvocateNoticeDetails>;
 export type PanCardDetails = z.output<typeof PanCardDetails>;
+export type CorporateDeskDetails = z.output<typeof CorporateDeskDetails>;
 export type Contact = z.output<typeof Contact>;
 export type Consent = z.output<typeof Consent>;
 

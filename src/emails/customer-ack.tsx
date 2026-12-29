@@ -1,5 +1,5 @@
 import { Link, Text } from "@react-email/components";
-import { SITE, SITE_ADDRESS_LINES } from "@/data/site";
+import { SITE } from "@/data/site";
 import { toEmailSubject } from "@/lib/domain/enquiry/sanitize";
 import type { CustomerAckEmailData } from "@/lib/ports/notification-gateway";
 import { EMAIL_STYLES, EmailLayout, renderParts, type RenderedEmail } from "./shared/email-layout";
@@ -31,7 +31,6 @@ export default function CustomerAckEmail({ ref, serviceLabel, firstName }: Custo
       preview={`We received your request ${ref}`}
       footer={
         <>
-          <Text style={EMAIL_STYLES.footerText}>{SITE_ADDRESS_LINES.join(", ")}</Text>
           <Text style={EMAIL_STYLES.footerText}>
             {"Privacy notice: "}
             <Link href={PRIVACY_URL}>{PRIVACY_URL}</Link>

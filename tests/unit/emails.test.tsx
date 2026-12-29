@@ -147,7 +147,7 @@ describe('admin-enquiry email', () => {
 describe('customer-ack email', () => {
   const data = { ref: newEnquiryRef(NOW), service: 'affidavit' as const, serviceLabel: 'Affidavit', firstName: 'Asha', preferredLanguage: 'en' as const };
 
-  it('greets by first name and has the ref, next steps, address, privacy link and withdrawal line', async () => {
+  it('greets by first name and has the ref, next steps, no street address, privacy link and withdrawal line', async () => {
     const { subject, html, text } = await renderCustomerAckEmail(data);
     expect(subject).toBe(`We received your request ${data.ref} \u00B7 Telangana e-Notary`);
     for (const part of [html, text]) {
@@ -162,8 +162,8 @@ describe('customer-ack email', () => {
       expect(part).toContain('secure Razorpay payment link to your registered email and mobile number');
       expect(part).toContain('India Speed Post or courier (delivery charges extra)');
       expect(part).not.toContain('No payment is taken on this website');
-      expect(part).toContain(SITE_ADDRESS_LINES[0]);
-      expect(part).toContain(SITE.address.locality);
+      expect(part).not.toContain(SITE_ADDRESS_LINES[0]);
+      expect(part).not.toContain(SITE.address.locality);
       expect(part).toContain(common.nonAffiliation);
       expect(part).toContain(`reply to this email or write to support@telanganaenotary.com.`);
     }

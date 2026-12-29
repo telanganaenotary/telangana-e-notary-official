@@ -915,3 +915,68 @@ export interface WhatsAppDictionary {
     readonly nonAffiliation: string;
   };
 }
+
+export interface CorporateDeskGroup {
+  id: string;
+  heading: string;
+  intro: string;
+  items: readonly LabelledValue[];
+}
+
+export interface CorporateDeskDictionary {
+  meta: PageMeta;
+  enquiryLabel: string;
+  kicker: string;
+  title: string;
+  lead: string;
+  boundary: {
+    heading: string;
+    intro: string;
+    internalHeading: string;
+    internalItems: readonly string[];
+    externalHeading: string;
+    externalItems: readonly string[];
+  };
+  groups: readonly CorporateDeskGroup[];
+  hrExceptions: { heading: string; intro: string; items: readonly LabelledValue[] };
+  pillars: { heading: string; intro: string; items: readonly { title: string; body: string; examples: string }[] };
+  matrix: {
+    heading: string;
+    intro: string;
+    caption: string;
+    columns: { department: string; internal: string; external: string; documents: string };
+    rows: readonly { department: string; internal: string; external: string; documents: string }[];
+  };
+  how: TextBlock;
+  faq: { heading: string; items: readonly { question: string; answer: string }[] };
+  notices: { heading: string; items: readonly string[] };
+  hero: { primary: NavLink; secondary: NavLink };
+  /** The enquiry section (#corporate-enquiry) and the field copy of its form. */
+  enquiry: {
+    heading: string;
+    intro: string;
+    start: string;
+    fields: {
+      companyName: { label: string; hint: string };
+      roleDepartment: { label: string };
+      requirementCategory: { label: string };
+      city: { label: string; hint: string };
+      requirement: { label: string; hint: string };
+    };
+    roles: Readonly<Record<"founder_director" | "legal_compliance" | "procurement_sales" | "admin_operations" | "hr_people_ops" | "finance" | "other", string>>;
+    requirements: Readonly<
+      Record<"tenders_gem_psu" | "leases_operations" | "b2b_contracts_stamping" | "external_legal_notices" | "hr_high_stakes" | "other_corporate", string>
+    >;
+  };
+  /** Home page teaser for the Corporate Legal Desk. */
+  teaser: {
+    heading: string;
+    /** Italic crimson end of the heading, as on the other home section headings. */
+    headingHighlight: string;
+    body: string;
+    ctaLabel: string;
+    image: { src: string; width: number; height: number; alt: string };
+  };
+  /** Service JSON-LD name and description (no ratings or reviews). */
+  jsonLd: { name: string; description: string };
+}

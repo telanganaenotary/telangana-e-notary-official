@@ -6,7 +6,7 @@ import { PageHero } from "@/components/layout/page-hero";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ArrowRightIcon } from "@/components/ui/icons";
 import { SITE, SITE_ADDRESS_LINES } from "@/data/site";
-import { formatBusinessPhone, readBusinessPhone } from "@/lib/business-phone";
+import { formatBusinessPhone, readBusinessPhones } from "@/lib/business-phone";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/i18n/locales";
 import type { HomeIconName, NavLink } from "@/lib/i18n/types";
@@ -36,7 +36,7 @@ function CardHead({ icon, id, heading }: { icon: HomeIconName; id: string; headi
 
 export function renderContact({ lang }: { lang: Locale }) {
   const { common, contact } = getDictionary(lang);
-  const phone = readBusinessPhone();
+  const phones = readBusinessPhones();
   const crumbs: NavLink[] = [
     { label: common.breadcrumbs.home, href: STATIC_PATHS.home },
     { label: contact.title, href: STATIC_PATHS.contact },
@@ -117,11 +117,13 @@ export function renderContact({ lang }: { lang: Locale }) {
 
           <section aria-labelledby="contact-phone" className="glass-card-light rounded-2xl p-6 sm:p-8 md:col-span-2 lg:col-span-1">
             <CardHead icon="callback" id="contact-phone" heading={contact.phone.heading} />
-            {phone ? (
+            {phones.length > 0 ? (
               <p className="mt-6 text-text-secondary">
-                <a href={`tel:${phone}`} className={`${INLINE_LINK} text-lg`}>
-                  {formatBusinessPhone(phone)}
-                </a>
+                {phones.map((phone) => (
+                  <a key={phone} href={`tel:${phone}`} className={`${INLINE_LINK} block text-lg`}>
+                    {formatBusinessPhone(phone)}
+                  </a>
+                ))}
                 <span className="mt-1 block">{contact.phone.configuredNote}</span>
               </p>
             ) : (

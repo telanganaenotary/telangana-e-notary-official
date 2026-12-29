@@ -1,7 +1,6 @@
 import type { E164 } from "@/lib/phone";
-import type { ServiceKey } from "@/lib/domain/services/keys";
 import type { EnquiryRef } from "./reference";
-import type { EnquiryRequest } from "./schema";
+import type { AnyEnquiryRequest, EnquiryServiceKey } from "./schema";
 import { buildSummaryLines, type Residency, type SummaryLine } from "./summary-lines";
 
 // The canonical, vendor-neutral enquiry (docs/03 A4.1). In Phase 1 it is rendered into the admin
@@ -11,7 +10,7 @@ export type TurnstileState = "verified" | "unverified_outage" | "test";
 
 export interface EnquiryRecord {
   readonly ref: EnquiryRef;
-  readonly service: ServiceKey;
+  readonly service: EnquiryServiceKey;
   /** ISO UTC. */
   readonly submittedAt: string;
   readonly customer: {
@@ -26,7 +25,7 @@ export interface EnquiryRecord {
   /** Human-readable lines (email body, 429/503 summary). */
   readonly summary: readonly SummaryLine[];
   /** The parsed union member's `details`. */
-  readonly payload: EnquiryRequest["details"];
+  readonly payload: AnyEnquiryRequest["details"];
   readonly consent: {
     readonly accepted: true;
     readonly timestamp: string;
@@ -54,7 +53,7 @@ export interface BuildRecordOptions {
 }
 
 /** Builds the record from a parsed request. Pure: the clock, ref and hash come from the caller. */
-export function buildEnquiryRecord(request: EnquiryRequest, options: BuildRecordOptions): EnquiryRecord {
+export function buildEnquiryRecord(request: AnyEnquiryRequest, options: BuildRecordOptions): EnquiryRecord {
   const { contact, consent, meta } = request;
   const timestamp = options.now.toISOString();
   const bciAcknowledged = "bciAcknowledged" in request.details && request.details.bciAcknowledged === true;

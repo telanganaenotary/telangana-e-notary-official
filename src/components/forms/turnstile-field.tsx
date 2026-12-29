@@ -3,7 +3,7 @@
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { turnstileAction } from "@/lib/domain/enquiry/turnstile-action";
-import type { ServiceKey } from "@/lib/domain/services/keys";
+import type { EnquiryServiceKey } from "@/lib/domain/enquiry/schema";
 import { turnstileSiteKey } from "@/lib/env/public";
 import type { FormsDictionary } from "@/lib/i18n/types";
 
@@ -20,7 +20,7 @@ export interface TurnstileHandle {
 }
 
 interface TurnstileFieldProps {
-  service: ServiceKey;
+  service: EnquiryServiceKey;
   dict: FormsDictionary["turnstile"];
   onToken: (token: string | null) => void;
   ref?: Ref<TurnstileHandle>;
