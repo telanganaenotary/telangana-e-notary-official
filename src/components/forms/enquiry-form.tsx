@@ -18,10 +18,10 @@ import { Button } from "@/components/ui/button";
 import { PRIVACY_POLICY_VERSION } from "@/content/en/legal/versions";
 import { SITE } from "@/data/site";
 import { track } from "@/lib/analytics/track";
-import { EnquiryRequest } from "@/lib/domain/enquiry/schema";
+import { AnyEnquiryRequest, type EnquiryServiceKey } from "@/lib/domain/enquiry/schema";
+import { SERVICE_KEYS, type ServiceKey } from "@/lib/domain/services/keys";
 import { buildSummaryLines } from "@/lib/domain/enquiry/summary-lines";
 import { toSummary } from "@/lib/domain/enquiry/summary";
-import type { ServiceKey } from "@/lib/domain/services/keys";
 import { dropEmpty, errorText, fieldId, fillTemplate, utmFromSearch, type EnquiryFormValues } from "@/lib/forms/helpers";
 import { clearPending, getPendingServerSnapshot, getPendingSnapshot, parsePending, subscribePending } from "@/lib/forms/pending-summary";
 import { submitEnquiry, type EnquiryPayload, type SubmitResult } from "@/lib/forms/submit-enquiry";
@@ -29,7 +29,7 @@ import type { ErrorsDictionary, FormsDictionary } from "@/lib/i18n/types";
 
 // EnquiryForm (docs/02 A5 and A6, docs/03 A5, docs/04 A4). The shell every service form uses.
 //
-// It owns: react-hook-form with the service's member of the EnquiryRequest union as the resolver, the
+// It owns: react-hook-form with the service's member of the AnyEnquiryRequest union as the resolver, the
 // contact and consent blocks, the honeypot, Turnstile, the submission meta (idempotencyKey, elapsedMs,
 // sourcePath, UTM), the error summary, the request itself, the success view, the fallback dialog and
 // the enquiry_* analytics events. The service-specific fields are `children`: they register under
@@ -48,7 +48,7 @@ export { useEnquiryForm } from "@/components/forms/enquiry-form-context";
 export { fieldId, type EnquiryFormValues } from "@/lib/forms/helpers";
 
 interface EnquiryFormProps {
-  service: ServiceKey;
+  service: EnquiryServiceKey;
   forms: FormsDictionary;
   errors: ErrorsDictionary;
   /** The service-specific field groups. */
@@ -82,6 +82,8 @@ interface EnquiryFormProps {
    * after every other field and before consent. A stepped form shows it in its last step.
    */
   delivery?: boolean;
+  /** The work email is required (Corporate Legal Desk). */
+  emailRequired?: boolean;
 }
 
 /** The first party's name, if the details carry one. */
@@ -92,8 +94,11 @@ function firstPartyName(details: unknown): string | undefined {
   return typeof first.fullName === "string" ? first.fullName : undefined;
 }
 
-function memberFor(service: ServiceKey) {
-  const member = EnquiryRequest.options.find((option) => option.shape.service.value === service);
+/** The GA4 enquiry events list the 9 core services only. The Corporate Legal Desk form sends none of them. */
+const isCoreService = (service: EnquiryServiceKey): service is ServiceKey => (SERVICE_KEYS as readonly string[]).includes(service);
+
+function memberFor(service: EnquiryServiceKey) {
+  const member = AnyEnquiryRequest.options.find((option) => option.shape.service.value === service);
   if (!member) throw new Error(`No enquiry schema for service ${service}`);
   return member;
 }
@@ -117,7 +122,7 @@ function collectErrors(errors: FieldErrors, prefix = ""): [string, string][] {
 
 const COUNT_OF_MINUTES = (seconds: number): number => Math.max(1, Math.ceil(seconds / 60));
 
-export function EnquiryForm({ service, forms, errors, children, defaultDetails, fieldLabel, id = "request", stepped = false, afterFullName, fullNameFromFirstParty = false, applicant = false, delivery = false }: EnquiryFormProps) {
+export function EnquiryForm({ service, forms, errors, children, defaultDetails, fieldLabel, id = "request", stepped = false, afterFullName, fullNameFromFirstParty = false, applicant = false, delivery = false, emailRequired = false }: EnquiryFormProps) {
   const member = useMemo(() => memberFor(service), [service]);
   const [shellHidden, setShellHidden] = useState(stepped);
   /** Bumped by "new request" so a stepper starts again at its first step. */
@@ -265,7 +270,7 @@ export function EnquiryForm({ service, forms, errors, children, defaultDetails, 
   }
 
   function fail(state: "not_delivered" | "throttled" | "forbidden" | "invalid" | "network", message: string) {
-    track("enquiry_failed", { service, state });
+    if (isCoreService(service)) track("enquiry_failed", { service, state });
     setStatus({ kind: "failure", message });
   }
 
@@ -274,7 +279,7 @@ export function EnquiryForm({ service, forms, errors, children, defaultDetails, 
       case "accepted":
       case "duplicate": {
         clearPending();
-        track("enquiry_submitted", { service });
+        if (isCoreService(service)) track("enquiry_submitted", { service });
         setSummary({ items: [], tick: 0 });
         setStatus({ kind: "success", ref: result.ref, duplicate: result.state === "duplicate" });
         newToken();
@@ -325,7 +330,7 @@ export function EnquiryForm({ service, forms, errors, children, defaultDetails, 
   }
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
-    track("enquiry_submit_attempted", { service });
+    if (isCoreService(service)) track("enquiry_submit_attempted", { service });
     const submitter = event.nativeEvent instanceof SubmitEvent ? event.nativeEvent.submitter : null;
     returnFocus.current = submitter instanceof HTMLElement ? submitter : null;
     return handleSubmit(onValid, onInvalid)(event);
@@ -392,7 +397,7 @@ export function EnquiryForm({ service, forms, errors, children, defaultDetails, 
             onFocusCapture={() => {
               if (startedTracked.current) return;
               startedTracked.current = true;
-              track("enquiry_started", { service });
+              if (isCoreService(service)) track("enquiry_started", { service });
             }}
             className="relative flex flex-col gap-8"
           >
@@ -414,7 +419,7 @@ export function EnquiryForm({ service, forms, errors, children, defaultDetails, 
                     <ContactFields hideFullName />
                   </>
                 ) : (
-                  <ContactFields afterFullName={afterFullName} hideFullName={fullNameFromFirstParty} />
+                  <ContactFields afterFullName={afterFullName} hideFullName={fullNameFromFirstParty} emailRequired={emailRequired} />
                 )}
                 {children}
                 {tail}

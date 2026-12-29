@@ -15,6 +15,13 @@ export function readBusinessPhone(source: Readonly<Record<string, unknown>> = si
   return typeof value === "string" && E164.test(value) ? value : undefined;
 }
 
+/** Every public business number declared in src/data/site.ts, in display order. */
+export function readBusinessPhones(source: Readonly<Record<string, unknown>> = siteModule): string[] {
+  return ["BUSINESS_PHONE_E164", "BUSINESS_PHONE_2_E164"]
+    .map((key) => source[key])
+    .filter((value): value is string => typeof value === "string" && E164.test(value));
+}
+
 /**
  * Display form of an Indian E.164 number: country code, then two groups of five digits. Built from
  * the constant at render time so no second copy of the digits exists in the source. Any other

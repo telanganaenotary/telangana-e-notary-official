@@ -30,6 +30,9 @@ export const STATIC_PATHS = {
   meesevaChecklist: "/meeseva-checklist",
 } as const;
 
+/** Standalone internal-ready page. Not in allPublicPaths() or the sitemap until it is launched. */
+export const CORPORATE_DESK_PATH = "/corporate-desk";
+
 /** Absolute canonical URL for an internal path. `/` maps to the bare origin. */
 export function absoluteUrl(path: string): string {
   if (!path.startsWith("/") || path.startsWith("//")) throw new Error(`absoluteUrl: "${path}" must be an internal path starting with a single "/".`);

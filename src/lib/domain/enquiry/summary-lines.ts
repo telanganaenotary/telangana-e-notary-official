@@ -7,7 +7,7 @@ import { DENOMINATIONS } from "@/data/stamp/denominations";
 import { GENDERS, RELATIONS } from "@/data/stamp/relations";
 import { assertNever } from "@/lib/assert-never";
 import { formatInternational } from "@/lib/phone";
-import type { Applicant, DeliveryMethod, DraftingParty, EnquiryRequest, PanCardDetails } from "./schema";
+import type { AnyEnquiryRequest, Applicant, CorporateDeskDetails, DeliveryMethod, DraftingParty, EnquiryRequest, PanCardDetails } from "./schema";
 
 // Human-readable lines for an enquiry (docs/03 A4.1 `summary`). Used by the admin email, the
 // 429 and 503 summaries and the fallback dialog. Labels are English. Values are already sanitised
@@ -53,6 +53,25 @@ const PAN_CORRECTION_LABELS: Readonly<Record<NonNullable<PanCardDetails["details
   contact_details: "Mobile or email",
 };
 
+/** Admin-facing Corporate Legal Desk labels. A missing key is a type error, so every option is covered. */
+const CORPORATE_ROLE_LABELS: Readonly<Record<CorporateDeskDetails["roleDepartment"], string>> = {
+  founder_director: "Founder / Director",
+  legal_compliance: "Legal / Compliance",
+  procurement_sales: "Procurement / Sales",
+  admin_operations: "Admin / Operations",
+  hr_people_ops: "HR / People Ops",
+  finance: "Finance",
+  other: "Other",
+};
+const CORPORATE_REQUIREMENT_LABELS: Readonly<Record<CorporateDeskDetails["requirementCategory"], string>> = {
+  tenders_gem_psu: "Government Tenders, GeM & PSU Paperwork",
+  leases_operations: "Commercial Leases & Operations",
+  b2b_contracts_stamping: "B2B Contracts & Stamping",
+  external_legal_notices: "External Legal Notices",
+  hr_high_stakes: "HR High-Stakes Exceptions",
+  other_corporate: "Other Corporate Documentation",
+};
+
 const district = (id: string): string => TELANGANA_DISTRICT_LABELS[id as TelanganaDistrictId] ?? id;
 const state = (id: string): string => INDIAN_STATE_LABELS[id as IndianStateId] ?? id;
 /** "First party", "Second party", then "Party 3" onwards (document drafting, advocate notice). */
@@ -89,7 +108,7 @@ export function describeLocation(residency: Residency): string {
     : `${residency.country} (${residency.timeZone}), call back ${residency.callbackWindowIst} IST`;
 }
 
-function contactLines(contact: EnquiryRequest["contact"]): SummaryLine[] {
+function contactLines(contact: AnyEnquiryRequest["contact"]): SummaryLine[] {
   const lines: SummaryLine[] = [
     { label: "Name", value: contact.fullName },
     { label: "Phone", value: formatInternational(contact.phone.e164) },
@@ -167,7 +186,7 @@ function eBondLines(d: Extract<EnquiryRequest, { service: "e-bond-paper" }>["det
 }
 
 /** Service-specific lines. Exhaustive over the 9 services. */
-function detailLines(request: EnquiryRequest): SummaryLine[] {
+function detailLines(request: AnyEnquiryRequest): SummaryLine[] {
   switch (request.service) {
     case "e-bond-paper":
       return eBondLines(request.details);
@@ -180,6 +199,16 @@ function detailLines(request: EnquiryRequest): SummaryLine[] {
         ...optional("Preferred date", d.preferredDate),
         ...optional("Preferred slot", d.preferredSlot),
         ...optional("Notes", d.notes),
+      ];
+    }
+    case "corporate-desk": {
+      const d = request.details;
+      return [
+        { label: "Company", value: d.companyName },
+        { label: "Role / department", value: CORPORATE_ROLE_LABELS[d.roleDepartment] },
+        { label: "Requirement category", value: CORPORATE_REQUIREMENT_LABELS[d.requirementCategory] },
+        ...optional("City", d.city),
+        { label: "Requirement", value: d.requirement },
       ];
     }
     case "document-drafting": {
@@ -222,6 +251,16 @@ function detailLines(request: EnquiryRequest): SummaryLine[] {
         { label: "Checklist", value: answers.join("; ") },
         ...optional("FSC number", d.fscNumber),
         ...optional("Notes", d.notes),
+      ];
+    }
+    case "corporate-desk": {
+      const d = request.details;
+      return [
+        { label: "Company", value: d.companyName },
+        { label: "Role / department", value: CORPORATE_ROLE_LABELS[d.roleDepartment] },
+        { label: "Requirement category", value: CORPORATE_REQUIREMENT_LABELS[d.requirementCategory] },
+        ...optional("City", d.city),
+        { label: "Requirement", value: d.requirement },
       ];
     }
     case "legal-suggestion": {
@@ -289,13 +328,23 @@ function detailLines(request: EnquiryRequest): SummaryLine[] {
         ...optional("Notes", d.notes),
       ];
     }
+    case "corporate-desk": {
+      const d = request.details;
+      return [
+        { label: "Company", value: d.companyName },
+        { label: "Role / department", value: CORPORATE_ROLE_LABELS[d.roleDepartment] },
+        { label: "Requirement category", value: CORPORATE_REQUIREMENT_LABELS[d.requirementCategory] },
+        ...optional("City", d.city),
+        { label: "Requirement", value: d.requirement },
+      ];
+    }
     default:
       return assertNever(request);
   }
 }
 
 /** The lines for a parsed request: contact block, then the service details, then the delivery choice. */
-export function buildSummaryLines(request: EnquiryRequest): readonly SummaryLine[] {
+export function buildSummaryLines(request: AnyEnquiryRequest): readonly SummaryLine[] {
   // The applicant details come straight after the contact block, before the service details.
   const applicant = "applicant" in request.details ? applicantLines(request.details.applicant) : [];
   // The delivery choice is the last question on seven services, so it is the last line too.

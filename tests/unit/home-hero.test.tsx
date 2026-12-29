@@ -899,6 +899,7 @@ describe('section transition: one locked Light -> Dark reeded veil (permanent si
     const order = [
       '<HomeHero ',
       '<section aria-labelledby="home-services"',
+      '<CorporateDeskTeaser ',
       '<SectionTransition />',
       '<ProcessFlow ',
       '<AudienceShowcase ',
@@ -912,7 +913,8 @@ describe('section transition: one locked Light -> Dark reeded veil (permanent si
     expect(at.every((p) => p > 0)).toBe(true);
     expect(count(view, '<SectionTransition')).toBe(2);
     // Each veil is the direct sibling between the light section and the dark one.
-    expect(view).toMatch(/<\/section>\s*<SectionTransition \/>\s*<ProcessFlow /);
+    // The light Corporate Legal Desk teaser follows Services; the veil sits directly between it and the dark band.
+    expect(view).toMatch(/<\/section>\s*<CorporateDeskTeaser [^>]*\/>\s*<SectionTransition \/>\s*<ProcessFlow /);
     expect(view).toMatch(/<AudienceShowcase [^>]*\/>\s*<SectionTransition \/>\s*<ServiceStrip /);
     // Hero -> Services and How it works -> Who we work with are clean edges: nothing sits between them.
     expect(view).toMatch(/<HomeHero hero=\{home\.hero\} \/>\s*\{\/\*[\s\S]*?\*\/\}\s*<section aria-labelledby="home-services"/);
@@ -938,8 +940,8 @@ describe('section transition: one locked Light -> Dark reeded veil (permanent si
     expect(services).toContain('py-20 sm:py-24 lg:py-28');
     expect(view).toContain('className="seam-fade-y pointer-events-none absolute inset-0 -z-10 bg-glow-ambient"');
     expect(read('src/components/home/audience-showcase.tsx')).toContain('className="aud-washes seam-fade-t ');
-    // The Services grid fades in from the top on its own layer; the section itself carries no grid.
-    expect(view).toContain('className="seam-fade-t pointer-events-none absolute inset-0 -z-10 bg-grid-architectural"');
+    // The Services grid fades at both edges on its own layer (into the Corporate Legal Desk card below); the section itself carries no grid.
+    expect(view).toContain('className="seam-fade-y pointer-events-none absolute inset-0 -z-10 bg-grid-architectural"');
     expect(services).not.toContain('bg-grid-architectural');
     // The dark How it works band ends on a tighter bottom padding than before (no slab rises into it).
     expect(read('src/components/home/process-flow.tsx')).toContain('<Container className="pb-20 sm:pb-24 lg:pb-28">');

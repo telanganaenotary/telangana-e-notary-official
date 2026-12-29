@@ -12,7 +12,7 @@ import { Reveal, staggerIndex } from '@/components/ui/reveal';
 import { Seal } from '@/components/ui/seal';
 import { SectionLabel } from '@/components/ui/section-label';
 import { common } from '@/content/en/common';
-import { BUSINESS_PHONE_E164, SITE, SITE_ADDRESS_LINES } from '@/data/site';
+import { BUSINESS_PHONE_2_E164, BUSINESS_PHONE_E164, SITE, SITE_ADDRESS_LINES } from '@/data/site';
 
 const html = renderToStaticMarkup;
 const read = (file: string) => readFileSync(join(process.cwd(), file), 'utf8');
@@ -171,7 +171,7 @@ describe('global chrome', () => {
           dict={common.footer}
           serviceLabels={common.serviceLabels}
           email={SITE.email.support}
-          phone={BUSINESS_PHONE_E164}
+          phones={[BUSINESS_PHONE_E164, BUSINESS_PHONE_2_E164]}
           sealRingText={common.footer.sealRingText}
           social={SITE.social}
         />,
@@ -201,9 +201,10 @@ describe('global chrome', () => {
     expect(out).toContain(`href="mailto:${SITE.email.support}"`);
     // The business number sits in the contact card as the only tel: link (owner decision, 2026-12).
     expect(out).toContain(f.phoneLabel);
-    expect(out.match(/href="tel:/g)).toHaveLength(1);
+    expect(out.match(/href="tel:/g)).toHaveLength(2);
     expect(out).toContain(`href="tel:${BUSINESS_PHONE_E164}"`);
     expect(out).toContain('+91 83400 06050');
+    expect(out).toContain('+91 83400 06080');
     // "Contact us" links to /contact from inside the concierge card, next to the Grievance officer link.
     const card = out.slice(out.indexOf(f.contactHeading));
     expect(card).toMatch(/<a class="[^"]*" href="\/contact">Contact us<\/a>/);

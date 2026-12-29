@@ -1,8 +1,8 @@
 import { Text } from "@react-email/components";
-import { common } from "@/content/en/common";
 import { describeLocation, type SummaryLine } from "@/lib/domain/enquiry/summary-lines";
 import type { EnquiryRecord } from "@/lib/domain/enquiry/record";
 import { toEmailSubject } from "@/lib/domain/enquiry/sanitize";
+import { enquiryServiceLabel } from "@/lib/domain/enquiry/service-label";
 import type { AdminEnquiryEmailData } from "@/lib/ports/notification-gateway";
 import { EMAIL_STYLES, EmailLayout, renderParts, type RenderedEmail } from "./shared/email-layout";
 
@@ -35,7 +35,7 @@ export function formatIst(iso: string): string {
 export function adminEnquirySubject(record: EnquiryRecord): string {
   const { residency } = record.customer;
   const place = residency.kind === "india" ? describeLocation(residency) : residency.country;
-  return toEmailSubject(`[${record.ref}] New ${common.serviceLabels[record.service]} request \u00B7 ${place}`);
+  return toEmailSubject(`[${record.ref}] New ${enquiryServiceLabel(record.service)} request \u00B7 ${place}`);
 }
 
 /**
@@ -68,13 +68,13 @@ export default function AdminEnquiryEmail({ record }: AdminEnquiryEmailData) {
   const { consent } = record;
   return (
     <EmailLayout
-      preview={`New ${common.serviceLabels[record.service]} request ${record.ref}`}
+      preview={`New ${enquiryServiceLabel(record.service)} request ${record.ref}`}
       footer={<Text style={EMAIL_STYLES.footerText}>{ADMIN_FOOTER}</Text>}
     >
       <Heading>New request</Heading>
       <Line label="Reference" value={record.ref} />
       <Line label="Submitted" value={formatIst(record.submittedAt)} />
-      <Line label="Service" value={common.serviceLabels[record.service]} />
+      <Line label="Service" value={enquiryServiceLabel(record.service)} />
 
       <Heading>Contact</Heading>
       {contactLines(record).map((line) => (

@@ -18,7 +18,7 @@ import {
 } from "./guards";
 import { buildEnquiryRecord } from "./record";
 import { isEnquiryRef, newEnquiryRef, type EnquiryRef } from "./reference";
-import { EnquiryRequest, EnquiryResponse } from "./schema";
+import { AnyEnquiryRequest, EnquiryResponse } from "./schema";
 import { toSummary } from "./summary";
 import { buildSummaryLines } from "./summary-lines";
 
@@ -160,7 +160,7 @@ export async function handleEnquiry(input: EnquiryInput, deps: EnquiryDeps): Pro
   }
 
   // C. Zod parse + sanitise
-  const parsed = EnquiryRequest.safeParse(raw);
+  const parsed = AnyEnquiryRequest.safeParse(raw);
   if (!parsed.success) {
     return finish(422, { ok: false, state: "invalid", fieldErrors: fieldErrorsOf(parsed.error.issues) }, "invalid");
   }

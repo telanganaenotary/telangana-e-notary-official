@@ -92,7 +92,7 @@ describe('home (T9.22 to T9.24, docs/11 Amendment A2)', () => {
     const start = out.indexOf('<section aria-labelledby="home-services"');
     const section = out.slice(start, out.indexOf('</section>', start));
     expect(section.slice(0, section.indexOf('>'))).toContain('bg-canvas-light');
-    expect(section).toContain('class="seam-fade-t pointer-events-none absolute inset-0 -z-10 bg-grid-architectural"');
+    expect(section).toContain('class="seam-fade-y pointer-events-none absolute inset-0 -z-10 bg-grid-architectural"');
     expect(section).toContain('lg:grid-cols-12');
     expect(section).toContain('lg:col-span-5');
     expect(section).toContain('lg:col-span-7');

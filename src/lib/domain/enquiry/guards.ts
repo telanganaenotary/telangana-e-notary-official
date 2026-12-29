@@ -1,6 +1,6 @@
 import type { RatePolicy } from "@/lib/ports/rate-limiter";
 import type { SkipReason } from "@/lib/ports/notification-gateway";
-import type { EnquiryRequest } from "./schema";
+import type { AnyEnquiryRequest } from "./schema";
 
 // Anti-abuse predicates and policies for POST /api/enquiry (docs/04 A4, A8.4). Pure functions:
 // hashing and the clock are passed in, so this file imports nothing server-only.
@@ -106,7 +106,7 @@ export interface DedupHashers {
  * The same person sending the same request twice produces the same text. The submission metadata
  * (idempotency key, timing, token) is not part of it.
  */
-export function dedupKeyParts(request: EnquiryRequest, hashers: DedupHashers): string {
+export function dedupKeyParts(request: AnyEnquiryRequest, hashers: DedupHashers): string {
   return [request.contact.phone.e164, request.service, hashers.sha256(hashers.canonicalJson(request.details))].join("|");
 }
 

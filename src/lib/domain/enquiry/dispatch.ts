@@ -1,4 +1,3 @@
-import { common } from "@/content/en/common";
 import { assertNever } from "@/lib/assert-never";
 import { logger } from "@/lib/logger";
 import { formatInternational, toMetaTo, type E164 } from "@/lib/phone";
@@ -29,6 +28,7 @@ import { customerWhatsAppSkipReason, istDay, type CustomerWhatsAppFacts } from "
 import type { EnquiryRecord } from "./record";
 import { toSummary } from "./summary";
 import type { EnquiryRef } from "./reference";
+import { enquiryServiceLabel } from "./service-label";
 
 // Dispatch (docs/01 A5 steps I to M, A6; docs/04 A8.4, A9).
 //
@@ -147,7 +147,7 @@ const waParams = (values: readonly string[]): WhatsAppParam[] => values.map((tex
 
 /** Service label for the templates. `undefined` falls back to "General Notary Enquiry" in the builder. */
 const serviceLabel = (record: EnquiryRecord): string | undefined =>
-  (common.serviceLabels as Readonly<Record<string, string | undefined>>)[record.service];
+  enquiryServiceLabel(record.service);
 
 /** `+91 XXXXXXXXXX` for an Indian mobile, otherwise the international format (NRI customers). */
 const displayPhone = (e164: E164): string => formatIndianWhatsAppPhone(e164) ?? formatInternational(e164);
@@ -373,7 +373,7 @@ function customerEmail(record: EnquiryRecord, deps: DispatchDeps, stage2Ms: numb
         data: {
           ref: record.ref,
           service: record.service,
-          serviceLabel: common.serviceLabels[record.service],
+          serviceLabel: enquiryServiceLabel(record.service),
           firstName: firstName(record.customer.fullName),
           preferredLanguage: record.customer.preferredLanguage,
         },

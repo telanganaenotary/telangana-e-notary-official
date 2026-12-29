@@ -1,6 +1,6 @@
 import type { EnquiryRecord } from "@/lib/domain/enquiry/record";
 import type { EnquiryRef } from "@/lib/domain/enquiry/reference";
-import type { ServiceKey } from "@/lib/domain/services/keys";
+import type { EnquiryServiceKey } from "@/lib/domain/enquiry/schema";
 import type { WhatsAppTemplateName } from "@/lib/domain/whatsapp/templates";
 import type { E164 } from "@/lib/phone";
 
@@ -17,7 +17,7 @@ export interface AdminEnquiryEmailData {
 /** Data for the customer acknowledgement. */
 export interface CustomerAckEmailData {
   readonly ref: EnquiryRef;
-  readonly service: ServiceKey;
+  readonly service: EnquiryServiceKey;
   readonly serviceLabel: string;
   /** First word of the customer's name, for the greeting. */
   readonly firstName: string;

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { CommonDictionary } from "@/lib/i18n/types";
 import { SITE } from "@/data/site";
-import { readBusinessPhone } from "@/lib/business-phone";
+import { readBusinessPhones } from "@/lib/business-phone";
 import { Footer } from "./footer";
 import { Header } from "./header";
 import { MAIN_ID, SkipLink } from "./skip-link";
@@ -26,7 +26,7 @@ export function SiteShell({ dict, children }: { dict: CommonDictionary; children
         dict={dict.footer}
         serviceLabels={dict.serviceLabels}
         email={SITE.email.support}
-        phone={readBusinessPhone()}
+        phones={readBusinessPhones()}
         sealRingText={dict.footer.sealRingText}
         social={SITE.social}
       />

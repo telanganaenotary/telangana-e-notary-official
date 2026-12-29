@@ -191,10 +191,11 @@ describe('contact page (T9.13)', () => {
 
   it('shows the declared business number as the only tel: link, formatted for reading', () => {
     expect(out).not.toContain(contact.phone.unavailableNote);
-    expect(out.match(/href="tel:/g)).toHaveLength(1);
+    expect(out.match(/href="tel:/g)).toHaveLength(2);
     expect(out).toContain('href="tel:' + BUSINESS_PHONE_E164 + '"');
     expect(out).toContain('+91 83400 06050');
-    expect(out.replace(/\+91 83400 06050|\+918340006050/g, '')).not.toMatch(INDIAN_MOBILE);
+    expect(out).toContain('+91 83400 06080');
+    expect(out.replace(/\+91 83400 0605?0|\+918340006050|\+91 83400 06080|\+918340006080/g, '')).not.toMatch(INDIAN_MOBILE);
     expect(out).not.toMatch(/wa\.me|api\.whatsapp\.com/);
   });
 });

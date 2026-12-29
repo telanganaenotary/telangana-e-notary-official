@@ -9,6 +9,7 @@ import type { PageMeta } from "@/lib/i18n/types";
 import { legalDocumentFor } from "./legal-documents";
 import {
   absoluteUrl,
+  CORPORATE_DESK_PATH,
   documentCategoryPath,
   documentKindPath,
   legalPath,
@@ -83,6 +84,11 @@ export function staticPageMetadata(path: string, meta: PageMeta, lang: Locale = 
 
 export function aboutMetadata(lang: Locale = DEFAULT_LOCALE): Metadata {
   return staticPageMetadata(STATIC_PATHS.about, getDictionary(lang).about.meta, lang);
+}
+
+export function corporateDeskMetadata(lang: Locale = DEFAULT_LOCALE): Metadata {
+  const { meta } = getDictionary(lang).corporateDesk;
+  return { ...pageMetadata({ title: meta.title, description: meta.description, path: CORPORATE_DESK_PATH, lang }), robots: { index: false, follow: false } };
 }
 
 export function contactMetadata(lang: Locale = DEFAULT_LOCALE): Metadata {

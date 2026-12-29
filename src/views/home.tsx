@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ARROW_NUDGE } from "@/components/home/classes";
 import { DocumentFinder } from "@/components/home/document-finder";
 import { AudienceShowcase } from "@/components/home/audience-showcase";
+import { CorporateDeskTeaser } from "@/components/home/corporate-desk-teaser";
 import { HomeHero } from "@/components/home/hero";
 import { HomeFaq } from "@/components/home/home-faq";
 import { HomeIcon } from "@/components/home/home-icons";
@@ -50,7 +51,7 @@ import { serviceCardContent } from "./service-card-content";
 const CARD_REVEAL_DELAYS_MS = [80, 140, 200, 260] as const;
 
 export function renderHome({ lang, services }: { lang: Locale; services: readonly CoreServiceContent[] }) {
-  const { home, servicesStatic, meeseva, common } = getDictionary(lang);
+  const { home, servicesStatic, meeseva, common, corporateDesk } = getDictionary(lang);
   const byKey = new Map(services.map((service) => [service.key, service]));
   const featured = HOME_FEATURED_SERVICES.flatMap((key) => {
     const service = byKey.get(key);
@@ -77,7 +78,7 @@ export function renderHome({ lang, services }: { lang: Locale; services: readonl
       <section aria-labelledby="home-services" className="relative isolate overflow-x-clip bg-canvas-light py-20 sm:py-24 lg:py-28">
         {/* The 48 px architectural grid on its own layer, faded in from the top (seam-fade-t), so its
             lines emerge from the canvas instead of starting on a hard row under the hero. */}
-        <div aria-hidden="true" className="seam-fade-t pointer-events-none absolute inset-0 -z-10 bg-grid-architectural" />
+        <div aria-hidden="true" className="seam-fade-y pointer-events-none absolute inset-0 -z-10 bg-grid-architectural" />
         {/* Teal (top right) and crimson (bottom right) washes behind the card stage. Full-bleed, so the
             gradients never end on a visible box edge. They fade out at both edges (seam-fade-y), so the
             hero above and the veil below meet a plain canvas. */}
@@ -139,6 +140,8 @@ export function renderHome({ lang, services }: { lang: Locale; services: readonl
           </div>
         </Container>
       </section>
+
+      <CorporateDeskTeaser teaser={corporateDesk.teaser} />
 
       <SectionTransition />
 

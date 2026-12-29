@@ -21,9 +21,11 @@ import { Seal } from "@/components/ui/seal";
 
 const ORBIT_GRADIENT_ID = "bel-orbit-gradient";
 
+// suppressHydrationWarning on the root div: the inline entry script in the (site) layout sets its `style`
+// (the fade-out) before React hydrates, which would otherwise log a hydration mismatch.
 export function BrandEntryLoader() {
   return (
-    <div className="brand-entry-loader" aria-hidden="true">
+    <div className="brand-entry-loader" aria-hidden="true" suppressHydrationWarning>
       <div className="relative flex flex-col items-center gap-6">
         <div className="bel-medallion">
           <svg viewBox="0 0 148 148" focusable="false" className="bel-orbit">
