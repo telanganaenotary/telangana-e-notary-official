@@ -29,7 +29,7 @@ const BUDGET = {
 // Pages that host an enquiry form island (docs/06 §6 "form pages").
 const FORM_ROUTE = /^\/services\/[^/]+$/;
 // Explicit maxDuration per route handler (tech.md §8). Any other handler must still export one.
-const EXPECTED_MAX_DURATION = { "/api/enquiry": 60, "/api/revalidate": 15, "/api/whatsapp/webhook": 15 };
+const EXPECTED_MAX_DURATION = { "/api/enquiry": 60, "/api/revalidate": 15, "/api/whatsapp/webhook": 15, "/api/whatsapp/flush": 30 };
 const HOBBY_MAX_DURATION = 300;
 // Error fallbacks are prerendered but are not navigation targets; they are reported, not budgeted.
 const NOT_BUDGETED = new Set(["/_global-error"]);

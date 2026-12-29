@@ -26,6 +26,7 @@
     "@next/third-parties": "16.5.2",
     "@react-email/components": "1.0.12",
     "@sanity/vision": "7.1.0",
+    "@upstash/qstash": "2.13.0",
     "@upstash/ratelimit": "2.2.4",
     "@upstash/redis": "1.41.1",
     "libphonenumber-js": "1.13.18",

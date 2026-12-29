@@ -62,6 +62,15 @@ const KNOWN_KEYS = [
   "WHATSAPP_CUSTOMER_COUNTRIES",
   "WHATSAPP_DAILY_CAP_CUSTOMER",
   "WHATSAPP_DAILY_CAP_ADMIN",
+  // Inbound webhook + debounced email digest (docs/04 A8.5). None of these ever fails the build.
+  "WHATSAPP_WEBHOOK_VERIFY_TOKEN",
+  "QSTASH_TOKEN",
+  "QSTASH_CURRENT_SIGNING_KEY",
+  "QSTASH_NEXT_SIGNING_KEY",
+  "WHATSAPP_DIGEST_DELAY_SECONDS",
+  "WHATSAPP_DIGEST_DAILY_CAP",
+  "WHATSAPP_DIGEST_SENDER_DAILY_CAP",
+  "WHATSAPP_REPLY_COOLDOWN_SECONDS",
 ] as const;
 
 /** Cloudflare's always-passes test secret, the development default. */
@@ -69,6 +78,8 @@ const TURNSTILE_TEST_SECRET = "1x0000000000000000000000000000000AA";
 const DEV_ADMIN_INBOX = "dev-inbox@example.com";
 const DEFAULT_EMAIL_FROM = "noreply@mail.telanganaenotary.com";
 const DEFAULT_EMAIL_REPLY_TO = "support@telanganaenotary.com";
+/** Canonical origin when NEXT_PUBLIC_SITE_URL is unset: the QStash flush callback base. */
+const DEFAULT_SITE_URL = "https://telanganaenotary.com";
 
 const text = z.string().min(1).max(512);
 /** A WhatsApp value: any present string. Its format is checked after parsing, without throwing. */
@@ -134,6 +145,17 @@ function buildSchema() {
         .catch(["IN"]),
       WHATSAPP_DAILY_CAP_CUSTOMER: z.coerce.number().int().positive().max(100_000).default(100).catch(100),
       WHATSAPP_DAILY_CAP_ADMIN: z.coerce.number().int().positive().max(100_000).default(300).catch(300),
+
+      WHATSAPP_WEBHOOK_VERIFY_TOKEN: loose,
+      QSTASH_TOKEN: loose,
+      QSTASH_CURRENT_SIGNING_KEY: loose,
+      QSTASH_NEXT_SIGNING_KEY: loose,
+      // Out-of-range or malformed values fall back to the default instead of failing the build.
+      WHATSAPP_DIGEST_DELAY_SECONDS: z.coerce.number().int().min(10).max(3600).default(120).catch(120),
+      // Resend's free plan allows 100 emails a UTC day; 30 leaves the rest for /api/enquiry.
+      WHATSAPP_DIGEST_DAILY_CAP: z.coerce.number().int().min(1).max(100).default(30).catch(30),
+      WHATSAPP_DIGEST_SENDER_DAILY_CAP: z.coerce.number().int().min(1).max(50).default(3).catch(3),
+      WHATSAPP_REPLY_COOLDOWN_SECONDS: z.coerce.number().int().min(30).max(86_400).default(300).catch(300),
     })
     .superRefine((env, ctx) => {
       if (env.VERCEL_ENV !== "production") return;
@@ -187,11 +209,30 @@ export interface ServerEnv {
   /** Default `en`, the language both templates are approved in. */
   readonly WHATSAPP_TEMPLATE_LANG: string;
   readonly WHATSAPP_APP_SECRET: string | undefined;
+  /** WHATSAPP_WEBHOOK_VERIFY_TOKEN, else the earlier name WHATSAPP_VERIFY_TOKEN. */
   readonly WHATSAPP_VERIFY_TOKEN: string | undefined;
+  /**
+   * The Cloud API sender's own number as `91XXXXXXXXXX`, or undefined. Used only as a self-loop guard
+   * (admin alerts and inbound messages from it are ignored). Never logged.
+   */
+  readonly WHATSAPP_SENDER_PHONE: string | undefined;
   readonly WHATSAPP_CUSTOMER_ENABLED: boolean;
   readonly WHATSAPP_CUSTOMER_COUNTRIES: readonly string[];
   readonly WHATSAPP_DAILY_CAP_CUSTOMER: number;
   readonly WHATSAPP_DAILY_CAP_ADMIN: number;
+  /** Canonical origin without a trailing slash: NEXT_PUBLIC_SITE_URL, else https://telanganaenotary.com. */
+  readonly SITE_URL: string;
+  readonly QSTASH_TOKEN: string | undefined;
+  readonly QSTASH_CURRENT_SIGNING_KEY: string | undefined;
+  readonly QSTASH_NEXT_SIGNING_KEY: string | undefined;
+  /** Debounce window before one digest email per sender. Default 120 s. */
+  readonly WHATSAPP_DIGEST_DELAY_SECONDS: number;
+  /** Digest emails per UTC day, all senders. Default 30. */
+  readonly WHATSAPP_DIGEST_DAILY_CAP: number;
+  /** Digest emails per sender per UTC day. Default 3. */
+  readonly WHATSAPP_DIGEST_SENDER_DAILY_CAP: number;
+  /** One free-text auto-reply per sender per window. Default 300 s. Menu taps bypass it. */
+  readonly WHATSAPP_REPLY_COOLDOWN_SECONDS: number;
   /**
    * WhatsApp variables that are missing (production only) or malformed, as `NAME:missing` or
    * `NAME:invalid`. Names only, never values. Empty when WhatsApp is fully configured.
@@ -251,11 +292,20 @@ export function parseServerEnv(raw: RawEnv): ServerEnv {
     WHATSAPP_API_VERSION: whatsapp.apiVersion,
     WHATSAPP_TEMPLATE_LANG: whatsapp.templateLang,
     WHATSAPP_APP_SECRET: env.WHATSAPP_APP_SECRET,
-    WHATSAPP_VERIFY_TOKEN: env.WHATSAPP_VERIFY_TOKEN,
+    WHATSAPP_VERIFY_TOKEN: env.WHATSAPP_WEBHOOK_VERIFY_TOKEN ?? env.WHATSAPP_VERIFY_TOKEN,
+    WHATSAPP_SENDER_PHONE: whatsapp.senderPhone,
     WHATSAPP_CUSTOMER_ENABLED: env.WHATSAPP_CUSTOMER_ENABLED === "true",
     WHATSAPP_CUSTOMER_COUNTRIES: env.WHATSAPP_CUSTOMER_COUNTRIES,
     WHATSAPP_DAILY_CAP_CUSTOMER: env.WHATSAPP_DAILY_CAP_CUSTOMER,
     WHATSAPP_DAILY_CAP_ADMIN: env.WHATSAPP_DAILY_CAP_ADMIN,
+    SITE_URL: (env.NEXT_PUBLIC_SITE_URL ?? DEFAULT_SITE_URL).replace(/\/+$/, ""),
+    QSTASH_TOKEN: env.QSTASH_TOKEN,
+    QSTASH_CURRENT_SIGNING_KEY: env.QSTASH_CURRENT_SIGNING_KEY,
+    QSTASH_NEXT_SIGNING_KEY: env.QSTASH_NEXT_SIGNING_KEY,
+    WHATSAPP_DIGEST_DELAY_SECONDS: env.WHATSAPP_DIGEST_DELAY_SECONDS,
+    WHATSAPP_DIGEST_DAILY_CAP: env.WHATSAPP_DIGEST_DAILY_CAP,
+    WHATSAPP_DIGEST_SENDER_DAILY_CAP: env.WHATSAPP_DIGEST_SENDER_DAILY_CAP,
+    WHATSAPP_REPLY_COOLDOWN_SECONDS: env.WHATSAPP_REPLY_COOLDOWN_SECONDS,
     whatsappIssues: whatsapp.issues,
     fallbacks,
   };
@@ -265,6 +315,7 @@ interface ResolvedWhatsApp {
   readonly accessToken: string | undefined;
   readonly phoneNumberId: string | undefined;
   readonly adminPhone: string | undefined;
+  readonly senderPhone: string | undefined;
   readonly apiVersion: string;
   readonly templateLang: string;
   readonly issues: readonly string[];
@@ -274,6 +325,7 @@ type WhatsAppRaw = {
   readonly [K in
     | (typeof WHATSAPP_EXPECTED_IN_PRODUCTION)[number]
     | "WHATSAPP_ADMIN_RECIPIENT"
+    | "WHATSAPP_WEBHOOK_VERIFY_TOKEN"
     | "WHATSAPP_SENDER_PHONE"
     | "WHATSAPP_API_VERSION"
     | "WHATSAPP_GRAPH_VERSION"
@@ -323,13 +375,13 @@ function resolveWhatsApp(env: WhatsAppRaw, isProduction: boolean): ResolvedWhats
       WHATSAPP_PHONE_NUMBER_ID: env.WHATSAPP_PHONE_NUMBER_ID,
       WHATSAPP_ADMIN_PHONE: adminRaw,
       WHATSAPP_APP_SECRET: env.WHATSAPP_APP_SECRET,
-      WHATSAPP_VERIFY_TOKEN: env.WHATSAPP_VERIFY_TOKEN,
+      WHATSAPP_VERIFY_TOKEN: env.WHATSAPP_WEBHOOK_VERIFY_TOKEN ?? env.WHATSAPP_VERIFY_TOKEN,
     };
     for (const key of WHATSAPP_EXPECTED_IN_PRODUCTION) {
       if (present[key] === undefined) issues.push(`${key}:missing`);
     }
   }
-  return { accessToken, phoneNumberId, adminPhone, apiVersion, templateLang, issues };
+  return { accessToken, phoneNumberId, adminPhone, senderPhone, apiVersion, templateLang, issues };
 }
 
 let memo: ServerEnv | undefined;

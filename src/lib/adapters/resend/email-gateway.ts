@@ -1,6 +1,7 @@
 import "server-only";
 import { runBounded } from "@/lib/adapters/shared/deadline";
 import { sanitizeText, toEmailSubject } from "@/lib/domain/enquiry/sanitize";
+import { renderWhatsAppDigestEmail } from "@/lib/domain/whatsapp/digest-email";
 import { logger } from "@/lib/logger";
 import { formatInternational } from "@/lib/phone";
 import type { DeliveryOutcome, EmailMessage, NotificationGateway } from "@/lib/ports/notification-gateway";
@@ -10,6 +11,7 @@ import { STAGE1_PROVIDER_MS } from "@/lib/timeouts";
 //   admin-enquiry   to = ADMIN_ALERT_EMAIL, bcc = ADMIN_ARCHIVE_EMAIL when set, Reply-To = customer email
 //   customer-ack    to = the customer only, never a BCC, Reply-To = EMAIL_REPLY_TO
 //   admin-wa-reply  plain text only, no BCC (a forwarded WhatsApp reply)
+//   admin-wa-digest text plus small HTML, no BCC (debounced digest of inbound WhatsApp messages)
 // `Idempotency-Key` is the message's key ({ref}:{template}). Never throws. The React Email templates
 // are loaded with dynamic import() so the plain-text path (the WhatsApp webhook) does not pull them in.
 
@@ -148,6 +150,10 @@ export class ResendEmailGateway implements NotificationGateway<"email"> {
           subject: toEmailSubject("WhatsApp reply received"),
           text: `From: ${formatInternational(sender)}\n\n${body}\n`,
         };
+      }
+      case "admin-wa-digest": {
+        // Pure string rendering: no React Email import on the WhatsApp paths.
+        return { from, to: message.to, ...renderWhatsAppDigestEmail(message.data) };
       }
     }
   }

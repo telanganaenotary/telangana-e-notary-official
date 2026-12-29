@@ -30,7 +30,18 @@ export interface AdminWaReplyEmailData {
   readonly text: string;
 }
 
-export type EmailTemplateData = AdminEnquiryEmailData | CustomerAckEmailData | AdminWaReplyEmailData;
+/** Debounced digest of one sender's buffered WhatsApp messages (docs/04 A8.5). Oldest message first. */
+export interface AdminWaDigestEmailData {
+  /** WhatsApp profile name, or "". */
+  readonly contactName: string;
+  /** Sender in international format, or undefined when hidden (BSUID only). */
+  readonly phoneDisplay?: string | undefined;
+  readonly messages: readonly { readonly at: number; readonly text: string }[];
+  /** Messages trimmed from the buffer by the per-sender cap. */
+  readonly dropped: number;
+}
+
+export type EmailTemplateData = AdminEnquiryEmailData | CustomerAckEmailData | AdminWaReplyEmailData | AdminWaDigestEmailData;
 
 interface EmailBase {
   readonly channel: "email";
@@ -43,7 +54,8 @@ interface EmailBase {
 export type EmailMessage =
   | (EmailBase & { readonly template: "admin-enquiry"; readonly data: AdminEnquiryEmailData })
   | (EmailBase & { readonly template: "customer-ack"; readonly data: CustomerAckEmailData })
-  | (EmailBase & { readonly template: "admin-wa-reply"; readonly data: AdminWaReplyEmailData });
+  | (EmailBase & { readonly template: "admin-wa-reply"; readonly data: AdminWaReplyEmailData })
+  | (EmailBase & { readonly template: "admin-wa-digest"; readonly data: AdminWaDigestEmailData });
 
 /** One positional template parameter. Build the text with `sanitizeTemplateParam` (src/lib/domain/whatsapp/templates.ts). */
 export interface WhatsAppParam {

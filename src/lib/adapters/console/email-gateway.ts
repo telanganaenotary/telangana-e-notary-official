@@ -34,6 +34,7 @@ function refOf(message: EmailMessage): string | undefined {
     case "customer-ack":
       return message.data.ref;
     case "admin-wa-reply":
+    case "admin-wa-digest":
       return undefined; // the sender's number and text are PII: nothing from this payload is logged
   }
 }

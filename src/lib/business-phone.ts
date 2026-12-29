@@ -24,3 +24,15 @@ export function formatBusinessPhone(e164: string): string {
   const m = /^\+91(\d{5})(\d{5})$/.exec(e164);
   return m ? `+91 ${m[1]} ${m[2]}` : e164;
 }
+
+/**
+ * The support number that automated WhatsApp replies may show: WHATSAPP_ADMIN_PHONE (`91XXXXXXXXXX`)
+ * as E.164, but only when it is the public business line declared in src/data/site.ts. Any other
+ * value (for example the owner's personal mobile) is never sent to a customer (product.md
+ * guardrail 2), and the reply points to the contact page instead.
+ */
+export function publicSupportPhone(adminPhone: string | undefined, business: string | undefined): string | undefined {
+  if (!adminPhone || !business) return undefined;
+  const national = (value: string) => value.replace(/\D/g, "").slice(-10);
+  return /^\d{10}$/.test(national(adminPhone)) && national(adminPhone) === national(business) ? business : undefined;
+}
