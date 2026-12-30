@@ -88,7 +88,7 @@ export function aboutMetadata(lang: Locale = DEFAULT_LOCALE): Metadata {
 
 export function corporateDeskMetadata(lang: Locale = DEFAULT_LOCALE): Metadata {
   const { meta } = getDictionary(lang).corporateDesk;
-  return { ...pageMetadata({ title: meta.title, description: meta.description, path: CORPORATE_DESK_PATH, lang }), robots: { index: false, follow: false } };
+  return pageMetadata({ title: meta.title, description: meta.description, path: CORPORATE_DESK_PATH, lang });
 }
 
 export function contactMetadata(lang: Locale = DEFAULT_LOCALE): Metadata {

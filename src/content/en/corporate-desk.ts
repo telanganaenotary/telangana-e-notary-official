@@ -7,7 +7,7 @@ const SUPPORT_HOURS = `${SITE.hours.days}, ${SITE.hours.opens} to ${SITE.hours.c
 // Corporate & Business Documentation Desk (/corporate-desk). Built from the approved "Corporate Legal
 // Culture & Service Guide". Neutral, BCI Rule 36 safe wording: no superlatives, rankings or client
 // logos, no "legal advice". Notarisation is always in person before an appointed Notary. The page is
-// standalone for now: not in the header, footer, home page or sitemap, and marked noindex.
+// standalone: not in the header or footer. It is linked from the home page teaser, listed in the sitemap and indexable.
 
 export const corporateDesk = {
   meta: {
