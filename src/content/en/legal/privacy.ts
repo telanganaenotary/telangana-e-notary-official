@@ -16,7 +16,7 @@ export const privacy = {
   title: "Privacy Notice",
   metaDescription:
     "How Telangana e-Notary uses the details you send in a request: what we collect, who processes it, how long we keep it, and your rights under the DPDP Act, 2023.",
-  updatedOn: "2026-12-26",
+  updatedOn: "2026-12-30",
   sections: [
     {
       id: "who-we-are",
@@ -117,7 +117,7 @@ export const privacy = {
           [
             "Usage statistics: pages viewed, device type, approximate location",
             "To understand how the website is used",
-            "Google Analytics, without cookies, with no form details",
+            "Google Analytics first-party cookies (_ga), used only to measure overall traffic and page performance, with no form details",
             "Google",
           ],
         ],
@@ -165,7 +165,7 @@ export const privacy = {
           ["Cloudflare (Turnstile)", "Spam and bot protection on forms"],
           ["Upstash", "Abuse prevention: short-lived hashes only, not your details"],
           ["Vercel", "Hosts this website"],
-          ["Google Analytics", "Anonymous usage statistics only, never your form details"],
+          ["Google Analytics", "Overall traffic and page performance statistics only, never your form details"],
           ["Razorpay", "Payment links and payments, only if you go ahead after the call-back"],
           ["India Post or a courier", "Delivery of hard copies, only if you choose hard-copy delivery"],
         ],
@@ -175,7 +175,9 @@ export const privacy = {
       id: "analytics",
       heading: "Analytics",
       paragraphs: [
-        "We use Google Analytics to count visits. It runs with cookies and similar storage switched off. It receives page views and general events only. It never receives anything you type into a form. We keep the data for 2 months.",
+        "We use Google Analytics to measure overall site traffic and page performance. It sets first-party Google Analytics cookies (_ga) on this website for that purpose only. It receives page views and general events only. It never receives anything you type into a form. We keep the data for 2 months.",
+        "Advertising storage, ad personalisation, Google Signals and cross-site ad tracking are switched off. We do not use analytics data for advertising.",
+        "You can block or clear analytics cookies at any time in your browser settings. The website works the same without them.",
       ],
     },
     {
@@ -263,7 +265,7 @@ export const privacy = {
       id: "version",
       heading: "Version and changes",
       paragraphs: [
-        `This notice is version ${PRIVACY_POLICY_VERSION}, effective Saturday, 26 December 2026. When we change it, we change the version, and the version you consented to is recorded with your request.`,
+        `This notice is version ${PRIVACY_POLICY_VERSION}, effective Wednesday, 30 December 2026. When we change it, we change the version, and the version you consented to is recorded with your request.`,
       ],
     },
   ],

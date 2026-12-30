@@ -162,6 +162,22 @@ describe('track', () => {
   });
 });
 
+describe('GA4 consent default', () => {
+  it('grants analytics storage and denies every ad signal', async () => {
+    const { CONSENT_DEFAULT } = await import('@/components/analytics/ga-consent-default');
+    const match = CONSENT_DEFAULT.match(/gtag\('consent','default',(\{[^}]*\})\)/);
+    expect(match).not.toBeNull();
+    const state = match?.[1] ?? '';
+    expect(state).toContain("analytics_storage:'granted'");
+    expect(state).toContain("ad_storage:'denied'");
+    expect(state).toContain("ad_user_data:'denied'");
+    expect(state).toContain("ad_personalization:'denied'");
+    expect(state).not.toMatch(/ad_(?:storage|user_data|personalization):'granted'/);
+    expect(CONSENT_DEFAULT).toContain('allow_google_signals:false');
+    expect(CONSENT_DEFAULT).toContain('allow_ad_personalization_signals:false');
+  });
+});
+
 describe('serializeJsonLd', () => {
   it('escapes "<" so a value cannot close the script tag', () => {
     const out = serializeJsonLd({ name: '</script><script>alert(1)</script>' });

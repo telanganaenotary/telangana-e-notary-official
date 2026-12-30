@@ -36,7 +36,7 @@ describe('legal pages (T9.4 to T9.10)', () => {
     expect(out.match(/<h1[ >]/g)).toHaveLength(1);
     expect(out).toContain(doc.title);
     expect(out).toContain(`Version ${doc.version}.`);
-    expect(out).toContain('Last updated 26 December 2026.');
+    expect(out).toContain(slug === 'privacy' ? 'Last updated 30 December 2026.' : 'Last updated 26 December 2026.');
     expect(out.match(/<h2[ >]/g)).toHaveLength(doc.sections.length);
     expect(out).toContain(`aria-label="${common.breadcrumbs.label}"`);
     expect(out).toContain('aria-current="page"');
@@ -165,12 +165,21 @@ describe('owner launch details (2026-12)', () => {
     expect(legalityHtml).not.toContain('To be updated prior to launch');
   });
 
-  it('names the grievance handler, dates the privacy notice 26 December 2026 and sets the jurisdiction', () => {
+  it('names the grievance handler, dates the privacy notice 30 December 2026 and sets the jurisdiction', () => {
     const grievance = legalHtmlFor('grievance');
     expect(grievance).toContain('Handled by: Telangana e-Notary');
     expect(grievance).toContain('H.No. 2-5-709/1, MG Road, Nowgam Basthi, Khagaznagar, Asifabad District, Telangana');
     const privacy = legalHtmlFor('privacy');
-    expect(privacy).toContain('effective Saturday, 26 December 2026');
+    expect(privacy).toContain('effective Wednesday, 30 December 2026');
+  });
+
+  it('describes the GA4 cookies and the disabled ad features accurately', () => {
+    const privacy = legalHtmlFor('privacy');
+    expect(privacy).toContain('first-party Google Analytics cookies (_ga)');
+    expect(privacy).toContain('Advertising storage, ad personalisation, Google Signals and cross-site ad tracking are switched off.');
+    expect(privacy).toContain('block or clear analytics cookies at any time in your browser settings');
+    expect(privacy).not.toMatch(/without cookies|cookies and similar storage switched off|cookieless/i);
+    expect(legalHtmlFor('terms')).toContain('The Courts at Telangana have jurisdiction');
     expect(legalHtmlFor('terms')).toContain('The Courts at Telangana have jurisdiction');
   });
 });
