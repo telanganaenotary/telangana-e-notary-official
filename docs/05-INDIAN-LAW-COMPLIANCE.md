@@ -122,7 +122,7 @@ The Data Fiduciary is **Shree Krishna Non Judicial Stamp** (proprietor Ranjeet Y
 | Consent proof (timestamp, policy version, notice hash, opt-ins) | All forms | Demonstrate consent (s.6(10)) | Admin and archive mailboxes (in each alert email) | Resend |
 | Customer acknowledgement | Forms with an email or WhatsApp opt-in | Confirm receipt | Customer's own inbox / WhatsApp | Resend, Meta |
 | IP address | All forms | Bot protection and rate limiting | **Not stored.** Sent to Cloudflare for Turnstile; HMAC in Redis ≤ 24 h | Cloudflare, Upstash |
-| Usage data (pages, device type, approximate location, PII-free events) | All pages, production only | Site statistics | Google Analytics 4 (cookieless; storage denied) | Google |
+| Usage data (pages, device type, approximate location, PII-free events) | All pages, production only | Site statistics | Google Analytics 4 (first-party `_ga` cookie; ad storage denied) | Google |
 
 **Not collected:** Aadhaar, PAN, passport, voter ID or bank numbers (inputs are blocked and free text is screened); ID scans or any files; health data (forms warn users not to enter it); children's data (the age confirmation is required).
 
@@ -175,7 +175,7 @@ Encryption in transit (HTTPS/HSTS) and at rest (vendor-managed); secrets only in
 
 ### 6.8 Full Privacy Notice (`/legal/privacy`), required sections
 
-Who we are (fiduciary, address, `support@telanganaenotary.com` email) · data we collect (table §6.1) · purposes · legal basis (consent; legitimate uses under s.7 where applicable) · processors and cross-border processing (Resend, Meta, Cloudflare, Upstash, Vercel, Google Analytics; data may be processed outside India) · analytics (cookieless GA4, no form data, 2-month retention) · retention (§6.5) · your rights: access, correction, completion, update, erasure, grievance redressal, nomination (ss.11–14) · how to withdraw consent · children (service for 18+ only) · security · breach notification · grievance contact (§7) · complaint to the Data Protection Board of India · version and effective date.
+Who we are (fiduciary, address, `support@telanganaenotary.com` email) · data we collect (table §6.1) · purposes · legal basis (consent; legitimate uses under s.7 where applicable) · processors and cross-border processing (Resend, Meta, Cloudflare, Upstash, Vercel, Google Analytics; data may be processed outside India) · analytics (GA4 with a first-party `_ga` cookie, ads and Google Signals off, no form data, 2-month retention, block or clear in browser settings) · retention (§6.5) · your rights: access, correction, completion, update, erasure, grievance redressal, nomination (ss.11–14) · how to withdraw consent · children (service for 18+ only) · security · breach notification · grievance contact (§7) · complaint to the Data Protection Board of India · version and effective date.
 
 ---
 
@@ -220,4 +220,4 @@ Who we are (fiduciary, address, `support@telanganaenotary.com` email) · data we
 5. Is "Telangana eNotary" acceptable as a brand given the Emblems and Names Act 1950? Is the disclaimer sufficient?
 6. Confirm the 6- and 24-month mailbox retention periods, and how to meet Rule 8(3) (one-year processing logs, from 13 May 2027) when Phase 1 has no database.
 7. Jurisdiction clause for the Terms.
-8. Is a consent banner needed for GA4 running in Consent Mode with all storage denied (cookieless pings, no form data)? If yes, GA4 stays off until consent is granted.
+8. Is a consent banner needed for GA4 running with analytics storage granted (first-party `_ga` cookie, all ad storage denied, no form data, disclosed in the Privacy Notice from version 2026-12-30)? If yes, set `analytics_storage` back to denied by default and update it from the banner.
