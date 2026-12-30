@@ -7,7 +7,7 @@ import { analyticsEnabled } from "@/lib/env/public";
 // They pull in @next/third-parties, next/script and next/web-vitals, about 7 KB gzip. GTM and GA4 load
 // afterInteractive anyway, so deferring the islands changes no behaviour but keeps that code out of
 // every page's initial route JS (budget: +15 KB, tech.md A8). The consent default stays a
-// beforeInteractive script (GaConsentDefault), so consent is denied before gtm.js / gtag.js can run.
+// beforeInteractive script (GaConsentDefault), so the consent state is set before gtm.js / gtag.js can run.
 // When neither NEXT_PUBLIC_GTM_ID nor NEXT_PUBLIC_GA_MEASUREMENT_ID is set, no chunk loads.
 
 const Analytics = dynamic(() => import("./analytics").then((m) => m.Analytics), { ssr: false });
