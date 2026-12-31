@@ -24,7 +24,7 @@ export const common = {
 
   // Card titles from product.md (Sanity may edit the card title on service pages; these stay static).
   serviceLabels: {
-    "e-bond-paper": "Generate e-Bond Paper",
+    "e-bond-paper": "Generate estamp paper / bond paper",
     "notarise-now": "Notarise Now",
     "document-drafting": "Generate Document",
     affidavit: "Affidavit",

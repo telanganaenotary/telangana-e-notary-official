@@ -73,7 +73,6 @@ function reportFile(file, rule, why) {
 // ---------------------------------------------------------------------------
 
 const SITE_FILE = "src/data/site.ts";
-const PHONE_CONST = "BUSINESS_PHONE_E164";
 const PHONE_CONST_2 = "BUSINESS_PHONE_2_E164";
 
 const nationalDigits = (s) => s.replace(/\D/g, "").slice(-10);

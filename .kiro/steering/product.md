@@ -27,7 +27,7 @@ The brand name contains "eNotary". India has no legal framework for remote or on
 
 | # | `serviceKey` / slug | Card title (owner-editable in Sanity) | Mandatory sub-label (static, not editable) | Phase 1 conversion |
 |---|---|---|---|---|
-| 1 | `e-bond-paper` | Generate e-Bond Paper | Request non-judicial stamp paper from a licensed stamp vendor. Not generated online. | Stamp request form that mirrors the Telangana Registration & Stamps "Sale of Stamps" vendor screen |
+| 1 | `e-bond-paper` | Generate estamp paper / bond paper | Request non-judicial stamp paper from a licensed stamp vendor. Not generated online. | Stamp request form that mirrors the Telangana Registration & Stamps "Sale of Stamps" vendor screen |
 | 2 | `notarise-now` | Notarise Now | Book in-person notarisation. No online notarisation. | Appointment request |
 | 3 | `document-drafting` | Generate Document | Draft preparation for deeds and agreements, including documents for NRIs | Drafting enquiry linked to a catalogue item |
 | 4 | `affidavit` | Affidavit | Affidavit titles for India and NRIs, grouped by purpose | Affidavit enquiry linked to a catalogue item |
