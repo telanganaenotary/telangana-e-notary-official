@@ -30,7 +30,7 @@ export const STATIC_PATHS = {
   meesevaChecklist: "/meeseva-checklist",
 } as const;
 
-/** Standalone internal-ready page. Not in allPublicPaths() or the sitemap until it is launched. */
+/** Corporate Legal Desk. Indexable and listed in allPublicPaths() and the sitemap (2026-12-31). */
 export const CORPORATE_DESK_PATH = "/corporate-desk";
 
 /** Absolute canonical URL for an internal path. `/` maps to the bare origin. */
@@ -47,7 +47,7 @@ export const meesevaDepartmentPath = (id: MeeSevaDepartmentId): string => `${STA
 export const legalPath = (slug: LegalSlug): string => `/legal/${slug}`;
 
 /**
- * Every indexable URL path (66 at launch: the 65 of docs/06 1 plus /legality), in the order of the docs/06 1 table.
+ * Every indexable URL path (67: the 65 of docs/06 1 plus /legality and /corporate-desk), in the order of the docs/06 1 table.
  * Never includes /studio or /api. Used by the sitemap and the tests.
  */
 export function allPublicPaths(): string[] {
@@ -57,6 +57,7 @@ export function allPublicPaths(): string[] {
     STATIC_PATHS.contact,
     STATIC_PATHS.nriServices,
     STATIC_PATHS.legality,
+    CORPORATE_DESK_PATH,
     STATIC_PATHS.services,
     ...SERVICE_KEYS.map(servicePath),
     STATIC_PATHS.documents,

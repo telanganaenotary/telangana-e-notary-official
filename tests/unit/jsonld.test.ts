@@ -53,9 +53,9 @@ function typesIn(value: unknown, out: string[] = []): string[] {
 describe('allPublicPaths (T9.1)', () => {
   const paths = allPublicPaths();
 
-  it('lists exactly the 66 public URLs (docs/06 section 1 plus /legality), without duplicates', () => {
-    expect(paths).toHaveLength(66);
-    expect(new Set(paths).size).toBe(66);
+  it('lists exactly the 67 public URLs (docs/06 section 1 plus /legality and /corporate-desk), without duplicates', () => {
+    expect(paths).toHaveLength(67);
+    expect(new Set(paths).size).toBe(67);
   });
 
   it('breaks down per route family as in the docs/06 table', () => {

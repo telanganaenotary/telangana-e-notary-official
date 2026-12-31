@@ -9,7 +9,7 @@ import { newEnquiryRef } from '@/lib/domain/enquiry/reference';
 import { AnyEnquiryRequest, CORPORATE_DESK_SERVICE, EnquiryRequest } from '@/lib/domain/enquiry/schema';
 import { enquiryServiceLabel } from '@/lib/domain/enquiry/service-label';
 import { corporateDeskMetadata } from '@/lib/seo/metadata';
-import { absoluteUrl } from '@/lib/seo/urls';
+import { absoluteUrl, allPublicPaths } from '@/lib/seo/urls';
 import { SERVICE_KEYS } from '@/lib/domain/services/keys';
 import { DETAILS, envelope } from './helpers/enquiry-fixtures';
 
@@ -121,7 +121,7 @@ describe('corporate enquiry emails', () => {
 describe('/corporate-desk content and metadata', () => {
   const allText = JSON.stringify(corporateDesk);
 
-  it('has a 50 to 60 character | title, a 135 to 155 character description, noindex and the canonical URL', () => {
+  it('has a 50 to 60 character | title, a 135 to 155 character description, indexable robots and the canonical URL', () => {
     const metadata = corporateDeskMetadata();
     const title = common.meta.titleTemplate.replace('%s', corporateDesk.meta.title);
     expect(title).toContain(' | ');
@@ -129,7 +129,9 @@ describe('/corporate-desk content and metadata', () => {
     expect(title.length).toBeLessThanOrEqual(60);
     expect(corporateDesk.meta.description.length).toBeGreaterThanOrEqual(135);
     expect(corporateDesk.meta.description.length).toBeLessThanOrEqual(155);
-    expect(metadata.robots).toEqual({ index: false, follow: false });
+    // No page-level override: the (site) root layout's { index: true, follow: true } applies.
+    expect(metadata.robots).toBeUndefined();
+    expect(allPublicPaths()).toContain('/corporate-desk');
     expect(String(metadata.alternates?.canonical)).toBe(absoluteUrl('/corporate-desk'));
     expect(metadata.openGraph).toMatchObject({ type: 'website', url: absoluteUrl('/corporate-desk') });
   });

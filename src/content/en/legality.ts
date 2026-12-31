@@ -57,7 +57,7 @@ export const legality = {
       {
         id: "stamp-vendor",
         title: "Stamp and Vendor",
-        appliesTo: "Generate e-Bond Paper, deeds and agreements",
+        appliesTo: "Generate estamp paper / bond paper, deeds and agreements",
         says: [
           "Stamp paper under the Indian Stamp Act, 1899 may be sold only by a stamp vendor who holds a licence, and only within the scope of that licence.",
         ],
@@ -86,7 +86,7 @@ export const legality = {
       {
         id: "stamp-act",
         title: "Indian Stamp Act, 1899, as applicable in Telangana",
-        appliesTo: "Generate e-Bond Paper, deeds and agreements",
+        appliesTo: "Generate estamp paper / bond paper, deeds and agreements",
         says: [
           "Many documents must carry stamp duty. The amount depends on the type of document and the stamp schedule that applies in Telangana.",
           "A document that is not properly stamped cannot be used as evidence until the duty and any penalty are paid (section 35).",
@@ -95,7 +95,7 @@ export const legality = {
         weFollow: [
           "Stamp paper comes from a licensed non-judicial stamp vendor at its government face value. We never add a mark-up to the stamp value.",
           "The stamp value is shown on its own line, separate from any service charge.",
-          "We do not generate, print or download stamp paper online. \u201cGenerate e-Bond Paper\u201d is a request for physical stamp paper.",
+          "We do not generate, print or download stamp paper online. \u201cGenerate estamp paper / bond paper\u201d is a request for physical stamp paper.",
           "If you are not sure of the stamp value, choose \u201cHelp me decide\u201d and a person will help you. The website never calculates stamp duty.",
           "Refunds for spoiled or unused stamps follow Chapter V of the Act, through the Collector and within its time limits.",
         ],

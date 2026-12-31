@@ -691,7 +691,7 @@ All components receive copy via props or `getDictionary()`. Lint enforces: no `@
   - Connects: `@next/third-parties/google`, `./events`, `@/lib/env/public`.
   - Verify: `npm run check:forbidden`
 - [ ] **T8.3** `[CODE]` `src/components/analytics/ga-consent-default.tsx`
-  - Purpose: Server Component with the inline `next/script` `id="ga-consent-default"`, `strategy="beforeInteractive"`: storage denied, Signals and ad personalisation off. Renders nothing without the ID.
+  - Purpose: Server Component with the inline `next/script` `id="ga-consent-default"`, `strategy="beforeInteractive"`: analytics storage granted, ad storage denied, Signals and ad personalisation off. Renders nothing without the ID.
   - Connects: `next/script`, `@/lib/env/public`. Rendered by the `(site)` layout (T9.15).
   - Verify: `npm run lint`
 - [ ] **T8.4** `[CODE]` `src/components/analytics/analytics.tsx`
@@ -1190,7 +1190,7 @@ Pages are wiring only: fetch through `@/lib/container`, then render a `src/views
 - [ ] **T10.20** `[MANUAL-SETUP]` GA4 (owner)
   - Purpose: Property (Asia/Kolkata, INR) + web stream; 2-month retention, Signals off, no Ads link, Enhanced Measurement site search and form interactions off, data redaction (email, `q`, `item`), `enquiry_failed` custom insight, Search Console link, internal-traffic filter. Set `NEXT_PUBLIC_GA_MEASUREMENT_ID` in **Production only**.
   - Connects: T8.1–T8.5, T9.15.
-  - Verify: GA4 DebugView on production shows only catalogue events, and DevTools → Cookies shows no `_ga`.
+  - Verify: GA4 DebugView on production shows only catalogue events, and DevTools → Cookies shows the `_ga` cookie and `/g/collect` carries `gcs=G101`.
 
 ### T10.D · Production readiness
 

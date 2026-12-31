@@ -67,7 +67,7 @@ export const SERVICES_FALLBACK: Readonly<Record<ServiceKey, FallbackEntry>> = {
   "e-bond-paper": {
     key: "e-bond-paper",
     slug: "e-bond-paper",
-    title: "Generate e-Bond Paper",
+    title: "Generate estamp paper / bond paper",
     shortDescription:
       "Request non-judicial stamp paper from a licensed stamp vendor. Stamp paper is not generated online.",
     description: paragraphs("e-bond-paper", [
